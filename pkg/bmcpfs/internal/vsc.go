@@ -140,7 +140,7 @@ func newEfloVscBackend(client *efloClient.Client) *efloVscBackend {
 func (b *efloVscBackend) CreatePrimaryVsc(ctx context.Context, instanceId string) (string, error) {
 	req := &efloClient.CreateVscRequest{
 		NodeId:  &instanceId,
-		VscType: tea.String(efloVscDialect.PrimaryType),
+		VscType: new(efloVscDialect.PrimaryType),
 	}
 	resp, err := throttle.Throttled(b.createThrottler, b.client.CreateVsc)(ctx, req)
 	if err != nil {
@@ -211,7 +211,7 @@ func newEcsVscBackend(client *ecsClient.Client) *ecsVscBackend {
 func (b *ecsVscBackend) CreatePrimaryVsc(ctx context.Context, instanceId string) (string, error) {
 	req := &ecsClient.CreateVscRequest{
 		InstanceId: &instanceId,
-		VscType:    tea.String(ecsVscDialect.PrimaryType),
+		VscType:    new(ecsVscDialect.PrimaryType),
 	}
 	resp, err := throttle.Throttled(b.createThrottler, b.client.CreateVsc)(ctx, req)
 	if err != nil {
@@ -433,15 +433,10 @@ func (e *AttachNotSupportedError) Error() string {
 }
 
 func IsAttachNotSupportedError(err error) bool {
-	if err == nil {
-		return false
-	}
-	var attachErr *AttachNotSupportedError
-	if errors.As(err, &attachErr) {
+	if _, ok := errors.AsType[*AttachNotSupportedError](err); ok {
 		return true
 	}
-	sdkErr := &tea.SDKError{}
-	return errors.As(err, &sdkErr) && tea.StringValue(sdkErr.Code) == VscAttachNotSupported
+	return cloud.ErrorCodeV2(err) == VscAttachNotSupported
 }
 
 type CPFSVscAttachInfo = nasclient.DescribeFilesystemsVscAttachInfoResponseBodyVscAttachInfoVscAttachInfo
