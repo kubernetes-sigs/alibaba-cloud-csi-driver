@@ -807,7 +807,7 @@ func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager
 		return nil, nil, err
 	}
 	mountOptions = mounterutils.MergeMountOptions(mountOptions, ops)
-	mountOptions = fpm.AddDefaultMountOptions(mountOptions, mountFlags)
+	mountOptions = fpm.AddDefaultMountOptions(mountOptions, nil)
 	if opt.FuseType == mounterutils.OssFs2Type && !fdPassing {
 		// Drop duplicate keys after environment defaults have been appended.
 		mountOptions = mounterutils.MergeMountOptions(nil, mountOptions)
