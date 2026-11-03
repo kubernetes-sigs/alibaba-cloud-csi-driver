@@ -1809,7 +1809,7 @@ func TestMakeMountOptionsAndFlags(t *testing.T) {
 		"listobjectsv2",
 	}
 	wantFlags := []string{"ro"}
-	gotOptions, gotFlags, err := makeMountOptionsAndFlags(opt, ossfsFpm, fakeMeta, cap, false)
+	gotOptions, gotFlags, err := makeMountOptionsAndFlags(opt, ossfsFpm, fakeMeta, cap, false, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, wantOptions, gotOptions)
 	assert.Equal(t, wantFlags, gotFlags)
@@ -1840,7 +1840,7 @@ func TestMakeMountOptionsAndFlags(t *testing.T) {
 	}
 	// With fd-passing, the proxy client uses these flags for the kernel mount.
 	wantFlags2 := []string{"ro"}
-	gotOptions2, gotFlags2, err := makeMountOptionsAndFlags(opt2, ossfs2Fpm, fakeMeta, cap, true)
+	gotOptions2, gotFlags2, err := makeMountOptionsAndFlags(opt2, ossfs2Fpm, fakeMeta, cap, true, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, wantOptions2, gotOptions2)
 	assert.Equal(t, wantFlags2, gotFlags2)
@@ -3007,7 +3007,7 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 				}
 			}
 
-			options, flags, err := makeMountOptionsAndFlags(opt, tt.fpm, fakeMeta, cap, tt.fdPassing)
+			options, flags, err := makeMountOptionsAndFlags(opt, tt.fpm, fakeMeta, cap, tt.fdPassing, nil)
 			if tt.wantErr != "" {
 				require.ErrorContains(t, err, tt.wantErr)
 				assert.NotContains(t, err.Error(), "test-sensitive-value")
