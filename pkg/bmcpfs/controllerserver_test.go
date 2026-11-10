@@ -410,27 +410,85 @@ func TestControllerServer_ControllerGetCapabilities(t *testing.T) {
 	assert.NotEmpty(t, resp.Capabilities)
 }
 
-// Suffixed handles (access point and fileset volumes) share a filesystem-level
-// CPFS<->VSC attach, so their unpublish must never detach: it fails with
-// InvalidArgument instead, keeping the VolumeAttachment and the shared attach
-// intact. The controllerServer is left with nil managers on purpose: reaching
-// them would mean the refusal was bypassed, which would panic and fail the test.
-func TestControllerUnpublishVolume_SuffixedHandleRefusesDetach(t *testing.T) {
-	cs := &controllerServer{}
-	tests := []struct {
-		name     string
-		volumeID string
-	}{
-		{name: "access point volume", volumeID: "cpfs-123+ap-abc"},
-		{name: "fileset volume", volumeID: "cpfs-123+fset-456"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: tt.volumeID, NodeId: LingjunNodeIDPrefix + "i-1"}
+type unpublishVscManager struct {
+	internal.VscManager
+	vsc        *internal.Vsc
+	err        error
+	instanceID string
+}
+
+func (m *unpublishVscManager) GetPrimaryVscOf(_ context.Context, instanceID string) (*internal.Vsc, error) {
+	m.instanceID = instanceID
+	return m.vsc, m.err
+}
+
+type unpublishAttachDetacher struct {
+	internal.CPFSAttachDetacher
+	fsID  string
+	vscID string
+	calls int
+	err   error
+}
+
+func (d *unpublishAttachDetacher) Detach(_ context.Context, fsID, vscID string) error {
+	d.fsID, d.vscID = fsID, vscID
+	d.calls++
+	return d.err
+}
+
+func TestControllerUnpublishVolume_DetachesFilesystem(t *testing.T) {
+	for _, volumeID := range []string{
+		"cpfs-123", "cpfs-123+ap-abc", "cpfs-123+fset-456", "cpfs-123+efc-cache-cache-id",
+	} {
+		t.Run(volumeID, func(t *testing.T) {
+			manager := &unpublishVscManager{vsc: &internal.Vsc{VscID: "vsc-1"}}
+			cachedManager := internal.NewPrimaryVscManagerWithCache(nil, nil)
+			cachedManager.VscManager = manager
+			detacher := &unpublishAttachDetacher{}
+			cs := &controllerServer{vscManager: cachedManager, attachDetacher: detacher}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: volumeID, NodeId: LingjunNodeIDPrefix + "i-1"}
 			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
-			assert.Error(t, err)
-			assert.Nil(t, resp)
-			assert.Equal(t, codes.InvalidArgument, status.Code(err))
+			assert.NoError(t, err)
+			assert.NotNil(t, resp)
+			assert.Equal(t, "i-1", manager.instanceID)
+			assert.Equal(t, "cpfs-123", detacher.fsID)
+			assert.Equal(t, "vsc-1", detacher.vscID)
+			assert.Equal(t, 1, detacher.calls)
+		})
+	}
+}
+
+func TestControllerUnpublishVolume_VSCAndDetachFailures(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		vsc         *internal.Vsc
+		lookupErr   error
+		detachErr   error
+		wantCalls   int
+		wantCode    codes.Code
+		wantMessage string
+	}{
+		{name: "missing VSC", wantCode: codes.OK},
+		{name: "lookup error", lookupErr: errors.New("lookup failed"), wantCode: codes.Internal, wantMessage: "lookup failed"},
+		{name: "detach error", vsc: &internal.Vsc{VscID: "vsc-1"}, detachErr: errors.New("detach failed"), wantCalls: 1, wantCode: codes.Internal, wantMessage: "detach failed"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			manager := &unpublishVscManager{vsc: tt.vsc, err: tt.lookupErr}
+			cachedManager := internal.NewPrimaryVscManagerWithCache(nil, nil)
+			cachedManager.VscManager = manager
+			detacher := &unpublishAttachDetacher{err: tt.detachErr}
+			cs := &controllerServer{vscManager: cachedManager, attachDetacher: detacher}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123+efc-cache-cache-id", NodeId: LingjunNodeIDPrefix + "i-1"}
+			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
+			assert.Equal(t, tt.wantCode, status.Code(err))
+			assert.Equal(t, tt.wantCalls, detacher.calls)
+			if tt.wantCode == codes.OK {
+				assert.NoError(t, err)
+				assert.NotNil(t, resp)
+			} else {
+				assert.ErrorContains(t, err, tt.wantMessage)
+				assert.Nil(t, resp)
+			}
 		})
 	}
 }
@@ -438,14 +496,6 @@ func TestControllerUnpublishVolume_SuffixedHandleRefusesDetach(t *testing.T) {
 func TestControllerUnpublishVolume_NonVSCNodeSkips(t *testing.T) {
 	cs := &controllerServer{}
 	req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: CommonNodeIDPrefix + "node-1"}
-	resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
-}
-
-func TestControllerUnpublishVolume_SkipDetachFlag(t *testing.T) {
-	cs := &controllerServer{skipDetach: true}
-	req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: LingjunNodeIDPrefix + "i-1"}
 	resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
