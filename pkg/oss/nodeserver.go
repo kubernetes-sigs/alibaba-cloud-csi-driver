@@ -74,8 +74,8 @@ func detectKernelRecoverySupport() bool {
 }
 
 const (
-	// metricsPathPrefix
-	metricsPathPrefix = "/host/var/run/ossfs/"
+	metricsPathPrefix      = "/host/var/run/ossfs/"
+	agentMetricsPathPrefix = "/var/run/ossfs/"
 
 	// LogKernelSupportsRecovery is the log message emitted at startup when the
 	// node kernel satisfies FUSE recovery prerequisites. E2E tests match on this
@@ -330,9 +330,12 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	// When work as csi-agent, directly mount on the target path.
 	if runtimeType == RuntimeTypeRunD || runtimeType == RuntimeTypeMicroVM {
 		var metricsPath string
-		if notMntTarget {
-			// new mounts
-			metricsPath = utils.WriteMetricsInfo(metricsPathPrefix, req, opts.MetricsTop, opts.FuseType, "oss", opts.MountBucket())
+		if notMntTarget || (runtimeType == RuntimeTypeRunD && opts.Overlay) {
+			prefix := metricsPathPrefix
+			if runtimeType == RuntimeTypeMicroVM {
+				prefix = agentMetricsPathPrefix
+			}
+			metricsPath = utils.WriteMetricsInfo(prefix, req, opts.MetricsTop, opts.FuseType, "oss", opts.MountBucket())
 		}
 		// fd-passing and recovery are not enabled for RunD/MicroVM:
 		// 1. Both depend on ProxyMounter (only available for RunC/RunD with proxy)
@@ -459,6 +462,13 @@ func (ns *nodeServer) NodeUnpublishVolume(ctx context.Context, req *csi.NodeUnpu
 	// After overlay unmount above, the lower dir mount may still be alive.
 	// VM destruction will reclaim all resources regardless.
 	mounterutils.CleanupOverlayLowerDir(targetPath)
+	if ns.skipGlobalMount {
+		for _, prefix := range []string{agentMetricsPathPrefix, metricsPathPrefix} {
+			if err := utils.RemovePublishedMetrics(prefix, req.VolumeId, targetPath); err != nil {
+				klog.ErrorS(err, "Failed to clean published OSS metrics", "target", targetPath)
+			}
+		}
+	}
 
 	return &csi.NodeUnpublishVolumeResponse{}, nil
 }

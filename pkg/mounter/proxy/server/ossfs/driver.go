@@ -155,6 +155,7 @@ func (m *extendedMounter) ExtendedMount(ctx context.Context, op *mounter.MountOp
 	startTime := time.Now()
 	logger := klog.FromContext(ctx)
 	options := m.driver.ApplyOptionDefaults(op.Options)
+	options = mounter.OssMetricsOptions(op.FsType, options, op.MetricsPath)
 	target := op.Target
 
 	args := mount.MakeMountArgs(op.Source, op.Target, "", options)
