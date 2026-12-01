@@ -5,8 +5,26 @@ import (
 	"errors"
 	"testing"
 
+	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"github.com/stretchr/testify/assert"
 )
+
+func TestOssCmdMetricsArgs(t *testing.T) {
+	const dir = "/var/run/ossfs/pod/volume"
+	op := &MountOperation{
+		Target:      "/direct-mount",
+		FsType:      mounterutils.OssFsType,
+		Options:     []string{"use_metrics", "metrics_dir=/invalid"},
+		MetricsPath: dir,
+	}
+	args := getArgs(op)
+	assert.Contains(t, args, "use_metrics,metrics_dir="+dir)
+	op.FsType = mounterutils.OssFs2Type
+	op.Options = []string{"use_metrics=true"}
+	assert.Contains(t, getArgs(op), "--metrics_dir="+dir)
+	op.MetricsPath = ""
+	assert.NotContains(t, getArgs(op), "--metrics_dir="+dir)
+}
 
 var successHandler = func(context.Context, *MountOperation) error {
 	return nil

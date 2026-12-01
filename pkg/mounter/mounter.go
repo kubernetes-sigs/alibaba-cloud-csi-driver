@@ -4,8 +4,12 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
+	"strings"
 
 	mountutils "k8s.io/mount-utils"
+
+	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 )
 
 // ErrSkipMount is a special error that indicates the mount operation should be skipped.
@@ -18,6 +22,39 @@ var ErrSkipMount = errors.New("mount operation skipped")
 type Mounter interface {
 	mountutils.Interface
 	ExtendedMount(ctx context.Context, op *MountOperation) error
+}
+
+// OssMetricsOptions supplies the volume metrics directory to the OSS daemon.
+func OssMetricsOptions(fsType string, options []string, metricsPath string) []string {
+	isMetricsDir := func(option string) bool {
+		return option == "metrics_dir" || strings.HasPrefix(option, "metrics_dir=")
+	}
+	if slices.ContainsFunc(options, isMetricsDir) {
+		options = slices.DeleteFunc(slices.Clone(options), isMetricsDir)
+	}
+	if metricsPath == "" {
+		return options
+	}
+	enabled := false
+	for _, option := range options {
+		switch fsType {
+		case mounterutils.OssFsType:
+			if option == "use_metrics" || strings.HasPrefix(option, "metrics_top=") {
+				enabled = true
+			}
+		case mounterutils.OssFs2Type:
+			switch strings.ToLower(option) {
+			case "use_metrics", "use_metrics=true", "use_metrics=1", "use_metrics=t", "use_metrics=y", "use_metrics=yes":
+				enabled = true
+			case "nouse_metrics", "use_metrics=false", "use_metrics=0", "use_metrics=f", "use_metrics=n", "use_metrics=no":
+				enabled = false
+			}
+		}
+	}
+	if !enabled {
+		return options
+	}
+	return append(append([]string(nil), options...), "metrics_dir="+metricsPath)
 }
 
 // ProxyUnmounter is implemented by mounters that can unmount through the mount

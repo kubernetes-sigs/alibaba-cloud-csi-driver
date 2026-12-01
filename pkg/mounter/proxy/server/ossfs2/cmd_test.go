@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -16,6 +17,25 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestBuildOssfs2ArgsMetricsDirectory(t *testing.T) {
+	for _, enabled := range []bool{true, false} {
+		option := "use_metrics=false"
+		if enabled {
+			option = "use_metrics=true"
+		}
+		op := &mounter.MountOperation{
+			FsType:      mounterutils.OssFs2Type,
+			Target:      "/run/overlay/hash/lower",
+			MetricsPath: "/var/run/ossfs/pod-uid/volume",
+			Options:     []string{option},
+		}
+		args, err := buildOssfs2Args(op, false)
+		require.NoError(t, err)
+		require.Equal(t, op.Target, args[1])
+		require.Equal(t, enabled, slices.Contains(args, "--metrics_dir="+op.MetricsPath))
+	}
+}
 
 func TestBuildOssfs2Args(t *testing.T) {
 	target := "/mnt/ossfs2-bucket"
@@ -67,12 +87,17 @@ func TestBuildOssfs2Args(t *testing.T) {
 		{
 			name: "fd-passing mode with recovery",
 			op: &mounter.MountOperation{
-				Target: target,
+				Target:      target,
+				FsType:      mounterutils.OssFs2Type,
+				Options:     []string{"use_metrics=true"},
+				MetricsPath: "/var/run/ossfs/volume-hash",
 			},
 			fuseFd:   5,
 			recovery: true,
 			wantArgs: []string{
 				"mount", target,
+				"--use_metrics=true",
+				"--metrics_dir=/var/run/ossfs/volume-hash",
 				"-f",
 				"--runtime_state_dir=" + failoverDir,
 				"--fuse_device_fd=3",
