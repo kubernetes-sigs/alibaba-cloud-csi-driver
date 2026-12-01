@@ -99,8 +99,6 @@ type Options struct {
 	// assume role
 	AssumeRoleArn string `json:"assumeRoleArn"`
 	ExternalId    string `json:"externalId"`
-	// DelegateAssumeRole asks the RRSA endpoint to perform the second STS call.
-	DelegateAssumeRole bool `json:"rrsaDelegateAssumeRole"`
 	// csi secret store
 	SecretProviderClass string `json:"secretProviderClass"`
 	// agent identity

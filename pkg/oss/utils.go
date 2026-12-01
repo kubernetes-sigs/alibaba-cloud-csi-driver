@@ -249,12 +249,6 @@ func parseOptions(ctx context.Context, cnfsGetter cnfsv1beta1.CNFSGetter, volOpt
 			opts.RRSACaSecret = value
 		case "rrsaaudience":
 			opts.RRSAAudience = value
-		case "rrsadelegateassumerole":
-			delegate, err := strconv.ParseBool(value)
-			if err != nil {
-				return nil, WrapOssError(ParamError, "rrsaDelegateAssumeRole must be a boolean")
-			}
-			opts.DelegateAssumeRole = delegate
 		case "sigversion":
 			switch ossfpm.SigVersion(value) {
 			case ossfpm.SigV1, ossfpm.SigV4:
@@ -677,9 +671,6 @@ func resolveBucketSpacePrefix(opts *ossfpm.Options, m metadata.MetadataProvider)
 
 // Check oss options
 func checkOssOptions(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager) error {
-	if opt.DelegateAssumeRole && (opt.AuthType != ossfpm.AuthTypeRRSA || opt.RRSAEndpoint == "" || opt.AssumeRoleArn == "") {
-		return WrapOssError(ParamError, "rrsaDelegateAssumeRole requires authType=rrsa, rrsaEndpoint and assumeRoleArn")
-	}
 	if opt.AuthType == ossfpm.AuthTypeRRSA && opt.RRSAEndpoint != "" {
 		if opt.ExternalId != "" && opt.AssumeRoleArn == "" {
 			return WrapOssError(ParamError, "externalId requires assumeRoleArn")
@@ -735,7 +726,7 @@ func makeAuthConfig(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager, m metada
 	if err != nil {
 		return nil, WrapOssError(AuthError, "%s: %v", opt.FuseType, err)
 	}
-	if opt.DelegateAssumeRole {
+	if opt.AuthType == ossfpm.AuthTypeRRSA && opt.RRSAEndpoint != "" && opt.AssumeRoleArn != "" {
 		authCfg.DelegatedAssumeRoleARN = opt.AssumeRoleArn
 		authCfg.DelegatedExternalID = opt.ExternalId
 	}

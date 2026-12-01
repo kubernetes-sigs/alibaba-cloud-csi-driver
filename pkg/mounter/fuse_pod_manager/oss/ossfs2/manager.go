@@ -219,7 +219,9 @@ func (f *fuseOssfs) getAuthOptions(o *ossfpm.Options, region string) (mountOptio
 		if caFile := ossfpm.RRSACAFile(o); caFile != "" {
 			mountOptions = append(mountOptions, "rrsa_ca_file="+caFile)
 		}
-		if !o.DelegateAssumeRole && o.AssumeRoleArn != "" {
+		// An explicit RRSA endpoint returns the final credentials on every
+		// refresh. Only direct STS exchange chains roles locally in ossfs.
+		if o.RRSAEndpoint == "" && o.AssumeRoleArn != "" {
 			mountOptions = append(mountOptions, fmt.Sprintf("assume_role_arn=%s", o.AssumeRoleArn))
 			if o.ExternalId != "" {
 				mountOptions = append(mountOptions, fmt.Sprintf("assume_role_external_id=%s", o.ExternalId))

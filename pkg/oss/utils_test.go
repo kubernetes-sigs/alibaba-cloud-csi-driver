@@ -1750,24 +1750,28 @@ func TestRRSARoleChainRouting(t *testing.T) {
 	const audience = "rrsa.example.com"
 	for _, tc := range []struct {
 		name, endpoint, audience string
+		singleHop                bool
 		delegate                 bool
 	}{
 		{name: "default STS"},
 		{name: "delegated endpoint", endpoint: endpoint, audience: audience, delegate: true},
-		{name: "endpoint only", endpoint: "https://custom.example.com"},
+		{name: "endpoint only", endpoint: "https://custom.example.com", delegate: true},
 		{name: "audience only", audience: audience},
-		{name: "explicit endpoint without delegation", endpoint: endpoint, audience: audience},
+		{name: "external endpoint without a target role", endpoint: endpoint, audience: audience, singleHop: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, fuseType := range []string{mounterutils.OssFsType, mounterutils.OssFs2Type} {
 				meta := metadata.NewMetadata()
-				opts, err := parseOptions(t.Context(), nil, map[string]string{
+				attributes := map[string]string{
 					"authType": "rrsa", "bucket": "aliyun", "url": "https://oss-cn-hangzhou.aliyuncs.com", "fuseType": fuseType,
 					"roleArn": "source-role", "oidcProviderArn": "test-provider",
-					"assumeRoleArn": "target-role", "externalId": "external-id",
 					"rrsaEndpoint": tc.endpoint, "rrsaAudience": tc.audience,
-					"rrsaDelegateAssumeRole": strconv.FormatBool(tc.delegate),
-				}, nil, nil, "", false, true, meta)
+				}
+				if !tc.singleHop {
+					attributes["assumeRoleArn"] = "target-role"
+					attributes["externalId"] = "external-id"
+				}
+				opts, err := parseOptions(t.Context(), nil, attributes, nil, nil, "", false, true, meta)
 				require.NoError(t, err)
 				require.NoError(t, checkOssOptions(opts, nil))
 				assert.Equal(t, tc.endpoint, opts.RRSAEndpoint)
@@ -1787,29 +1791,16 @@ func TestRRSARoleChainRouting(t *testing.T) {
 				} else {
 					assert.Empty(t, auth.DelegatedAssumeRoleARN)
 					assert.Empty(t, auth.DelegatedExternalID)
-					assert.Contains(t, mountOptions, "assume_role_arn=target-role")
-					assert.Contains(t, mountOptions, "assume_role_external_id=external-id")
+					if tc.singleHop {
+						assert.NotContains(t, mountOptions, "assume_role_arn=target-role")
+						assert.NotContains(t, mountOptions, "assume_role_external_id=external-id")
+					} else {
+						assert.Contains(t, mountOptions, "assume_role_arn=target-role")
+						assert.Contains(t, mountOptions, "assume_role_external_id=external-id")
+					}
 				}
 			}
 		})
-	}
-}
-
-func TestRRSADelegationRequiresEndpointAndRole(t *testing.T) {
-	for _, tc := range []struct {
-		endpoint string
-		role     string
-	}{
-		{role: "target-role"},
-		{endpoint: "https://rrsa.example.com"},
-	} {
-		err := checkOssOptions(&ossfpm.Options{
-			AuthType:           ossfpm.AuthTypeRRSA,
-			DelegateAssumeRole: true,
-			RRSAEndpoint:       tc.endpoint,
-			AssumeRoleArn:      tc.role,
-		}, nil)
-		assert.ErrorContains(t, err, "rrsaDelegateAssumeRole requires")
 	}
 }
 
