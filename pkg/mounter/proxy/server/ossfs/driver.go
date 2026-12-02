@@ -154,8 +154,7 @@ var newMountCmd = func(args ...string) *exec.Cmd {
 func (m *extendedMounter) ExtendedMount(ctx context.Context, op *mounter.MountOperation) error {
 	startTime := time.Now()
 	logger := klog.FromContext(ctx)
-	options := m.driver.ApplyOptionDefaults(op.Options)
-	options = mounter.OssMetricsOptions(op.FsType, options, op.MetricsPath)
+	options := m.driver.ApplyOptionDefaults(op.OSSMountOptions())
 	target := op.Target
 
 	args := mount.MakeMountArgs(op.Source, op.Target, "", options)

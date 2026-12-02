@@ -26,6 +26,17 @@ func TestOssCmdMetricsArgs(t *testing.T) {
 	assert.NotContains(t, getArgs(op), "--metrics_dir="+dir)
 }
 
+func TestOSSMountOptions(t *testing.T) {
+	op := MountOperation{
+		Options:     []string{"ro", "metrics_dir=/user"},
+		MetricsPath: "/var/run/ossfs/volume",
+	}
+	assert.Equal(t, []string{"ro", "metrics_dir=" + op.MetricsPath}, op.OSSMountOptions())
+	op.MetricsPath = ""
+	assert.Equal(t, []string{"ro"}, op.OSSMountOptions())
+	assert.Equal(t, []string{"ro", "metrics_dir=/user"}, op.Options)
+}
+
 var successHandler = func(context.Context, *MountOperation) error {
 	return nil
 }

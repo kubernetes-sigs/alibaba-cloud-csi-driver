@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 	"time"
 
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
@@ -54,7 +55,7 @@ func getArgs(op *MountOperation) []string {
 	if op == nil {
 		return nil
 	}
-	options := OssMetricsOptions(op.FsType, op.Options, op.MetricsPath)
+	options := op.OSSMountOptions()
 	switch op.FsType {
 	case mounterutils.OssFsType:
 		return mount.MakeMountArgs(op.Source, op.Target, "", options)
@@ -68,4 +69,22 @@ func getArgs(op *MountOperation) []string {
 	default:
 		return nil
 	}
+}
+
+// OSSMountOptions builds the daemon's mount options without modifying the request.
+func (op *MountOperation) OSSMountOptions() []string {
+	options := make([]string, 0, len(op.Options)+1)
+	for _, option := range op.Options {
+		key, _, _ := strings.Cut(option, "=")
+		if key != "metrics_dir" {
+			options = append(options, option)
+		}
+	}
+
+	// The launcher ships with the OSS client. Pass CSI's directory here
+	// and let the client decide whether to collect metrics.
+	if op.MetricsPath != "" {
+		options = append(options, "metrics_dir="+op.MetricsPath)
+	}
+	return options
 }

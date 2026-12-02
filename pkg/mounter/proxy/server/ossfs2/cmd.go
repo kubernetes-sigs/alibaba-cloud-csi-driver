@@ -82,7 +82,7 @@ func (m *extendedMounter) runCmd(op *mounter.MountOperation, recovery bool, sw s
 func buildOssfs2Args(op *mounter.MountOperation, recovery bool) ([]string, error) {
 	args := []string{"mount", op.Target}
 	args = append(args, op.Args...)
-	for _, o := range mounter.OssMetricsOptions(op.FsType, op.Options, op.MetricsPath) {
+	for _, o := range op.OSSMountOptions() {
 		args = append(args, fmt.Sprintf("--%s", o))
 	}
 	args = append(args, "-f")

@@ -5,7 +5,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -19,11 +18,7 @@ import (
 )
 
 func TestBuildOssfs2ArgsMetricsDirectory(t *testing.T) {
-	for _, enabled := range []bool{true, false} {
-		option := "use_metrics=false"
-		if enabled {
-			option = "use_metrics=true"
-		}
+	for _, option := range []string{"use_metrics=true", "use_metrics=false"} {
 		op := &mounter.MountOperation{
 			FsType:      mounterutils.OssFs2Type,
 			Target:      "/run/overlay/hash/lower",
@@ -33,7 +28,8 @@ func TestBuildOssfs2ArgsMetricsDirectory(t *testing.T) {
 		args, err := buildOssfs2Args(op, false)
 		require.NoError(t, err)
 		require.Equal(t, op.Target, args[1])
-		require.Equal(t, enabled, slices.Contains(args, "--metrics_dir="+op.MetricsPath))
+		require.Contains(t, args, "--"+option)
+		require.Contains(t, args, "--metrics_dir="+op.MetricsPath)
 	}
 }
 
