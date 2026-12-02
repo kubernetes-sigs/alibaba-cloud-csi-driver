@@ -740,7 +740,13 @@ func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager
 	case opt.FuseType == mounterutils.OssFs2Type && !fdPassing:
 		// Without fd-passing, ossfs2 consumes PV mount options itself. PV
 		// options override otherOpts, and defaults fill the remaining keys.
-		options := mounterutils.MergeMountOptions(nil, mountFlags)
+		// MergeMountOptions keeps the base value. Enforce effective read-only
+		// before merging either source of user-supplied options.
+		var options []string
+		if opt.ReadOnly {
+			options = append(options, "ro=true")
+		}
+		options = mounterutils.MergeMountOptions(options, mountFlags)
 		mountOptions = mounterutils.MergeMountOptions(options, mountOptions)
 		mountFlags = nil
 	}

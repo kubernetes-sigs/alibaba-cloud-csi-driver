@@ -2854,12 +2854,27 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 			fpm:        ossfs2Fpm,
 			mountFlags: []string{"log_dir=/var/log/pv", "ro=false"},
 			otherOpts:  "-o log_dir=/var/log/other,log_level=debug,ro=true",
-			readOnly:   true,
 			check: func(t *testing.T, options []string, flags []string) {
 				assert.Equal(t, []string{
 					"log_dir=/var/log/pv", "ro=false", "log_level=debug",
 					"oss_endpoint=1.1.1.1", "oss_bucket=test-bucket",
 					"oss_bucket_prefix=/", "oss_region=cn-beijing", "use_metrics=true",
+				}, options)
+				assert.Empty(t, flags)
+			},
+		},
+		{
+			name:       "ossfs2 without fd-passing: effective read-only overrides both option sources",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			mountFlags: []string{"ro=false"},
+			otherOpts:  "-o ro=false",
+			readOnly:   true,
+			check: func(t *testing.T, options []string, flags []string) {
+				assert.Equal(t, []string{
+					"ro=true", "oss_endpoint=1.1.1.1", "oss_bucket=test-bucket",
+					"oss_bucket_prefix=/", "oss_region=cn-beijing",
+					"log_dir=/var/log/env", "log_level=warn", "use_metrics=true",
 				}, options)
 				assert.Empty(t, flags)
 			},
