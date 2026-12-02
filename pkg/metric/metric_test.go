@@ -46,7 +46,8 @@ func TestOSSMetricsFileContract(t *testing.T) {
 				require.Equal(t, utils.GetFuseMetricsMountDir(root, req.VolumeId), metricsDir)
 				require.NoFileExists(t, filepath.Join(root, utils.PodInfoFile))
 			}
-			options := mounter.OssMetricsOptions("ossfs2", []string{"use_metrics=true"}, metricsDir)
+			op := mounter.MountOperation{FsType: "ossfs2", Options: []string{"use_metrics=true"}, MetricsPath: metricsDir}
+			options := op.OSSMountOptions()
 			writerDir, ok := strings.CutPrefix(options[len(options)-1], "metrics_dir=")
 			require.True(t, ok)
 			require.FileExists(t, filepath.Join(writerDir, utils.MountPointInfoFile))
