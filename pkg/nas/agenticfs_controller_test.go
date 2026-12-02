@@ -695,7 +695,6 @@ func TestAgenticfsCreateVolumeMissingPlacementParameters(t *testing.T) {
 	}
 }
 
-// agenticSpaceSizeLimit is an upper bound that is actually enforced, not a fallback dead in practice.
 func TestAgenticfsCreateVolumeQuotaValidation(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -708,7 +707,6 @@ func TestAgenticfsCreateVolumeQuotaValidation(t *testing.T) {
 		// The OpenAPI maximum is 1e8.
 		{"fileCountAbove1e8Rejected", 20 * GiB, map[string]string{paramAgenticSpaceFileCountLimit: "100000001"}, codes.InvalidArgument},
 		{"fileCountOf1e9Rejected", 20 * GiB, map[string]string{paramAgenticSpaceFileCountLimit: "1000000001"}, codes.InvalidArgument},
-		{"invalidSizeLimitParamRejected", 0, map[string]string{paramAgenticSpaceSizeLimit: "not-a-quantity"}, codes.InvalidArgument},
 		{"invalidFileCountParamRejected", 20 * GiB, map[string]string{paramAgenticSpaceFileCountLimit: "many"}, codes.InvalidArgument},
 		{"noCapacityAtAllRejected", 0, nil, codes.InvalidArgument},
 	}
@@ -724,36 +722,32 @@ func TestAgenticfsCreateVolumeQuotaValidation(t *testing.T) {
 	}
 }
 
-func TestAgenticfsCreateVolumeSizeLimitIsACap(t *testing.T) {
+// The PVC is the only size source; the deprecated agenticSpaceSizeLimit
+// StorageClass parameter is ignored with a warning, not rejected.
+func TestAgenticfsCreateVolumeSizeComesFromPVCOnly(t *testing.T) {
 	tests := []struct {
 		name          string
 		requiredBytes int64
-		capParam      string
-		wantErr       bool
+		legacyParam   string
 		wantSize      int64
 	}{
-		{"requestBelowTheCapIsHonored", 20 * GiB, "100Gi", false, 20 * GiB},
-		{"requestEqualToTheCapIsHonored", 100 * GiB, "100Gi", false, 100 * GiB},
-		{"requestAboveTheCapIsRejected", 100 * GiB, "50Gi", true, 0},
-		{"capUsedWhenNoCapacityIsRequested", 0, "10Gi", false, 10 * GiB},
+		{"requestAboveLegacyCapIsHonored", 100 * GiB, "50Gi", 100 * GiB},
+		{"requestBelowLegacyCapIsHonored", 20 * GiB, "100Gi", 20 * GiB},
+		{"invalidLegacyParamIsIgnored", 20 * GiB, "not-a-quantity", 20 * GiB},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			fake := newFakeNasClientV2()
 			ctrl := newAgenticfsCtrl(t, fake)
-			resp, err := ctrl.CreateVolume(context.Background(),
+			logger, ctx := newLogCapture(t)
+			resp, err := ctrl.CreateVolume(ctx,
 				agenticfsCreateReq(testAgenticFsPVName, tt.requiredBytes,
-					map[string]string{paramAgenticSpaceSizeLimit: tt.capParam}))
-			if tt.wantErr {
-				require.Error(t, err)
-				assert.Equal(t, codes.InvalidArgument, status.Code(err))
-				assert.Empty(t, fake.createAgenticSpaceReqs)
-				return
-			}
+					map[string]string{paramAgenticSpaceSizeLimit: tt.legacyParam}))
 			require.NoError(t, err)
 			assert.Equal(t, tt.wantSize, resp.Volume.CapacityBytes)
 			require.Len(t, fake.createAgenticSpaceReqs, 1)
 			assert.Equal(t, tt.wantSize, tea.Int64Value(fake.createAgenticSpaceReqs[0].Quota.SizeLimit))
+			assert.Contains(t, logText(logger), "agenticSpaceSizeLimit is deprecated and ignored")
 		})
 	}
 }
@@ -2260,31 +2254,20 @@ func TestComputeAgenticSpaceSizeLimit(t *testing.T) {
 	tests := []struct {
 		name     string
 		cr       *csi.CapacityRange
-		param    string
 		want     int64
 		wantCode codes.Code
 	}{
-		{"noCapacityAndNoParam", nil, "", 0, codes.InvalidArgument},
-		{"negativeCapacityAndNoParam", &csi.CapacityRange{RequiredBytes: -1}, "", 0, codes.InvalidArgument},
-		{"paramUsedWhenCapacityAbsent", &csi.CapacityRange{RequiredBytes: 0}, "10Gi", 10 * GiB, codes.OK},
-		{"paramUsedWhenCrIsNil", nil, "20Gi", 20 * GiB, codes.OK},
-		{"capacityHonoredBelowTheCap", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "100Gi", 20 * GiB, codes.OK},
-		{"capacityEqualToTheCap", &csi.CapacityRange{RequiredBytes: 100 * GiB}, "100Gi", 100 * GiB, codes.OK},
-		{"capacityAboveTheCap", &csi.CapacityRange{RequiredBytes: 101 * GiB}, "100Gi", 0, codes.InvalidArgument},
-		{"roundedCapacityAboveFractionalCap", &csi.CapacityRange{RequiredBytes: 10*GiB + 1}, "10.5Gi", 0, codes.InvalidArgument},
-		{"fractionalCapWithoutCapacity", nil, "10.5Gi", 0, codes.InvalidArgument},
-		{"decimalCapExceededByRounding", &csi.CapacityRange{RequiredBytes: 12000000000}, "12G", 0, codes.InvalidArgument},
-		{"roundedCapacityAtCap", &csi.CapacityRange{RequiredBytes: 10*GiB + 1}, "11Gi", 11 * GiB, codes.OK},
-		{"wholeGiBBelowFractionalCap", &csi.CapacityRange{RequiredBytes: 10 * GiB}, "10.5Gi", 10 * GiB, codes.OK},
-		{"unparsableCap", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "10Gib", 0, codes.InvalidArgument},
-		{"emptyCapStringIsIgnored", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "", 20 * GiB, codes.OK},
-		{"limitBytesIsHonored", &csi.CapacityRange{RequiredBytes: 20 * GiB, LimitBytes: 10 * GiB}, "", 0, codes.OutOfRange},
-		{"negativeCapIsRejected", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "-1Gi", 0, codes.InvalidArgument},
-		{"zeroCapIsRejected", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "0", 0, codes.InvalidArgument},
+		{"noCapacity", nil, 0, codes.InvalidArgument},
+		{"negativeCapacity", &csi.CapacityRange{RequiredBytes: -1}, 0, codes.InvalidArgument},
+		{"zeroCapacity", &csi.CapacityRange{RequiredBytes: 0}, 0, codes.InvalidArgument},
+		{"wholeGiBCapacity", &csi.CapacityRange{RequiredBytes: 20 * GiB}, 20 * GiB, codes.OK},
+		{"roundedCapacity", &csi.CapacityRange{RequiredBytes: 10*GiB + 1}, 11 * GiB, codes.OK},
+		{"decimalCapacityRounded", &csi.CapacityRange{RequiredBytes: 12000000000}, 12 * GiB, codes.OK},
+		{"limitBytesIsHonored", &csi.CapacityRange{RequiredBytes: 20 * GiB, LimitBytes: 10 * GiB}, 0, codes.OutOfRange},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := computeAgenticSpaceSizeLimit(tt.cr, tt.param)
+			got, err := computeAgenticSpaceSizeLimit(tt.cr)
 			if tt.wantCode == codes.OK {
 				require.NoError(t, err)
 				assert.Equal(t, tt.want, got)

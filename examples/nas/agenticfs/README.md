@@ -54,13 +54,12 @@ When both are specified, `fileSystemId` takes precedence over
 
 ## 3. Quotas and mounting
 
-The PVC request is rounded up to a whole GiB. The result must be at least 10 GiB,
-no greater than the NAS maximum (1024000 GiB), and within both CSI `limit_bytes`
-and the optional `agenticSpaceSizeLimit` StorageClass cap. A request that fits
-before rounding but exceeds the cap afterwards is rejected; for example,
-`10Gi + 1 byte` cannot be provisioned under a `10.5Gi` cap. Prefer whole-GiB caps.
-When the request omits capacity, the cap is used as the requested size and is
-subject to the same checks.
+The PVC `requests.storage` is the only size source; it is rounded up to a whole
+GiB. The result must be at least 10 GiB, no greater than the NAS maximum
+(1024000 GiB), and within CSI `limit_bytes`. A request without capacity is
+rejected. The `agenticSpaceSizeLimit` StorageClass parameter is deprecated: it
+is kept for compatibility but ignored with a warning, and may be deleted from
+your StorageClass.
 
 `agenticSpaceFileCountLimit` defaults to 1000000, with the NAS-supported range
 10000–100000000. Expansion sets the space's size quota to the new PVC request and
