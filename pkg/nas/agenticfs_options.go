@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/klog/v2"
 )
 
 const (
@@ -23,6 +24,7 @@ const (
 	cnfsSpecTypeAgenticFS = cloud.StorageTypeAgentic
 
 	paramContainerNetworkFileSystem = "containerNetworkFileSystem"
+	// Deprecated: ignored; the PVC capacity is the only AgenticSpace size source.
 	paramAgenticSpaceSizeLimit      = "agenticSpaceSizeLimit"
 	paramAgenticSpaceFileCountLimit = "agenticSpaceFileCountLimit"
 
@@ -89,7 +91,10 @@ func (c *agenticfsController) getAgenticfsVolumeOptions(ctx context.Context, req
 			"storageclass parameters.%s is empty; it is required as CreateAccessPoint.VswId", VSwitchID)
 	}
 
-	sizeLimit, err := computeAgenticSpaceSizeLimit(req.GetCapacityRange(), parameters[paramAgenticSpaceSizeLimit])
+	if v := parameters[paramAgenticSpaceSizeLimit]; v != "" {
+		klog.FromContext(ctx).Info("storageclass parameter agenticSpaceSizeLimit is deprecated and ignored; size comes from the PVC capacity", "value", v)
+	}
+	sizeLimit, err := computeAgenticSpaceSizeLimit(req.GetCapacityRange())
 	if err != nil {
 		return nil, err
 	}
