@@ -50,6 +50,7 @@ type collectorRegistryItem struct {
 	Name           string
 	Factory        collectorFactoryFunc
 	RelatedDrivers []string
+	DisableEnv     string
 }
 
 var (

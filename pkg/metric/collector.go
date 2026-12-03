@@ -3,6 +3,7 @@ package metric
 import (
 	"context"
 	"errors"
+	"os"
 	"runtime/debug"
 	"slices"
 	"sync"
@@ -30,10 +31,15 @@ var (
 )
 
 func registerCollector(collector string, factory collectorFactoryFunc, relatedDrivers ...string) {
+	registerCollectorWithDisableEnv(collector, "", factory, relatedDrivers...)
+}
+
+func registerCollectorWithDisableEnv(collector, disableEnv string, factory collectorFactoryFunc, relatedDrivers ...string) {
 	registry = append(registry, collectorRegistryItem{
 		Name:           collector,
 		Factory:        factory,
 		RelatedDrivers: relatedDrivers,
+		DisableEnv:     disableEnv,
 	})
 }
 
@@ -59,6 +65,9 @@ func registeredCollectors(driverNames []string, serviceType utils.ServiceType) m
 	collectors := make(map[string]Collector)
 	enabledDrivers := sets.New(driverNames...)
 	for _, reg := range registry {
+		if reg.DisableEnv != "" && os.Getenv(reg.DisableEnv) == "false" {
+			continue
+		}
 		if len(reg.RelatedDrivers) == 0 ||
 			slices.ContainsFunc(reg.RelatedDrivers, func(d string) bool { return enabledDrivers.Has(d) }) {
 
