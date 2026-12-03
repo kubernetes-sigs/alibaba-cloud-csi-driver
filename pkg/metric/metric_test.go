@@ -70,6 +70,7 @@ func TestRegisteredCollectorsDisableEnv(t *testing.T) {
 	t.Cleanup(func() { saTokenFile = origTokenFile })
 
 	t.Run("enabledByDefault", func(t *testing.T) {
+		t.Setenv("ENABLE_KUBELET_STATS_SUMMARY", "")
 		collectors := registeredCollectors(nil, utils.Node)
 		assert.Contains(t, collectors, "kubelet_stats_summary")
 	})
