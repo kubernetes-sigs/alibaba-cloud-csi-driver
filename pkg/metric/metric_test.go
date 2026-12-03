@@ -3,10 +3,13 @@ package metric
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestHandler_ServeHTTP(t *testing.T) {
@@ -57,4 +60,29 @@ func TestHandler_ServeHTTP_ConcurrencyLimit(t *testing.T) {
 
 	assert.Equal(t, http.StatusServiceUnavailable, rec.Code)
 	assert.Contains(t, rec.Body.String(), "Limit of concurrent requests reached")
+}
+
+func TestRegisteredCollectorsDisableEnv(t *testing.T) {
+	tokenFile := filepath.Join(t.TempDir(), "token")
+	require.NoError(t, os.WriteFile(tokenFile, []byte("test-token"), 0o600))
+	origTokenFile := saTokenFile
+	saTokenFile = tokenFile
+	t.Cleanup(func() { saTokenFile = origTokenFile })
+
+	t.Run("enabledByDefault", func(t *testing.T) {
+		collectors := registeredCollectors(nil, utils.Node)
+		assert.Contains(t, collectors, "kubelet_stats_summary")
+	})
+
+	t.Run("disabledByEnvFalse", func(t *testing.T) {
+		t.Setenv("ENABLE_KUBELET_STATS_SUMMARY", "false")
+		collectors := registeredCollectors(nil, utils.Node)
+		assert.NotContains(t, collectors, "kubelet_stats_summary")
+	})
+
+	t.Run("otherValuesKeepEnabled", func(t *testing.T) {
+		t.Setenv("ENABLE_KUBELET_STATS_SUMMARY", "true")
+		collectors := registeredCollectors(nil, utils.Node)
+		assert.Contains(t, collectors, "kubelet_stats_summary")
+	})
 }
