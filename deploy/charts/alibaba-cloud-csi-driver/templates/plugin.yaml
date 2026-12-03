@@ -121,10 +121,6 @@ spec:
                 fieldRef:
                   apiVersion: v1
                   fieldPath: spec.nodeName
-{{- if eq $nodePool.pluginname "bmcpfs-csi-node" }}
-            - name: ENABLE_KUBELET_STATS_SUMMARY
-              value: "false"
-{{- end }}
             {{- include "networkEnv" $nodePool.deploy | nindent 12 }}
 {{- if $nodePool.deploy.regionID }}
             - name: REGION_ID
