@@ -178,6 +178,27 @@ func TestNodePublishVolumeEmptySource(t *testing.T) {
 	}
 }
 
+func TestNodePublishVolumeEFCUnrecognizedServer(t *testing.T) {
+	m := &nodePublishRecordingMounter{}
+	ns := &nodeServer{config: &internal.NodeConfig{}, locks: utils.NewVolumeLocks(), mounter: m}
+	_, err := ns.NodePublishVolume(context.Background(), &csi.NodePublishVolumeRequest{
+		VolumeId:   "test-volume",
+		TargetPath: t.TempDir(),
+		VolumeContext: map[string]string{
+			"mountProtocol": "efc", "server": "xxx.nas.aliyuncs.com",
+			"path": "/", "csi.storage.k8s.io/pod.uid": "test-pod",
+		},
+		VolumeCapability: &csi.VolumeCapability{
+			AccessType: &csi.VolumeCapability_Mount{Mount: &csi.VolumeCapability_MountVolume{}},
+			AccessMode: &csi.VolumeCapability_AccessMode{Mode: csi.VolumeCapability_AccessMode_MULTI_NODE_MULTI_WRITER},
+		},
+	})
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err), "configuration error must not be wrapped as retriable Internal")
+	assert.ErrorContains(t, err, "requires a CPFS mount target server")
+	assert.Nil(t, m.lastOp, "unrecognized efc source must fail before mounting")
+}
+
 func TestNodePublishVolumeOtherModesKeepMountOptions(t *testing.T) {
 	for _, mode := range []string{"", "subpath", "sharepath", "filesystem", "accesspoint"} {
 		t.Run("volumeAs="+mode, func(t *testing.T) {
