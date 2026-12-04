@@ -3,6 +3,9 @@
 ---
 {{- $values := deepCopy $.Values }}
 {{- $nodePool := mergeOverwrite $values $nodePool }}
+{{- if and $nodePool.enableSubstrate (ne (clean $nodePool.deploy.kubeletRootDir) (clean $.Values.deploy.kubeletRootDir)) }}
+{{- fail "Substrate node pools must use the global deploy.kubeletRootDir" }}
+{{- end }}
 kind: DaemonSet
 apiVersion: apps/v1
 metadata:
@@ -95,9 +98,14 @@ spec:
             - "--endpoint=unix://csi/driverplugin.csi.alibabacloud.com-replace/csi.sock"
             - "--v=2"
             - --logging-format={{ $nodePool.logging.format }}
-            - "--driver={{ include "enabledPlugins" $nodePool.csi }}"
+            - "--driver={{ include "substrate.drivers" (dict "base" (include "enabledPlugins" $nodePool.csi) "enabled" $nodePool.enableSubstrate) }}"
             - --run-controller-service=false
             - --run-node-service=true
+{{- if $nodePool.enableSubstrate }}
+            {{- include "substrate.apiArgs" $ | nindent 12 }}
+            - --substrate-root={{ clean $.Values.substrate.root }}
+            - --substrate-state-dir=/csi/substrate.csi.alibabacloud.com/substrate-state
+{{- end }}
 {{- if $nodePool.deploy.labeler.enabled }}
             - --use-labeler=true
 {{- end }}
@@ -144,7 +152,11 @@ spec:
 {{- end }}
 {{- if and $nodePool.csi.nas.enabled (include "nasNeedsOidcProxyCA" $nodePool.csi.nas) }}
             - name: NAS_RRSA_CA_FILE
+{{- if $nodePool.csi.nas.rrsaCASecretName }}
               value: /etc/csi-plugin/oidc-proxy-ca/ca.crt
+{{- else }}
+              value: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+{{- end }}
 {{- end }}
 {{- if not $nodePool.deploy.labeler.enabled }}
 {{- include "akEnv" $nodePool.deploy.accessKey | nindent 12 }}
@@ -175,6 +187,17 @@ spec:
             - name: healthz
               containerPort: 11260
           volumeMounts:
+{{- if $nodePool.enableSubstrate }}
+            {{- include "substrate.commonMounts" (dict "Values" $.Values "node" true) | nindent 12 }}
+            - name: substrate-plugin-dir
+              mountPath: /csi/substrate.csi.alibabacloud.com
+            - name: substrate-actors
+              mountPath: {{ clean (printf "%s/actors" $.Values.substrate.root) }}
+              mountPropagation: "Bidirectional"
+            - name: substrate-staging
+              mountPath: {{ clean (printf "%s/staging" $.Values.substrate.root) }}
+              mountPropagation: "Bidirectional"
+{{- end }}
             - name: kubelet-dir
               # keep the trailing slash to be compatible with old ACK installations
               mountPath: {{ print (clean $nodePool.deploy.kubeletRootDir) "/" | quote }}
@@ -214,7 +237,7 @@ spec:
 {{- if $nodePool.csi.nas.enabled }}
             - mountPath: /host/var/run/efc
               name: efc-metrics-dir
-{{- if (include "nasNeedsOidcProxyCA" $nodePool.csi.nas) }}
+{{- if and $nodePool.csi.nas.rrsaCASecretName (include "nasNeedsOidcProxyCA" $nodePool.csi.nas) }}
             - mountPath: /etc/csi-plugin/oidc-proxy-ca
               name: oidc-proxy-ca
               readOnly: true
@@ -340,7 +363,41 @@ spec:
               mountPath: /registration
 {{- end -}}
 {{- end }}
+{{- if $nodePool.enableSubstrate }}
+        - name: substrate-driver-registrar
+          image: {{ include "imageSpec" (list $nodePool "pluginRegistrar") }}
+          args:
+            - "--v=5"
+            - "--csi-address=/csi/csi.sock"
+            - --logging-format={{ $nodePool.logging.format }}
+            - --kubelet-registration-path={{ clean $nodePool.deploy.kubeletRootDir }}/csi-plugins/substrate.csi.alibabacloud.com/csi.sock
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 500m
+              memory: 1024Mi
+          volumeMounts:
+            - {name: substrate-plugin-dir, mountPath: /csi}
+            - {name: registration-dir, mountPath: /registration}
+{{- end }}
       volumes:
+{{- if $nodePool.enableSubstrate }}
+        {{- include "substrate.commonVolumes" (dict "Values" $.Values "node" true) | nindent 8 }}
+        - name: substrate-plugin-dir
+          hostPath:
+            path: {{ clean $nodePool.deploy.kubeletRootDir }}/csi-plugins/substrate.csi.alibabacloud.com
+            type: DirectoryOrCreate
+        - name: substrate-actors
+          hostPath:
+            path: {{ clean (printf "%s/actors" $.Values.substrate.root) }}
+            type: DirectoryOrCreate
+        - name: substrate-staging
+          hostPath:
+            path: {{ clean (printf "%s/staging" $.Values.substrate.root) }}
+            type: DirectoryOrCreate
+{{- end }}
 {{- if $nodePool.csi.oss.enabled }}
         - name: ossfs-metrics-dir
           hostPath:
@@ -356,15 +413,11 @@ spec:
           hostPath:
             path: /var/run/efc
             type: DirectoryOrCreate
-{{- if (include "nasNeedsOidcProxyCA" $nodePool.csi.nas) }}
-        # Trust anchor for the credential broker behind a non-sts.aliyuncs.com
-        # tokenRequests audience (authType=rrsa). Plain RRSA hits STS directly,
-        # whose root is already in the system trust store. Optional, so a missing
-        # Secret fails only the rrsa mounts, naming the file, rather than the whole
-        # csi-plugin Pod.
+{{- if and $nodePool.csi.nas.rrsaCASecretName (include "nasNeedsOidcProxyCA" $nodePool.csi.nas) }}
+        # Optional so a missing Secret fails RRSA mounts, not the whole plugin Pod.
         - name: oidc-proxy-ca
           secret:
-            secretName: oidc-proxy-ca
+            secretName: {{ $nodePool.csi.nas.rrsaCASecretName | quote }}
             optional: true
 {{- end }}
 {{- end }}

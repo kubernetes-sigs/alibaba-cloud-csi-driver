@@ -15,7 +15,6 @@ import (
 	"github.com/alibabacloud-go/tea/tea"
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/metadata"
-	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/wrap"
 	cnfsv1beta1 "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cnfs/v1beta1"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/cloud"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/interfaces"
@@ -54,15 +53,18 @@ const (
 
 // The generated MockNasClientV2Interface exposes no EXPECT(), so a hand-written fake is used.
 type fakeNasClientV2 struct {
-	createAgenticSpaceReqs []*sdk.CreateAgenticSpaceRequest
-	createAccessPointReqs  []*sdk.CreateAccessPointRequest
-	deleteAgenticSpaceReqs []*sdk.DeleteAgenticSpaceRequest
-	getAgenticSpaceReqs    []*sdk.GetAgenticSpaceRequest
-	setQuotaReqs           []*sdk.SetAgenticSpaceQuotaRequest
-	listAccessPointsReqs   []*sdk.ListAccessPointsRequest
-	deleteAccessPointIDs   []string
-	callOrder              []string
-	describeCalls          int
+	createAgenticSpaceReqs         []*sdk.CreateAgenticSpaceRequest
+	createAccessPointReqs          []*sdk.CreateAccessPointRequest
+	deleteAgenticSpaceReqs         []*sdk.DeleteAgenticSpaceRequest
+	getAgenticSpaceReqs            []*sdk.GetAgenticSpaceRequest
+	describeAgenticSpacesReqs      []*sdk.DescribeAgenticSpacesRequest
+	describeAgenticSpacesResponses []*sdk.DescribeAgenticSpacesResponse
+	describeAgenticSpacesErr       error
+	setQuotaReqs                   []*sdk.SetAgenticSpaceQuotaRequest
+	listAccessPointsReqs           []*sdk.ListAccessPointsRequest
+	deleteAccessPointIDs           []string
+	callOrder                      []string
+	describeCalls                  int
 
 	createAgenticSpaceResp *sdk.CreateAgenticSpaceResponse
 	createAgenticSpaceErr  error
@@ -228,7 +230,7 @@ func (f *fakeNasClientV2) DescribeAccesspoint(_ context.Context, _, accessPointI
 		f.describeIdx++
 	}
 	if st == fakeStatusNotFound {
-		return nil, wrap.ErrorCode("NotFound")
+		return nil, aliErr("NotFound")
 	}
 	domain := testAgenticFsAPDomain
 	if f.apDomainSet {
@@ -294,28 +296,20 @@ func (g forbiddenCNFSGetter) GetCNFS(_ context.Context, name string) (*cnfsv1bet
 	return nil, apierrors.NewNotFound(cnfsv1beta1.GVR.GroupResource(), name)
 }
 
-// Exposes ErrorCode() so the classification helpers can be tested without a real tea.SDKError.
-type fakeAliError struct {
-	code string
+// Shaped like wrap.NAS output: a brief one-line message with the SDK error in the chain.
+type briefSDKError struct {
+	msg string
+	err *tea.SDKError
 }
 
-func (e *fakeAliError) Error() string     { return "OpenAPI returned error: fake (" + e.code + ")" }
-func (e *fakeAliError) ErrorCode() string { return e.code }
-func (e *fakeAliError) Message() string   { return "fake" }
-
-func aliErr(code string) error { return &fakeAliError{code: code} }
-
-// Carries a message that differs from its code, pinning "classify on the code, never on the message".
-type fakeAliErrorWithMessage struct {
-	code    string
-	message string
+func (e *briefSDKError) Error() string {
+	return "OpenAPI returned error: " + e.msg + " (" + *e.err.Code + ")"
 }
+func (e *briefSDKError) Unwrap() error { return e.err }
 
-func (e *fakeAliErrorWithMessage) Error() string {
-	return "OpenAPI returned error: " + e.code + " (" + e.message + ")"
+func aliErr(code string) error {
+	return &briefSDKError{msg: "fake", err: &tea.SDKError{Code: &code}}
 }
-func (e *fakeAliErrorWithMessage) ErrorCode() string { return e.code }
-func (e *fakeAliErrorWithMessage) Message() string   { return e.message }
 
 func agenticfsCNFS(name string) *cnfsv1beta1.ContainerNetworkFileSystem {
 	return &cnfsv1beta1.ContainerNetworkFileSystem{
@@ -701,7 +695,6 @@ func TestAgenticfsCreateVolumeMissingPlacementParameters(t *testing.T) {
 	}
 }
 
-// agenticSpaceSizeLimit is an upper bound that is actually enforced, not a fallback dead in practice.
 func TestAgenticfsCreateVolumeQuotaValidation(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -714,7 +707,6 @@ func TestAgenticfsCreateVolumeQuotaValidation(t *testing.T) {
 		// The OpenAPI maximum is 1e8.
 		{"fileCountAbove1e8Rejected", 20 * GiB, map[string]string{paramAgenticSpaceFileCountLimit: "100000001"}, codes.InvalidArgument},
 		{"fileCountOf1e9Rejected", 20 * GiB, map[string]string{paramAgenticSpaceFileCountLimit: "1000000001"}, codes.InvalidArgument},
-		{"invalidSizeLimitParamRejected", 0, map[string]string{paramAgenticSpaceSizeLimit: "not-a-quantity"}, codes.InvalidArgument},
 		{"invalidFileCountParamRejected", 20 * GiB, map[string]string{paramAgenticSpaceFileCountLimit: "many"}, codes.InvalidArgument},
 		{"noCapacityAtAllRejected", 0, nil, codes.InvalidArgument},
 	}
@@ -730,36 +722,32 @@ func TestAgenticfsCreateVolumeQuotaValidation(t *testing.T) {
 	}
 }
 
-func TestAgenticfsCreateVolumeSizeLimitIsACap(t *testing.T) {
+// The PVC is the only size source; the deprecated agenticSpaceSizeLimit
+// StorageClass parameter is ignored with a warning, not rejected.
+func TestAgenticfsCreateVolumeSizeComesFromPVCOnly(t *testing.T) {
 	tests := []struct {
 		name          string
 		requiredBytes int64
-		capParam      string
-		wantErr       bool
+		legacyParam   string
 		wantSize      int64
 	}{
-		{"requestBelowTheCapIsHonored", 20 * GiB, "100Gi", false, 20 * GiB},
-		{"requestEqualToTheCapIsHonored", 100 * GiB, "100Gi", false, 100 * GiB},
-		{"requestAboveTheCapIsRejected", 100 * GiB, "50Gi", true, 0},
-		{"capUsedWhenNoCapacityIsRequested", 0, "10Gi", false, 10 * GiB},
+		{"requestAboveLegacyCapIsHonored", 100 * GiB, "50Gi", 100 * GiB},
+		{"requestBelowLegacyCapIsHonored", 20 * GiB, "100Gi", 20 * GiB},
+		{"invalidLegacyParamIsIgnored", 20 * GiB, "not-a-quantity", 20 * GiB},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			fake := newFakeNasClientV2()
 			ctrl := newAgenticfsCtrl(t, fake)
-			resp, err := ctrl.CreateVolume(context.Background(),
+			logger, ctx := newLogCapture(t)
+			resp, err := ctrl.CreateVolume(ctx,
 				agenticfsCreateReq(testAgenticFsPVName, tt.requiredBytes,
-					map[string]string{paramAgenticSpaceSizeLimit: tt.capParam}))
-			if tt.wantErr {
-				require.Error(t, err)
-				assert.Equal(t, codes.InvalidArgument, status.Code(err))
-				assert.Empty(t, fake.createAgenticSpaceReqs)
-				return
-			}
+					map[string]string{paramAgenticSpaceSizeLimit: tt.legacyParam}))
 			require.NoError(t, err)
 			assert.Equal(t, tt.wantSize, resp.Volume.CapacityBytes)
 			require.Len(t, fake.createAgenticSpaceReqs, 1)
 			assert.Equal(t, tt.wantSize, tea.Int64Value(fake.createAgenticSpaceReqs[0].Quota.SizeLimit))
+			assert.Contains(t, logText(logger), "agenticSpaceSizeLimit is deprecated and ignored")
 		})
 	}
 }
@@ -1716,8 +1704,8 @@ func TestAgenticfsDeleteVolumeDeletesEveryAccessPointOfTheSpace(t *testing.T) {
 
 func TestAgenticfsDeleteVolumeIdempotent(t *testing.T) {
 	fake := newDeleteFakeNasClientV2()
-	fake.deleteAccessPointErr = wrap.ErrorCode("NotFound")
-	fake.deleteAgenticSpaceErr = wrap.ErrorCode("NotFound")
+	fake.deleteAccessPointErr = aliErr("NotFound")
+	fake.deleteAgenticSpaceErr = aliErr("NotFound")
 	ctrl := newAgenticfsCtrl(t, fake)
 
 	resp, err := ctrl.DeleteVolume(context.Background(), agenticfsDeleteReq(), agenticfsDeletePV())
@@ -1776,7 +1764,7 @@ func TestAgenticfsDeleteVolumeMissingAgenticSpaceId(t *testing.T) {
 }
 
 func TestAgenticfsDeleteVolumeMissingAccesspointId(t *testing.T) {
-	t.Run("noAccesspointListedEitherIsRetryable", func(t *testing.T) {
+	t.Run("noAccesspointAndSpaceExistsDeletesSpace", func(t *testing.T) {
 		fake := newDeleteFakeNasClientV2()
 		ctrl := newAgenticfsCtrl(t, fake)
 		pv := agenticfsPV(map[string]string{
@@ -1784,11 +1772,44 @@ func TestAgenticfsDeleteVolumeMissingAccesspointId(t *testing.T) {
 			vcKeyAgenticSpaceId: testAgenticFsAgenticSpaceID,
 		})
 		_, err := ctrl.DeleteVolume(context.Background(), agenticfsDeleteReq(), pv)
+		require.NoError(t, err)
+		assert.Equal(t,
+			[]string{"ListAccesspoints", "GetAgenticSpace", "DeleteAgenticSpace"},
+			fake.callOrder)
+		assert.Len(t, fake.deleteAgenticSpaceReqs, 1)
+		assert.Empty(t, fake.deleteAccessPointIDs)
+	})
+
+	t.Run("noAccesspointAndSpaceGoneIsIdempotent", func(t *testing.T) {
+		fake := newDeleteFakeNasClientV2()
+		fake.getAgenticSpaceErr = aliErr("InvalidAgenticSpaceId.NotFound")
+		ctrl := newAgenticfsCtrl(t, fake)
+		pv := agenticfsPV(map[string]string{
+			filesystemIDKey:     testAgenticFsFilesystemID,
+			vcKeyAgenticSpaceId: testAgenticFsAgenticSpaceID,
+		})
+		resp, err := ctrl.DeleteVolume(context.Background(), agenticfsDeleteReq(), pv)
+		require.NoError(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t,
+			[]string{"ListAccesspoints", "GetAgenticSpace"},
+			fake.callOrder)
+		assert.Empty(t, fake.deleteAgenticSpaceReqs)
+		assert.Empty(t, fake.deleteAccessPointIDs)
+	})
+
+	t.Run("noAccesspointAndGetSpaceFailsIsRetryable", func(t *testing.T) {
+		fake := newDeleteFakeNasClientV2()
+		fake.getAgenticSpaceErr = errors.New("transient network error")
+		ctrl := newAgenticfsCtrl(t, fake)
+		pv := agenticfsPV(map[string]string{
+			filesystemIDKey:     testAgenticFsFilesystemID,
+			vcKeyAgenticSpaceId: testAgenticFsAgenticSpaceID,
+		})
+		_, err := ctrl.DeleteVolume(context.Background(), agenticfsDeleteReq(), pv)
 		require.Error(t, err)
-		// ListAccesspoints can lag a freshly created accesspoint, so this may self-heal: Aborted, not InvalidArgument.
-		assert.Equal(t, codes.Aborted, status.Code(err))
-		assert.Empty(t, fake.deleteAgenticSpaceReqs,
-			"deleting the space while an unlisted accesspoint may exist would leak it")
+		assert.Equal(t, codes.Internal, status.Code(err))
+		assert.Empty(t, fake.deleteAgenticSpaceReqs)
 	})
 
 	t.Run("fallsBackToListedAccesspoints", func(t *testing.T) {
@@ -2046,8 +2067,6 @@ func TestIsNotFoundError(t *testing.T) {
 		want bool
 	}{
 		{"nil", nil, false},
-		{"bareWrapErrorCode", wrap.ErrorCode("NotFound"), true},
-		{"wrappedWrapErrorCode", fmt.Errorf("outer: %w", wrap.ErrorCode("NotFound")), true},
 		{"exactCodeFromTheSdk", aliErr("NotFound"), true},
 		{"documentedAgenticspace", aliErr("InvalidAgenticSpace.NotFound"), true},
 		{"paddedDocumentedAgenticspace", aliErr("\tInvalidAgenticSpace.NotFound\n"), true},
@@ -2130,9 +2149,9 @@ func TestIsPermanentAPIError(t *testing.T) {
 		{"unrelatedNotfoundIsRetryable", aliErr("Quota.NotFound"), false},
 		{"resourceNotfoundIsRetryable", aliErr("ResourceNotFound"), false},
 		// The classification reads the CODE only, never the Message.
-		{"messageIsNeverMatched", &fakeAliErrorWithMessage{
-			code:    "Throttling.User",
-			message: "region InvalidParameter Forbidden NotFound UnsupportedRegion notsupported",
+		{"messageIsNeverMatched", &briefSDKError{
+			msg: "region InvalidParameter Forbidden NotFound UnsupportedRegion notsupported",
+			err: &tea.SDKError{Code: new("Throttling.User")},
 		}, false},
 		// Padding must not change the verdict in EITHER direction.
 		{"paddedRegionNotSupportedIsTerminal", aliErr("OperationDenied.RegionNotSupported\n"), true},
@@ -2235,31 +2254,20 @@ func TestComputeAgenticSpaceSizeLimit(t *testing.T) {
 	tests := []struct {
 		name     string
 		cr       *csi.CapacityRange
-		param    string
 		want     int64
 		wantCode codes.Code
 	}{
-		{"noCapacityAndNoParam", nil, "", 0, codes.InvalidArgument},
-		{"negativeCapacityAndNoParam", &csi.CapacityRange{RequiredBytes: -1}, "", 0, codes.InvalidArgument},
-		{"paramUsedWhenCapacityAbsent", &csi.CapacityRange{RequiredBytes: 0}, "10Gi", 10 * GiB, codes.OK},
-		{"paramUsedWhenCrIsNil", nil, "20Gi", 20 * GiB, codes.OK},
-		{"capacityHonoredBelowTheCap", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "100Gi", 20 * GiB, codes.OK},
-		{"capacityEqualToTheCap", &csi.CapacityRange{RequiredBytes: 100 * GiB}, "100Gi", 100 * GiB, codes.OK},
-		{"capacityAboveTheCap", &csi.CapacityRange{RequiredBytes: 101 * GiB}, "100Gi", 0, codes.InvalidArgument},
-		{"roundedCapacityAboveFractionalCap", &csi.CapacityRange{RequiredBytes: 10*GiB + 1}, "10.5Gi", 0, codes.InvalidArgument},
-		{"fractionalCapWithoutCapacity", nil, "10.5Gi", 0, codes.InvalidArgument},
-		{"decimalCapExceededByRounding", &csi.CapacityRange{RequiredBytes: 12000000000}, "12G", 0, codes.InvalidArgument},
-		{"roundedCapacityAtCap", &csi.CapacityRange{RequiredBytes: 10*GiB + 1}, "11Gi", 11 * GiB, codes.OK},
-		{"wholeGiBBelowFractionalCap", &csi.CapacityRange{RequiredBytes: 10 * GiB}, "10.5Gi", 10 * GiB, codes.OK},
-		{"unparsableCap", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "10Gib", 0, codes.InvalidArgument},
-		{"emptyCapStringIsIgnored", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "", 20 * GiB, codes.OK},
-		{"limitBytesIsHonored", &csi.CapacityRange{RequiredBytes: 20 * GiB, LimitBytes: 10 * GiB}, "", 0, codes.OutOfRange},
-		{"negativeCapIsRejected", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "-1Gi", 0, codes.InvalidArgument},
-		{"zeroCapIsRejected", &csi.CapacityRange{RequiredBytes: 20 * GiB}, "0", 0, codes.InvalidArgument},
+		{"noCapacity", nil, 0, codes.InvalidArgument},
+		{"negativeCapacity", &csi.CapacityRange{RequiredBytes: -1}, 0, codes.InvalidArgument},
+		{"zeroCapacity", &csi.CapacityRange{RequiredBytes: 0}, 0, codes.InvalidArgument},
+		{"wholeGiBCapacity", &csi.CapacityRange{RequiredBytes: 20 * GiB}, 20 * GiB, codes.OK},
+		{"roundedCapacity", &csi.CapacityRange{RequiredBytes: 10*GiB + 1}, 11 * GiB, codes.OK},
+		{"decimalCapacityRounded", &csi.CapacityRange{RequiredBytes: 12000000000}, 12 * GiB, codes.OK},
+		{"limitBytesIsHonored", &csi.CapacityRange{RequiredBytes: 20 * GiB, LimitBytes: 10 * GiB}, 0, codes.OutOfRange},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := computeAgenticSpaceSizeLimit(tt.cr, tt.param)
+			got, err := computeAgenticSpaceSizeLimit(tt.cr)
 			if tt.wantCode == codes.OK {
 				require.NoError(t, err)
 				assert.Equal(t, tt.want, got)
@@ -2904,4 +2912,110 @@ func TestEnforceAgenticFsMountOptionsIsANoOpForOtherVolumeModes(t *testing.T) {
 	}
 	assert.NotPanics(t, func() { enforceAgenticFsMountOptions(agenticFsVolumeAs, nil) },
 		"a nil VolumeContext must not panic")
+}
+
+// --- Tests for discoverAgenticSpaceByPath (Path already used fallback) ---
+
+func TestAgenticfsCreateVolumePathAlreadyUsedDiscoversExistingSpace(t *testing.T) {
+	fake := newFakeNasClientV2()
+	// CreateAgenticSpace returns "Path already used", simulating the NAS API's non-idempotent behavior.
+	fake.createAgenticSpaceErr = errors.New("InvalidArgument: Path already used")
+	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
+		spacePage("", spaceRecord("/"+testAgenticFsPVName+"/", testAgenticFsAgenticSpaceID)),
+	}
+	fake.listPages = []*sdk.ListAccessPointsResponseBody{
+		{AccessPoints: []*sdk.ListAccessPointsResponseBodyAccessPoints{
+			{
+				AccessPointId:  tea.String(testAgenticFsAccessPointID),
+				AgenticSpaceId: tea.String(testAgenticFsAgenticSpaceID),
+				DomainName:     tea.String(testAgenticFsAPDomain),
+				Status:         tea.String(string(accessPointStatusActive)),
+				RootPath:       tea.String("/" + testAgenticFsPVName + "/"),
+			},
+		}},
+	}
+	ctrl := newAgenticfsCtrl(t, fake)
+
+	resp, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
+	require.NoError(t, err)
+	require.NotNil(t, resp)
+	assert.Equal(t, testAgenticFsAPDomain, resp.Volume.VolumeContext[vcKeyServer])
+	assert.Equal(t, testAgenticFsAccessPointID, resp.Volume.VolumeContext[vcKeyAccesspointId])
+	assert.Equal(t, testAgenticFsAgenticSpaceID, resp.Volume.VolumeContext[vcKeyAgenticSpaceId])
+	assert.Len(t, fake.createAgenticSpaceReqs, 1)
+	assert.Len(t, fake.describeAgenticSpacesReqs, 1)
+	require.Len(t, fake.listAccessPointsReqs, 1)
+	require.Len(t, fake.listAccessPointsReqs[0].Filters, 1)
+	assert.Equal(t, "AgenticSpaceId", tea.StringValue(fake.listAccessPointsReqs[0].Filters[0].Name))
+	assert.Equal(t, testAgenticFsAgenticSpaceID, tea.StringValue(fake.listAccessPointsReqs[0].Filters[0].Value))
+	assert.Empty(t, fake.createAccessPointReqs, "existing accesspoint must be reused")
+}
+
+func TestAgenticfsCreateVolumePathAlreadyUsedNoMatchingSpace(t *testing.T) {
+	fake := newFakeNasClientV2()
+	fake.createAgenticSpaceErr = errors.New("InvalidArgument: Path already used")
+	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
+		spacePage("", spaceRecord("/some-other-path/", "as-other")),
+	}
+	ctrl := newAgenticfsCtrl(t, fake)
+
+	_, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "Path already used")
+	assert.Contains(t, err.Error(), "no matching AgenticSpace found")
+	assert.Empty(t, fake.listAccessPointsReqs)
+	assert.Empty(t, fake.createAccessPointReqs)
+}
+
+func TestAgenticfsCreateVolumePathAlreadyUsedDescribeError(t *testing.T) {
+	fake := newFakeNasClientV2()
+	fake.createAgenticSpaceErr = errors.New("InvalidArgument: Path already used")
+	fake.describeAgenticSpacesErr = errors.New("connection reset")
+	ctrl := newAgenticfsCtrl(t, fake)
+
+	_, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "discovering existing AgenticSpace")
+	assert.Empty(t, fake.listAccessPointsReqs)
+	assert.Empty(t, fake.createAccessPointReqs)
+}
+
+func TestAgenticfsCreateVolumePathAlreadyUsedTrailingSlashVariants(t *testing.T) {
+	// The NAS API may return a path with or without a trailing slash; the match must be flexible.
+	for _, tt := range []struct {
+		name       string
+		apiPath    string
+		searchPath string
+	}{
+		{"exactMatch", "/pv-name/", "/pv-name/"},
+		{"apiHasNoTrailingSlash", "/pv-name", "/pv-name/"},
+		{"searchHasNoTrailingSlash", "/pv-name/", "/pv-name"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			fake := newFakeNasClientV2()
+			fake.createAgenticSpaceErr = errors.New("InvalidArgument: Path already used")
+			fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
+				spacePage("", spaceRecord(tt.apiPath, testAgenticFsAgenticSpaceID)),
+			}
+			ctrl := newAgenticfsCtrl(t, fake)
+			spaceID, err := ctrl.discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, tt.searchPath)
+			require.NoError(t, err)
+			assert.Equal(t, testAgenticFsAgenticSpaceID, spaceID)
+		})
+	}
+}
+
+func TestAgenticfsCreateVolumePathAlreadyUsedEmptyAgenticSpaceIdRejected(t *testing.T) {
+	fake := newFakeNasClientV2()
+	fake.createAgenticSpaceErr = errors.New("InvalidArgument: Path already used")
+	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
+		spacePage("", spaceRecord("/"+testAgenticFsPVName+"/", "")),
+	}
+	ctrl := newAgenticfsCtrl(t, fake)
+
+	_, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "empty AgenticSpaceId")
+	assert.Empty(t, fake.listAccessPointsReqs)
+	assert.Empty(t, fake.createAccessPointReqs)
 }

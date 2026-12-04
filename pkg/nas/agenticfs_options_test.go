@@ -105,19 +105,19 @@ func TestAgenticfsVolumeOptionsValidationOrder(t *testing.T) {
 			name: "placement before quota",
 			mutate: func(req *csi.CreateVolumeRequest) {
 				req.Parameters[VpcID] = ""
-				req.Parameters[paramAgenticSpaceSizeLimit] = "invalid"
+				req.Parameters[paramAgenticSpaceFileCountLimit] = "invalid"
 			},
 			wantCalls: 1,
 			wantError: "parameters.vpcId is empty",
 		},
 		{
-			name: "size parsing before file count parsing",
+			name: "capacity before file count parsing",
 			mutate: func(req *csi.CreateVolumeRequest) {
-				req.Parameters[paramAgenticSpaceSizeLimit] = "invalid"
+				req.CapacityRange.RequiredBytes = 0
 				req.Parameters[paramAgenticSpaceFileCountLimit] = "invalid"
 			},
 			wantCalls: 1,
-			wantError: "invalid parameters.agenticSpaceSizeLimit",
+			wantError: "capacity_range.required_bytes must be set",
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {

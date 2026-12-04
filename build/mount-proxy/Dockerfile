@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM registry-cn-hangzhou.ack.aliyuncs.com/dev/golang:1.26.6 AS builder
+FROM --platform=$BUILDPLATFORM registry-cn-hangzhou.ack.aliyuncs.com/dev/golang:1.27.4 AS builder
 WORKDIR /src
 ARG TARGETARCH
 ARG TARGETOS
@@ -48,7 +48,7 @@ ARG OSSFS_RPM_URL
 ADD --link ${OSSFS_RPM_URL:-https://ack-csiplugin.oss-cn-hangzhou.aliyuncs.com/ossfs/ossfs_${OSSFS_VERSION}_centos8.0_${OSSFS_ARCH}.rpm} /ossfs.rpm
 
 FROM rpm AS ossfs2-rpm
-ARG OSSFS2_VERSION=v2.0.9.ack.3
+ARG OSSFS2_VERSION=v2.0.11.ack.1
 ARG OSSFS2_RPM_URL
 ADD --link ${OSSFS2_RPM_URL:-https://ack-csiplugin.oss-cn-hangzhou.aliyuncs.com/ossfs2/ossfs2_${OSSFS2_VERSION}_centos8.0_${OSSFS_ARCH}.rpm} /ossfs2.rpm
 
@@ -58,8 +58,8 @@ ARG OSSFS2_RPM_URL
 ADD --link ${OSSFS2_RPM_URL:-https://ack-csiplugin.oss-cn-hangzhou.aliyuncs.com/ossfs2/ossfs2_${OSSFS2_FAILOVER_VERSION}_centos8.0_${OSSFS_ARCH}.rpm} /ossfs2.rpm
 
 FROM rpm AS alinas-rpm
-ARG ALINAS_UTILS_VERSION=2.6-0.20261020204835.cb10e3.generic
-ARG EFC_VERSION=2.6-20261020162312.95306a.87a0a82.release
+ARG ALINAS_UTILS_VERSION=2.6-0.20261123140317.fae177.generic
+ARG EFC_VERSION=2.6-20261124201805.e66da0.2194781.release
 ARG ALINAS_RPM_BASE_URL=https://aliyun-alinas-eac-cn-beijing.oss-cn-beijing.aliyuncs.com/efc-release/2.6
 ADD --link ${ALINAS_RPM_BASE_URL}/aliyun-alinas-utils-${ALINAS_UTILS_VERSION}.${RPM_ARCH}.rpm /alinas-utils.rpm
 ADD --link ${ALINAS_RPM_BASE_URL}/alinas-efc-${EFC_VERSION}.${RPM_ARCH}.rpm /efc.rpm

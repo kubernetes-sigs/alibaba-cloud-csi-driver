@@ -37,7 +37,9 @@ import (
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/features"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/losetup"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/jwtauth"
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils/agentidentity"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/internal"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	utilsio "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/io"
@@ -122,6 +124,7 @@ type Options struct {
 	// neither be set from a PV attribute nor leak into anything that marshals
 	// Options: it is filled in from publish secrets or an STS exchange.
 	stsCredential `json:"-"`
+	SubstrateMode bool `json:"-"`
 }
 
 // RunvNasOptions struct definition
@@ -220,7 +223,7 @@ func DetermineClientTypeAndMountProtocol(cnfs *v1beta1.ContainerNetworkFileSyste
 // returning the referenced CNFS name when one is set. Keys are matched
 // case-insensitively.
 func parseVolumeContext(volumeContext map[string]string) (*Options, string, error) {
-	opt := &Options{}
+	opt := &Options{SubstrateMode: utils.IsSubstrateVolumeContext(volumeContext)}
 	var cnfsName string
 	for key, value := range volumeContext {
 		switch strings.ToLower(key) {
@@ -291,6 +294,23 @@ func parseVolumeContext(volumeContext map[string]string) (*Options, string, erro
 				klog.Warningf("credential provider name given more than once with different values, using %q", value)
 			}
 			opt.SandboxCredProviderName = value
+		}
+	}
+	// Substrate mode: the actor identity keys (UID, name, namespace) are
+	// mandatory and the sandboxId, when set, must match the actor UID so
+	// a mount option cannot redirect credentials to a different actor.
+	if opt.SubstrateMode {
+		if err := agentidentity.ValidateActorIdentity(volumeContext); err != nil {
+			return nil, "", status.Error(codes.InvalidArgument, err.Error())
+		}
+		actorUID := agentidentity.ActorUID(volumeContext)
+		if jwtauth.IsAgentIdentity(opt.AuthType) {
+			if opt.SandboxId != "" && opt.SandboxId != actorUID {
+				return nil, "", status.Error(codes.PermissionDenied, "sandboxId differs from the actor UID")
+			}
+			if opt.SandboxId == "" {
+				opt.SandboxId = actorUID
+			}
 		}
 	}
 	return opt, cnfsName, nil
@@ -385,17 +405,12 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		}
 	}
 
-	readOnly := req.GetReadonly()
-	if !readOnly {
-		switch req.GetVolumeCapability().GetAccessMode().GetMode() {
-		case csi.VolumeCapability_AccessMode_MULTI_NODE_READER_ONLY,
-			csi.VolumeCapability_AccessMode_SINGLE_NODE_READER_ONLY:
-			readOnly = true
-		}
-	}
+	readOnly := mounterutils.ReadOnlyRequested(req.GetReadonly(), req.GetVolumeCapability().GetAccessMode().GetMode())
 
 	var runtimeVal string
-	if ns.config.KubeClient != nil {
+	if utils.IsSubstrateVolumeContext(req.VolumeContext) {
+		klog.InfoS("NodePublishVolume: substrate mode detected, skipping pod runtime lookup")
+	} else if ns.config.KubeClient != nil {
 		runtimeVal = utils.GetPodRunTime(ctx, req, ns.config.KubeClient)
 	}
 
@@ -561,7 +576,7 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	}
 
 	// Do mount
-	podUID := req.VolumeContext["csi.storage.k8s.io/pod.uid"]
+	podUID := req.VolumeContext[utils.PodUIDKey]
 	if podUID == "" {
 		klog.Errorf("Volume(%s) Cannot get poduid and cannot set volume limit", req.VolumeId)
 		return nil, errors.New("Cannot get poduid and cannot set volume limit: " + req.VolumeId)
@@ -576,8 +591,7 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		defer conn.Close()
 	}
 
-	//mount nas client
-	if err := doMount(ns.mounter, opt, mountPath, req.VolumeId, podUID, ns.config.AgentMode); err != nil {
+	if err := doMount(ns.mounter, opt, mountPath, req.VolumeId, utils.MountOwnerUID(req.VolumeContext), ns.config.AgentMode); err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	if opt.MountProtocol == "efc" {
@@ -668,6 +682,11 @@ func (ns *nodeServer) getCNFS(ctx context.Context, req *csi.NodePublishVolumeReq
 }
 
 func cnfsNeedsFallback(ctx context.Context, cnfs *v1beta1.ContainerNetworkFileSystem) bool {
+	dialer := net.Dialer{Timeout: 5 * time.Second}
+	return cnfsNeedsFallbackWithDial(ctx, cnfs, dialer.DialContext)
+}
+
+func cnfsNeedsFallbackWithDial(ctx context.Context, cnfs *v1beta1.ContainerNetworkFileSystem, dial func(context.Context, string, string) (net.Conn, error)) bool {
 	if cnfs == nil {
 		return false
 	}
@@ -676,8 +695,7 @@ func cnfsNeedsFallback(ctx context.Context, cnfs *v1beta1.ContainerNetworkFileSy
 		return true
 	case v1beta1.FallbackStrategyIfConnectFailed:
 		server := cnfs.Spec.Parameters.Server
-		dialer := net.Dialer{Timeout: 5 * time.Second}
-		conn, err := dialer.DialContext(ctx, "tcp", server+":2049")
+		conn, err := dial(ctx, "tcp", server+":2049")
 		defer func() {
 			if conn != nil {
 				conn.Close()

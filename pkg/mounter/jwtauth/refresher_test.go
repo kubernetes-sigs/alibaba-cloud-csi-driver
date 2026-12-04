@@ -122,7 +122,6 @@ func expiresIn(d time.Duration) *STSToken {
 	}
 }
 
-// fakeSink records the AccessKeyID of each applied credential.
 type fakeSink struct {
 	mu      sync.Mutex
 	applied []string
@@ -275,7 +274,7 @@ func TestRefreshLoopRetriesFailedFetch(t *testing.T) {
 	})
 }
 
-func TestRefreshLoopContinuesOnApplyError(t *testing.T) {
+func TestRefreshLoopRetriesApplyError(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		r, sink, mock := newMockRefresher(t)
 		sink.err = assert.AnError
@@ -283,13 +282,11 @@ func TestRefreshLoopContinuesOnApplyError(t *testing.T) {
 		var times []time.Duration
 		mock.RegisterResponder(http.MethodPost, testEndpoint, recordTimes(start, &times, stsResponder(time.Hour)))
 
-		runLoopFor(t, r, expiresIn(time.Hour), 40*time.Minute+2*minSleep+minSleep/2)
+		// Apply fails, so the loop retries with backoff. Only one fetch
+		// happens because the credential was already obtained.
+		runLoopFor(t, r, expiresIn(time.Hour), 40*time.Minute+maxRetryBackoff+1*time.Second)
 
-		// The rejected credential does not replace the initial one, which is
-		// now inside the margin, so the loop keeps retrying every minSleep.
-		assert.Equal(t, []time.Duration{
-			40 * time.Minute, 40*time.Minute + minSleep, 40*time.Minute + 2*minSleep,
-		}, times)
+		assert.Len(t, times, 1, "Apply retry must not re-fetch")
 		assert.Empty(t, sink.appliedIDs())
 	})
 }
@@ -483,7 +480,7 @@ func generateTestCA(t *testing.T) []byte {
 
 func TestBuildHTTPClientTLS(t *testing.T) {
 	t.Run("no CA skips verification instead of using the system root pool", func(t *testing.T) {
-		client, err := buildHTTPClient("")
+		client, err := buildHTTPClient(Opts{})
 		require.NoError(t, err)
 		tr := client.Transport.(*http.Transport)
 		assert.Nil(t, tr.TLSClientConfig.RootCAs, "no root pool expected (RootCAs nil)")
@@ -495,7 +492,7 @@ func TestBuildHTTPClientTLS(t *testing.T) {
 		dir := t.TempDir()
 		caPath := filepath.Join(dir, "ca.crt")
 		require.NoError(t, os.WriteFile(caPath, generateTestCA(t), 0600))
-		client, err := buildHTTPClient(caPath)
+		client, err := buildHTTPClient(Opts{CAFile: caPath})
 		require.NoError(t, err)
 		tr := client.Transport.(*http.Transport)
 		assert.NotNil(t, tr.TLSClientConfig.RootCAs)
@@ -503,7 +500,7 @@ func TestBuildHTTPClientTLS(t *testing.T) {
 	})
 
 	t.Run("missing CA file fails, no insecure fallback", func(t *testing.T) {
-		client, err := buildHTTPClient("/nonexistent/ca.crt")
+		client, err := buildHTTPClient(Opts{CAFile: "/nonexistent/ca.crt"})
 		require.Error(t, err)
 		assert.Nil(t, client)
 		assert.Contains(t, err.Error(), "read CA file")
@@ -513,7 +510,7 @@ func TestBuildHTTPClientTLS(t *testing.T) {
 		dir := t.TempDir()
 		caPath := filepath.Join(dir, "bad.crt")
 		require.NoError(t, os.WriteFile(caPath, []byte("not a pem certificate"), 0600))
-		client, err := buildHTTPClient(caPath)
+		client, err := buildHTTPClient(Opts{CAFile: caPath})
 		require.Error(t, err)
 		assert.Nil(t, client)
 		assert.Contains(t, err.Error(), "parse CA file")
