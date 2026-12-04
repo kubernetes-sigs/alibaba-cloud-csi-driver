@@ -582,6 +582,15 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		return nil, errors.New("Cannot get poduid and cannot set volume limit: " + req.VolumeId)
 	}
 
+	// An empty mount source (neither server nor accesspoint) cannot yield a valid
+	// fstype: prepareMount's fallback would turn mountProtocol (e.g. "efc") into a
+	// bogus "mount -t efc", failing locally with "unknown filesystem type". Reject
+	// it as a configuration error here so the caller gets InvalidArgument, not a
+	// retriable Internal error with a misleading message.
+	if opt.Server == "" && opt.Accesspoint == "" {
+		return nil, status.Error(codes.InvalidArgument, "mount source is empty: set 'server' or 'accesspoint' in PV volumeAttributes (for CNFS volumes, check the CNFS status)")
+	}
+
 	// check network connection
 	if ns.config.EnablePortCheck && opt.Server != "" && (opt.MountProtocol == MountProtocolNFS || opt.MountProtocol == MountProtocolAliNas) {
 		conn, err := net.DialTimeout("tcp", opt.Server+":"+NasPortnum, time.Second*time.Duration(30))
@@ -592,6 +601,11 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	}
 
 	if err := doMount(ns.mounter, opt, mountPath, req.VolumeId, utils.MountOwnerUID(req.VolumeContext), ns.config.AgentMode); err != nil {
+		// Preserve explicit gRPC codes (e.g. InvalidArgument from mount preparation)
+		// so configuration errors are not retried forever as Internal.
+		if _, ok := status.FromError(err); ok {
+			return nil, err
+		}
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	if opt.MountProtocol == "efc" {
