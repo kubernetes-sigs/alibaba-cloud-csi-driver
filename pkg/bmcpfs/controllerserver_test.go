@@ -21,6 +21,7 @@ package bmcpfs
 import (
 	"fmt"
 	"testing"
+	"testing/synctest"
 
 	"context"
 	"errors"
@@ -470,4 +471,119 @@ func TestControllerUnpublishVolume_SkipDetachFlag(t *testing.T) {
 	resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
+}
+
+// fakeVscBackend serves one already-ready VSC, so EnsurePrimaryVsc never polls
+// and the only source of failure in these tests is the attach step.
+type fakeVscBackend struct{}
+
+func (fakeVscBackend) CreatePrimaryVsc(context.Context, string) (string, error) {
+	return "vsc-1", nil
+}
+
+func (fakeVscBackend) GetPrimaryVsc(context.Context, string) (*internal.Vsc, error) {
+	return nil, nil
+}
+
+func (fakeVscBackend) GetVsc(context.Context, string) (*internal.Vsc, error) {
+	return &internal.Vsc{VscID: "vsc-1"}, nil
+}
+
+func (fakeVscBackend) Ready(*internal.Vsc) bool { return true }
+
+type fakeAttachDetacher struct{ attachErr error }
+
+func (f fakeAttachDetacher) Attach(context.Context, string, string) error { return f.attachErr }
+func (fakeAttachDetacher) Detach(context.Context, string, string) error   { return nil }
+
+func newPublishTestController(attachErr error) *controllerServer {
+	return &controllerServer{
+		vscManager:     internal.NewPrimaryVscManagerWithCache(),
+		ecsBackend:     fakeVscBackend{},
+		lingjunBackend: fakeVscBackend{},
+		attachDetacher: fakeAttachDetacher{attachErr: attachErr},
+	}
+}
+
+// sdkErr mirrors the wrapping the NAS client does on OpenAPI errors, so the code
+// has to be read through the wrapper, not off the top-level error.
+func sdkErr(code string) error {
+	return fmt.Errorf("nas:AttachVscToFilesystems failed: %w", &tea.SDKError{Code: new(code)})
+}
+
+// A region without VSC support reports it as an OpenAPI error code. With
+// mountpointAutoSwitch the publish falls back to the VPC mount target instead of
+// failing the volume.
+func TestControllerPublishVolume_MountpointAutoSwitch(t *testing.T) {
+	notSupported := sdkErr(internal.ErrCodeVscAttachNotSupported)
+
+	tests := []struct {
+		name          string
+		attachErr     error
+		volumeContext map[string]string
+		wantErr       codes.Code
+		wantContext   map[string]string
+	}{
+		{
+			name:      "switch to vpc mount target",
+			attachErr: notSupported,
+			volumeContext: map[string]string{
+				_mpAutoSwitch:   "true",
+				_vscMountTarget: "mt-vsc",
+				_vpcMountTarget: "10.0.0.2",
+			},
+			wantContext: map[string]string{
+				_networkType:    networkTypeVPC,
+				_vpcMountTarget: "10.0.0.2",
+			},
+		},
+		{
+			name:      "switch without vpc mount target configured",
+			attachErr: notSupported,
+			volumeContext: map[string]string{
+				_mpAutoSwitch:   "true",
+				_vscMountTarget: "mt-vsc",
+			},
+			wantErr: codes.InvalidArgument,
+		},
+		{
+			name:      "auto switch disabled",
+			attachErr: notSupported,
+			volumeContext: map[string]string{
+				_vscMountTarget: "mt-vsc",
+				_vpcMountTarget: "10.0.0.2",
+			},
+			wantErr: codes.Internal,
+		},
+		{
+			name:      "unrelated attach failure",
+			attachErr: sdkErr("SomeOtherError"),
+			volumeContext: map[string]string{
+				_mpAutoSwitch:   "true",
+				_vscMountTarget: "mt-vsc",
+				_vpcMountTarget: "10.0.0.2",
+			},
+			wantErr: codes.Internal,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// synctest advances the VSC manager's post-create readiness poll instantly.
+			synctest.Test(t, func(t *testing.T) {
+				cs := newPublishTestController(tt.attachErr)
+				req := &csi.ControllerPublishVolumeRequest{
+					VolumeId:      "cpfs-123",
+					NodeId:        LingjunNodeIDPrefix + "i-1",
+					VolumeContext: tt.volumeContext,
+				}
+				resp, err := cs.ControllerPublishVolume(t.Context(), req)
+				assert.Equal(t, tt.wantErr, status.Code(err))
+				if tt.wantErr != codes.OK {
+					assert.Nil(t, resp)
+					return
+				}
+				assert.Equal(t, tt.wantContext, resp.PublishContext)
+			})
+		})
+	}
 }

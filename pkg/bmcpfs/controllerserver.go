@@ -277,7 +277,7 @@ func (cs *controllerServer) ControllerPublishVolume(ctx context.Context, req *cs
 	// Attach CPFS to VSC
 	err = cs.attachDetacher.Attach(ctx, cpfsID, vscID)
 	if err != nil {
-		if autoSwitch, _ := strconv.ParseBool(req.VolumeContext[_mpAutoSwitch]); autoSwitch && internal.IsAttachNotSupportedError(err) {
+		if autoSwitch, _ := strconv.ParseBool(req.VolumeContext[_mpAutoSwitch]); autoSwitch && cloud.ErrorCodeV2(err) == internal.ErrCodeVscAttachNotSupported {
 			if req.VolumeContext[_vpcMountTarget] == "" {
 				return nil, status.Errorf(codes.InvalidArgument, "missing %q config in volume context as vsc mountpoint not supported", _vpcMountTarget)
 			}

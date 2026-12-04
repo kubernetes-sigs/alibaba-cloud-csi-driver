@@ -19,67 +19,16 @@ package internal
 import (
 	"context"
 	"errors"
-	"fmt"
 	"sync"
 	"testing"
 	"testing/synctest"
 	"time"
 
-	"github.com/alibabacloud-go/tea/tea"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/ttlcache"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"k8s.io/utils/clock"
 )
-
-func TestAttachNotSupportedError_Error(t *testing.T) {
-	err := newAttachNotSupportedError(fmt.Errorf("test error"), "vol-123", "vsc-456")
-	expected := "volumeID: vol-123vscId: vsc-456test error"
-	assert.Equal(t, expected, err.Error())
-}
-
-func TestNewAttachNotSupportedError(t *testing.T) {
-	err := NewAttachNotSupportedError(fmt.Errorf("test error"), "vol-123", "vsc-456")
-	assert.NotNil(t, err)
-	assert.Equal(t, "volumeID: vol-123vscId: vsc-456test error", err.Error())
-}
-
-func TestIsAttachNotSupportedError_NilError(t *testing.T) {
-	assert.False(t, IsAttachNotSupportedError(nil))
-}
-
-func TestIsAttachNotSupportedError_AttachNotSupportedError(t *testing.T) {
-	err := newAttachNotSupportedError(fmt.Errorf("test error"), "vol-123", "vsc-456")
-	assert.True(t, IsAttachNotSupportedError(err))
-}
-
-func TestIsAttachNotSupportedError_SDKErrorWithCorrectCode(t *testing.T) {
-	sdkErr := &tea.SDKError{
-		Code: new(VscAttachNotSupported),
-	}
-	assert.True(t, IsAttachNotSupportedError(sdkErr))
-}
-
-func TestIsAttachNotSupportedError_SDKErrorWithWrongCode(t *testing.T) {
-	sdkErr := &tea.SDKError{
-		Code: new("SomeOtherError"),
-	}
-	assert.False(t, IsAttachNotSupportedError(sdkErr))
-}
-
-func TestIsAttachNotSupportedError_GenericError(t *testing.T) {
-	err := errors.New("generic error")
-	assert.False(t, IsAttachNotSupportedError(err))
-}
-
-func TestIsAttachNotSupportedError_SDKErrorWithAttachNotSupportedInMessage(t *testing.T) {
-	sdkErr := &tea.SDKError{
-		Message: new("Some error with AttachVscTarget.VscAttachNotSupported in message"),
-		Code:    new("DifferentCode"),
-	}
-	// Should be false because the code doesn't match, even if message contains the string
-	assert.False(t, IsAttachNotSupportedError(sdkErr))
-}
 
 func TestDefaultVscCacheTTL(t *testing.T) {
 	// Ensure the documented 5-minute default isn't accidentally lowered.
