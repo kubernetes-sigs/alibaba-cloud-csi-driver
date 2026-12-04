@@ -2773,6 +2773,8 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 		mountFlags []string
 		readOnly   bool
 		fdPassing  bool
+		envOptions string
+		wantErr    string
 		check      func(t *testing.T, options []string, mountFlags []string)
 	}{
 		{
@@ -2849,10 +2851,10 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 			},
 		},
 		{
-			name:       "ossfs2 without fd-passing: PV ro=false and log options override other options and defaults",
+			name:       "ossfs2 without fd-passing: default kernel flags are omitted and PV daemon options win",
 			fuseType:   mounterutils.OssFs2Type,
 			fpm:        ossfs2Fpm,
-			mountFlags: []string{"log_dir=/var/log/pv", "ro=false"},
+			mountFlags: []string{"rw", "nodev", "nosuid", "log_dir=/var/log/pv", "ro=false"},
 			otherOpts:  "-o log_dir=/var/log/other,log_level=debug,ro=true",
 			check: func(t *testing.T, options []string, flags []string) {
 				assert.Equal(t, []string{
@@ -2864,19 +2866,41 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 			},
 		},
 		{
-			name:       "ossfs2 without fd-passing: effective read-only overrides both option sources",
+			name:       "ossfs2 without fd-passing: effective read-only overrides PV noro",
 			fuseType:   mounterutils.OssFs2Type,
 			fpm:        ossfs2Fpm,
-			mountFlags: []string{"ro=false"},
+			mountFlags: []string{"rw", "nodev", "nosuid", "ro=false", "noro"},
 			otherOpts:  "-o ro=false",
 			readOnly:   true,
 			check: func(t *testing.T, options []string, flags []string) {
 				assert.Equal(t, []string{
-					"ro=true", "oss_endpoint=1.1.1.1", "oss_bucket=test-bucket",
+					"ro=false", "noro", "oss_endpoint=1.1.1.1", "oss_bucket=test-bucket",
 					"oss_bucket_prefix=/", "oss_region=cn-beijing",
-					"log_dir=/var/log/env", "log_level=warn", "use_metrics=true",
+					"log_dir=/var/log/env", "log_level=warn", "use_metrics=true", "ro=true",
 				}, options)
 				assert.Empty(t, flags)
+			},
+		},
+		{
+			name:      "ossfs2 without fd-passing: effective read-only overrides otherOpts noro",
+			fuseType:  mounterutils.OssFs2Type,
+			fpm:       ossfs2Fpm,
+			otherOpts: "-o noro",
+			readOnly:  true,
+			check: func(t *testing.T, options []string, _ []string) {
+				require.Contains(t, options, "noro")
+				assert.Equal(t, "ro=true", options[len(options)-1])
+			},
+		},
+		{
+			name:       "ossfs2 without fd-passing: effective read-only overrides environment noro",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			envOptions: "noro",
+			readOnly:   true,
+			check: func(t *testing.T, options []string, _ []string) {
+				require.Contains(t, options, "noro")
+				assert.Equal(t, "ro=true", options[len(options)-1])
 			},
 		},
 		{
@@ -2899,10 +2923,64 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 				assert.Empty(t, flags)
 			},
 		},
+		{
+			name:       "ossfs2 rejects a PV prefix conflicting with the resolved path",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			mountFlags: []string{"oss_bucket_prefix=/shared"},
+			wantErr:    `PV spec.mountOptions: option "oss_bucket_prefix" conflicts`,
+		},
+		{
+			name:      "ossfs2 rejects a conflicting otherOpts bucket even with fd-passing",
+			fuseType:  mounterutils.OssFs2Type,
+			fpm:       ossfs2Fpm,
+			otherOpts: "-o oss_bucket=another-bucket",
+			fdPassing: true,
+			wantErr:   `volumeAttributes.otherOpts: option "oss_bucket" conflicts`,
+		},
+		{
+			name:       "ossfs2 keeps one copy of each matching target option",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			mountFlags: []string{"oss_bucket=test-bucket", "log_level=debug"},
+			otherOpts:  "-o oss_bucket_prefix=/",
+			check: func(t *testing.T, options []string, flags []string) {
+				assert.Equal(t, []string{
+					"log_level=debug", "oss_endpoint=1.1.1.1", "oss_bucket=test-bucket",
+					"oss_bucket_prefix=/", "oss_region=cn-beijing",
+					"log_dir=/var/log/env", "use_metrics=true",
+				}, options)
+				assert.Empty(t, flags)
+			},
+		},
+		{
+			name:       "ossfs2 rejects a PV access key secret",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			mountFlags: []string{"oss_access_key_secret=test-sensitive-value"},
+			wantErr:    `PV spec.mountOptions: option "oss_access_key_secret" is reserved`,
+		},
+		{
+			name:      "ossfs2 rejects an otherOpts config file",
+			fuseType:  mounterutils.OssFs2Type,
+			fpm:       ossfs2Fpm,
+			otherOpts: "-o conf=/tmp/test-sensitive-value",
+			wantErr:   `volumeAttributes.otherOpts: option "conf" is reserved`,
+		},
+		{
+			name:       "ossfs2 rejects a PV gflags config file",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			mountFlags: []string{"flagfile=/tmp/test-sensitive-value"},
+			wantErr:    `PV spec.mountOptions: option "flagfile" is reserved`,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if tt.envOptions != "" {
+				t.Setenv("DEFAULT_OSSFS2_OPTIONS", tt.envOptions)
+			}
 			opt := &ossfpm.Options{
 				URL:    "1.1.1.1",
 				Bucket: "test-bucket",
@@ -2930,6 +3008,11 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 			}
 
 			options, flags, err := makeMountOptionsAndFlags(opt, tt.fpm, fakeMeta, cap, tt.fdPassing)
+			if tt.wantErr != "" {
+				require.ErrorContains(t, err, tt.wantErr)
+				assert.NotContains(t, err.Error(), "test-sensitive-value")
+				return
+			}
 			require.NoError(t, err)
 
 			t.Logf("options: %v", options)
