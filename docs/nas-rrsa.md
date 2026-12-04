@@ -209,6 +209,12 @@ filesystem. A credential broker can narrow this per Pod.
 
 ## Using a credential broker
 
+Setting `rrsaEndpoint` directs CSI to the external service for both the initial
+exchange and subsequent credential refreshes. Each successful response must
+contain the final credentials the NAS client can use. NAS has no separate
+client-side `AssumeRole` step. See [OSS RRSA](./oss.md#rrsa-with-an-external-credential-service)
+for the equivalent FUSE Pod flow and its optional role chaining.
+
 With plain RRSA, every Pod using the role gets the role's full permissions. To
 narrow them per Pod, for example to only the access points the Pod mounts and
 write access only where it mounts read-write, send the token to a credential

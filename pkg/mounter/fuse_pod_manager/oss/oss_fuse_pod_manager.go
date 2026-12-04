@@ -92,6 +92,10 @@ type Options struct {
 	RoleArn            string `json:"roleArn"`
 	OidcProviderArn    string `json:"oidcProviderArn"`
 	ServiceAccountName string `json:"serviceAccountName"`
+	// RRSA endpoint options (PV volumeAttributes)
+	RRSAEndpoint string `json:"rrsaEndpoint"` // Endpoint used to exchange the RRSA token
+	RRSACaSecret string `json:"rrsaCaSecret"` // Secret name containing CA cert
+	RRSAAudience string `json:"rrsaAudience"` // Projected token audience
 	// assume role
 	AssumeRoleArn string `json:"assumeRoleArn"`
 	ExternalId    string `json:"externalId"`
