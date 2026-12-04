@@ -4,6 +4,7 @@ package metric
 
 import (
 	"context"
+	"math"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -16,7 +17,7 @@ import (
 
 var (
 	counterTypeArray        = utils.CounterTypeMetricsArray
-	backendCounterTypeArray = []string{"backend_throughput_counter", "backend_iops_counter", "backend_latency_counter", "backend_meta_qps_ounter"}
+	backendCounterTypeArray = []string{"backend_throughput_counter", "backend_iops_counter", "backend_latency_counter", "backend_meta_qps_ounter", "backend_tiering_throughput_counter"}
 	hotSpotArray            = utils.HotSpotMetricsArray
 	mountPointStatusArray   = utils.MountpointMetricsArray
 )
@@ -372,7 +373,11 @@ type usFsStatCollector struct {
 	latencyMillisecondsCounterDesc        latencyMillisecondsCounterDesc
 	posixCounterDesc                      posixCounterDesc
 	ossObjectCounterDesc                  ossObjectCounterDesc
+	tierCounterDescs                      []typedFactorDesc
+	tierCacheIOLatencyDescs               []typedFactorDesc
+	tierReadLatencyDescs                  []typedFactorDesc
 	backendThroughputBytesCounterDesc     backendThroughputBytesCounterDesc
+	backendTieringBytesCounterDesc        backendThroughputBytesCounterDesc
 	backendIOPSCompletedCounterDesc       backendIOPSCompletedCounterDesc
 	backendLatencyMillisecondsCounterDesc backendLatencyMillisecondsCounterDesc
 	backendPosixCounterDesc               backendPosixCounterDesc
@@ -429,6 +434,15 @@ func init() {
 
 // NewUsFsStatCollector returns a new Collector exposing user space fs stats.
 func NewFuseStatCollector() (Collector, error) {
+	newTierDesc := func(name, help string, valueType prometheus.ValueType) typedFactorDesc {
+		return typedFactorDesc{
+			desc: prometheus.NewDesc(
+				prometheus.BuildFQName(nodeNamespace, volumeSubsystem, name),
+				help, usFsStatLabelNames, nil,
+			),
+			valueType: valueType,
+		}
+	}
 	return &usFsStatCollector{
 		hotSpotReadFileTop:  hotSpotReadFileTopDesc,
 		hotSpotWriteFileTop: hotSpotWriteFileTopDesc,
@@ -494,10 +508,54 @@ func NewFuseStatCollector() (Collector, error) {
 				{desc: ossPostObjectTotalCounterDesc, valueType: prometheus.CounterValue},
 			},
 		},
+		// Tier timing fields are already milliseconds; no conversion is needed.
+		tierCounterDescs: []typedFactorDesc{
+			newTierDesc("tier_read_completed_total_counter", "Total completed tier reads.", prometheus.CounterValue),
+			newTierDesc("tier_read_bytes_total_counter", "Total bytes read through tier reads.", prometheus.CounterValue),
+			newTierDesc("tier_read_hit_completed_total_counter", "Total completed tier reads that hit the cache.", prometheus.CounterValue),
+			newTierDesc("tier_read_hit_bytes_total_counter", "Total bytes read through tier cache hits.", prometheus.CounterValue),
+			newTierDesc("tier_read_miss_completed_total_counter", "Total completed tier reads that miss the cache.", prometheus.CounterValue),
+			newTierDesc("tier_read_miss_bytes_total_counter", "Total bytes read through tier cache misses.", prometheus.CounterValue),
+			newTierDesc("tier_direct_read_completed_total_counter", "Total completed direct tier reads.", prometheus.CounterValue),
+			newTierDesc("tier_direct_read_bytes_total_counter", "Total bytes read through direct tier reads.", prometheus.CounterValue),
+			newTierDesc("tier_root_read_source_completed_total_counter", "Total completed tier root source reads.", prometheus.CounterValue),
+			newTierDesc("tier_root_read_source_bytes_total_counter", "Total bytes read through tier root source reads.", prometheus.CounterValue),
+			newTierDesc("tier_read_prefetch_hit_completed_total_counter", "Total completed tier prefetch reads that hit the cache.", prometheus.CounterValue),
+			newTierDesc("tier_read_prefetch_hit_bytes_total_counter", "Total bytes read through tier prefetch cache hits.", prometheus.CounterValue),
+			newTierDesc("tier_read_prefetch_miss_completed_total_counter", "Total completed tier prefetch reads that miss the cache.", prometheus.CounterValue),
+			newTierDesc("tier_read_prefetch_miss_bytes_total_counter", "Total bytes read through tier prefetch cache misses.", prometheus.CounterValue),
+			newTierDesc("tier_read_time_milliseconds_total_counter", "Total tier read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("tier_read_hit_time_milliseconds_total_counter", "Total tier cache hit read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("tier_read_miss_time_milliseconds_total_counter", "Total tier cache miss read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("tier_direct_read_time_milliseconds_total_counter", "Total direct tier read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("tier_read_prefetch_hit_time_milliseconds_total_counter", "Total tier prefetch cache hit read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("tier_read_prefetch_miss_time_milliseconds_total_counter", "Total tier prefetch cache miss read time in milliseconds.", prometheus.CounterValue),
+		},
+		tierCacheIOLatencyDescs: []typedFactorDesc{
+			newTierDesc("tier_cache_io_latency_avg_milliseconds", "Recent-window average tier cache IO latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_cache_io_latency_p99_milliseconds", "Recent-window 99th percentile tier cache IO latency in milliseconds.", prometheus.GaugeValue),
+		},
+		tierReadLatencyDescs: []typedFactorDesc{
+			newTierDesc("tier_read_hit_latency_avg_milliseconds", "Average tier cache hit read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_read_hit_latency_p90_milliseconds", "90th percentile tier cache hit read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_read_hit_latency_p99_milliseconds", "99th percentile tier cache hit read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_read_miss_latency_avg_milliseconds", "Average tier cache miss read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_read_miss_latency_p90_milliseconds", "90th percentile tier cache miss read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_read_miss_latency_p99_milliseconds", "99th percentile tier cache miss read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_direct_read_latency_avg_milliseconds", "Average direct tier read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_direct_read_latency_p90_milliseconds", "90th percentile direct tier read latency in milliseconds.", prometheus.GaugeValue),
+			newTierDesc("tier_direct_read_latency_p99_milliseconds", "99th percentile direct tier read latency in milliseconds.", prometheus.GaugeValue),
+		},
 		backendThroughputBytesCounterDesc: backendThroughputBytesCounterDesc{
 			descs: []typedFactorDesc{
 				{desc: backendReadBytesTotalCounterDesc, valueType: prometheus.CounterValue},
 				{desc: backendWriteBytesTotalCounterDesc, valueType: prometheus.CounterValue},
+			},
+		},
+		backendTieringBytesCounterDesc: backendThroughputBytesCounterDesc{
+			descs: []typedFactorDesc{
+				newTierDesc("backend_tiering_read_bytes_total_counter", "Total backend bytes read by successful tiering operations.", prometheus.CounterValue),
+				newTierDesc("backend_tiering_write_bytes_total_counter", "Total backend bytes written by successful tiering operations.", prometheus.CounterValue),
 			},
 		},
 		backendIOPSCompletedCounterDesc: backendIOPSCompletedCounterDesc{
@@ -620,18 +678,65 @@ func (p *usFsStatCollector) postCounterMetrics(counterType string, fsClientInfo 
 	}
 }
 
+func (p *usFsStatCollector) postTierCounterMetrics(fsClientInfo *fuseInfo, metricsArray []string, ch chan<- prometheus.Metric) {
+	metricsArray = strings.Fields(strings.Join(metricsArray, " "))
+	commonCount := len(p.tierCounterDescs)
+	if len(metricsArray) < commonCount {
+		return
+	}
+
+	// Only exact 22- and 29-column rows have verified latency tail schemas.
+	var latencyDescs []typedFactorDesc
+	switch len(metricsArray) {
+	case 22:
+		latencyDescs = p.tierCacheIOLatencyDescs
+	case 29:
+		latencyDescs = p.tierReadLatencyDescs
+	}
+
+	labels := p.getCommonLabels(fsClientInfo, "", "")
+	for i, value := range metricsArray {
+		var desc *typedFactorDesc
+		if i < commonCount {
+			desc = &p.tierCounterDescs[i]
+		} else {
+			if i-commonCount >= len(latencyDescs) {
+				break
+			}
+			desc = &latencyDescs[i-commonCount]
+		}
+		valueFloat64, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
+		if err != nil || math.IsNaN(valueFloat64) || math.IsInf(valueFloat64, 0) || valueFloat64 < 0 {
+			continue
+		}
+		ch <- desc.mustNewConstMetric(valueFloat64, labels...)
+	}
+}
+
 func (p *usFsStatCollector) postBackendCounterMetrics(counterType string, fsClientInfo *fuseInfo, metricsArray []string, ch chan<- prometheus.Metric) {
+	if counterType == "backend_tiering_throughput_counter" {
+		metricsArray = strings.Fields(strings.Join(metricsArray, " "))
+	}
 	if len(metricsArray) == 0 {
 		return
 	}
 
 	for i, value := range metricsArray {
+		if counterType == "backend_tiering_throughput_counter" {
+			if i >= len(p.backendTieringBytesCounterDesc.descs) {
+				return
+			}
+			value = strings.TrimSpace(value)
+		}
 		if len(strings.TrimSpace(value)) == 0 {
 			continue
 		}
 		valueFloat64, err := strconv.ParseFloat(value, 64)
 		if err != nil {
 			klog.Errorf("Convert value %s to float64 is failed, err:%s, counterType:%s, metricsArray:%+v", value, err, counterType, metricsArray)
+			continue
+		}
+		if counterType == "backend_tiering_throughput_counter" && (math.IsNaN(valueFloat64) || math.IsInf(valueFloat64, 0) || valueFloat64 < 0) {
 			continue
 		}
 
@@ -657,6 +762,8 @@ func (p *usFsStatCollector) postBackendCounterMetrics(counterType string, fsClie
 				return
 			}
 			ch <- p.backendThroughputBytesCounterDesc.descs[i].mustNewConstMetric(valueFloat64, labels...)
+		case "backend_tiering_throughput_counter":
+			ch <- p.backendTieringBytesCounterDesc.descs[i].mustNewConstMetric(valueFloat64, labels...)
 		default:
 			klog.Errorf("Unknown counterType:%s", counterType)
 		}
@@ -798,6 +905,9 @@ func (p *usFsStatCollector) postVolMetrics(volPath string, fsClientInfo *fuseInf
 			continue
 		}
 		p.postCounterMetrics(counterType, fsClientInfo, metricsArray, ch)
+	}
+	if metricsArray, err := readFirstLines(filepath.Join(volPath, "tier_counter")); err == nil {
+		p.postTierCounterMetrics(fsClientInfo, metricsArray, ch)
 	}
 	// foreach hot_top_file metrics
 	for _, hotSpotType := range hotSpotArray {

@@ -57,7 +57,6 @@ type controllerServer struct {
 	filesetManager internal.CPFSFileSetManager
 	locks          *utils.VolumeLocks
 	nasClient      *nasclient.Client
-	skipDetach     bool
 }
 
 func newControllerServer(meta *metadata.Metadata) (*controllerServer, error) {
@@ -73,11 +72,6 @@ func newControllerServer(meta *metadata.Metadata) (*controllerServer, error) {
 		return nil, fmt.Errorf("error building ecs client: %w", err)
 	}
 
-	skipDetach := false
-	if skipDetachVal, _ := strconv.ParseBool(os.Getenv("SKIP_BMCPFS_DETACH")); skipDetachVal {
-		skipDetach = skipDetachVal
-	}
-
 	nasClient, err := nasCloud.NewNasClientV2(region)
 	if err != nil {
 		return nil, err
@@ -89,7 +83,6 @@ func newControllerServer(meta *metadata.Metadata) (*controllerServer, error) {
 		filesetManager: internal.NewCPFSFileSetManager(nasClient),
 		locks:          utils.NewVolumeLocks(),
 		nasClient:      nasClient,
-		skipDetach:     skipDetach,
 	}, nil
 }
 
@@ -290,24 +283,12 @@ func (cs *controllerServer) ControllerPublishVolume(ctx context.Context, req *cs
 
 func (cs *controllerServer) ControllerUnpublishVolume(ctx context.Context, req *csi.ControllerUnpublishVolumeRequest) (*csi.ControllerUnpublishVolumeResponse, error) {
 	instanceID, kind := parseNodeID(req.NodeId)
-	if !kind.supportsVSC() || cs.skipDetach {
+	if !kind.supportsVSC() {
 		return &csi.ControllerUnpublishVolumeResponse{}, nil
 	}
 
-	// Volumes whose handle carries a "+" suffix (access point and fileset
-	// volumes) share a single CPFS<->VSC attach at the filesystem level.
-	// Detaching on any one volume's unpublish would break sibling volumes
-	// still mounted on the node, so their unpublish is refused instead of
-	// detaching: the error keeps the VolumeAttachment in place (the CO
-	// retries later) and the shared attach intact. To unpublish such
-	// volumes, set SKIP_BMCPFS_DETACH=true (checked above); the attach is
-	// then reclaimed with the VSC/node lifecycle or manually via the NAS
-	// OpenAPI. Plain filesystem-level handles keep the standard detach.
-	cpfsID, suffix := parseVolumeHandle(req.VolumeId)
-	if suffix != "" {
-		klog.InfoS("ControllerUnpublishVolume: refuse detach for shared filesystem-level attach", "nodeId", req.NodeId, "volumeId", req.VolumeId)
-		return nil, status.Error(codes.InvalidArgument, "Volume with suffix is not detachable, please use the skip detach feature")
-	}
+	// The attacher coordinates filesystem-level references before requesting detach.
+	cpfsID, _ := parseVolumeHandle(req.VolumeId)
 
 	vsc, err := cs.vscManager.GetPrimaryVscOf(ctx, instanceID)
 	if err != nil {

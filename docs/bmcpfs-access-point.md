@@ -239,15 +239,15 @@ The two APs are mounted and authenticated independently (they may reference diff
 
 ## Behavior and constraints
 
-### Unmount and attach retention
+### Unmount and shared attach
 
-Multiple AP/fileset PVs of the same file system on one node share a single CPFS↔VSC attach. To keep unmounting safe in multi-AP scenarios, this version **does not detach** volumes whose volumeHandle carries a `+` suffix (AP volumes and fileset volumes). Instead it returns an error directly (`InvalidArgument`: `Volume with suffix is not detachable, please use the skip detach feature`):
+Multiple AP/fileset/cache PVs of the same file system on one node share a single CPFS↔VSC attach, while their `volumeHandle` values remain distinct. Use an ACK external-attacher that coordinates references at the CPFS file-system and node/VSC level, including different handle suffixes, before calling `ControllerUnpublishVolume`. Standard per-volume Pod reference counting alone does not cover this shared attach.
 
-- Unmount requests keep failing and are retried, the VolumeAttachment is retained, mounts of other APs on the same node are not broken by mistake, and running Pods are unaffected.
-- To let AP/fileset volumes complete unmounting normally (on Pod deletion or PVC deletion), set `SKIP_BMCPFS_DETACH=true`: unmount succeeds immediately without performing a detach.
-- The attach between the file system and the node VSC is retained and cleaned up automatically when the VSC or the node is reclaimed.
-- To reclaim it earlier (for example when hitting the VSC attach quota), confirm the node has no active mount of that file system left, then detach manually via the NAS OpenAPI `DetachVscFromFilesystems`.
-- A later version plans to restore the standard reference-counted detach behavior through an enhanced external-attacher approach. That constraint will then be lifted, with no change required to PV configuration.
+- Node unmount and controller detach are separate operations. The driver performs cloud detach only when `ControllerUnpublishVolume` is called for a VSC-capable node.
+- Both plain and suffixed handles support controller unpublish. The driver extracts the CPFS file-system ID and performs detach without treating a suffix as an error.
+- The external-attacher must keep the shared attach while other references remain and request detach only when the final reference is released. The CSI driver does not maintain an additional reference count.
+- Shared-reference protection must be provided by the external-attacher; the driver has no switch to bypass cloud detach.
+- Replace existing plugin images that reject suffixed unpublish with a rebuilt version before testing this flow. Updating deployment configuration alone does not change the running driver code.
 
 ### Other constraints
 
