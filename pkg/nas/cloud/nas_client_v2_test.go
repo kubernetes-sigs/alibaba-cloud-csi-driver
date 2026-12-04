@@ -2,6 +2,8 @@ package cloud
 
 import (
 	"context"
+	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -10,6 +12,8 @@ import (
 	"github.com/alibabacloud-go/tea/tea"
 	"github.com/golang/mock/gomock"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/throttle"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/wrap"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/time/rate"
@@ -383,4 +387,147 @@ func TestListAccessPointsError(t *testing.T) {
 	})
 	_, err := client.ListAccesspoints(t.Context(), &nas.ListAccessPointsRequest{})
 	assert.Error(t, err)
+}
+
+// newPacedNasClientV2ForTest wires pacing like the factory does, with throttler
+// delays short enough for a unit test. The SDK is wrapped as in production, so
+// the classifier sees the same error chain wrap.NAS returns there.
+func newPacedNasClientV2ForTest(t *testing.T, mockExpects func(*cloud.MockNasInterface)) *NasClientV2 {
+	client := newNasClientV2ForTest(t, mockExpects)
+	client.client = wrap.NAS(client.client)
+	client.limiter = rate.NewLimiter(rate.Inf, 1)
+	pacing := func() *actionPacing {
+		return &actionPacing{
+			limiter:   rate.NewLimiter(rate.Inf, 1),
+			throttler: throttle.NewThrottler(time.Millisecond, 4*time.Millisecond, throttle.V2Classifier),
+		}
+	}
+	client.actions = map[string]*actionPacing{
+		"CreateDir":           pacing(),
+		"DescribeAccessPoint": pacing(),
+	}
+	return client
+}
+
+func throttlingError() error {
+	// HTTP 400/403 + Code Throttling.*: the request was rejected, so a retry
+	// cannot duplicate it.
+	return &tea.SDKError{
+		Code:       new("Throttling.Api"),
+		StatusCode: new(403),
+		Message:    new("Request was denied due to api flow control."),
+	}
+}
+
+func TestCreateDirRetriesThrottling(t *testing.T) {
+	t.Parallel()
+	calls := 0
+	client := newPacedNasClientV2ForTest(t, func(mockNas *cloud.MockNasInterface) {
+		mockNas.EXPECT().CreateDirWithContext(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
+			func(context.Context, *nas.CreateDirRequest, *dara.RuntimeOptions) (*nas.CreateDirResponse, error) {
+				calls++
+				if calls <= 2 {
+					return nil, throttlingError()
+				}
+				return &nas.CreateDirResponse{
+					Headers:    make(map[string]*string),
+					StatusCode: tea.Int32(201),
+					Body:       &nas.CreateDirResponseBody{RequestId: new("")},
+				}, nil
+			}).Times(3)
+	})
+	err := client.CreateDir(t.Context(), &nas.CreateDirRequest{})
+	assert.NoError(t, err)
+	assert.Equal(t, 3, calls, "a throttled call is retried until the service accepts it")
+}
+
+// The request context is the retry budget: persistent throttling ends the
+// call when the context does, not after a fixed number of attempts.
+func TestCreateDirThrottlingBoundedByContext(t *testing.T) {
+	t.Parallel()
+	client := newPacedNasClientV2ForTest(t, func(mockNas *cloud.MockNasInterface) {
+		mockNas.EXPECT().CreateDirWithContext(gomock.Any(), gomock.Any(), gomock.Any()).Return(
+			nil, throttlingError()).MinTimes(2)
+	})
+	ctx, cancel := context.WithTimeout(t.Context(), 100*time.Millisecond)
+	defer cancel()
+	start := time.Now()
+	err := client.CreateDir(ctx, &nas.CreateDirRequest{})
+	require.Error(t, err)
+	// Either the throttler saw the deadline, or a limiter refused a wait that
+	// would cross it; both mean the call stopped within the CSI deadline.
+	if !errors.Is(err, context.DeadlineExceeded) {
+		assert.ErrorIs(t, err, ErrRateLimiterWait)
+	}
+	assert.Less(t, time.Since(start), time.Second)
+}
+
+func TestCreateDirDoesNotRetryOtherErrors(t *testing.T) {
+	t.Parallel()
+	for name, failure := range map[string]error{
+		"parameter error": &tea.SDKError{
+			Code:       new("InvalidParameter"),
+			StatusCode: new(400),
+			Message:    new("bad request"),
+		},
+		// The outcome of a timed-out call is unknown, so replaying it could
+		// create a resource twice.
+		"timeout": context.DeadlineExceeded,
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			client := newPacedNasClientV2ForTest(t, func(mockNas *cloud.MockNasInterface) {
+				mockNas.EXPECT().CreateDirWithContext(gomock.Any(), gomock.Any(), gomock.Any()).Return(
+					nil, failure).Times(1)
+			})
+			err := client.CreateDir(t.Context(), &nas.CreateDirRequest{})
+			assert.ErrorIs(t, err, failure, "only throttled calls are retried")
+		})
+	}
+}
+
+// Throttling is tracked per action: a throttled CreateDir must not hold back
+// DescribeAccessPoint, whose quota the service keeps separately.
+func TestThrottlingIsPerAction(t *testing.T) {
+	t.Parallel()
+	release := make(chan struct{})
+	throttled := make(chan struct{})
+	var once sync.Once
+	client := newPacedNasClientV2ForTest(t, func(mockNas *cloud.MockNasInterface) {
+		mockNas.EXPECT().CreateDirWithContext(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(
+			func(context.Context, *nas.CreateDirRequest, *dara.RuntimeOptions) (*nas.CreateDirResponse, error) {
+				select {
+				case <-release:
+					return &nas.CreateDirResponse{Body: &nas.CreateDirResponseBody{RequestId: new("")}}, nil
+				default:
+					once.Do(func() { close(throttled) })
+					return nil, throttlingError()
+				}
+			}).MinTimes(2)
+		mockNas.EXPECT().DescribeAccessPointWithContext(gomock.Any(), gomock.Any(), gomock.Any()).Return(
+			&nas.DescribeAccessPointResponse{Body: &nas.DescribeAccessPointResponseBody{}}, nil)
+	})
+	done := make(chan error, 1)
+	go func() { done <- client.CreateDir(t.Context(), &nas.CreateDirRequest{}) }()
+	<-throttled
+
+	_, err := client.DescribeAccesspoint(t.Context(), "fs", "ap")
+	require.NoError(t, err)
+	select {
+	case err := <-done:
+		t.Fatalf("CreateDir returned while still throttled: %v", err)
+	default:
+	}
+	close(release)
+	require.NoError(t, <-done)
+}
+
+func TestCanceledContextIsNeverSent(t *testing.T) {
+	t.Parallel()
+	client := newPacedNasClientV2ForTest(t, func(*cloud.MockNasInterface) {})
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	err := client.CreateDir(ctx, &nas.CreateDirRequest{})
+	assert.ErrorIs(t, err, ErrRateLimiterWait)
+	assert.ErrorIs(t, err, context.Canceled)
 }
