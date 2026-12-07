@@ -18,8 +18,9 @@ it.
    credential for the configured RAM role.
 3. The mount broker mounts the access point with that credential.
 4. kubelet calls `NodePublishVolume` again about once a minute
-   (`requiresRepublish`). From 20 minutes before the credential expires,
-   csi-plugin exchanges a new one and the broker installs it on the live mount.
+   (`requiresRepublish`). Once the credential has used 80% of its lifetime, and in
+   any case not later than 20 minutes before it expires, csi-plugin exchanges a
+   new one and the broker installs it on the live mount.
 
 ## Prerequisites
 
@@ -102,7 +103,9 @@ with `helm template` for an older cluster, pass `--kube-version`.
 accepts: at least 15 minutes, and no longer than the role's
 [maximum session duration](https://www.alibabacloud.com/help/en/ram/user-guide/specify-the-maximum-session-duration-for-a-ram-role). A lifetime of 20 minutes or
 less is renewed on every republish (about once a minute), and each renewal
-costs one `AssumeRoleWithOIDC` call.
+costs one `AssumeRoleWithOIDC` call. Longer lifetimes do not renew proportionally
+less often: a credential is renewed at 80% of its lifetime, so a 12 hour one is
+renewed 2h24m (20% of 12 hours) before it expires, not 20 minutes before.
 
 ## Step 3: Create the PV, PVC and Pod
 
