@@ -20,7 +20,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	ecsClient "github.com/alibabacloud-go/ecs-20140526/v7/client"
@@ -375,44 +374,17 @@ const (
 	CPFSVscStatusDetaching = "Detaching"
 	CPFSVscStatusDetached  = "Detached"
 	CPFSVscStatusFailed    = "Failed"
-
-	VscAttachNotSupported = "AttachVscTarget.VscAttachNotSupported"
 )
+
+// ErrCodeVscAttachNotSupported is the NAS OpenAPI code returned when attaching a
+// CPFS to a VSC is not supported in the node's region or zone; the volume can
+// still be mounted over VPC instead.
+const ErrCodeVscAttachNotSupported = "AttachVscTarget.VscAttachNotSupported"
 
 const (
 	defaultPollInterval  = time.Second * 2
 	defaultADWaitTimeout = time.Second * 10
 )
-
-func newAttachNotSupportedError(err error, volumeId, nodeId string) *AttachNotSupportedError {
-	return &AttachNotSupportedError{
-		message:  err.Error(),
-		volumeId: volumeId,
-		vscId:    nodeId,
-	}
-}
-
-// NewAttachNotSupportedError creates a new AttachNotSupportedError
-func NewAttachNotSupportedError(err error, volumeId, nodeId string) *AttachNotSupportedError {
-	return newAttachNotSupportedError(err, volumeId, nodeId)
-}
-
-type AttachNotSupportedError struct {
-	message  string
-	volumeId string
-	vscId    string
-}
-
-func (e *AttachNotSupportedError) Error() string {
-	return "volumeID: " + e.volumeId + "vscId: " + e.vscId + e.message
-}
-
-func IsAttachNotSupportedError(err error) bool {
-	if _, ok := errors.AsType[*AttachNotSupportedError](err); ok {
-		return true
-	}
-	return cloud.ErrorCodeV2(err) == VscAttachNotSupported
-}
 
 type CPFSVscAttachInfo = nasclient.DescribeFilesystemsVscAttachInfoResponseBodyVscAttachInfoVscAttachInfo
 
@@ -453,13 +425,8 @@ func (ad *cpfsAttachDetacher) Attach(ctx context.Context, fsId, vscId string) er
 		default:
 			return fmt.Errorf("unexpected attachinfo status: %v", tea.StringValue(attachInfo.Status))
 		}
-	} else {
-		if err := ad.attach(fsId, vscId); err != nil {
-			if strings.Contains(err.Error(), VscAttachNotSupported) {
-				return newAttachNotSupportedError(err, fsId, vscId)
-			}
-			return err
-		}
+	} else if err := ad.attach(fsId, vscId); err != nil {
+		return err
 	}
 	return ad.waitFor(ctx, fsId, vscId, func(i *CPFSVscAttachInfo) (bool, error) {
 		if i == nil {
