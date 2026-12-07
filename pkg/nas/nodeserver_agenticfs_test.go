@@ -194,8 +194,8 @@ func TestNodePublishVolumeEFCUnrecognizedServer(t *testing.T) {
 		},
 	})
 	require.Error(t, err)
-	assert.Equal(t, codes.InvalidArgument, status.Code(err), "configuration error must not be wrapped as retriable Internal")
-	assert.ErrorContains(t, err, "requires a CPFS mount target server")
+	assert.Equal(t, codes.InvalidArgument, status.Code(err), "configuration error must surface as InvalidArgument, not Internal")
+	assert.ErrorContains(t, err, "useClient=efcclient")
 	assert.Nil(t, m.lastOp, "unrecognized efc source must fail before mounting")
 }
 

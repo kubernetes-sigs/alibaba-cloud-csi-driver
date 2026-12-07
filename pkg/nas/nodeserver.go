@@ -584,9 +584,7 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 
 	// An empty mount source (neither server nor accesspoint) cannot yield a valid
 	// fstype: prepareMount's fallback would turn mountProtocol (e.g. "efc") into a
-	// bogus "mount -t efc", failing locally with "unknown filesystem type". Reject
-	// it as a configuration error here so the caller gets InvalidArgument, not a
-	// retriable Internal error with a misleading message.
+	// bogus "mount -t efc", failing locally with "unknown filesystem type".
 	if opt.Server == "" && opt.Accesspoint == "" {
 		return nil, status.Error(codes.InvalidArgument, "mount source is empty: set 'server' or 'accesspoint' in PV volumeAttributes (for CNFS volumes, check the CNFS status)")
 	}
@@ -601,8 +599,7 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	}
 
 	if err := doMount(ns.mounter, opt, mountPath, req.VolumeId, utils.MountOwnerUID(req.VolumeContext), ns.config.AgentMode); err != nil {
-		// Preserve explicit gRPC codes (e.g. InvalidArgument from mount preparation)
-		// so configuration errors are not retried forever as Internal.
+		// Preserve explicit gRPC codes (e.g. InvalidArgument from mount preparation).
 		if _, ok := status.FromError(err); ok {
 			return nil, err
 		}

@@ -177,8 +177,8 @@ func prepareMount(opt *Options, targetPath, volumeId, podUid string, agentMode b
 			// "unknown filesystem type 'efc'".
 			if opt.MountProtocol == MountProtocolEFC {
 				return nil, nil, status.Errorf(codes.InvalidArgument,
-					"mountProtocol %q requires a CPFS mount target server (*.cpfs.aliyuncs.com) or %s=cpfs in volumeAttributes, got server %q",
-					opt.MountProtocol, filesystemTypeKey, opt.Server)
+					"cannot select an EFC client for server %q. For standard NAS, set useClient=%s. For a BMCPFS VPC mount target with a custom hostname, set %s=cpfs.",
+					opt.Server, EFCClient, filesystemTypeKey)
 			}
 			mountFstype = opt.MountProtocol
 		}
