@@ -249,7 +249,12 @@ func TestSubstrateEnabledWiresControllerNodeAndTrust(t *testing.T) {
 		} `json:"node"`
 		StaticResources struct {
 			Listeners []struct {
-				Name         string `json:"name"`
+				Name    string `json:"name"`
+				Address struct {
+					SocketAddress struct {
+						PortValue int32 `json:"port_value"`
+					} `json:"socket_address"`
+				} `json:"address"`
 				FilterChains []struct {
 					TransportSocket struct {
 						TypedConfig struct {
@@ -275,6 +280,10 @@ func TestSubstrateEnabledWiresControllerNodeAndTrust(t *testing.T) {
 		t.Errorf("envoy.yaml node is %+v; SDS requires both id and cluster", bootstrap.Node)
 	}
 	for _, listener := range bootstrap.StaticResources.Listeners {
+		wantPort := gotPorts[listener.Name+"-grpc-tls"].Port
+		if wantPort == 0 || listener.Address.SocketAddress.PortValue != wantPort {
+			t.Errorf("Envoy listener %s port = %d, want service port %d", listener.Name, listener.Address.SocketAddress.PortValue, wantPort)
+		}
 		if len(listener.FilterChains) != 1 {
 			t.Fatalf("listener %s has %d filter chains, want exactly 1", listener.Name, len(listener.FilterChains))
 		}
