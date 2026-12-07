@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -193,8 +194,6 @@ func TestSubstrateEnabledWiresControllerNodeAndTrust(t *testing.T) {
 	findResource(t, resources, "CSIDriver", "substrate.csi.alibabacloud.com")
 	findResource(t, resources, "StorageClass", "ate-storage")
 
-	findResource(t, resources, "CSIDriverConfig", "substrate.csi.alibabacloud.com")
-	findResource(t, resources, "CSIDriverConfig", "nasplugin.csi.alibabacloud.com")
 	var service corev1.ServiceSpec
 	if err := json.Unmarshal(findResource(t, resources, "Service", "csi-provisioner").Spec, &service); err != nil {
 		t.Fatal(err)
@@ -202,15 +201,36 @@ func TestSubstrateEnabledWiresControllerNodeAndTrust(t *testing.T) {
 	if service.Selector["app"] != "csi-provisioner" {
 		t.Fatal("NAS and bridge must share the existing controller service")
 	}
-	// Named ports rather than a bare count: a count silently accepts one driver's
-	// endpoint going missing while another is duplicated.
-	gotPorts := map[string]int32{}
-	for _, port := range service.Ports {
-		gotPorts[port.Name] = port.Port
+	if service.ClusterIP != corev1.ClusterIPNone {
+		t.Fatalf("controller service must be headless, got clusterIP %q", service.ClusterIP)
 	}
-	for name, want := range map[string]int32{"nas-grpc-tls": 443, "bridge-grpc-tls": 444} {
-		if gotPorts[name] != want {
-			t.Errorf("controller service port %s = %d, want %d (all ports: %v)", name, gotPorts[name], want, gotPorts)
+	gotPorts := map[string]corev1.ServicePort{}
+	for _, port := range service.Ports {
+		gotPorts[port.Name] = port
+	}
+	for _, want := range []struct {
+		name   string
+		driver string
+		port   int32
+	}{
+		{"nas-grpc-tls", "nasplugin.csi.alibabacloud.com", 8443},
+		{"bridge-grpc-tls", "substrate.csi.alibabacloud.com", 8444},
+	} {
+		port := gotPorts[want.name]
+		if port.Port != want.port || port.TargetPort.IntVal != want.port {
+			t.Errorf("controller service port %s = %d -> %s, want %d -> %d", want.name, port.Port, port.TargetPort.String(), want.port, want.port)
+		}
+		var driverConfig struct {
+			ControllerEndpoint string
+			TLS                struct{ ServerName string }
+		}
+		if err := json.Unmarshal(findResource(t, resources, "CSIDriverConfig", want.driver).Spec, &driverConfig); err != nil {
+			t.Fatal(err)
+		}
+		const serverName = "csi-provisioner.csi-test.svc"
+		endpoint := "dns:///" + serverName + ":" + strconv.Itoa(int(want.port))
+		if driverConfig.ControllerEndpoint != endpoint || driverConfig.TLS.ServerName != serverName {
+			t.Errorf("%s endpoint = %q, TLS serverName = %q, want %q and %q", want.driver, driverConfig.ControllerEndpoint, driverConfig.TLS.ServerName, endpoint, serverName)
 		}
 	}
 	config := findResource(t, resources, "ConfigMap", "csi-provisioner-substrate")
@@ -229,7 +249,12 @@ func TestSubstrateEnabledWiresControllerNodeAndTrust(t *testing.T) {
 		} `json:"node"`
 		StaticResources struct {
 			Listeners []struct {
-				Name         string `json:"name"`
+				Name    string `json:"name"`
+				Address struct {
+					SocketAddress struct {
+						PortValue int32 `json:"port_value"`
+					} `json:"socket_address"`
+				} `json:"address"`
 				FilterChains []struct {
 					TransportSocket struct {
 						TypedConfig struct {
@@ -255,6 +280,10 @@ func TestSubstrateEnabledWiresControllerNodeAndTrust(t *testing.T) {
 		t.Errorf("envoy.yaml node is %+v; SDS requires both id and cluster", bootstrap.Node)
 	}
 	for _, listener := range bootstrap.StaticResources.Listeners {
+		wantPort := gotPorts[listener.Name+"-grpc-tls"].Port
+		if wantPort == 0 || listener.Address.SocketAddress.PortValue != wantPort {
+			t.Errorf("Envoy listener %s port = %d, want service port %d", listener.Name, listener.Address.SocketAddress.PortValue, wantPort)
+		}
 		if len(listener.FilterChains) != 1 {
 			t.Fatalf("listener %s has %d filter chains, want exactly 1", listener.Name, len(listener.FilterChains))
 		}
@@ -365,7 +394,7 @@ func TestSubstrateWithoutNativeControllers(t *testing.T) {
 	if err := json.Unmarshal(findResource(t, resources, "Service", "csi-provisioner").Spec, &service); err != nil {
 		t.Fatal(err)
 	}
-	if len(service.Ports) != 1 || service.Ports[0].Port != 444 || service.Ports[0].TargetPort.IntVal != 8444 {
+	if len(service.Ports) != 1 || service.Ports[0].Port != 8444 || service.Ports[0].TargetPort.IntVal != 8444 {
 		t.Fatal("bridge service port must remain stable without NAS")
 	}
 }
