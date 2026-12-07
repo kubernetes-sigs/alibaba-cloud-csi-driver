@@ -130,11 +130,8 @@ type FusePodContext struct {
 
 // MountOptionDefaults carries caller-supplied defaults for daemon mount options.
 //
-// Precedence, highest to lowest:
-//  1. user options (volumeAttributes.otherOpts, PV spec.mountOptions)
-//  2. the DEFAULT_OSSFS*_OPTIONS env, where the implementation honors it
-//  3. these defaults
-//  4. the implementation's built-in defaults
+// On MicroVM, ossfs2 uses log_dir=syslog when the daemon options
+// and environment defaults do not already supply log_dir.
 //
 // A nil *MountOptionDefaults, or a zero field, means "use the built-in default".
 type MountOptionDefaults struct {

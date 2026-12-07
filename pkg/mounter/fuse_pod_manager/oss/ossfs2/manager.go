@@ -388,11 +388,8 @@ const (
 )
 
 func (f *fuseOssfs) AddDefaultMountOptions(options []string, defaults *fpm.MountOptionDefaults) []string {
-	// DEFAULT_OSSFS2_OPTIONS is a private-cloud knob whose value is neither owned
-	// nor validated here. Semantics are append, not merge: entries go in verbatim,
-	// so a key already present in options (otherOpts / PV mountOptions) ends up
-	// duplicated and ossfs2's own parsing picks the winner. Indexing happens after
-	// this append, so an env-supplied key does suppress the built-in defaults.
+	// Include environment options before checking which defaults are missing.
+	// The node-side options builder handles deduplication for non-fd-passing mounts.
 	defaultOSSFSOptions := os.Getenv("DEFAULT_OSSFS2_OPTIONS")
 	if defaultOSSFSOptions != "" {
 		options = append(options, strings.Split(defaultOSSFSOptions, ",")...)
