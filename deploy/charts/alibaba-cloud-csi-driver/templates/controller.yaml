@@ -227,6 +227,9 @@ spec:
             - {name: substrate-identity, mountPath: /run/podidentity.podcert.ate.dev/identity, readOnly: true}
 {{- end }}
 {{- if and .Values.csi.disk.enabled .Values.csi.disk.controller.enabled }}
+{{- if .Values.deploy.sidecars.aio.enabled }}
+        {{- include "aioSidecar" (dict "root" . "driver" "disk" "port" 8080) | nindent 8 }}
+{{- else }}
         - name: external-disk-provisioner
           image: {{ include "imageSpec" (list .Values "externalProvisioner") }}
           resources:
@@ -364,9 +367,14 @@ spec:
           volumeMounts:
             - name: disk-provisioner-dir
               mountPath: /csi
+{{- end }}
 {{ if .Values.volumeSnapshot.controller.enabled }}
         - name: external-snapshot-controller
+{{- if .Values.deploy.sidecars.aio.enabled }}
+          image: {{ include "imageSpec" (list .Values "aioSnapshotController") }}
+{{- else }}
           image: {{ include "imageSpec" (list .Values "externalSnapshotController") }}
+{{- end }}
           resources:
             requests:
               cpu: 10m
@@ -395,6 +403,9 @@ spec:
 {{- end -}}
 {{- end -}}
 {{- if and .Values.csi.nas.enabled .Values.csi.nas.controller.enabled }}
+{{- if .Values.deploy.sidecars.aio.enabled }}
+        {{- include "aioSidecar" (dict "root" . "driver" "nas" "port" 8090) | nindent 8 }}
+{{- else }}
         - name: external-nas-provisioner
           image: {{ include "imageSpec" (list .Values "externalProvisioner") }}
           resources:
@@ -460,8 +471,12 @@ spec:
           volumeMounts:
             - name: nas-provisioner-dir
               mountPath: /csi
+{{- end }}
 {{- end -}}
 {{- if and .Values.csi.oss.enabled .Values.csi.oss.controller.enabled }}
+{{- if .Values.deploy.sidecars.aio.enabled }}
+        {{- include "aioSidecar" (dict "root" . "driver" "oss" "port" 8100) | nindent 8 }}
+{{- else }}
         - name: external-oss-provisioner
           args:
             - --csi-address=/csi/csi.sock
@@ -529,8 +544,12 @@ spec:
           volumeMounts:
             - name: oss-provisioner-dir
               mountPath: /csi
+{{- end }}
 {{- end -}}
 {{- if and .Values.csi.bmcpfs.enabled .Values.csi.bmcpfs.controller.enabled }}
+{{- if .Values.deploy.sidecars.aio.enabled }}
+        {{- include "aioSidecar" (dict "root" . "driver" "bmcpfs" "port" 8120) | nindent 8 }}
+{{- else }}
         - name: external-bmcpfs-provisioner
           image: {{ include "imageSpec" (list .Values "externalProvisioner") }}
           args:
@@ -599,6 +618,7 @@ spec:
           volumeMounts:
             - name: bmcpfs-provisioner-dir
               mountPath: /csi
+{{- end }}
 {{- end -}}
 {{- if and .Values.csi.ens.enabled .Values.csi.ens.controller.enabled }}
         - name: external-ens-provisioner

@@ -151,6 +151,13 @@ deploy:
     idKey: id # the key of AccessKey id in the k8s Secret
     secretKey: secret # the key of AccessKey secret in the k8s Secret
 
+  # Run the external sidecars of disk/nas/oss/bmcpfs as one combined
+  # csi-sidecars (AIO) container per driver. local and ens keep their
+  # standalone sidecars.
+  sidecars:
+    aio:
+      enabled: false
+
   labeler:
     # Run centralized node metadata labeler sidecar in csi-provisioner Deployment.
     # The labeler watches Nodes and patches `node.csi.alibabacloud.com/max-disk`
@@ -188,9 +195,18 @@ images:
   externalSnapshotter:
     repo: acs/csi-snapshotter
     tag: "v8.5.1-aliyun"
+  # Combined sidecar image, used when deploy.sidecars.aio.enabled is true.
+  csiSidecars:
+    repo: acs/kubernetes-csi
+    tag: "v0.1.0"
   externalSnapshotController:
     repo: acs/snapshot-controller
     tag: "v8.5.1-aliyun"
+  # Snapshot controller from the same assembly as the AIO image, used when
+  # deploy.sidecars.aio.enabled is true.
+  aioSnapshotController:
+    repo: acs/aio-snapshot-controller
+    tag: "3569427"
   pluginRegistrar:
     repo: acs/csi-node-driver-registrar
     tag: "v2.17.0-aliyun"

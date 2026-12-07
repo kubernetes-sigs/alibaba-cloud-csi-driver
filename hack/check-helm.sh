@@ -61,6 +61,13 @@ variant_args+=(
     "--set csi.customfuse.enabled=true --set plugin.enabled=false"
 )
 
+# The AIO switch is off in all values files, so validate its rendering
+# explicitly: with the default drivers, and with all drivers enabled.
+variant_args+=(
+    "--set deploy.sidecars.aio.enabled=true"
+    "--set deploy.sidecars.aio.enabled=true --set csi.bmcpfs.enabled=true --set csi.local.enabled=true --set csi.ens.enabled=true"
+)
+
 # Rendered once up front, because the namespaces to create are read out of the
 # same manifests that get validated.
 work_dir="$(mktemp -d)"
