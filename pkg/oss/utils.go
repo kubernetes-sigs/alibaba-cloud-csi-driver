@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -717,22 +718,88 @@ func makePodTemplateConfig(opt *ossfpm.Options) *fpm.PodTemplateConfig {
 	}
 }
 
-func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager, m metadata.MetadataProvider, volumeCapability *csi.VolumeCapability) (
-	mountOptions []string, mountFlags []string, err error) {
+// filterOssfs2ReservedOptions validates user-supplied options before merging.
+// CSI supplies the mount target and credentials. User-supplied config files
+// could override those settings after this check.
+func filterOssfs2ReservedOptions(options []string, opt *ossfpm.Options) ([]string, error) {
+	var filtered []string
+	for _, option := range options {
+		key, value, hasValue := strings.Cut(option, "=")
+		key = strings.TrimSpace(key)
+		var expected string
+		switch key {
+		case "oss_bucket":
+			expected = opt.MountBucket()
+		case "oss_bucket_prefix":
+			expected = opt.Path
+		case "oss_access_key_id", "oss_access_key_secret":
+			return nil, fmt.Errorf("option %q is reserved; configure OSS credentials through a Kubernetes Secret", key)
+		case "conf", "flagfile":
+			return nil, fmt.Errorf("option %q is reserved; configure mount options directly instead of loading a file", key)
+		default:
+			filtered = append(filtered, option)
+			continue
+		}
+		if !hasValue || value != expected {
+			return nil, fmt.Errorf("option %q conflicts with the resolved OSS volume target", key)
+		}
+	}
+	return filtered, nil
+}
 
-	if volumeCapability != nil && volumeCapability.GetMount() != nil {
-		mountFlags = volumeCapability.GetMount().MountFlags
+func parseAndValidateMountInputs(opt *ossfpm.Options, volumeCapability *csi.VolumeCapability) ([]string, []string, error) {
+	otherOpts, err := parseOtherOpts(opt.OtherOpts)
+	if err != nil {
+		return nil, nil, err
+	}
+	mountFlags := volumeCapability.GetMount().GetMountFlags()
+	if opt.FuseType != mounterutils.OssFs2Type {
+		return otherOpts, mountFlags, nil
 	}
 
-	mountOptions, err = parseOtherOpts(opt.OtherOpts)
+	otherOpts, err = filterOssfs2ReservedOptions(otherOpts, opt)
+	if err != nil {
+		return nil, nil, fmt.Errorf("volumeAttributes.otherOpts: %w", err)
+	}
+	mountFlags, err = filterOssfs2ReservedOptions(mountFlags, opt)
+	if err != nil {
+		return nil, nil, fmt.Errorf("PV spec.mountOptions: %w", err)
+	}
+	return otherOpts, mountFlags, nil
+}
+
+func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager, m metadata.MetadataProvider, volumeCapability *csi.VolumeCapability, fdPassing bool) (
+	mountOptions []string, mountFlags []string, err error) {
+
+	mountOptions, mountFlags, err = parseAndValidateMountInputs(opt, volumeCapability)
 	if err != nil {
 		return nil, nil, err
 	}
 
-	// ossfs 1.x: merge mountFlags into daemon options (otherOpts → mountFlags → generated).
-	// ossfs2/customfuse: mountFlags are returned separately for kernel mount use.
-	if opt.FuseType == mounterutils.OssFsType && len(mountFlags) > 0 {
+	switch {
+	case opt.FuseType == mounterutils.OssFsType:
+		// Append PV flags after otherOpts, before merging generated options below.
 		mountOptions = append(mountOptions, mountFlags...)
+	case opt.FuseType == mounterutils.OssFs2Type && fdPassing && len(mountFlags) > 0:
+		// The proxy uses these flags for the CSI-side kernel mount.
+		klog.Warning("NodePublishVolume: with fd-passing, ossfs2 uses PV mountOptions " +
+			"for the kernel mount only. Configure ossfs2 daemon options via volumeAttributes.otherOpts instead.")
+	case opt.FuseType == mounterutils.OssFs2Type && !fdPassing:
+		// Without fd-passing, ossfs2 consumes PV mount options itself. PV
+		// options override otherOpts, and defaults fill the remaining keys.
+		// Bare rw requests the default mode, and libfuse already mounts
+		// with nodev and nosuid. These are not ossfs2 daemon flags.
+		mountFlags = slices.DeleteFunc(mountFlags, func(flag string) bool {
+			switch strings.TrimSpace(flag) {
+			case "rw", "nodev", "nosuid":
+				return true
+			default:
+				return false
+			}
+		})
+		options := mounterutils.MergeMountOptions(nil, mountFlags)
+		mountOptions = mounterutils.MergeMountOptions(options, mountOptions)
+		mountFlags = nil
 	}
 
 	ops, err := fpm.MakeMountOptions(opt, m)
@@ -740,6 +807,16 @@ func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager
 		return nil, nil, err
 	}
 	mountOptions = mounterutils.MergeMountOptions(mountOptions, ops)
+	mountOptions = fpm.AddDefaultMountOptions(mountOptions, mountFlags)
+	if opt.FuseType == mounterutils.OssFs2Type && !fdPassing {
+		// Drop duplicate keys after environment defaults have been appended.
+		mountOptions = mounterutils.MergeMountOptions(nil, mountOptions)
+		if opt.ReadOnly {
+			// gflags uses the last setting, including when a boolean flag
+			// appears earlier in its negated form.
+			mountOptions = append(mountOptions, "ro=true")
+		}
+	}
 	return
 }
 
