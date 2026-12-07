@@ -4,6 +4,7 @@ package nas
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -58,6 +59,12 @@ const (
 	// replaced; see refreshDeadline.
 	refreshLead = 20 * time.Minute
 
+	// minLifetime is the shortest DurationSeconds AssumeRoleWithOIDC accepts, the
+	// only bound a volume's rrsaDuration is checked against here. The upper bound
+	// depends on the role's MaxSessionDuration, and on whitelists that lift it, so
+	// it is left to the endpoint to enforce.
+	minLifetime = 15 * time.Minute
+
 	// clusterIPTTL bounds how long a resolved ClusterIP is reused. A Service IP
 	// is stable for the life of the Service, so this only matters after someone
 	// recreates it.
@@ -109,7 +116,8 @@ func refreshDeadline(obtained, expiration time.Time) time.Time {
 // can tell whether it is time to rotate.
 type rrsaExchanger struct {
 	kubeClient kubernetes.Interface
-	// duration is the lifetime to ask the endpoint for; zero lets it decide.
+	// duration is the lifetime to ask the endpoint for, unless the volume names
+	// its own; zero lets it decide.
 	duration time.Duration
 	// region builds the default STS endpoint when a volume names none.
 	region string
@@ -210,8 +218,8 @@ func (e *rrsaExchanger) exchange(ctx context.Context, volumeID, target string, o
 		// Identifies the mount in STS audit logs, the way the OSS driver does.
 		"RoleSessionName": {mounterutils.GetRoleSessionName(volumeID, target, "nas")},
 	}
-	if e.duration > 0 {
-		form.Set("DurationSeconds", strconv.FormatInt(int64(e.duration.Seconds()), 10))
+	if duration := cmp.Or(opt.RRSADuration, e.duration); duration > 0 {
+		form.Set("DurationSeconds", strconv.FormatInt(int64(duration.Seconds()), 10))
 	}
 	ctx, cancel := context.WithTimeout(ctx, exchangeTimeout)
 	defer cancel()
@@ -263,7 +271,7 @@ func (e *rrsaExchanger) exchange(ctx context.Context, volumeID, target string, o
 // rrsaVolumeAttributeKeys are what an authType=rrsa volume needs on the node.
 // They are the same for every volume of a StorageClass, so dynamic provisioning
 // can carry them over, unlike the agent-identity ones, which name a sandbox.
-var rrsaVolumeAttributeKeys = []string{"authType", "roleName", "roleArn", "oidcProviderArn", "rrsaEndpoint", "rrsaAudience"}
+var rrsaVolumeAttributeKeys = []string{"authType", "roleName", "roleArn", "oidcProviderArn", "rrsaEndpoint", "rrsaAudience", "rrsaDuration"}
 
 // rrsaVolumeAttributes returns the attributes a StorageClass with authType=rrsa
 // puts on its volumes, or nil for any other authType. It validates them the way
@@ -285,6 +293,11 @@ func rrsaVolumeAttributes(parameters map[string]string) (map[string]string, erro
 			return nil, err
 		}
 	}
+	if v := parameters["rrsaDuration"]; v != "" {
+		if _, err := parseRRSADuration(v); err != nil {
+			return nil, err
+		}
+	}
 
 	attrs := map[string]string{}
 	for _, k := range rrsaVolumeAttributeKeys {
@@ -293,6 +306,21 @@ func rrsaVolumeAttributes(parameters map[string]string) (map[string]string, erro
 		}
 	}
 	return attrs, nil
+}
+
+// parseRRSADuration parses the lifetime a volume asks for. Only the lower bound
+// is checked: the upper one depends on the role and on whitelists STS knows, so
+// a too long request fails at the exchange instead.
+func parseRRSADuration(v string) (time.Duration, error) {
+	d, err := time.ParseDuration(v)
+	if err != nil {
+		return 0, fmt.Errorf("parse rrsaDuration %q: %w", v, err)
+	}
+	if d < minLifetime {
+		return 0, fmt.Errorf("rrsaDuration %q is shorter than %v, the minimum AssumeRoleWithOIDC accepts",
+			v, minLifetime)
+	}
+	return d, nil
 }
 
 // checkEndpoint refuses an endpoint the Pod token must not be sent to.

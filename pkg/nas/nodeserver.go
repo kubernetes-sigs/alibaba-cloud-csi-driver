@@ -120,6 +120,12 @@ type Options struct {
 	RoleName                string `json:"roleName"`
 	SandboxId               string `json:"sandboxId"`
 	SandboxCredProviderName string `json:"sandboxCredProviderName"`
+	// RRSADuration is the credential lifetime this volume asks for, which wins
+	// over the node-wide one: a StorageClass and a PV are as admin-owned as the
+	// helm value, and letting that value cap would give one PV different lifetimes
+	// depending on where its Pod lands. Volume attributes carry it as a duration
+	// string, parsed in parseVolumeContext, so it is not part of the JSON shape.
+	RRSADuration time.Duration `json:"-"`
 	// The credential doMount hands to the mount broker. Tagged "-" so it can
 	// neither be set from a PV attribute nor leak into anything that marshals
 	// Options: it is filled in from publish secrets or an STS exchange.
@@ -277,6 +283,15 @@ func parseVolumeContext(volumeContext map[string]string) (*Options, string, erro
 			opt.RRSAEndpoint = value
 		case "rrsaaudience":
 			opt.RRSAAudience = value
+		case "rrsaduration":
+			// Empty means unset, as an empty StorageClass parameter already is.
+			if value != "" {
+				d, err := parseRRSADuration(value)
+				if err != nil {
+					return nil, "", status.Error(codes.InvalidArgument, err.Error())
+				}
+				opt.RRSADuration = d
+			}
 		case "oidcproviderarn":
 			opt.OIDCProviderArn = value
 		case "rolearn":

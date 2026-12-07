@@ -462,6 +462,7 @@ func mustIssueServingCert(t *testing.T, host string) ([]byte, tls.Certificate) {
 // TestExchangeAsksForConfiguredDuration covers the knob a cluster uses to trade
 // credential lifetime against AssumeRoleWithOIDC volume: a request is sent only
 // when one is configured, so an endpoint's own default still applies otherwise.
+// A volume's own lifetime wins over the node-wide one.
 func TestExchangeAsksForConfiguredDuration(t *testing.T) {
 	const serviceHost = "oidc-proxy.oidc-proxy-system.svc"
 	caPEM, serverCert := mustIssueServingCert(t, serviceHost)
@@ -478,11 +479,22 @@ func TestExchangeAsksForConfiguredDuration(t *testing.T) {
 	tests := []struct {
 		name     string
 		duration time.Duration
+		volume   time.Duration
 		want     []string
 	}{
 		{name: "unset sends nothing", duration: 0, want: nil},
 		{name: "12h for a large cluster", duration: 12 * time.Hour, want: []string{"43200"}},
 		{name: "15m for a test", duration: 15 * time.Minute, want: []string{"900"}},
+		{
+			name:     "volume lifetime wins over the node one",
+			duration: 12 * time.Hour, volume: 15 * time.Minute,
+			want: []string{"900"},
+		},
+		{
+			name:   "volume lifetime stands on its own",
+			volume: time.Hour,
+			want:   []string{"3600"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -505,6 +517,7 @@ func TestExchangeAsksForConfiguredDuration(t *testing.T) {
 				RoleArn:         "acs:ram::1:role/test",
 				OIDCProviderArn: "acs:ram::1:oidc-provider/ack-rrsa-c123",
 				RRSAEndpoint:    fmt.Sprintf("https://%s:%s", serviceHost, port),
+				RRSADuration:    tt.volume,
 			}
 			_, err = newRRSAExchanger(clientset, "cn-beijing", "1857989822569166", "c123", caFile, tt.duration).exchange(context.Background(), "vol", "/target", opt, secrets, nil)
 			require.NoError(t, err)
