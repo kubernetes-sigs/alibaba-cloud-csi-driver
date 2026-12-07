@@ -485,7 +485,7 @@ func TestControllerServerCreateVolumeRejectsBadRRSA(t *testing.T) {
 		{
 			name:    "unparsable lifetime",
 			params:  map[string]string{"roleName": "r", "rrsaDuration": "15"},
-			errLike: "parse rrsaDuration",
+			errLike: "rrsaDuration \"15\": not a duration such as 15m",
 		},
 		{
 			name:    "lifetime shorter than the endpoint's minimum",

@@ -102,13 +102,14 @@ with `helm template` for an older cluster, pass `--kube-version`.
 [AssumeRoleWithOIDC](https://www.alibabacloud.com/help/en/ram/developer-reference/api-sts-2015-04-01-assumerolewithoidc)
 accepts: at least 15 minutes, and no longer than the role's
 [maximum session duration](https://www.alibabacloud.com/help/en/ram/user-guide/specify-the-maximum-session-duration-for-a-ram-role).
-Only the 15 minute minimum is checked by the driver; a request above what the
-role allows is refused by STS when the volume is first mounted. A lifetime of 20
-minutes or less is renewed on every republish (about once a minute), and each
-renewal costs one `AssumeRoleWithOIDC` call. Longer lifetimes do not renew
-proportionally less often: a credential is renewed at 80% of its lifetime, so a
-12 hour one is renewed 2h24m (20% of 12 hours) before it expires, not 20
-minutes before.
+Only the 15 minute minimum is checked by the driver: a shorter value here keeps
+the plugin from starting, and a shorter volume attribute fails the mount. A
+request above what the role allows is refused by STS when the volume is first
+mounted. A lifetime of 20 minutes or less is renewed on every republish (about
+once a minute), and each renewal costs one `AssumeRoleWithOIDC` call. Longer
+lifetimes do not renew proportionally less often: a credential is renewed at 80%
+of its lifetime, so a 12 hour one is renewed 2h24m (20% of 12 hours) before it
+expires, not 20 minutes before.
 
 The same value can be set per volume instead, in the StorageClass `parameters`
 or the PV `volumeAttributes` as `rrsaDuration`, and then it wins over this

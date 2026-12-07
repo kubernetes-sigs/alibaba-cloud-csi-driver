@@ -21,6 +21,7 @@ import (
 	"time"
 
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/internal"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/svcresolve"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/ttlcache"
@@ -58,12 +59,6 @@ const (
 	// refreshLead is how long a credential should still be valid when it is
 	// replaced; see refreshDeadline.
 	refreshLead = 20 * time.Minute
-
-	// minLifetime is the shortest DurationSeconds AssumeRoleWithOIDC accepts, the
-	// only bound a volume's rrsaDuration is checked against here. The upper bound
-	// depends on the role's MaxSessionDuration, and on whitelists that lift it, so
-	// it is left to the endpoint to enforce.
-	minLifetime = 15 * time.Minute
 
 	// clusterIPTTL bounds how long a resolved ClusterIP is reused. A Service IP
 	// is stable for the life of the Service, so this only matters after someone
@@ -308,17 +303,12 @@ func rrsaVolumeAttributes(parameters map[string]string) (map[string]string, erro
 	return attrs, nil
 }
 
-// parseRRSADuration parses the lifetime a volume asks for. Only the lower bound
-// is checked: the upper one depends on the role and on whitelists STS knows, so
-// a too long request fails at the exchange instead.
+// parseRRSADuration parses a volume's rrsaDuration attribute, the lifetime that
+// wins over the node-wide one.
 func parseRRSADuration(v string) (time.Duration, error) {
-	d, err := time.ParseDuration(v)
+	d, err := internal.ParseRRSALifetime(v)
 	if err != nil {
-		return 0, fmt.Errorf("parse rrsaDuration %q: %w", v, err)
-	}
-	if d < minLifetime {
-		return 0, fmt.Errorf("rrsaDuration %q is shorter than %v, the minimum AssumeRoleWithOIDC accepts",
-			v, minLifetime)
+		return 0, fmt.Errorf("rrsaDuration %q: %w", v, err)
 	}
 	return d, nil
 }

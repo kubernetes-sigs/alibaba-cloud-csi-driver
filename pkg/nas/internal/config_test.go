@@ -220,6 +220,8 @@ func TestRRSADuration(t *testing.T) {
 		{name: "unparsable", value: "12hours", wantErr: true},
 		{name: "zero", value: "0s", wantErr: true},
 		{name: "negative", value: "-1h", wantErr: true},
+		// Shorter than AssumeRoleWithOIDC accepts, so every mount would fail.
+		{name: "below the endpoint's minimum", value: "5m", wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
