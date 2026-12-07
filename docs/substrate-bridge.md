@@ -22,9 +22,9 @@ deployment. With the option enabled it extends the existing workloads:
 - The existing `alicloud-csi-provisioner` and `alicloud-csi-node` ServiceAccounts
   are retained. Only the Node workload receives an audience-bound token for the
   Substrate API; the bridge Controller does not query Actors or templates.
-- One Envoy sidecar and one `csi-provisioner` Service expose the native NAS
-  Controller on port 443 and the bridge Controller on port 444. Both require
-  mTLS and accept Controller/Identity RPCs only.
+- One Envoy sidecar and one headless `csi-provisioner` Service expose the native
+  NAS Controller on port 8443 and the bridge Controller on port 8444. Both
+  require mTLS and accept Controller/Identity RPCs only.
 - One `csi-provisioner-substrate` ConfigMap defines both TLS listeners.
 - One additional bridge registrar is added to each existing Node Pod.
 - Actor hostPath mounts with bidirectional propagation and persistent Golden
@@ -96,11 +96,19 @@ NAS metadata or binding JSON. Keep its existing node-local hostPath lifetime;
 an ephemeral replacement can lose a live Golden source. Never run the old standalone Node
 driver and the shared Node driver on the same node/socket during migration.
 
-The shared Service selects `app: csi-provisioner`. `substrate-nas` points the NAS
-driver to `dns:///csi-provisioner.<namespace>.svc:443`; `substrate-csi-bridge`
-points the bridge to port 444. Each config retains its own Node socket. Disable
-`substrate.createDriverConfig` when these resources are managed externally,
-and do not leave competing configs for the same driver name.
+The headless Service selects `app: csi-provisioner`. Its DNS name resolves to
+the IPs of ready controller Pods, so clients connect directly to the Envoy
+listener ports. The NAS endpoint is `dns:///csi-provisioner.<namespace>.svc:8443`
+and the bridge endpoint is `dns:///csi-provisioner.<namespace>.svc:8444`. Both
+use `csi-provisioner.<namespace>.svc` as the TLS server name, and each config
+retains its own Node socket. Use these same endpoints and TLS server name when
+`substrate.createDriverConfig=false` and the configs are managed externally.
+
+When upgrading an existing Substrate installation with a ClusterIP
+`csi-provisioner` Service, delete the old Service before running the Helm
+upgrade so Helm can recreate it as headless. Kubernetes does not allow
+changing the Service's `clusterIP` in place. Update any externally managed
+`CSIDriverConfig` endpoints to the new ports as part of the same upgrade.
 
 ### External prerequisites
 
