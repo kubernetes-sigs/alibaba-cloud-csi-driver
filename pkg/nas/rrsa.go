@@ -4,6 +4,7 @@ package nas
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -20,6 +21,7 @@ import (
 	"time"
 
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/internal"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/svcresolve"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/ttlcache"
@@ -50,14 +52,18 @@ const (
 
 	exchangeTimeout = 30 * time.Second
 
+	// refreshCooldown throttles a lifetime too short for refreshLead, so that a
+	// republish per minute cannot turn into an exchange per second.
+	refreshCooldown = 30 * time.Second
+
+	// refreshLead is how long a credential should still be valid when it is
+	// replaced; see refreshDeadline.
+	refreshLead = 20 * time.Minute
+
 	// clusterIPTTL bounds how long a resolved ClusterIP is reused. A Service IP
 	// is stable for the life of the Service, so this only matters after someone
 	// recreates it.
 	clusterIPTTL = 10 * time.Minute
-
-	// refreshMargin is the latest a credential is renewed before it expires,
-	// leaving room for the exchange to fail and be retried on later republishes.
-	refreshMargin = 20 * time.Minute
 )
 
 type stsCredential struct {
@@ -77,21 +83,24 @@ type rrsaCredential struct {
 }
 
 // refreshDeadline returns when a credential obtained now and expiring at
-// expiration should be replaced:
+// expiration should be replaced: once it has used 80% of its lifetime, the rule
+// kubelet applies to ServiceAccount tokens, but never later than refreshLead
+// before expiration.
 //
-// long lived: refresh 20m before expiration (ref. jwtauth, ossfs),
-// NAS server close connection 15m before expiration, then client reconnects.
-// we go before it for the normal case.
+// The floor is set by NAS: it closes the connection 15m before the credential
+// expires, and the client then reconnects on whatever credential is on disk, so
+// a renewed one has to be installed before that, with the republishes (~1min
+// apart) in the meantime to retry a failed exchange. A credential must also
+// never be left on disk with less than 10m to go, and NAS only picks up the
+// credential once, when it reconnects, at least 10m after establish. It answers
+// EACCES on an established connection whose credential expired, and drops a
+// connection made with an expired one at once, leaving the mountpoint hung.
 //
-// short lived: every time kubelet call us (~1 min), with 30s cooldown just in case.
-//
-// NAS return EACCES when credential expires on established connection,
-// or drop connection immediately when reconnect with expired credential, leave mountpoint hang.
-// Invariant: keep on-disk credential present to alinas-utils at least valid for 10m at any moment.
-// NAS only refresh credential once when reconnect, and only auto reconnect after at least 10m after establish
+// A lifetime too short to hold the floor is renewed on every republish, with
+// refreshCooldown as the only throttle.
 func refreshDeadline(obtained, expiration time.Time) time.Time {
-	refreshAt := expiration.Add(-refreshMargin)
-	if cooldown := obtained.Add(30 * time.Second); cooldown.After(refreshAt) {
+	refreshAt := expiration.Add(-max(refreshLead, expiration.Sub(obtained)/5))
+	if cooldown := obtained.Add(refreshCooldown); cooldown.After(refreshAt) {
 		refreshAt = cooldown
 	}
 	return refreshAt
@@ -102,7 +111,8 @@ func refreshDeadline(obtained, expiration time.Time) time.Time {
 // can tell whether it is time to rotate.
 type rrsaExchanger struct {
 	kubeClient kubernetes.Interface
-	// duration is the lifetime to ask the endpoint for; zero lets it decide.
+	// duration is the lifetime to ask the endpoint for, unless the volume names
+	// its own; zero lets it decide.
 	duration time.Duration
 	// region builds the default STS endpoint when a volume names none.
 	region string
@@ -203,8 +213,8 @@ func (e *rrsaExchanger) exchange(ctx context.Context, volumeID, target string, o
 		// Identifies the mount in STS audit logs, the way the OSS driver does.
 		"RoleSessionName": {mounterutils.GetRoleSessionName(volumeID, target, "nas")},
 	}
-	if e.duration > 0 {
-		form.Set("DurationSeconds", strconv.FormatInt(int64(e.duration.Seconds()), 10))
+	if duration := cmp.Or(opt.RRSADuration, e.duration); duration > 0 {
+		form.Set("DurationSeconds", strconv.FormatInt(int64(duration.Seconds()), 10))
 	}
 	ctx, cancel := context.WithTimeout(ctx, exchangeTimeout)
 	defer cancel()
@@ -256,7 +266,7 @@ func (e *rrsaExchanger) exchange(ctx context.Context, volumeID, target string, o
 // rrsaVolumeAttributeKeys are what an authType=rrsa volume needs on the node.
 // They are the same for every volume of a StorageClass, so dynamic provisioning
 // can carry them over, unlike the agent-identity ones, which name a sandbox.
-var rrsaVolumeAttributeKeys = []string{"authType", "roleName", "roleArn", "oidcProviderArn", "rrsaEndpoint", "rrsaAudience"}
+var rrsaVolumeAttributeKeys = []string{"authType", "roleName", "roleArn", "oidcProviderArn", "rrsaEndpoint", "rrsaAudience", "rrsaDuration"}
 
 // rrsaVolumeAttributes returns the attributes a StorageClass with authType=rrsa
 // puts on its volumes, or nil for any other authType. It validates them the way
@@ -278,6 +288,11 @@ func rrsaVolumeAttributes(parameters map[string]string) (map[string]string, erro
 			return nil, err
 		}
 	}
+	if v := parameters["rrsaDuration"]; v != "" {
+		if _, err := parseRRSADuration(v); err != nil {
+			return nil, err
+		}
+	}
 
 	attrs := map[string]string{}
 	for _, k := range rrsaVolumeAttributeKeys {
@@ -286,6 +301,16 @@ func rrsaVolumeAttributes(parameters map[string]string) (map[string]string, erro
 		}
 	}
 	return attrs, nil
+}
+
+// parseRRSADuration parses a volume's rrsaDuration attribute, the lifetime that
+// wins over the node-wide one.
+func parseRRSADuration(v string) (time.Duration, error) {
+	d, err := internal.ParseRRSALifetime(v)
+	if err != nil {
+		return 0, fmt.Errorf("rrsaDuration %q: %w", v, err)
+	}
+	return d, nil
 }
 
 // checkEndpoint refuses an endpoint the Pod token must not be sent to.
