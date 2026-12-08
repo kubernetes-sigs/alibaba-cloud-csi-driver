@@ -40,6 +40,8 @@ import (
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	utilsio "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/io"
 	"golang.org/x/sys/unix"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"k8s.io/klog/v2"
 	mountutils "k8s.io/mount-utils"
 )
@@ -168,6 +170,16 @@ func prepareMount(opt *Options, targetPath, volumeId, podUid string, agentMode b
 			}
 		}
 		if mountFstype == "" {
+			// "efc" is a protocol consumed by mount.alinas through mount options,
+			// never a kernel filesystem type: no mount.efc helper exists in any
+			// alinas-utils version. Reaching this fallback with it means isCPFS
+			// did not recognize the source, and "mount -t efc" would fail with
+			// "unknown filesystem type 'efc'".
+			if opt.MountProtocol == MountProtocolEFC {
+				return nil, nil, status.Errorf(codes.InvalidArgument,
+					"cannot select an EFC client for server %q. For standard NAS, set useClient=%s. For a BMCPFS VPC mount target with a custom hostname, set %s=cpfs.",
+					opt.Server, EFCClient, filesystemTypeKey)
+			}
 			mountFstype = opt.MountProtocol
 		}
 	}

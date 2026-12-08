@@ -124,6 +124,81 @@ func TestNodePublishVolumeAgenticFSMandatoryMountOptions(t *testing.T) {
 	}
 }
 
+func TestNodePublishVolumeEmptySource(t *testing.T) {
+	for _, tt := range []struct {
+		name          string
+		volumeContext map[string]string
+		wantErr       bool
+	}{
+		{
+			name: "efcProtocolEmptyServer",
+			volumeContext: map[string]string{
+				"mountProtocol": "efc", "path": "/", "csi.storage.k8s.io/pod.uid": "test-pod",
+			},
+			wantErr: true,
+		},
+		{
+			name: "defaultProtocolEmptyServer",
+			volumeContext: map[string]string{
+				"path": "/", "csi.storage.k8s.io/pod.uid": "test-pod",
+			},
+			wantErr: true,
+		},
+		{
+			name: "accesspointSetServerEmptyIsValid",
+			volumeContext: map[string]string{
+				"volumeAs": "accesspoint", "accesspoint": "ap-example.nas.aliyuncs.com",
+				"path": "/", "csi.storage.k8s.io/pod.uid": "test-pod",
+			},
+			wantErr: false,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			m := &nodePublishRecordingMounter{}
+			ns := &nodeServer{config: &internal.NodeConfig{}, locks: utils.NewVolumeLocks(), mounter: m}
+			_, err := ns.NodePublishVolume(context.Background(), &csi.NodePublishVolumeRequest{
+				VolumeId:      "test-volume",
+				TargetPath:    t.TempDir(),
+				VolumeContext: tt.volumeContext,
+				VolumeCapability: &csi.VolumeCapability{
+					AccessType: &csi.VolumeCapability_Mount{Mount: &csi.VolumeCapability_MountVolume{}},
+					AccessMode: &csi.VolumeCapability_AccessMode{Mode: csi.VolumeCapability_AccessMode_MULTI_NODE_MULTI_WRITER},
+				},
+			})
+			if tt.wantErr {
+				require.Error(t, err)
+				assert.Equal(t, codes.InvalidArgument, status.Code(err))
+				assert.ErrorContains(t, err, "mount source is empty")
+				assert.Nil(t, m.lastOp, "empty source must fail before mounting")
+			} else {
+				require.NoError(t, err)
+				assert.NotNil(t, m.lastOp)
+			}
+		})
+	}
+}
+
+func TestNodePublishVolumeEFCUnrecognizedServer(t *testing.T) {
+	m := &nodePublishRecordingMounter{}
+	ns := &nodeServer{config: &internal.NodeConfig{}, locks: utils.NewVolumeLocks(), mounter: m}
+	_, err := ns.NodePublishVolume(context.Background(), &csi.NodePublishVolumeRequest{
+		VolumeId:   "test-volume",
+		TargetPath: t.TempDir(),
+		VolumeContext: map[string]string{
+			"mountProtocol": "efc", "server": "xxx.nas.aliyuncs.com",
+			"path": "/", "csi.storage.k8s.io/pod.uid": "test-pod",
+		},
+		VolumeCapability: &csi.VolumeCapability{
+			AccessType: &csi.VolumeCapability_Mount{Mount: &csi.VolumeCapability_MountVolume{}},
+			AccessMode: &csi.VolumeCapability_AccessMode{Mode: csi.VolumeCapability_AccessMode_MULTI_NODE_MULTI_WRITER},
+		},
+	})
+	require.Error(t, err)
+	assert.Equal(t, codes.InvalidArgument, status.Code(err), "configuration error must surface as InvalidArgument, not Internal")
+	assert.ErrorContains(t, err, "useClient=efcclient")
+	assert.Nil(t, m.lastOp, "unrecognized efc source must fail before mounting")
+}
+
 func TestNodePublishVolumeOtherModesKeepMountOptions(t *testing.T) {
 	for _, mode := range []string{"", "subpath", "sharepath", "filesystem", "accesspoint"} {
 		t.Run("volumeAs="+mode, func(t *testing.T) {
