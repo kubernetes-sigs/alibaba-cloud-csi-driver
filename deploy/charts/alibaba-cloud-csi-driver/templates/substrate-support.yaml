@@ -19,9 +19,9 @@ volumeBindingMode: Immediate
 {{- end }}
 {{- $endpoints := list }}
 {{- if and .Values.csi.nas.enabled .Values.csi.nas.controller.enabled }}
-{{- $endpoints = append $endpoints (dict "name" "nas" "driver" "nasplugin.csi.alibabacloud.com" "config" "substrate-nas" "port" 443 "target" 8443) }}
+{{- $endpoints = append $endpoints (dict "name" "nas" "driver" "nasplugin.csi.alibabacloud.com" "config" "substrate-nas" "port" 8443) }}
 {{- end }}
-{{- $endpoints = append $endpoints (dict "name" "bridge" "driver" "substrate.csi.alibabacloud.com" "config" "substrate-csi-bridge" "port" 444 "target" 8444) }}
+{{- $endpoints = append $endpoints (dict "name" "bridge" "driver" "substrate.csi.alibabacloud.com" "config" "substrate-csi-bridge" "port" 8444) }}
 {{- if .Values.substrate.createDriverConfig }}
 {{- range $endpoint := $endpoints }}
 ---
@@ -47,13 +47,15 @@ metadata:
   name: csi-provisioner
   namespace: {{ .Release.Namespace }}
 spec:
+  # Headless DNS returns Pod IPs, so use the Envoy listener ports directly.
+  clusterIP: None
   selector:
     app: csi-provisioner
   ports:
     {{- range $endpoint := $endpoints }}
     - name: {{ $endpoint.name }}-grpc-tls
       port: {{ $endpoint.port }}
-      targetPort: {{ $endpoint.target }}
+      targetPort: {{ $endpoint.port }}
     {{- end }}
 ---
 apiVersion: v1
@@ -76,7 +78,7 @@ data:
         {{- range $endpoint := $endpoints }}
         - name: {{ $endpoint.name }}
           address:
-            socket_address: {address: 0.0.0.0, port_value: {{ $endpoint.target }}}
+            socket_address: {address: 0.0.0.0, port_value: {{ $endpoint.port }}}
           filter_chains:
             - transport_socket:
                 name: envoy.transport_sockets.tls

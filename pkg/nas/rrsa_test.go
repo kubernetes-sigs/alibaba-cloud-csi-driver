@@ -40,20 +40,42 @@ func TestRefreshDeadline(t *testing.T) {
 		exp  time.Duration
 		want time.Duration
 	}{
-		// Long-lived: refresh 20m before expiry, keeping the on-disk credential
-		// valid for >=20m at any moment (>10m survives a NAS reconnect interval).
+		// Up to refreshLead, 20% of the lifetime and the floor coincide: renew 20m
+		// before expiry, keeping the on-disk credential valid for >=20m at any
+		// moment (>10m survives a NAS reconnect interval).
 		{"long lived renews 20m before expiry", time.Hour, 40 * time.Minute},
 		{"medium renews 20m before expiry", 30 * time.Minute, 10 * time.Minute},
-		// At exactly twice the margin, expiry-20m lands 20m in.
-		{"at twice the margin", 40 * time.Minute, 20 * time.Minute},
-		// Short-lived: expiry-20m is already past at issuance, so the 30s cooldown
+		// At exactly twice the floor, expiry-20m lands 20m in.
+		{"at twice the floor", 40 * time.Minute, 20 * time.Minute},
+		// Beyond it, kubelet's 80% rule wins and the lead grows with the lifetime,
+		// so a 12h credential is not left with the same 20m to retry a failed
+		// exchange as a 1h one.
+		{"2h renews at 80% of its lifetime", 2 * time.Hour, 96 * time.Minute},
+		{"6h renews at 80% of its lifetime", 6 * time.Hour, 288 * time.Minute},
+		{"12h renews at 80% of its lifetime", 12 * time.Hour, 576 * time.Minute},
+		// Short-lived: expiry-20m is already past at issuance, so the cooldown
 		// floors it; kubelet's ~1m republishes then rotate it every call.
-		{"short lived floored by cooldown", 15 * time.Minute, 30 * time.Second},
+		{"short lived floored by cooldown", 15 * time.Minute, refreshCooldown},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, now.Add(tt.want), refreshDeadline(now, now.Add(tt.exp)))
 		})
+	}
+}
+
+// A renewal that is not held back by the cooldown leaves refreshLead of validity
+// on the credential it replaces, whatever the lifetime.
+func TestRefreshDeadlineKeepsRetryRoom(t *testing.T) {
+	now := time.Now()
+	for ttl := 15 * time.Minute; ttl <= 12*time.Hour; ttl += 5 * time.Minute {
+		exp := now.Add(ttl)
+		refreshAt := refreshDeadline(now, exp)
+		if exp.Sub(refreshAt) >= refreshLead {
+			continue
+		}
+		assert.Equal(t, now.Add(refreshCooldown), refreshAt,
+			"a lifetime of %v is too short for %v, only the cooldown may shorten the lead", ttl, refreshLead)
 	}
 }
 
@@ -440,6 +462,7 @@ func mustIssueServingCert(t *testing.T, host string) ([]byte, tls.Certificate) {
 // TestExchangeAsksForConfiguredDuration covers the knob a cluster uses to trade
 // credential lifetime against AssumeRoleWithOIDC volume: a request is sent only
 // when one is configured, so an endpoint's own default still applies otherwise.
+// A volume's own lifetime wins over the node-wide one.
 func TestExchangeAsksForConfiguredDuration(t *testing.T) {
 	const serviceHost = "oidc-proxy.oidc-proxy-system.svc"
 	caPEM, serverCert := mustIssueServingCert(t, serviceHost)
@@ -456,11 +479,22 @@ func TestExchangeAsksForConfiguredDuration(t *testing.T) {
 	tests := []struct {
 		name     string
 		duration time.Duration
+		volume   time.Duration
 		want     []string
 	}{
 		{name: "unset sends nothing", duration: 0, want: nil},
 		{name: "12h for a large cluster", duration: 12 * time.Hour, want: []string{"43200"}},
 		{name: "15m for a test", duration: 15 * time.Minute, want: []string{"900"}},
+		{
+			name:     "volume lifetime wins over the node one",
+			duration: 12 * time.Hour, volume: 15 * time.Minute,
+			want: []string{"900"},
+		},
+		{
+			name:   "volume lifetime stands on its own",
+			volume: time.Hour,
+			want:   []string{"3600"},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -483,6 +517,7 @@ func TestExchangeAsksForConfiguredDuration(t *testing.T) {
 				RoleArn:         "acs:ram::1:role/test",
 				OIDCProviderArn: "acs:ram::1:oidc-provider/ack-rrsa-c123",
 				RRSAEndpoint:    fmt.Sprintf("https://%s:%s", serviceHost, port),
+				RRSADuration:    tt.volume,
 			}
 			_, err = newRRSAExchanger(clientset, "cn-beijing", "1857989822569166", "c123", caFile, tt.duration).exchange(context.Background(), "vol", "/target", opt, secrets, nil)
 			require.NoError(t, err)

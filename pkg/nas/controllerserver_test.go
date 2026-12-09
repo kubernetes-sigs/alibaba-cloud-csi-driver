@@ -427,6 +427,7 @@ func TestControllerServerCreateVolumeForwardsRRSA(t *testing.T) {
 			"roleName":     "nas-role",
 			"rrsaEndpoint": "https://oidc-proxy.oidc-proxy-system.svc",
 			"rrsaAudience": "oidc-proxy.alibabacloud.com",
+			"rrsaDuration": "15m",
 		},
 	})
 	require.NoError(t, err)
@@ -435,6 +436,7 @@ func TestControllerServerCreateVolumeForwardsRRSA(t *testing.T) {
 	assert.Equal(t, "nas-role", vc["roleName"])
 	assert.Equal(t, "https://oidc-proxy.oidc-proxy-system.svc", vc["rrsaEndpoint"])
 	assert.Equal(t, "oidc-proxy.alibabacloud.com", vc["rrsaAudience"])
+	assert.Equal(t, "15m", vc["rrsaDuration"], "a per-volume lifetime has to reach the node")
 	assert.NotContains(t, vc, "roleArn", "an unset attribute is not written")
 }
 
@@ -479,6 +481,16 @@ func TestControllerServerCreateVolumeRejectsBadRRSA(t *testing.T) {
 			name:    "plaintext endpoint",
 			params:  map[string]string{"roleName": "r", "rrsaEndpoint": "http://oidc-proxy.oidc-proxy-system.svc"},
 			errLike: "must use https",
+		},
+		{
+			name:    "unparsable lifetime",
+			params:  map[string]string{"roleName": "r", "rrsaDuration": "15"},
+			errLike: "rrsaDuration \"15\": not a duration such as 15m",
+		},
+		{
+			name:    "lifetime shorter than the endpoint's minimum",
+			params:  map[string]string{"roleName": "r", "rrsaDuration": "5m"},
+			errLike: "the minimum AssumeRoleWithOIDC accepts",
 		},
 	}
 	for _, tt := range tests {

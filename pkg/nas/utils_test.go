@@ -28,6 +28,8 @@ import (
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	mountutils "k8s.io/mount-utils"
 )
 
@@ -384,6 +386,54 @@ func TestPrepareRefreshMatchesTheMount(t *testing.T) {
 			assert.Equal(t, mountOp.FsType, refreshOp.FsType)
 			assert.Equal(t, mountOp.Secrets, refreshOp.Secrets)
 			assert.Equal(t, mountOp.Target, refreshOp.Target)
+		})
+	}
+}
+
+func TestPrepareMountEFCFallback(t *testing.T) {
+	tests := []struct {
+		name       string
+		opt        *Options
+		wantFsType string
+		wantErr    bool
+	}{
+		{
+			name:    "efc with NAS server is rejected",
+			opt:     &Options{Server: "xxx.nas.aliyuncs.com", Path: "/", MountProtocol: MountProtocolEFC},
+			wantErr: true,
+		},
+		{
+			name:    "efc with unrecognized cpfs 2.0 server is rejected",
+			opt:     &Options{Server: "xxx.cpfs.nas.aliyuncs.com", Path: "/", MountProtocol: MountProtocolEFC},
+			wantErr: true,
+		},
+		{
+			name:       "efc with CPFS server mounts through alinas",
+			opt:        &Options{Server: "cpfs-xxx-000001.cn-hangzhou.cpfs.aliyuncs.com", Path: "/", MountProtocol: MountProtocolEFC},
+			wantFsType: "alinas",
+		},
+		{
+			name:       "efc with explicit fileSystemType mounts through alinas",
+			opt:        &Options{Server: "xxx.example.com", Path: "/", FSType: "cpfs", MountProtocol: MountProtocolEFC},
+			wantFsType: "alinas",
+		},
+		{
+			name:       "nfs protocol keeps fallback fstype",
+			opt:        &Options{Server: "xxx.nas.aliyuncs.com", Path: "/", Vers: "3", MountProtocol: MountProtocolNFS},
+			wantFsType: MountProtocolNFS,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			op, _, err := prepareMount(tt.opt, "/target", "vol-123", "pod-uid", false)
+			if tt.wantErr {
+				require.Error(t, err)
+				assert.Equal(t, codes.InvalidArgument, status.Code(err))
+				assert.Nil(t, op)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantFsType, op.FsType)
 		})
 	}
 }

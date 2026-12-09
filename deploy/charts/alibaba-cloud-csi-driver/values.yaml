@@ -59,7 +59,8 @@ csi:
     # Credential lifetime to request for authType=rrsa volumes, as a Go duration.
     # Short keeps the window in which a credential outlives its Pod small; long
     # means fewer AssumeRoleWithOIDC calls, which matters once you have many
-    # volumes. Empty leaves the choice to the endpoint (STS defaults to 1h).
+    # volumes. A volume can set its own rrsaDuration attribute to override this,
+    # and an empty value leaves the choice to the endpoint (STS defaults to 1h).
     rrsaDuration: ""
     # CA Secret in the plugin namespace, with key ca.crt, for a non-STS
     # tokenRequests audience. Empty uses the Kubernetes root CA already mounted

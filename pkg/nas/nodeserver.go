@@ -120,6 +120,12 @@ type Options struct {
 	RoleName                string `json:"roleName"`
 	SandboxId               string `json:"sandboxId"`
 	SandboxCredProviderName string `json:"sandboxCredProviderName"`
+	// RRSADuration is the credential lifetime this volume asks for, which wins
+	// over the node-wide one: a StorageClass and a PV are as admin-owned as the
+	// helm value, and letting that value cap would give one PV different lifetimes
+	// depending on where its Pod lands. Volume attributes carry it as a duration
+	// string, parsed in parseVolumeContext, so it is not part of the JSON shape.
+	RRSADuration time.Duration `json:"-"`
 	// The credential doMount hands to the mount broker. Tagged "-" so it can
 	// neither be set from a PV attribute nor leak into anything that marshals
 	// Options: it is filled in from publish secrets or an STS exchange.
@@ -277,6 +283,15 @@ func parseVolumeContext(volumeContext map[string]string) (*Options, string, erro
 			opt.RRSAEndpoint = value
 		case "rrsaaudience":
 			opt.RRSAAudience = value
+		case "rrsaduration":
+			// Empty means unset, as an empty StorageClass parameter already is.
+			if value != "" {
+				d, err := parseRRSADuration(value)
+				if err != nil {
+					return nil, "", status.Error(codes.InvalidArgument, err.Error())
+				}
+				opt.RRSADuration = d
+			}
 		case "oidcproviderarn":
 			opt.OIDCProviderArn = value
 		case "rolearn":
@@ -582,6 +597,13 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		return nil, errors.New("Cannot get poduid and cannot set volume limit: " + req.VolumeId)
 	}
 
+	// An empty mount source (neither server nor accesspoint) cannot yield a valid
+	// fstype: prepareMount's fallback would turn mountProtocol (e.g. "efc") into a
+	// bogus "mount -t efc", failing locally with "unknown filesystem type".
+	if opt.Server == "" && opt.Accesspoint == "" {
+		return nil, status.Error(codes.InvalidArgument, "mount source is empty: set 'server' or 'accesspoint' in PV volumeAttributes (for CNFS volumes, check the CNFS status)")
+	}
+
 	// check network connection
 	if ns.config.EnablePortCheck && opt.Server != "" && (opt.MountProtocol == MountProtocolNFS || opt.MountProtocol == MountProtocolAliNas) {
 		conn, err := net.DialTimeout("tcp", opt.Server+":"+NasPortnum, time.Second*time.Duration(30))
@@ -592,6 +614,10 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	}
 
 	if err := doMount(ns.mounter, opt, mountPath, req.VolumeId, utils.MountOwnerUID(req.VolumeContext), ns.config.AgentMode); err != nil {
+		// Preserve explicit gRPC codes (e.g. InvalidArgument from mount preparation).
+		if _, ok := status.FromError(err); ok {
+			return nil, err
+		}
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	if opt.MountProtocol == "efc" {

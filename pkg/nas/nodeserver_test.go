@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"testing"
+	"time"
 
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cnfs/v1beta1"
@@ -14,6 +15,8 @@ import (
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	v1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/client-go/kubernetes/fake"
@@ -313,6 +316,31 @@ func TestParseVolumeContextAgentIdentity(t *testing.T) {
 		assert.Empty(t, opt.SandboxCredProviderName)
 		assert.Empty(t, cnfsName)
 	})
+}
+
+func TestParseVolumeContextRRSA(t *testing.T) {
+	opt, _, err := parseVolumeContext(map[string]string{
+		"authType":     "rrsa",
+		"rrsaDuration": "15m",
+	})
+	require.NoError(t, err)
+	assert.Equal(t, 15*time.Minute, opt.RRSADuration)
+
+	// No upper bound here: a role's MaxSessionDuration decides what is too long,
+	// and a whitelist can lift that.
+	opt, _, err = parseVolumeContext(map[string]string{"rrsaDuration": "48h"})
+	require.NoError(t, err)
+	assert.Equal(t, 48*time.Hour, opt.RRSADuration)
+
+	// An empty value is unset, not an error.
+	opt, _, err = parseVolumeContext(map[string]string{"rrsaDuration": ""})
+	require.NoError(t, err)
+	assert.Zero(t, opt.RRSADuration)
+
+	for _, bad := range []string{"15", "not-a-duration", "5m", "-1h"} {
+		_, _, err := parseVolumeContext(map[string]string{"rrsaDuration": bad})
+		assert.Equal(t, codes.InvalidArgument, status.Code(err), "rrsaDuration %q", bad)
+	}
 }
 
 func TestParseVolumeContextPreexistingKeys(t *testing.T) {

@@ -37,4 +37,4 @@ ALINAS_RPM_BASE_URL=https://aliyun-alinas-eac-cn-beijing.oss-cn-beijing.aliyuncs
 ALINAS_UTILS_VERSION=2.6-0.20261123140317.fae177.generic
 
 # EFC version (used in Dockerfile for yum install)
-EFC_VERSION=2.6-20261124201805.e66da0.2194781.release
+EFC_VERSION=2.6-20261204193449.bbc37a.9d1d27e.release

@@ -153,13 +153,13 @@ func GetNodeConfig(meta metadata.MetadataProvider, csiCfg utils.Config, mountPro
 	config.RRSACAFile = csiCfg.Get("nas-rrsa-ca-file", "NAS_RRSA_CA_FILE", "")
 
 	if v := csiCfg.Get("nas-rrsa-duration", "NAS_RRSA_DURATION", ""); v != "" {
-		d, err := time.ParseDuration(v)
-		if err != nil || d <= 0 {
+		d, err := ParseRRSALifetime(v)
+		if err != nil {
 			// Refuse to start rather than fall back to the endpoint's default: this
 			// value is how long a credential may outlive its Pod, and silently
 			// granting a different lifetime than asked for is not something an
 			// operator would notice.
-			return nil, fmt.Errorf("invalid nas-rrsa-duration %q: want a positive duration such as 15m", v)
+			return nil, fmt.Errorf("invalid nas-rrsa-duration %q: %w", v, err)
 		}
 		config.RRSADuration = d
 	}

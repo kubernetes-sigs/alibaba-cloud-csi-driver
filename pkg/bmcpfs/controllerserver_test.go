@@ -21,6 +21,7 @@ package bmcpfs
 import (
 	"fmt"
 	"testing"
+	"testing/synctest"
 
 	"context"
 	"errors"
@@ -432,14 +433,14 @@ func TestControllerServer_ControllerGetCapabilities(t *testing.T) {
 	assert.NotEmpty(t, resp.Capabilities)
 }
 
-type unpublishVscManager struct {
-	internal.VscManager
+type unpublishVscBackend struct {
+	internal.Backend
 	vsc        *internal.Vsc
 	err        error
 	instanceID string
 }
 
-func (m *unpublishVscManager) GetPrimaryVscOf(_ context.Context, instanceID string) (*internal.Vsc, error) {
+func (m *unpublishVscBackend) GetPrimaryVsc(_ context.Context, instanceID string) (*internal.Vsc, error) {
 	m.instanceID = instanceID
 	return m.vsc, m.err
 }
@@ -459,22 +460,30 @@ func (d *unpublishAttachDetacher) Detach(_ context.Context, fsID, vscID string) 
 }
 
 func TestControllerUnpublishVolume_DetachesFilesystem(t *testing.T) {
-	for _, volumeID := range []string{
-		"cpfs-123",
-	} {
-		t.Run(volumeID, func(t *testing.T) {
-			manager := &unpublishVscManager{vsc: &internal.Vsc{VscID: "vsc-1"}}
-			cachedManager := internal.NewPrimaryVscManagerWithCache(nil, nil)
-			cachedManager.VscManager = manager
+	for _, nodeID := range []string{LingjunNodeIDPrefix + "i-1", VSCNodeIDPrefix + "i-1"} {
+		t.Run(nodeID, func(t *testing.T) {
+			ecsBackend := &unpublishVscBackend{vsc: &internal.Vsc{VscID: "vsc-ecs"}}
+			lingjunBackend := &unpublishVscBackend{vsc: &internal.Vsc{VscID: "vsc-lingjun"}}
+			cachedManager := internal.NewPrimaryVscManagerWithCache()
 			detacher := &unpublishAttachDetacher{}
-			cs := &controllerServer{vscManager: cachedManager, attachDetacher: detacher}
-			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: volumeID, NodeId: LingjunNodeIDPrefix + "i-1"}
+			cs := &controllerServer{
+				vscManager: cachedManager, ecsBackend: ecsBackend,
+				lingjunBackend: lingjunBackend, attachDetacher: detacher,
+			}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: nodeID}
 			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
 			assert.NoError(t, err)
 			assert.NotNil(t, resp)
-			assert.Equal(t, "i-1", manager.instanceID)
+			if nodeID == LingjunNodeIDPrefix+"i-1" {
+				assert.Equal(t, "i-1", lingjunBackend.instanceID)
+				assert.Empty(t, ecsBackend.instanceID)
+				assert.Equal(t, "vsc-lingjun", detacher.vscID)
+			} else {
+				assert.Equal(t, "i-1", ecsBackend.instanceID)
+				assert.Empty(t, lingjunBackend.instanceID)
+				assert.Equal(t, "vsc-ecs", detacher.vscID)
+			}
 			assert.Equal(t, "cpfs-123", detacher.fsID)
-			assert.Equal(t, "vsc-1", detacher.vscID)
 			assert.Equal(t, 1, detacher.calls)
 		})
 	}
@@ -511,11 +520,10 @@ func TestControllerUnpublishVolume_VSCAndDetachFailures(t *testing.T) {
 		{name: "detach error", vsc: &internal.Vsc{VscID: "vsc-1"}, detachErr: errors.New("detach failed"), wantCalls: 1, wantCode: codes.Internal, wantMessage: "detach failed"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			manager := &unpublishVscManager{vsc: tt.vsc, err: tt.lookupErr}
-			cachedManager := internal.NewPrimaryVscManagerWithCache(nil, nil)
-			cachedManager.VscManager = manager
+			manager := &unpublishVscBackend{vsc: tt.vsc, err: tt.lookupErr}
+			cachedManager := internal.NewPrimaryVscManagerWithCache()
 			detacher := &unpublishAttachDetacher{err: tt.detachErr}
-			cs := &controllerServer{vscManager: cachedManager, attachDetacher: detacher}
+			cs := &controllerServer{vscManager: cachedManager, lingjunBackend: manager, attachDetacher: detacher}
 			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: LingjunNodeIDPrefix + "i-1"}
 			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
 			assert.Equal(t, tt.wantCode, status.Code(err))
@@ -576,4 +584,127 @@ func TestControllerUnpublishVolume_NonVSCNodeSkips(t *testing.T) {
 	resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
 	assert.NoError(t, err)
 	assert.NotNil(t, resp)
+}
+
+func TestControllerUnpublishVolume_SkipDetachFlag(t *testing.T) {
+	cs := &controllerServer{skipDetach: true}
+	req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: LingjunNodeIDPrefix + "i-1"}
+	resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
+	assert.NoError(t, err)
+	assert.NotNil(t, resp)
+}
+
+// fakeVscBackend serves one already-ready VSC, so EnsurePrimaryVsc never polls
+// and the only source of failure in these tests is the attach step.
+type fakeVscBackend struct{}
+
+func (fakeVscBackend) CreatePrimaryVsc(context.Context, string) (string, error) {
+	return "vsc-1", nil
+}
+
+func (fakeVscBackend) GetPrimaryVsc(context.Context, string) (*internal.Vsc, error) {
+	return nil, nil
+}
+
+func (fakeVscBackend) GetVsc(context.Context, string) (*internal.Vsc, error) {
+	return &internal.Vsc{VscID: "vsc-1"}, nil
+}
+
+func (fakeVscBackend) Ready(*internal.Vsc) bool { return true }
+
+type fakeAttachDetacher struct{ attachErr error }
+
+func (f fakeAttachDetacher) Attach(context.Context, string, string) error { return f.attachErr }
+func (fakeAttachDetacher) Detach(context.Context, string, string) error   { return nil }
+
+func newPublishTestController(attachErr error) *controllerServer {
+	return &controllerServer{
+		vscManager:     internal.NewPrimaryVscManagerWithCache(),
+		ecsBackend:     fakeVscBackend{},
+		lingjunBackend: fakeVscBackend{},
+		attachDetacher: fakeAttachDetacher{attachErr: attachErr},
+	}
+}
+
+// sdkErr mirrors the wrapping the NAS client does on OpenAPI errors, so the code
+// has to be read through the wrapper, not off the top-level error.
+func sdkErr(code string) error {
+	return fmt.Errorf("nas:AttachVscToFilesystems failed: %w", &tea.SDKError{Code: new(code)})
+}
+
+// A region without VSC support reports it as an OpenAPI error code. With
+// mountpointAutoSwitch the publish falls back to the VPC mount target instead of
+// failing the volume.
+func TestControllerPublishVolume_MountpointAutoSwitch(t *testing.T) {
+	notSupported := sdkErr(internal.ErrCodeVscAttachNotSupported)
+
+	tests := []struct {
+		name          string
+		attachErr     error
+		volumeContext map[string]string
+		wantErr       codes.Code
+		wantContext   map[string]string
+	}{
+		{
+			name:      "switch to vpc mount target",
+			attachErr: notSupported,
+			volumeContext: map[string]string{
+				_mpAutoSwitch:   "true",
+				_vscMountTarget: "mt-vsc",
+				_vpcMountTarget: "10.0.0.2",
+			},
+			wantContext: map[string]string{
+				_networkType:    networkTypeVPC,
+				_vpcMountTarget: "10.0.0.2",
+			},
+		},
+		{
+			name:      "switch without vpc mount target configured",
+			attachErr: notSupported,
+			volumeContext: map[string]string{
+				_mpAutoSwitch:   "true",
+				_vscMountTarget: "mt-vsc",
+			},
+			wantErr: codes.InvalidArgument,
+		},
+		{
+			name:      "auto switch disabled",
+			attachErr: notSupported,
+			volumeContext: map[string]string{
+				_vscMountTarget: "mt-vsc",
+				_vpcMountTarget: "10.0.0.2",
+			},
+			wantErr: codes.Internal,
+		},
+		{
+			name:      "unrelated attach failure",
+			attachErr: sdkErr("SomeOtherError"),
+			volumeContext: map[string]string{
+				_mpAutoSwitch:   "true",
+				_vscMountTarget: "mt-vsc",
+				_vpcMountTarget: "10.0.0.2",
+			},
+			wantErr: codes.Internal,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// synctest advances the VSC manager's post-create readiness poll instantly.
+			synctest.Test(t, func(t *testing.T) {
+				cs := newPublishTestController(tt.attachErr)
+				req := &csi.ControllerPublishVolumeRequest{
+					VolumeId:      "cpfs-123",
+					NodeId:        LingjunNodeIDPrefix + "i-1",
+					VolumeContext: tt.volumeContext,
+				}
+				resp, err := cs.ControllerPublishVolume(t.Context(), req)
+				assert.Equal(t, tt.wantErr, status.Code(err))
+				if tt.wantErr != codes.OK {
+					assert.Nil(t, resp)
+					return
+				}
+				assert.Equal(t, tt.wantContext, resp.PublishContext)
+			})
+		})
+	}
 }
