@@ -11,13 +11,14 @@
 
 # OSSFS image tag (used in Helm values and Go code)
 # Format: v<version>-<commit_hash>
+# TODO: Switch OSSFS image tags to two commit hashes and update RPM version extraction.
 # The RPM version (v<version>) will be extracted automatically
 OSSFS_IMAGE_TAG=v1.91.12.ack.2-5cf3371
 
 # OSSFS2 image tag (used in Helm values and Go code)
-# Format: v<version>-<commit_hash>
+# Format: v<version>-<commit_hash>[-<commit_hash>]
 # The RPM version (v<version>) will be extracted automatically
-OSSFS2_IMAGE_TAG=v2.0.9.ack.3-a1f29fc
+OSSFS2_IMAGE_TAG=v2.0.11.ack.1-d7f1c36-e932253
 
 # OSSFS2 failover image tag (used in Go code only, with fd-passing/recovery feature gates)
 # Format: v<version>-<commit_hash>
@@ -33,7 +34,7 @@ OSSFS2_FAILOVER_IMAGE_TAG=v2.0.8.ack.1.failover-1fd839a
 ALINAS_RPM_BASE_URL=https://aliyun-alinas-eac-cn-beijing.oss-cn-beijing.aliyuncs.com/efc-release/2.6
 
 # ALINAS Utils version (used in Dockerfile for yum install)
-ALINAS_UTILS_VERSION=2.6-0.20261020204835.cb10e3.generic
+ALINAS_UTILS_VERSION=2.6-0.20261123140317.fae177.generic
 
 # EFC version (used in Dockerfile for yum install)
-EFC_VERSION=2.6-20261020162312.95306a.87a0a82.release
+EFC_VERSION=2.6-20261124201805.e66da0.2194781.release

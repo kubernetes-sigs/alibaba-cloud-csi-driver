@@ -1,3 +1,15 @@
+enableSubstrate: false
+
+substrate:
+  apiEndpoint: k8s:///ate-system/api:443
+  apiServerName: api.ate-system.svc
+  apiAudience: api.ate-system.svc
+  root: /var/lib/ate
+  createDriverConfig: true
+  storageClass:
+    create: true
+    name: ate-storage
+
 controller:
   enabled: true
   replicas: 2
@@ -49,6 +61,10 @@ csi:
     # means fewer AssumeRoleWithOIDC calls, which matters once you have many
     # volumes. Empty leaves the choice to the endpoint (STS defaults to 1h).
     rrsaDuration: ""
+    # CA Secret in the plugin namespace, with key ca.crt, for a non-STS
+    # tokenRequests audience. Empty uses the Kubernetes root CA already mounted
+    # with the plugin's ServiceAccount credentials, without mounting a Secret.
+    rrsaCASecretName: oidc-proxy-ca
   oss:
     enabled: true
     controller:
@@ -181,9 +197,12 @@ images:
   ossfs:
     repo: acs/csi-ossfs
     tag: "v1.91.12.ack.2-5cf3371"
+  envoy:
+    repo: acs/envoy
+    tag: "v1.39-latest"
   ossfs2:
     repo: acs/csi-ossfs2
-    tag: "v2.0.9.ack.3-a1f29fc"
+    tag: "v2.0.11.ack.1-d7f1c36-e932253"
 
 # List of image pull secrets to use for pulling images.
 imagePullSecrets: [ ]

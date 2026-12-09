@@ -9,7 +9,6 @@ import (
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"k8s.io/apimachinery/pkg/api/resource"
 )
 
 const (
@@ -20,45 +19,13 @@ const (
 	maxAgenticSpaceFileCountLimit     int64 = 100000000
 )
 
-// The optional StorageClass value is a cap, or a fallback when capacity is absent.
-// Check both the requested bytes and the rounded quota against it.
-func computeAgenticSpaceSizeLimit(cr *csi.CapacityRange, sizeLimitParam string) (int64, error) {
-	var cap int64
-	if sizeLimitParam != "" {
-		q, err := resource.ParseQuantity(sizeLimitParam)
-		if err != nil {
-			return 0, status.Errorf(codes.InvalidArgument, "invalid parameters.agenticSpaceSizeLimit %q: %v", sizeLimitParam, err)
-		}
-		cap = q.Value()
-		if cap <= 0 {
-			return 0, status.Errorf(codes.InvalidArgument,
-				"parameters.agenticSpaceSizeLimit %q must be a positive capacity", sizeLimitParam)
-		}
-	}
-
+func computeAgenticSpaceSizeLimit(cr *csi.CapacityRange) (int64, error) {
 	bytes := cr.GetRequiredBytes()
-	switch {
-	case bytes <= 0:
-		if cap <= 0 {
-			return 0, status.Error(codes.InvalidArgument,
-				"no capacity specified: neither PVC capacity nor parameters.agenticSpaceSizeLimit is set")
-		}
-		bytes = cap
-	case cap > 0 && bytes > cap:
-		return 0, status.Errorf(codes.InvalidArgument,
-			"requested capacity %d bytes exceeds the cap parameters.agenticSpaceSizeLimit=%q (%d bytes); lower the PVC request or raise the StorageClass cap",
-			bytes, sizeLimitParam, cap)
+	if bytes <= 0 {
+		return 0, status.Error(codes.InvalidArgument,
+			"capacity_range.required_bytes must be set to create an AgenticSpace")
 	}
-	sizeLimit, err := roundUpToGiBChecked(bytes, cr.GetLimitBytes())
-	if err != nil {
-		return 0, err
-	}
-	if cap > 0 && sizeLimit > cap {
-		return 0, status.Errorf(codes.InvalidArgument,
-			"capacity %d bytes rounded up to the 1 GiB boundary (%d bytes) exceeds the cap parameters.agenticSpaceSizeLimit=%q (%d bytes)",
-			bytes, sizeLimit, sizeLimitParam, cap)
-	}
-	return sizeLimit, nil
+	return roundUpToGiBChecked(bytes, cr.GetLimitBytes())
 }
 
 func computeExpandSizeLimit(cr *csi.CapacityRange) (int64, error) {

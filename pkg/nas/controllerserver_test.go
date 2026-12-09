@@ -94,6 +94,70 @@ func newMockController(*internal.ControllerConfig) (internal.Controller, error) 
 	return internal.MockController{}, nil
 }
 
+func TestCreateVolumeForwardsAuthAndSubstrateMode(t *testing.T) {
+	cs := newMockControllerServer()
+	for _, tc := range []struct {
+		name       string
+		params     map[string]string
+		wantKeys   map[string]string
+		wantAbsent []string
+	}{
+		{
+			name: "agent-identity with substrate-mode",
+			params: map[string]string{
+				"volumeAs":                volumeAsKey,
+				"authType":                "agent-identity",
+				"sandboxCredProviderName": "nas-rw",
+				"mountProtocol":           "alinas",
+				utils.SubstrateModeKey:    "true",
+				"unrelated":               "should-not-appear",
+			},
+			wantKeys: map[string]string{
+				"authType":                "agent-identity",
+				"sandboxCredProviderName": "nas-rw",
+				"mountProtocol":           "alinas",
+				utils.SubstrateModeKey:    "true",
+			},
+			wantAbsent: []string{"unrelated"},
+		},
+		{
+			name: "no auth parameters",
+			params: map[string]string{
+				"volumeAs": volumeAsKey,
+			},
+			wantKeys:   map[string]string{},
+			wantAbsent: []string{"authType", "sandboxCredProviderName", "mountProtocol", utils.SubstrateModeKey},
+		},
+		{
+			name: "auth without substrate-mode is not forwarded",
+			params: map[string]string{
+				"volumeAs": volumeAsKey,
+				"authType": "agent-identity",
+			},
+			wantKeys:   map[string]string{},
+			wantAbsent: []string{"authType", utils.SubstrateModeKey},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			req := &csi.CreateVolumeRequest{
+				Name:       "test-vol-" + tc.name,
+				Parameters: tc.params,
+			}
+			req.Parameters["volumeAs"] = internal.MockVolumeAs
+			resp, err := cs.CreateVolume(context.Background(), req)
+			require.NoError(t, err)
+			vc := resp.Volume.VolumeContext
+			for k, v := range tc.wantKeys {
+				assert.Equal(t, v, vc[k], "key %s", k)
+			}
+			for _, k := range tc.wantAbsent {
+				_, present := vc[k]
+				assert.False(t, present, "key %s should be absent", k)
+			}
+		})
+	}
+}
+
 func TestControllerServer_CreateVolumeError(t *testing.T) {
 	cs := newMockErrorControllerServer()
 	assert.NotNil(t, cs)

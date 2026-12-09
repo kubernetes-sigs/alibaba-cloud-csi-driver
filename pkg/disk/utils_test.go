@@ -24,6 +24,7 @@ import (
 	"testing"
 
 	ecs20140526 "github.com/alibabacloud-go/ecs-20140526/v7/client"
+	"github.com/alibabacloud-go/tea/dara"
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	gomock "github.com/golang/mock/gomock"
 	fakesnapshotv1 "github.com/kubernetes-csi/external-snapshotter/client/v8/clientset/versioned/fake"
@@ -60,6 +61,7 @@ func TestValidateDiskType(t *testing.T) {
 		{opts: map[string]string{"type": "a,b,c"}, result: nil},
 		{opts: map[string]string{"type": "available"}, result: []Category{"cloud_ssd", "cloud_efficiency"}},
 		{opts: map[string]string{"type": "cloud_ssd,cloud_essd"}, result: []Category{"cloud_ssd", "cloud_essd"}},
+		{opts: map[string]string{"type": "cloud_agentic_disk"}, result: []Category{DiskAgentic}},
 	}
 	for _, example := range examples {
 		actualResult, _ := validateDiskType(example.opts)
@@ -336,7 +338,7 @@ func TestGetAvailableDiskTypes(t *testing.T) {
 			_, ctx := ktesting.NewTestContext(t)
 			ctrl := gomock.NewController(t)
 			c := cloud.NewMockECSv2Interface(ctrl)
-			c.EXPECT().DescribeAvailableResource(gomock.Any()).DoAndReturn(func(req *ecs20140526.DescribeAvailableResourceRequest) (*ecs20140526.DescribeAvailableResourceResponse, error) {
+			c.EXPECT().DescribeAvailableResourceWithContext(gomock.Any(), gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, req *ecs20140526.DescribeAvailableResourceRequest, _ *dara.RuntimeOptions) (*ecs20140526.DescribeAvailableResourceResponse, error) {
 				var descRes ecs20140526.DescribeAvailableResourceResponse
 				if ptr.Deref(req.ZoneId, "") != "" {
 					cloud.UnmarshalV2Response([]byte(tc.resp), &descRes)
@@ -671,16 +673,23 @@ func TestVolumeCreateExtraTopology(t *testing.T) {
 		metadata.LingjunHpnZoneLabel: "A3",
 	}
 	vol := volumeCreate(attempt, "d-123", 20*GBSIZE, map[string]string{}, "cn-beijing-i", extra, nil)
-	segs := vol.AccessibleTopology[0].Segments
-	assert.Equal(t, "true", segs[metadata.LingjunWorkerLabel])
-	assert.Equal(t, "A3", segs[metadata.LingjunHpnZoneLabel])
-	assert.Equal(t, "cn-beijing-i", segs[ZonalDiskTopologyKey])
+	assert.Equal(t, []*csi.Topology{
+		{Segments: map[string]string{
+			ZonalDiskTopologyKey:         "cn-beijing-i",
+			metadata.LingjunWorkerLabel:  "true",
+			metadata.LingjunHpnZoneLabel: "A3",
+		}},
+		{Segments: map[string]string{
+			ZonalDiskTopologyKey:               "cn-beijing-i",
+			"alibabacloud.com/cloud-disk-node": "any",
+		}},
+	}, vol.AccessibleTopology)
 
 	// nil extra leaves the base segments untouched (regression guard)
 	vol = volumeCreate(attempt, "d-123", 20*GBSIZE, map[string]string{}, "cn-beijing-i", nil, nil)
-	segs = vol.AccessibleTopology[0].Segments
-	_, hasWorker := segs[metadata.LingjunWorkerLabel]
-	assert.False(t, hasWorker)
+	assert.Equal(t, []*csi.Topology{
+		{Segments: map[string]string{ZonalDiskTopologyKey: "cn-beijing-i"}},
+	}, vol.AccessibleTopology)
 }
 
 func TestGetDiskVolumeOptionsWithSnapshotID(t *testing.T) {

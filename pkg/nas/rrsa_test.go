@@ -169,12 +169,12 @@ func TestDialContext(t *testing.T) {
 		{
 			name:    "missing service",
 			addr:    "absent.oidc-proxy-system.svc:443",
-			errLike: "resolve Service",
+			errLike: "get Service",
 		},
 		{
-			name:    "headless service has nothing to dial",
+			name:    "headless service has no ClusterIP",
 			addr:    "headless.oidc-proxy-system.svc:443",
-			errLike: "no ClusterIP",
+			errLike: "has no ClusterIP",
 		},
 	}
 	for _, tt := range tests {
@@ -748,3 +748,5 @@ func TestRRSATransportFirstLoadFails(t *testing.T) {
 	_, err = tr.get(t.Context())
 	assert.NoError(t, err)
 }
+
+func ptr[T any](v T) *T { return &v }

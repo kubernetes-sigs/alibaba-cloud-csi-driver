@@ -16,10 +16,11 @@ import (
 )
 
 const (
-	saTokenFile            = "/var/run/secrets/kubernetes.io/serviceaccount/token"
 	kubeletStatsSummaryUrl = "https://localhost:10250/stats/summary"
 	kubeletHttpTimeout     = time.Second * 5
 )
+
+var saTokenFile = "/var/run/secrets/kubernetes.io/serviceaccount/token"
 
 type fsStatsMetric struct {
 	desc     *prometheus.Desc
@@ -77,7 +78,7 @@ var (
 )
 
 func init() {
-	registerCollector("kubelet_stats_summary", NewKubeletStatsSummaryCollector)
+	registerCollectorWithDisableEnv("kubelet_stats_summary", "ENABLE_KUBELET_STATS_SUMMARY", NewKubeletStatsSummaryCollector)
 }
 
 type kubeletStatsSummaryCollector struct {

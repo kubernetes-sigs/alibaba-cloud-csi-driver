@@ -3,6 +3,7 @@ package jwtauth
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils/agentidentity"
@@ -52,6 +53,24 @@ func TestResolveOptsExplicitOverrides(t *testing.T) {
 	assert.Equal(t, "explicit-cred", opts.CredProvider)
 }
 
+func TestResolveOptsExplicitSubstrateMode(t *testing.T) {
+	t.Setenv("AGENT_IDENTITY_TOKEN_DIR", "/legacy-tokens")
+	for _, mode := range []string{"", "false", "true"} {
+		t.Run(mode, func(t *testing.T) {
+			opts := ResolveOpts(map[string]string{
+				"csi.alibabacloud.com/substrate-mode": mode,
+				OptSandboxId:                          "actor-uid",
+			})
+			assert.Equal(t, mode == "true", opts.SubstrateMode)
+			if mode == "true" {
+				assert.Empty(t, opts.TokenFile)
+			} else {
+				assert.Equal(t, "/legacy-tokens/actor-uid.token", opts.TokenFile)
+			}
+		})
+	}
+}
+
 func TestResolveOptsCAFile(t *testing.T) {
 	t.Run("readable CA file from env is used", func(t *testing.T) {
 		caPath := filepath.Join(t.TempDir(), "ca.crt")
@@ -85,8 +104,35 @@ func TestInfraOptionKeysExcludesAuthType(t *testing.T) {
 	for _, key := range []string{
 		OptSandboxId, OptSandboxCredProviderName, OptEndpoint,
 		OptTokenFile, OptCredProvider, OptCAFile,
+		"csi.alibabacloud.com/substrate-mode",
 	} {
 		_, ok := InfraOptionKeys[key]
 		assert.True(t, ok, "%s must be stripped before the mount", key)
 	}
+}
+
+func TestIsInfraOptionNameCaseInsensitive(t *testing.T) {
+	for _, key := range []string{OptSandboxId, OptEndpoint, OptTokenFile} {
+		assert.True(t, IsInfraOptionName(key), "%s should be recognised", key)
+		assert.True(t, IsInfraOptionName(strings.ToUpper(key)), "upper-case %s should be recognised", key)
+		assert.True(t, IsInfraOptionName(strings.ToLower(key)), "lower-case %s should be recognised", key)
+	}
+	assert.False(t, IsInfraOptionName("bucket"), "bucket is not an infra option")
+	assert.False(t, IsInfraOptionName("authType"), "authType is not infra")
+}
+
+func TestValidateRejectsSandboxIdWithPathSeparators(t *testing.T) {
+	opts := func(sid string) Opts {
+		return Opts{SandboxId: sid, CredProvider: "cp", TokenFile: "/tok", Endpoint: "https://e"}
+	}
+	for _, bad := range []string{"../x", "a/b", `a\b`, "a..b"} {
+		t.Run(bad, func(t *testing.T) {
+			err := opts(bad).Validate()
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), "single path element")
+		})
+	}
+	t.Run("valid", func(t *testing.T) {
+		assert.NoError(t, opts("sandbox-1").Validate())
+	})
 }

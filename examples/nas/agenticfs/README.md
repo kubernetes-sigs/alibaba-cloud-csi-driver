@@ -22,6 +22,7 @@ these AgenticFS operations:
 | Operation | RAM actions |
 | --- | --- |
 | Provision a space | `nas:CreateAgenticSpace` |
+| Recover an existing space after a path conflict | `nas:DescribeAgenticSpaces` |
 | Discover/reuse and wait for access points | `nas:ListAccessPoints`, `nas:DescribeAccessPoint` |
 | Create an access point | `nas:CreateAccessPoint` |
 | Delete a volume | `nas:DeleteAccessPoint`, `nas:DeleteAgenticSpace` |
@@ -44,6 +45,8 @@ in the NAS error before retrying.
 - **With CNFS:** edit and apply `cnfs.yaml`, wait for the CNFS controller to populate
   `status.fsAttributes.filesystemId` and `storageType: Agentic`, then edit and
   apply `storageclass.yaml`. Apply `pvc.yaml` and `pod.yaml` afterwards.
+- **Substrate with Agent Identity:** adapt `storageclass-substrate.yaml` to your
+  filesystem and credential provider; configure the caller and mounter separately.
 
 When both are specified, `fileSystemId` takes precedence over
 `containerNetworkFileSystem`. The filesystem's placement and the AgenticSpace's
@@ -51,13 +54,12 @@ When both are specified, `fileSystemId` takes precedence over
 
 ## 3. Quotas and mounting
 
-The PVC request is rounded up to a whole GiB. The result must be at least 10 GiB,
-no greater than the NAS maximum (1024000 GiB), and within both CSI `limit_bytes`
-and the optional `agenticSpaceSizeLimit` StorageClass cap. A request that fits
-before rounding but exceeds the cap afterwards is rejected; for example,
-`10Gi + 1 byte` cannot be provisioned under a `10.5Gi` cap. Prefer whole-GiB caps.
-When the request omits capacity, the cap is used as the requested size and is
-subject to the same checks.
+The PVC `requests.storage` is the only size source; it is rounded up to a whole
+GiB. The result must be at least 10 GiB, no greater than the NAS maximum
+(1024000 GiB), and within CSI `limit_bytes`. A request without capacity is
+rejected. The `agenticSpaceSizeLimit` StorageClass parameter is deprecated: it
+is kept for compatibility but ignored with a warning, and may be deleted from
+your StorageClass.
 
 `agenticSpaceFileCountLimit` defaults to 1000000, with the NAS-supported range
 10000–100000000. Expansion sets the space's size quota to the new PVC request and
@@ -79,6 +81,7 @@ when data must be preserved after the PVC is removed.
 Creation proceeds forward on retries:
 
 1. `CreateAgenticSpace` reuses `ClientToken=<volume name>` to replay creation.
+   A `Path already used` response is recovered through `DescribeAgenticSpaces`.
 2. `CreateAccessPoint` has no ClientToken in the current public API. The driver
    lists access points bound to the space and reuses one before attempting a new
    creation; it does not blindly create another access point on every retry.
