@@ -56,6 +56,7 @@ type controllerServer struct {
 	filesetManager internal.CPFSFileSetManager
 	locks          *utils.VolumeLocks
 	nasClient      *nasclient.Client
+	skipDetach     bool
 }
 
 func newControllerServer(meta *metadata.Metadata) (*controllerServer, error) {
@@ -71,6 +72,8 @@ func newControllerServer(meta *metadata.Metadata) (*controllerServer, error) {
 		return nil, fmt.Errorf("error building ecs client: %w", err)
 	}
 
+	skipDetach, _ := strconv.ParseBool(os.Getenv("SKIP_BMCPFS_DETACH"))
+
 	nasClient, err := nasCloud.NewNasClientV2(region)
 	if err != nil {
 		return nil, err
@@ -82,6 +85,7 @@ func newControllerServer(meta *metadata.Metadata) (*controllerServer, error) {
 		filesetManager: internal.NewCPFSFileSetManager(nasClient),
 		locks:          utils.NewVolumeLocks(),
 		nasClient:      nasClient,
+		skipDetach:     skipDetach,
 	}, nil
 }
 
@@ -277,12 +281,16 @@ func (cs *controllerServer) ControllerPublishVolume(ctx context.Context, req *cs
 
 func (cs *controllerServer) ControllerUnpublishVolume(ctx context.Context, req *csi.ControllerUnpublishVolumeRequest) (*csi.ControllerUnpublishVolumeResponse, error) {
 	instanceID, kind := parseNodeID(req.NodeId)
-	if !kind.supportsVSC() {
+	if !kind.supportsVSC() || cs.skipDetach {
 		return &csi.ControllerUnpublishVolumeResponse{}, nil
 	}
 
-	// The attacher coordinates filesystem-level references before requesting detach.
-	cpfsID, _ := parseVolumeHandle(req.VolumeId)
+	// Per-handle unpublish cannot safely release a shared filesystem attachment.
+	cpfsID, suffix, _ := strings.Cut(req.VolumeId, volumeHandleDelimiter)
+	if suffix != "" {
+		klog.InfoS("ControllerUnpublishVolume: refuse detach for shared filesystem-level attach", "nodeId", req.NodeId, "volumeId", req.VolumeId)
+		return nil, status.Error(codes.InvalidArgument, "Volume with suffix is not detachable, please use the skip detach feature")
+	}
 
 	vsc, err := cs.vscManager.GetPrimaryVscOf(ctx, instanceID)
 	if err != nil {

@@ -51,7 +51,7 @@ var efcCacheGVR = schema.GroupVersionResource{
 
 // The first two labels of a CPFS mount target are the filesystem ID, e.g.
 // cpfs-<id>-vpc-<suffix>.<region>.cpfs.aliyuncs.com
-var cpfsMountTargetPattern = regexp.MustCompile(`^([0-9a-z]+-[0-9a-z]+)(?:-[-0-9a-z]+)?\.[-0-9a-z]+\.cpfs(?:\.\w+)?\.com$`)
+var cpfsMountTargetPattern = regexp.MustCompile(`^([0-9a-z]+-[0-9a-z]+)(?:-[-0-9a-z]+)?\.[-0-9a-z]+\.cpfs(?:\.aliyuncs|\.nas\.aliyuncs)?\.com$`)
 
 func cpfsFilesystemID(mountTarget string) (string, bool) {
 	match := cpfsMountTargetPattern.FindStringSubmatch(strings.ToLower(mountTarget))
@@ -231,7 +231,7 @@ func validateEFCCache(object *unstructured.Unstructured, ref efcCacheReference, 
 		return invalid("unsupported spec.cache.options.netType %q", netType)
 	}
 	return efcCacheMountConfig{
-		domain:       fmt.Sprintf("%s.%s.svc.cluster.local", serviceName, ref.namespace),
+		domain:       fmt.Sprintf("%s.%s.svc", serviceName, ref.namespace),
 		rootPort:     rootPort,
 		cacheID:      cacheID,
 		netType:      netType,
@@ -351,7 +351,7 @@ func dadiNetType(netType string) string {
 }
 
 func normalizedMountFlags(options []string) []string {
-	normalized := make([]string, 0, len(options))
+	effective := make(map[string]string, len(options))
 	for _, group := range options {
 		for _, option := range strings.Split(group, ",") {
 			option = strings.TrimSpace(option)
@@ -362,34 +362,34 @@ func normalizedMountFlags(options []string) []string {
 				option = strings.TrimSpace(strings.TrimPrefix(option, "-o "))
 			}
 			if option != "" {
-				normalized = append(normalized, option)
+				key, _, _ := strings.Cut(option, "=")
+				effective[key] = option
 			}
 		}
+	}
+	normalized := make([]string, 0, len(effective))
+	for _, option := range effective {
+		normalized = append(normalized, option)
 	}
 	sort.Strings(normalized)
 	return normalized
 }
 
-func cacheBindTag(mountTarget, backendNetworkType string, config efcCacheMountConfig, userMountFlags, authOptions []string) (string, error) {
-	authOptions = append([]string(nil), authOptions...)
-	sort.Strings(authOptions)
+func cacheBindTag(mountTarget, backendNetworkType string, config efcCacheMountConfig, mountOptions []string) (string, error) {
 	canonical := struct {
-		MountTarget       string   `json:"mountTarget"`
-		BackendNetwork    string   `json:"backendNetwork"`
-		CacheDomain       string   `json:"cacheDomain"`
-		CachePort         int64    `json:"cachePort"`
-		CacheID           string   `json:"cacheID"`
-		CacheNetwork      string   `json:"cacheNetwork"`
-		SourceScheme      string   `json:"sourceScheme"`
-		CacheMountOptions []string `json:"cacheMountOptions"`
-		UserMountFlags    []string `json:"userMountFlags"`
-		AuthMountOptions  []string `json:"authMountOptions"`
+		MountTarget    string   `json:"mountTarget"`
+		BackendNetwork string   `json:"backendNetwork"`
+		CacheDomain    string   `json:"cacheDomain"`
+		CachePort      int64    `json:"cachePort"`
+		CacheID        string   `json:"cacheID"`
+		CacheNetwork   string   `json:"cacheNetwork"`
+		SourceScheme   string   `json:"sourceScheme"`
+		MountOptions   []string `json:"mountOptions"`
 	}{
 		MountTarget: mountTarget, BackendNetwork: backendNetworkType,
 		CacheDomain: config.domain, CachePort: config.rootPort, CacheID: config.cacheID,
 		CacheNetwork: config.netType, SourceScheme: config.sourceScheme,
-		CacheMountOptions: cacheMountOptions(config),
-		UserMountFlags:    normalizedMountFlags(userMountFlags), AuthMountOptions: authOptions,
+		MountOptions: normalizedMountFlags(mountOptions),
 	}
 	serialized, err := json.Marshal(canonical)
 	if err != nil {

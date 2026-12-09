@@ -102,7 +102,7 @@ func TestValidateEFCCache(t *testing.T) {
 	ref := efcCacheReference{namespace: "default", cache: "training", source: "data"}
 	config, err := validateEFCCache(validEFCCache(), ref, testFilesystemID)
 	require.NoError(t, err)
-	assert.Equal(t, "efc-cache-training.default.svc.cluster.local", config.domain)
+	assert.Equal(t, "efc-cache-training.default.svc", config.domain)
 	assert.EqualValues(t, 17980, config.rootPort)
 	assert.Equal(t, "training-uid", config.cacheID)
 	assert.Equal(t, "tcp", config.netType)
@@ -249,6 +249,8 @@ func TestValidateEFCCacheRejectsInvalidObjects(t *testing.T) {
 
 func TestCPFSFilesystemID(t *testing.T) {
 	for host, expected := range map[string]string{
+		"cpfs-xxxxxxxxx-vpc.cn-hangzhou.cpfs.nas.aliyuncs.com":                "cpfs-xxxxxxxxx",
+		"cpfs-0123abcd-vsc.cn-hangzhou.cpfs.nas.aliyuncs.com":                 "cpfs-0123abcd",
 		"cpfs-00012een3ng3uxhqlg7io-vpc-rs4set.cn-hangzhou.cpfs.aliyuncs.com": "cpfs-00012een3ng3uxhqlg7io",
 		"bmcpfs-37012i9aty1zmsd5a6pvc-009000.cn-wulanchabu.cpfs.aliyuncs.com": "bmcpfs-37012i9aty1zmsd5a6pvc",
 		"cpfs-290113jifsm2nj4dg3rrx.cn-wulanchabu.cpfs.aliyuncs.com":          "cpfs-290113jifsm2nj4dg3rrx",
@@ -324,7 +326,7 @@ func TestCacheMountOptionsNetworks(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.netType, func(t *testing.T) {
 			options := cacheMountOptions(efcCacheMountConfig{
-				domain: "cache.ns.svc.cluster.local", rootPort: 17980,
+				domain: "cache.ns.svc", rootPort: 17980,
 				cacheID: "cache-id", netType: tt.netType,
 			})
 			expected := []string{
@@ -336,7 +338,7 @@ func TestCacheMountOptionsNetworks(t *testing.T) {
 				"g_distributed_NodeListFromCacheEnable=true",
 				"g_tier_DadiUseHashRingRootlist=true",
 				"g_tier_EnableSharedCache=false",
-				"g_tier_DadiDomainName=cache.ns.svc.cluster.local",
+				"g_tier_DadiDomainName=cache.ns.svc",
 				"g_tier_DadiDomainPort=17980",
 				"g_server_CacheId=cache-id",
 				tt.dadi,
@@ -356,7 +358,7 @@ func TestCacheMountOptionsWithPublishedEFC(t *testing.T) {
 		t.Skip("set EFC_SMOKE_IMAGE to verify cache options against an EFC image")
 	}
 	options := cacheMountOptions(efcCacheMountConfig{
-		domain: "cache.default.svc.cluster.local", rootPort: 17980,
+		domain: "cache.default.svc", rootPort: 17980,
 		cacheID: "cache-id", netType: "tcp", sourceScheme: "cpfs-vpc",
 	})
 	serialized, err := json.Marshal(options)
@@ -408,30 +410,87 @@ func TestValidateCacheManagedMountOptions(t *testing.T) {
 
 func TestCacheBindTagStableSharingAndIsolation(t *testing.T) {
 	config := efcCacheMountConfig{
-		domain: "cache.default.svc.cluster.local", rootPort: 17980,
+		domain: "cache.default.svc", rootPort: 17980,
 		cacheID: "cache-id", netType: "tcp", sourceScheme: "cpfs-vpc",
 	}
 	first, err := cacheBindTag("10.0.0.1", networkTypeVPC, config,
-		[]string{"b=2,a=1"}, []string{"accesspoint=ap-a"})
+		[]string{"b=2,a=1", "accesspoint=ap-a"})
 	require.NoError(t, err)
 	second, err := cacheBindTag("10.0.0.1", networkTypeVPC, config,
-		[]string{"a=1", "b=2"}, []string{"accesspoint=ap-a"})
+		[]string{"a=1", "b=2", "accesspoint=ap-a"})
 	require.NoError(t, err)
 	assert.Equal(t, first, second, "normalized flags and compatible subpaths share a root")
 	assert.Regexp(t, `^bmcpfs-efc-cache-v1-[0-9a-f]{20}$`, first)
 	assert.NotEqual(t, "bmcpfs-efc-cache-v1-86450c5b4f8fd55aee83", first, "node-list discovery must not reuse the previous DNS-only bindroot")
 
-	differentTarget, _ := cacheBindTag("10.0.0.2", networkTypeVPC, config, []string{"a=1", "b=2"}, []string{"accesspoint=ap-a"})
+	differentTarget, _ := cacheBindTag("10.0.0.2", networkTypeVPC, config, []string{"a=1", "b=2", "accesspoint=ap-a"})
 	differentCache := config
 	differentCache.cacheID = "other-id"
-	differentCacheTag, _ := cacheBindTag("10.0.0.1", networkTypeVPC, differentCache, []string{"a=1", "b=2"}, []string{"accesspoint=ap-a"})
-	differentAuth, _ := cacheBindTag("10.0.0.1", networkTypeVPC, config, []string{"a=1", "b=2"}, []string{"g_unas_STSFile=/run/volume-b/sts.json"})
-	authenticatedA, _ := cacheBindTag("10.0.0.1", networkTypeVPC, config, nil, []string{"g_unas_STSFile=/run/volume-a/sts.json"})
-	authenticatedB, _ := cacheBindTag("10.0.0.1", networkTypeVPC, config, nil, []string{"g_unas_STSFile=/run/volume-b/sts.json"})
+	differentCacheTag, _ := cacheBindTag("10.0.0.1", networkTypeVPC, differentCache, []string{"a=1", "b=2", "accesspoint=ap-a"})
+	differentAuth, _ := cacheBindTag("10.0.0.1", networkTypeVPC, config, []string{"a=1", "b=2", "g_unas_STSFile=/run/volume-b/sts.json"})
+	authenticatedA, _ := cacheBindTag("10.0.0.1", networkTypeVPC, config, []string{"g_unas_STSFile=/run/volume-a/sts.json"})
+	authenticatedB, _ := cacheBindTag("10.0.0.1", networkTypeVPC, config, []string{"g_unas_STSFile=/run/volume-b/sts.json"})
 	assert.NotEqual(t, first, differentTarget)
 	assert.NotEqual(t, first, differentCacheTag)
 	assert.NotEqual(t, first, differentAuth)
 	assert.NotEqual(t, authenticatedA, authenticatedB, "volume-specific credential paths isolate authenticated roots")
+}
+
+func TestCacheBindTagRepeatedOptions(t *testing.T) {
+	config := efcCacheMountConfig{
+		domain: "cache.default.svc", rootPort: 17980,
+		cacheID: "cache-id", netType: "tcp", sourceScheme: "cpfs-vpc",
+	}
+	key := "g_distributed_DomainRootlistRefreshIntervalSec"
+	first, err := cacheBindTag("10.0.0.1", networkTypeVPC, config,
+		[]string{key + "=10," + key + "=60"})
+	require.NoError(t, err)
+	reversed, err := cacheBindTag("10.0.0.1", networkTypeVPC, config,
+		[]string{key + "=60," + key + "=10"})
+	require.NoError(t, err)
+	assert.NotEqual(t, first, reversed)
+	effective, err := cacheBindTag("10.0.0.1", networkTypeVPC, config,
+		[]string{key + "=60"})
+	require.NoError(t, err)
+	assert.Equal(t, first, effective)
+	acrossGroups, err := cacheBindTag("10.0.0.1", networkTypeVPC, config,
+		[]string{"-o " + key + "=10", key + "=60"})
+	require.NoError(t, err)
+	assert.Equal(t, first, acrossGroups)
+}
+
+func TestNormalizedMountFlags(t *testing.T) {
+	options := []string{" -o a=1,b=2 ", "-o", "", "a=3", "b", "a=3"}
+	original := append([]string(nil), options...)
+	assert.Equal(t, []string{"a=3", "b"}, normalizedMountFlags(options))
+	assert.Equal(t, original, options)
+	assert.Empty(t, normalizedMountFlags(nil))
+}
+
+func TestNodePublishVolumeEffectiveOptionsBindTag(t *testing.T) {
+	ns := newTestNodeServer(t)
+	ns.cacheGetter = &fakeEFCCacheGetter{object: validEFCCache()}
+	key := "g_distributed_DomainRootlistRefreshIntervalSec"
+	flags := [][]string{
+		{key + "=10," + key + "=60"},
+		{key + "=60," + key + "=10"},
+		{key + "=60"},
+		{key + "=60", "net=ignored", "protocol=ignored", "fstype=ignored", "g_lease_Enable=false"},
+	}
+	tags := make([]string, len(flags))
+	for index, mountFlags := range flags {
+		req := publishReq(testFilesystemID, t.TempDir()+"/target", map[string]string{
+			efcCacheRefAttribute: "default/training/data",
+		}, nil, mountFlags)
+		_, err := ns.NodePublishVolume(t.Context(), req)
+		require.NoError(t, err)
+		mounts := ns.mounter.(*k8smount.FakeMounter).MountPoints
+		tags[index] = optionWithPrefix(mounts[index].Opts, "bindtag=")
+		require.NotEmpty(t, tags[index])
+	}
+	assert.NotEqual(t, tags[0], tags[1])
+	assert.Equal(t, tags[0], tags[2])
+	assert.Equal(t, tags[2], tags[3], "driver overrides and defaults are part of the effective options")
 }
 
 func TestNodePublishVolumeDirectDoesNotInitializeCacheClient(t *testing.T) {
@@ -473,7 +532,7 @@ func TestNodePublishVolumeResolvesCacheWithoutDNSPrecheck(t *testing.T) {
 	require.Len(t, mountPoints, 1)
 	assert.Equal(t, "10.0.0.1:/subdirectory", mountPoints[0].Device)
 	options := mountPoints[0].Opts
-	assert.Contains(t, options, "g_tier_DadiDomainName=does-not-resolve.default.svc.cluster.local")
+	assert.Contains(t, options, "g_tier_DadiDomainName=does-not-resolve.default.svc")
 	assert.Contains(t, options, "g_tier_DadiDomainPort=17980")
 	assert.Contains(t, options, "g_server_CacheId=training-uid")
 	assert.Contains(t, options, "g_distributed_RootClientType=2")

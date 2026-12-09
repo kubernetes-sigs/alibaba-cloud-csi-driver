@@ -212,7 +212,7 @@ spec:
               subPath: efc
             - mountPath: /etc/hosts
               name: hosts
-      dnsPolicy: ClusterFirst
+      dnsPolicy: ClusterFirstWithHostNet
       hostIPC: true
       hostNetwork: true
       priorityClassName: system-node-critical
@@ -334,7 +334,7 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   csi:
     driver: bmcpfsplugin.csi.alibabacloud.com
-    volumeHandle: "bmcpfs-xxxxxx"
+    volumeHandle: "cpfs-xxxxxxxxx"
     volumeAttributes:
       vscMountTarget: "cpfs-xxxxxxxxx-vsc.cn-hangzhou.cpfs.nas.aliyuncs.com"
       vpcMountTarget: "cpfs-xxxxxxxxx-vpc.cn-hangzhou.cpfs.nas.aliyuncs.com"
@@ -355,14 +355,25 @@ spec:
 
 ### EFC Cache
 
-To use an `EFCCache` managed by the EFC operator, set one volume attribute on the PV (or one parameter on the StorageClass):
+To use an `EFCCache` managed by the EFC operator, set `efcCacheRef` in the PV's CSI volume attributes (or as a parameter on the StorageClass). Example PV `spec.csi` configuration:
 
 ```yaml
-volumeAttributes:
-  efcCacheRef: "<namespace>/<cache>/<source>"
+csi:
+  driver: bmcpfsplugin.csi.alibabacloud.com
+  volumeHandle: "<filesystemID>+<unique-suffix>"
+  volumeAttributes:
+    vscMountTarget: "<filesystemID>-vsc.cn-hangzhou.cpfs.nas.aliyuncs.com"
+    vpcMountTarget: "<filesystemID>-vpc.cn-hangzhou.cpfs.nas.aliyuncs.com"
+    efcCacheRef: "<namespace>/<cache>/<source>"
 ```
 
-All three components must be DNS labels. The referenced cache source must use `cpfs-vpc://` or `cpfs-pov://`, and the filesystem ID in its mount target host must equal the volume's filesystem ID (the `volumeHandle` before any `+` suffix). The mount target, network type and subpath may differ, so a VSC volume can use a cache that mounts over VPC and a `mountpointAutoSwitch` fallback keeps the cache. Cross-mount-target handshakes require an EFC build that identifies CPFS peers by filesystem ID; older builds still read correct data but lose the verified rootlist and GetNodeList. The node driver reads the `EFCCache` lazily; volumes without `efcCacheRef` do not require the EFC CRD. Installing the RBAC rule while the CRD is absent is harmless. Cache mount options and `bindtag` are driver-managed and must not be supplied in `mountOptions` when this attribute is set. Because every referenced source is CPFS, the driver also sets `g_cpfs_SizeTrusted=true`. The service domain uses the standard Kubernetes cluster domain `cluster.local`.
+Replace `<filesystemID>` with the CPFS file system ID matching the mount targets. **Different static PVs must have different `volumeHandle` values**, including PVs using different caches and cached versus direct-access PVs on the same file system. For example, use `cpfs-xxxxxxxxx+cache-a`, `cpfs-xxxxxxxxx+cache-b`, and `cpfs-xxxxxxxxx+direct`. Different cache options or `bindtag` values do not prevent kubelet from merging volumes with the same handle.
+
+On VSC nodes, `SKIP_BMCPFS_DETACH` defaults to `false`: controller unpublish rejects handles with a non-empty `+suffix`, retaining the VolumeAttachment (VA) and shared cloud attach. Plain handles keep the existing detach behavior, so mixing plain and suffixed handles is not guaranteed to be safe. For shared scenarios, set `SKIP_BMCPFS_DETACH=true` globally in the BMCPFS controller: `ControllerUnpublishVolume` returns success without cloud detach, allowing the VA to be removed while the cloud attach remains. Reclamation requires VSC/node lifecycle management or manual cleanup after confirming there are no remaining users; the final volume does not automatically detach. The implementation does not coordinate automatic detach across handles. See [Unmount and shared attach](bmcpfs-access-point.md#unmount-and-shared-attach).
+
+All three components must be DNS labels. The referenced cache source must use `cpfs-vpc://` or `cpfs-pov://`, and the filesystem ID in its mount target host must equal the volume's filesystem ID (the `volumeHandle` before any `+` suffix). The mount target, network type and subpath may differ, so a VSC volume can use a cache that mounts over VPC and a `mountpointAutoSwitch` fallback keeps the cache. Cross-mount-target handshakes require an EFC build that identifies CPFS peers by filesystem ID; older builds still read correct data but lose the verified rootlist and GetNodeList. The node driver reads the `EFCCache` lazily; volumes without `efcCacheRef` do not require the EFC CRD. Installing the RBAC rule while the CRD is absent is harmless. Cache mount options and `bindtag` are driver-managed and must not be supplied in `mountOptions` when this attribute is set. Because every referenced source is CPFS, the driver also sets `g_cpfs_SizeTrusted=true`.
+
+The EFC service domain is `<service>.<namespace>.svc`, without a trailing dot. Resolution relies on the cluster search domains in the alinas mount-proxy's `/etc/resolv.conf`, so custom Kubernetes cluster domains are supported without hard-coding `cluster.local`. The `cnfs-nas-daemon` mount-proxy uses `hostNetwork: true` and must set `dnsPolicy: ClusterFirstWithHostNet`, as shown above, to use cluster DNS and its search domains.
 
 Cache discovery uses the Service DNS result as seeds and asks a handshake-verified Cache root for its node list. The driver sets both `g_tier_DadiRootClientType=2` and `g_distributed_RootClientType=2`, enables `g_distributed_ReliableRootlistEnable`, `g_distributed_NodeListFromCacheEnable`, and `g_tier_DadiUseHashRingRootlist`, and keeps `g_tier_DadiDomainName`/`g_tier_DadiDomainPort`. CSI does not watch ConfigMaps or EndpointSlices; the Cache operator publishes membership to the Cache Pods. Generated cache options participate in `bindtag` so new discovery settings do not reuse an old DNS-only bindroot. Network policies must allow the EFC handshake/GetNodeList TCP RPC port as well as the configured cache data transport; the RPC port defaults to `rootPort + 1` (17981 for the first source).
 

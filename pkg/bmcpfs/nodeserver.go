@@ -214,7 +214,10 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	mountOptions = append(mountOptions, authOptions...)
 	if cacheConfig != nil {
 		mountOptions = append(mountOptions, cacheMountOptions(*cacheConfig)...)
-		bindTag, err := cacheBindTag(source, networkType, *cacheConfig, userMountOptions, authOptions)
+	}
+	mountOptions = append(mountOptions, "efc,protocol=efc,fstype=cpfs")
+	if cacheConfig != nil {
+		bindTag, err := cacheBindTag(source, networkType, *cacheConfig, mountOptions)
 		if err != nil {
 			return nil, status.Error(codes.Internal, err.Error())
 		}
@@ -226,7 +229,6 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	}
 	klog.InfoS("Mounting mount target", "targetPath", req.TargetPath, "source", source)
 
-	mountOptions = append(mountOptions, "efc,protocol=efc,fstype=cpfs")
 	err = ns.mounter.Mount(source, req.TargetPath, "alinas", mountOptions)
 	if err != nil {
 		return nil, status.Error(codes.Internal, err.Error())

@@ -29,6 +29,7 @@ import (
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"github.com/golang/mock/gomock"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/bmcpfs/internal"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/metadata"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/stretchr/testify/assert"
 	"google.golang.org/grpc/codes"
@@ -438,7 +439,7 @@ func (d *unpublishAttachDetacher) Detach(_ context.Context, fsID, vscID string) 
 
 func TestControllerUnpublishVolume_DetachesFilesystem(t *testing.T) {
 	for _, volumeID := range []string{
-		"cpfs-123", "cpfs-123+ap-abc", "cpfs-123+fset-456", "cpfs-123+efc-cache-cache-id",
+		"cpfs-123",
 	} {
 		t.Run(volumeID, func(t *testing.T) {
 			manager := &unpublishVscManager{vsc: &internal.Vsc{VscID: "vsc-1"}}
@@ -454,6 +455,22 @@ func TestControllerUnpublishVolume_DetachesFilesystem(t *testing.T) {
 			assert.Equal(t, "cpfs-123", detacher.fsID)
 			assert.Equal(t, "vsc-1", detacher.vscID)
 			assert.Equal(t, 1, detacher.calls)
+		})
+	}
+}
+
+func TestControllerUnpublishVolume_RefusesSharedHandles(t *testing.T) {
+	for _, volumeID := range []string{
+		"cpfs-123+ap-abc", "cpfs-123+fset-456", "cpfs-123+efc-cache-cache-id", "cpfs-123+ap-abc+extra",
+	} {
+		t.Run(volumeID, func(t *testing.T) {
+			detacher := &unpublishAttachDetacher{}
+			cs := &controllerServer{attachDetacher: detacher}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: volumeID, NodeId: LingjunNodeIDPrefix + "i-1"}
+			resp, err := cs.ControllerUnpublishVolume(t.Context(), req)
+			assert.Equal(t, codes.InvalidArgument, status.Code(err))
+			assert.Nil(t, resp)
+			assert.Zero(t, detacher.calls)
 		})
 	}
 }
@@ -478,7 +495,7 @@ func TestControllerUnpublishVolume_VSCAndDetachFailures(t *testing.T) {
 			cachedManager.VscManager = manager
 			detacher := &unpublishAttachDetacher{err: tt.detachErr}
 			cs := &controllerServer{vscManager: cachedManager, attachDetacher: detacher}
-			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123+efc-cache-cache-id", NodeId: LingjunNodeIDPrefix + "i-1"}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: LingjunNodeIDPrefix + "i-1"}
 			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
 			assert.Equal(t, tt.wantCode, status.Code(err))
 			assert.Equal(t, tt.wantCalls, detacher.calls)
@@ -489,6 +506,45 @@ func TestControllerUnpublishVolume_VSCAndDetachFailures(t *testing.T) {
 				assert.ErrorContains(t, err, tt.wantMessage)
 				assert.Nil(t, resp)
 			}
+		})
+	}
+}
+
+func TestNewControllerServer_SkipDetach(t *testing.T) {
+	t.Setenv("REGION_ID", "cn-hangzhou")
+	t.Setenv("USE_OIDC_AUTH_INNER", "false")
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_ID", "test-id")
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "test-secret")
+	for _, test := range []struct {
+		value string
+		want  bool
+	}{
+		{value: ""},
+		{value: "false"},
+		{value: "invalid"},
+		{value: "true", want: true},
+		{value: "1", want: true},
+	} {
+		t.Run(test.value, func(t *testing.T) {
+			t.Setenv("SKIP_BMCPFS_DETACH", test.value)
+			cs, err := newControllerServer(metadata.NewMetadata())
+			if assert.NoError(t, err) {
+				assert.Equal(t, test.want, cs.skipDetach)
+			}
+		})
+	}
+}
+
+func TestControllerUnpublishVolume_SkipDetach(t *testing.T) {
+	for _, volumeID := range []string{"cpfs-123", "cpfs-123+ap-abc", "cpfs-123+fset-456", "cpfs-123+efc-cache-cache-id"} {
+		t.Run(volumeID, func(t *testing.T) {
+			detacher := &unpublishAttachDetacher{}
+			cs := &controllerServer{skipDetach: true, attachDetacher: detacher}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: volumeID, NodeId: LingjunNodeIDPrefix + "i-1"}
+			resp, err := cs.ControllerUnpublishVolume(t.Context(), req)
+			assert.NoError(t, err)
+			assert.NotNil(t, resp)
+			assert.Zero(t, detacher.calls)
 		})
 	}
 }
