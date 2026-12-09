@@ -380,9 +380,16 @@ func (f *fuseOssfs) buildPodSpec(c *fpm.FusePodContext, target string) (spec cor
 const (
 	KeyLogLevel = "log_level"
 	KeyLogDir   = "log_dir"
+
+	// defaultLogDir sends ossfs2 logs to the container's stdout, where the
+	// runtime collects them. Callers whose daemon is not a container override
+	// this via MountOptionDefaults.LogDir.
+	defaultLogDir = "/dev/stdout"
 )
 
-func (f *fuseOssfs) AddDefaultMountOptions(options []string, _ []string) []string {
+func (f *fuseOssfs) AddDefaultMountOptions(options []string, defaults *fpm.MountOptionDefaults) []string {
+	// Include environment options before checking which defaults are missing.
+	// The node-side options builder handles deduplication for non-fd-passing mounts.
 	defaultOSSFSOptions := os.Getenv("DEFAULT_OSSFS2_OPTIONS")
 	if defaultOSSFSOptions != "" {
 		options = append(options, strings.Split(defaultOSSFSOptions, ",")...)
@@ -405,7 +412,11 @@ func (f *fuseOssfs) AddDefaultMountOptions(options []string, _ []string) []strin
 
 	// set default log dir
 	if _, ok := tm[KeyLogDir]; !ok {
-		options = append(options, "log_dir=/dev/stdout")
+		logDir := defaultLogDir
+		if defaults != nil && defaults.LogDir != "" {
+			logDir = defaults.LogDir
+		}
+		options = append(options, fmt.Sprintf("%s=%s", KeyLogDir, logDir))
 	}
 
 	// set use_metrics to enabled monitoring by default

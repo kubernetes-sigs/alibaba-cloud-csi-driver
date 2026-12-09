@@ -128,13 +128,24 @@ type FusePodContext struct {
 	CredentialRefreshHookKey string
 }
 
+// MountOptionDefaults carries caller-supplied defaults for daemon mount options.
+//
+// On MicroVM, ossfs2 uses log_dir=syslog when the daemon options
+// and environment defaults do not already supply log_dir.
+//
+// A nil *MountOptionDefaults, or a zero field, means "use the built-in default".
+type MountOptionDefaults struct {
+	// LogDir overrides the built-in log_dir default. ossfs2 only.
+	LogDir string
+}
+
 type FuseMounterType interface {
 	Name() string
 	PodTemplateSpec(c *FusePodContext, target string) (*corev1.PodTemplateSpec, error)
 	// AddDefaultMountOptions returns the final daemon mount options.
-	// mountFlags are PV spec.mountOptions (kernel-level flags like ro, nodev).
-	// Each implementation decides how to incorporate mountFlags and defaults.
-	AddDefaultMountOptions(options []string, mountFlags []string) []string
+	// defaults supplies runtime-specific defaults; nil means built-in defaults.
+	// Each implementation decides how to incorporate them.
+	AddDefaultMountOptions(options []string, defaults *MountOptionDefaults) []string
 }
 
 type FuseContainerConfig struct {

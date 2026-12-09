@@ -1809,7 +1809,7 @@ func TestMakeMountOptionsAndFlags(t *testing.T) {
 		"listobjectsv2",
 	}
 	wantFlags := []string{"ro"}
-	gotOptions, gotFlags, err := makeMountOptionsAndFlags(opt, ossfsFpm, fakeMeta, cap, false)
+	gotOptions, gotFlags, err := makeMountOptionsAndFlags(opt, ossfsFpm, fakeMeta, cap, false, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, wantOptions, gotOptions)
 	assert.Equal(t, wantFlags, gotFlags)
@@ -1840,7 +1840,7 @@ func TestMakeMountOptionsAndFlags(t *testing.T) {
 	}
 	// With fd-passing, the proxy client uses these flags for the kernel mount.
 	wantFlags2 := []string{"ro"}
-	gotOptions2, gotFlags2, err := makeMountOptionsAndFlags(opt2, ossfs2Fpm, fakeMeta, cap, true)
+	gotOptions2, gotFlags2, err := makeMountOptionsAndFlags(opt2, ossfs2Fpm, fakeMeta, cap, true, nil)
 	assert.NoError(t, err)
 	assert.Equal(t, wantOptions2, gotOptions2)
 	assert.Equal(t, wantFlags2, gotFlags2)
@@ -2774,6 +2774,7 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 		readOnly   bool
 		fdPassing  bool
 		envOptions string
+		defaults   *fpm.MountOptionDefaults
 		wantErr    string
 		check      func(t *testing.T, options []string, mountFlags []string)
 	}{
@@ -2856,6 +2857,7 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 			fpm:        ossfs2Fpm,
 			mountFlags: []string{"rw", "nodev", "nosuid", "log_dir=/var/log/pv", "ro=false"},
 			otherOpts:  "-o log_dir=/var/log/other,log_level=debug,ro=true",
+			defaults:   &fpm.MountOptionDefaults{LogDir: "syslog"},
 			check: func(t *testing.T, options []string, flags []string) {
 				assert.Equal(t, []string{
 					"log_dir=/var/log/pv", "ro=false", "log_level=debug",
@@ -2863,6 +2865,16 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 					"oss_bucket_prefix=/", "oss_region=cn-beijing", "use_metrics=true",
 				}, options)
 				assert.Empty(t, flags)
+			},
+		},
+		{
+			name:       "ossfs2 MicroVM runtime default applies when log_dir is absent",
+			fuseType:   mounterutils.OssFs2Type,
+			fpm:        ossfs2Fpm,
+			envOptions: "log_level=warn",
+			defaults:   &fpm.MountOptionDefaults{LogDir: "syslog"},
+			check: func(t *testing.T, options []string, _ []string) {
+				assert.Contains(t, options, "log_dir=syslog")
 			},
 		},
 		{
@@ -3007,7 +3019,7 @@ func TestMountOptionsPipeline_Regression(t *testing.T) {
 				}
 			}
 
-			options, flags, err := makeMountOptionsAndFlags(opt, tt.fpm, fakeMeta, cap, tt.fdPassing)
+			options, flags, err := makeMountOptionsAndFlags(opt, tt.fpm, fakeMeta, cap, tt.fdPassing, tt.defaults)
 			if tt.wantErr != "" {
 				require.ErrorContains(t, err, tt.wantErr)
 				assert.NotContains(t, err.Error(), "test-sensitive-value")
