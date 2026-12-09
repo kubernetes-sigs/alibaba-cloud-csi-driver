@@ -26,7 +26,8 @@ func TestAgenticfsAccessPointActiveStatusCasing(t *testing.T) {
 				}},
 			}
 			server := ""
-			require.NoError(t, ctrl.waitAccessPointActive(t.Context(), "fs", "ap", &server))
+			_, err := ctrl.waitAccessPointActive(t.Context(), "fs", "ap", &server)
+			require.NoError(t, err)
 			require.Equal(t, "ap.example.com", server)
 		})
 	}

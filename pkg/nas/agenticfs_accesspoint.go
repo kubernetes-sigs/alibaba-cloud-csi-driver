@@ -287,8 +287,9 @@ func (c *agenticfsController) deleteAccessPoint(ctx context.Context, filesystemI
 	return c.waitAccessPointGone(ctx, filesystemID, accesspointID)
 }
 
-func (c *agenticfsController) waitAccessPointActive(ctx context.Context, filesystemId, accesspointId string, server *string) error {
-	return c.pollAccessPoint(ctx, filesystemId, accesspointId, apPoll{
+func (c *agenticfsController) waitAccessPointActive(ctx context.Context, filesystemId, accesspointId string, server *string) (string, error) {
+	var createdAt string
+	err := c.pollAccessPoint(ctx, filesystemId, accesspointId, apPoll{
 		waiting: "to become Active",
 		observe: func(ap *sdk.DescribeAccessPointResponseBodyAccessPoint) {
 			if server != nil && *server == "" {
@@ -296,7 +297,11 @@ func (c *agenticfsController) waitAccessPointActive(ctx context.Context, filesys
 			}
 		},
 		done: func(ap *sdk.DescribeAccessPointResponseBodyAccessPoint, notFound bool) bool {
-			return !notFound && ap != nil && normalizeAccessPointStatus(ap.Status) == accessPointStatusActive
+			if notFound || ap == nil || normalizeAccessPointStatus(ap.Status) != accessPointStatusActive {
+				return false
+			}
+			createdAt = tea.StringValue(ap.CreateTime)
+			return true
 		},
 		timeout: func(lastStatus string) error {
 			return status.Errorf(codes.DeadlineExceeded,
@@ -304,6 +309,7 @@ func (c *agenticfsController) waitAccessPointActive(ctx context.Context, filesys
 				accesspointId, c.apPollTimeout, lastStatus)
 		},
 	})
+	return createdAt, err
 }
 
 func (c *agenticfsController) waitAccessPointGone(ctx context.Context, filesystemId, accesspointId string) error {

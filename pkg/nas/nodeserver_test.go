@@ -6,6 +6,8 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"strconv"
+	"syscall"
 	"testing"
 	"time"
 
@@ -362,4 +364,47 @@ func TestParseVolumeContextPreexistingKeys(t *testing.T) {
 
 	_, _, err = parseVolumeContext(map[string]string{"loopImageSize": "not-a-number"})
 	assert.Error(t, err, "an unparsable loopImageSize must be rejected")
+}
+
+func TestNASPortCheckError(t *testing.T) {
+	const server = "ap.example.com"
+	createdAt := time.UnixMicro(1796724462642507)
+	timestamp := strconv.FormatInt(createdAt.UnixMicro(), 10)
+	dnsMiss := &net.OpError{Op: "dial", Net: "tcp", Err: &net.DNSError{
+		Err: "no such host", Name: server, IsNotFound: true,
+	}}
+	dnsTimeout := &net.DNSError{Err: "i/o timeout", Name: server, IsTimeout: true}
+	tcpTimeout := &net.OpError{Op: "dial", Net: "tcp", Err: context.DeadlineExceeded}
+	refused := &net.OpError{Op: "dial", Net: "tcp", Err: syscall.ECONNREFUSED}
+	for _, tt := range []struct {
+		name      string
+		mode      string
+		timestamp string
+		age       time.Duration
+		cause     error
+		want      codes.Code
+		message   string
+	}{
+		{"new golden AP DNS miss", "true", timestamp, 10 * time.Second, dnsMiss, codes.Unavailable, "during access point DNS retry window"},
+		{"just inside window", "true", timestamp, 5*time.Minute - time.Nanosecond, dnsMiss, codes.Unavailable, "during access point DNS retry window"},
+		{"window expired", "true", timestamp, 5 * time.Minute, dnsMiss, codes.InvalidArgument, "after the 5m0s access point DNS retry window"},
+		{"ordinary Kubernetes volume", "", timestamp, 10 * time.Second, dnsMiss, codes.InvalidArgument, "cannot connect"},
+		{"existing volume without timestamp", "true", "", 10 * time.Second, dnsMiss, codes.InvalidArgument, "cannot connect"},
+		{"malformed timestamp", "true", "invalid", 10 * time.Second, dnsMiss, codes.InvalidArgument, "cannot connect"},
+		{"future timestamp", "true", timestamp, -time.Second, dnsMiss, codes.InvalidArgument, "cannot connect"},
+		{"DNS timeout", "true", timestamp, 10 * time.Second, dnsTimeout, codes.InvalidArgument, "cannot connect"},
+		{"TCP timeout", "true", timestamp, 10 * time.Second, tcpTimeout, codes.InvalidArgument, "cannot connect"},
+		{"TCP connection refused", "true", timestamp, 10 * time.Second, refused, codes.InvalidArgument, "cannot connect"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			err := nasPortCheckError(server, map[string]string{
+				utils.SubstrateModeKey:    tt.mode,
+				vcKeyAccessPointCreatedAt: tt.timestamp,
+			}, tt.cause, createdAt.Add(tt.age))
+			assert.Equal(t, tt.want, status.Code(err))
+			assert.Contains(t, status.Convert(err).Message(), tt.message)
+			assert.Contains(t, status.Convert(err).Message(), server)
+			assert.Contains(t, status.Convert(err).Message(), tt.cause.Error())
+		})
+	}
 }

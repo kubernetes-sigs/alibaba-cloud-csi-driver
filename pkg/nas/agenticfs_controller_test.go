@@ -242,6 +242,7 @@ func (f *fakeNasClientV2) DescribeAccesspoint(_ context.Context, _, accessPointI
 				AccessPointId: tea.String(accessPointId),
 				DomainName:    tea.String(domain),
 				Status:        tea.String(string(st)),
+				CreateTime:    tea.String("1796724462642507"),
 			},
 		},
 	}, nil
@@ -493,6 +494,7 @@ func TestAgenticfsCreateVolumeSuccess(t *testing.T) {
 	assert.Equal(t, testAgenticFsAgenticSpaceID, vc[vcKeyAgenticSpaceId])
 	assert.Equal(t, int64(20*GiB), resp.Volume.CapacityBytes)
 	assert.Equal(t, testAgenticFsPVName, resp.Volume.VolumeId)
+	assert.NotContains(t, vc, vcKeyAccessPointCreatedAt)
 
 	assert.NotContains(t, vc, "accesspoint")
 	assert.NotContains(t, vc, "containerNetworkFileSystem")
@@ -872,15 +874,17 @@ func TestAgenticfsCreateVolumeRetryCreatesOneAccessPoint(t *testing.T) {
 	}
 	ctrl := newAgenticfsCtrl(t, fake)
 
-	first, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
+	req := agenticfsCreateReq(testAgenticFsPVName, 20*GiB, map[string]string{utils.SubstrateModeKey: "true"})
+	first, err := ctrl.CreateVolume(context.Background(), req)
 	require.NoError(t, err)
-	second, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
+	second, err := ctrl.CreateVolume(context.Background(), req)
 	require.NoError(t, err)
 
 	assert.Len(t, fake.createAccessPointReqs, 1, "the retry must not stack a second accesspoint on the space")
 	assert.Len(t, fake.createAgenticSpaceReqs, 2, "CreateAgenticSpace is retried but is idempotent through ClientToken")
 	assert.Equal(t, testAgenticFsPVName, tea.StringValue(fake.createAgenticSpaceReqs[0].ClientToken))
 	assert.Equal(t, testAgenticFsPVName, tea.StringValue(fake.createAgenticSpaceReqs[1].ClientToken))
+	assert.Equal(t, "1796724462642507", first.Volume.VolumeContext[vcKeyAccessPointCreatedAt])
 	assert.Equal(t, first.Volume.VolumeContext, second.Volume.VolumeContext)
 }
 

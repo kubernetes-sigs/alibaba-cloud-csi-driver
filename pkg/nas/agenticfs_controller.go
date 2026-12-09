@@ -99,14 +99,15 @@ func (c *agenticfsController) CreateVolume(ctx context.Context, req *csi.CreateV
 	if err != nil {
 		return nil, err
 	}
-	if err := c.waitAccessPointActive(ctx, args.FileSystemID, accesspointID, &server); err != nil {
+	createdAt, err := c.waitAccessPointActive(ctx, args.FileSystemID, accesspointID, &server)
+	if err != nil {
 		return nil, err
 	}
 	if server == "" {
 		return nil, status.Errorf(codes.Internal,
 			"nas:DescribeAccesspoint: accesspoint %s is Active but the OpenAPI returned no domain to mount", accesspointID)
 	}
-	return &csi.CreateVolumeResponse{Volume: args.volume(agenticSpaceID, accesspointID, server)}, nil
+	return &csi.CreateVolumeResponse{Volume: args.volume(agenticSpaceID, accesspointID, server, createdAt)}, nil
 }
 
 func (c *agenticfsController) DeleteVolume(ctx context.Context, req *csi.DeleteVolumeRequest, pv *corev1.PersistentVolume) (*csi.DeleteVolumeResponse, error) {
