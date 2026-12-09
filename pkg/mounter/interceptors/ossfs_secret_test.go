@@ -42,16 +42,6 @@ var mockOssfsHandler = func(ctx context.Context, op *mounter.MountOperation) err
 	return nil
 }
 
-type tokenRotationMounter struct {
-	*mountutils.FakeMounter
-	mountCalls int
-}
-
-func (m *tokenRotationMounter) ExtendedMount(_ context.Context, op *mounter.MountOperation) error {
-	m.mountCalls++
-	return m.Mount(op.Source, op.Target, op.FsType, op.Options)
-}
-
 func TestNewForMounterChain_RepublishRotatesTokenFiles(t *testing.T) {
 	for _, fuseType := range []string{mounterutils.OssFsType, mounterutils.OssFs2Type} {
 		t.Run(fuseType, func(t *testing.T) {
@@ -61,9 +51,9 @@ func TestNewForMounterChain_RepublishRotatesTokenFiles(t *testing.T) {
 			t.Cleanup(func() { removeAllIgnoreNotExist(hashDir) })
 			stsDir := filepath.Join(hashDir, mounterutils.GetPasswdFileName(fuseType), "sts")
 
-			mnt := &tokenRotationMounter{FakeMounter: mountutils.NewFakeMounter(nil)}
-			workflow := mounter.NewForMounter(mnt, func(ctx context.Context, op *mounter.MountOperation, handler mounter.MountHandler) error {
-				return ossfsSecretInterceptorWithMounter(ctx, op, handler, fuseType, mnt)
+			fake := mountutils.NewFakeMounter(nil)
+			workflow := mounter.NewForMounter(mounter.NewAdaptorMounter(fake), func(ctx context.Context, op *mounter.MountOperation, handler mounter.MountHandler) error {
+				return ossfsSecretInterceptorWithMounter(ctx, op, handler, fuseType, fake)
 			})
 
 			checkTokenFiles := func(secrets map[string]string) {
@@ -86,17 +76,18 @@ func TestNewForMounterChain_RepublishRotatesTokenFiles(t *testing.T) {
 				},
 			}
 			require.NoError(t, workflow.ExtendedMount(ctx, first))
-			require.Equal(t, 1, mnt.mountCalls)
+			require.Len(t, fake.GetLog(), 1)
+			require.Len(t, fake.MountPoints, 1)
 			checkTokenFiles(first.Secrets)
 			switch fuseType {
 			case mounterutils.OssFsType:
-				assert.Equal(t, []string{"passwd_file=" + stsDir}, first.Options)
+				assert.Equal(t, []string{"passwd_file=" + stsDir}, fake.MountPoints[0].Opts)
 			case mounterutils.OssFs2Type:
 				assert.Equal(t, []string{
 					"oss_sts_multi_conf_ak_file=" + filepath.Join(stsDir, mounterutils.KeyAccessKeyId),
 					"oss_sts_multi_conf_sk_file=" + filepath.Join(stsDir, mounterutils.KeyAccessKeySecret),
 					"oss_sts_multi_conf_token_file=" + filepath.Join(stsDir, mounterutils.KeySecurityToken),
-				}, first.Options)
+				}, fake.MountPoints[0].Opts)
 			}
 
 			next := &mounter.MountOperation{
@@ -111,7 +102,7 @@ func TestNewForMounterChain_RepublishRotatesTokenFiles(t *testing.T) {
 			}
 			// Republish refreshes the files and the chain treats ErrSkipMount as success.
 			require.NoError(t, workflow.ExtendedMount(ctx, next))
-			assert.Equal(t, 1, mnt.mountCalls, "republish must not call the mount handler again")
+			require.Len(t, fake.GetLog(), 1, "republish must not mount again")
 			checkTokenFiles(next.Secrets)
 		})
 	}
