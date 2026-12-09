@@ -185,10 +185,12 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		return &csi.NodePublishVolumeResponse{}, nil
 	}
 
-	userMountOptions := append([]string(nil), req.VolumeCapability.GetMount().GetMountFlags()...)
-	mountOptions := append([]string(nil), userMountOptions...)
-	networkType := req.PublishContext[_networkType]
-	var source string
+	userMountOptions := req.VolumeCapability.GetMount().GetMountFlags()
+	var (
+		mountOptions = append([]string(nil), userMountOptions...)
+		networkType  = req.PublishContext[_networkType]
+		source       string
+	)
 	if err := validateCredentialMountOptions(mountOptions); err != nil {
 		return nil, err
 	}

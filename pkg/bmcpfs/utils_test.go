@@ -234,14 +234,14 @@ func TestParseNodeID(t *testing.T) {
 
 func TestUpdateVolumeContext(t *testing.T) {
 	inputContext := map[string]string{
-		"test-key":                                 "test-value",           // should keep
-		efcCacheRefAttribute:                       "default/cache-a/data", // should keep
-		"csi.alibabacloud.com/lastApply":           "some-value",           // should remove
-		common.PVNameKey:                           "pv-name",              // should remove
-		common.PVCNameKey:                          "pvc-name",             // should remove
-		common.PVCNamespaceKey:                     "namespace",            // should remove
-		"csi.alibabacloud.com/storage-provisioner": "provisioner",          // should remove
+		"test-key":                                 "test-value",  // should keep
+		"csi.alibabacloud.com/lastApply":           "some-value",  // should remove
+		common.PVNameKey:                           "pv-name",     // should remove
+		common.PVCNameKey:                          "pvc-name",    // should remove
+		common.PVCNamespaceKey:                     "namespace",   // should remove
+		"csi.alibabacloud.com/storage-provisioner": "provisioner", // should remove
 	}
+	inputContext[efcCacheRefAttribute] = "default/cache-a/data"
 
 	result := updateVolumeContext(inputContext)
 
