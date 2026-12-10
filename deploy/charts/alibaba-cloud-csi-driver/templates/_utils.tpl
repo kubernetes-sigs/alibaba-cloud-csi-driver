@@ -76,6 +76,75 @@
 {{- end -}}
 {{- end -}}
 
+{{- /* One combined csi-sidecars (AIO) container per driver. The controllers
+match the standalone sidecar set; oss has no resizer because its controller
+socket serves no Node service. */ -}}
+{{- define "aioSidecar" -}}
+{{- $root := .root -}}
+{{- $driver := .driver -}}
+{{- $controllers := list "provisioner" -}}
+{{- if ne $driver "oss" -}}
+{{- $controllers = append $controllers "resizer" -}}
+{{- end -}}
+{{- if has $driver (list "disk" "oss" "bmcpfs") -}}
+{{- $controllers = prepend $controllers "attacher" -}}
+{{- end -}}
+{{- if eq $driver "disk" -}}
+{{- $controllers = append $controllers "snapshotter" -}}
+{{- end -}}
+{{- $fstype := "ext4" -}}
+{{- if eq $driver "nas" }}{{ $fstype = "nfs" }}{{ else if eq $driver "oss" }}{{ $fstype = "ossfs" }}{{ else if eq $driver "bmcpfs" }}{{ $fstype = "bmcpfs" }}{{ end -}}
+{{- $workers := 32 -}}
+{{- if eq $driver "disk" }}{{ $workers = 1200 }}{{ else if eq $driver "bmcpfs" }}{{ $workers = 256 }}{{ end -}}
+- name: csi-sidecars-{{ $driver }}
+  image: {{ include "imageSpec" (list $root.Values "csiSidecars") }}
+  args:
+    - --csi-address=/csi/csi.sock
+    - --controllers={{ $controllers | join "," }}
+    - --http-endpoint=:{{ .port }}
+    - --leader-election=true
+    - --v=5
+    - --logging-format={{ $root.Values.logging.format }}
+    - --kube-api-qps=1000
+    - --kube-api-burst=2000
+    - --attacher-worker-threads={{ $workers }}
+    - --attacher-timeout=150s
+    - --retry-interval-start=500ms
+    - --provisioner-volume-name-prefix={{ $driver }}
+    - --provisioner-default-fstype={{ $fstype }}
+    - --provisioner-extra-create-metadata=true
+    - --resizer-handle-volume-inuse-error=false
+{{- if eq $driver "disk" }}
+    - --provisioner-strict-topology=true
+{{- end }}
+{{- if eq $driver "disk" }}
+    - --resizer-extra-modify-metadata
+    - --feature-gates=CSIVolumeGroupSnapshot=true
+    - --snapshotter-snapshot-name-prefix=alibabacloud-disk
+    - --snapshotter-groupsnapshot-name-prefix=alibabacloud-disk
+    - --snapshotter-extra-create-metadata=true
+{{- end }}
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+  ports:
+    - containerPort: {{ .port }}
+      name: {{ $driver }}-aio-http
+      protocol: TCP
+  # No HTTP probes: the process binds its HTTP port only after acquiring the
+  # lease, so probes on standby replicas would fail forever.
+  securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+  volumeMounts:
+    - name: {{ $driver }}-provisioner-dir
+      mountPath: /csi
+{{- end -}}
+
 {{- define "nasNeedsOidcProxyCA" -}}
 {{- $needs := false -}}
 {{- range .tokenRequests -}}
