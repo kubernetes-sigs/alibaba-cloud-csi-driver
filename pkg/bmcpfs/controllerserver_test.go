@@ -31,6 +31,7 @@ import (
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"github.com/golang/mock/gomock"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/bmcpfs/internal"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/metadata"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/stretchr/testify/assert"
 	"google.golang.org/grpc/codes"
@@ -432,6 +433,62 @@ func TestControllerServer_ControllerGetCapabilities(t *testing.T) {
 	assert.NotEmpty(t, resp.Capabilities)
 }
 
+type unpublishVscBackend struct {
+	internal.Backend
+	vsc        *internal.Vsc
+	err        error
+	instanceID string
+}
+
+func (m *unpublishVscBackend) GetPrimaryVsc(_ context.Context, instanceID string) (*internal.Vsc, error) {
+	m.instanceID = instanceID
+	return m.vsc, m.err
+}
+
+type unpublishAttachDetacher struct {
+	internal.CPFSAttachDetacher
+	fsID  string
+	vscID string
+	calls int
+	err   error
+}
+
+func (d *unpublishAttachDetacher) Detach(_ context.Context, fsID, vscID string) error {
+	d.fsID, d.vscID = fsID, vscID
+	d.calls++
+	return d.err
+}
+
+func TestControllerUnpublishVolume_DetachesFilesystem(t *testing.T) {
+	for _, nodeID := range []string{LingjunNodeIDPrefix + "i-1", VSCNodeIDPrefix + "i-1"} {
+		t.Run(nodeID, func(t *testing.T) {
+			ecsBackend := &unpublishVscBackend{vsc: &internal.Vsc{VscID: "vsc-ecs"}}
+			lingjunBackend := &unpublishVscBackend{vsc: &internal.Vsc{VscID: "vsc-lingjun"}}
+			cachedManager := internal.NewPrimaryVscManagerWithCache()
+			detacher := &unpublishAttachDetacher{}
+			cs := &controllerServer{
+				vscManager: cachedManager, ecsBackend: ecsBackend,
+				lingjunBackend: lingjunBackend, attachDetacher: detacher,
+			}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: nodeID}
+			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
+			assert.NoError(t, err)
+			assert.NotNil(t, resp)
+			if nodeID == LingjunNodeIDPrefix+"i-1" {
+				assert.Equal(t, "i-1", lingjunBackend.instanceID)
+				assert.Empty(t, ecsBackend.instanceID)
+				assert.Equal(t, "vsc-lingjun", detacher.vscID)
+			} else {
+				assert.Equal(t, "i-1", ecsBackend.instanceID)
+				assert.Empty(t, lingjunBackend.instanceID)
+				assert.Equal(t, "vsc-ecs", detacher.vscID)
+			}
+			assert.Equal(t, "cpfs-123", detacher.fsID)
+			assert.Equal(t, 1, detacher.calls)
+		})
+	}
+}
+
 // Suffixed handles (access point and fileset volumes) share a filesystem-level
 // CPFS<->VSC attach, so their unpublish must never detach: it fails with
 // InvalidArgument instead, keeping the VolumeAttachment and the shared attach
@@ -445,6 +502,7 @@ func TestControllerUnpublishVolume_SuffixedHandleRefusesDetach(t *testing.T) {
 	}{
 		{name: "access point volume", volumeID: "cpfs-123+ap-abc"},
 		{name: "fileset volume", volumeID: "cpfs-123+fset-456"},
+		{name: "cache volume", volumeID: "cpfs-123+efc-cache-cache-id"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -453,6 +511,65 @@ func TestControllerUnpublishVolume_SuffixedHandleRefusesDetach(t *testing.T) {
 			assert.Error(t, err)
 			assert.Nil(t, resp)
 			assert.Equal(t, codes.InvalidArgument, status.Code(err))
+		})
+	}
+}
+
+func TestControllerUnpublishVolume_VSCAndDetachFailures(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		vsc         *internal.Vsc
+		lookupErr   error
+		detachErr   error
+		wantCalls   int
+		wantCode    codes.Code
+		wantMessage string
+	}{
+		{name: "missing VSC", wantCode: codes.OK},
+		{name: "lookup error", lookupErr: errors.New("lookup failed"), wantCode: codes.Internal, wantMessage: "lookup failed"},
+		{name: "detach error", vsc: &internal.Vsc{VscID: "vsc-1"}, detachErr: errors.New("detach failed"), wantCalls: 1, wantCode: codes.Internal, wantMessage: "detach failed"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			manager := &unpublishVscBackend{vsc: tt.vsc, err: tt.lookupErr}
+			cachedManager := internal.NewPrimaryVscManagerWithCache()
+			detacher := &unpublishAttachDetacher{err: tt.detachErr}
+			cs := &controllerServer{vscManager: cachedManager, lingjunBackend: manager, attachDetacher: detacher}
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: LingjunNodeIDPrefix + "i-1"}
+			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
+			assert.Equal(t, tt.wantCode, status.Code(err))
+			assert.Equal(t, tt.wantCalls, detacher.calls)
+			if tt.wantCode == codes.OK {
+				assert.NoError(t, err)
+				assert.NotNil(t, resp)
+			} else {
+				assert.ErrorContains(t, err, tt.wantMessage)
+				assert.Nil(t, resp)
+			}
+		})
+	}
+}
+
+func TestNewControllerServer_SkipDetach(t *testing.T) {
+	t.Setenv("REGION_ID", "cn-hangzhou")
+	t.Setenv("USE_OIDC_AUTH_INNER", "false")
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_ID", "test-id")
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "test-secret")
+	for _, test := range []struct {
+		value string
+		want  bool
+	}{
+		{value: ""},
+		{value: "false"},
+		{value: "invalid"},
+		{value: "true", want: true},
+		{value: "1", want: true},
+	} {
+		t.Run(test.value, func(t *testing.T) {
+			t.Setenv("SKIP_BMCPFS_DETACH", test.value)
+			cs, err := newControllerServer(metadata.NewMetadata())
+			if assert.NoError(t, err) {
+				assert.Equal(t, test.want, cs.skipDetach)
+			}
 		})
 	}
 }
@@ -467,10 +584,14 @@ func TestControllerUnpublishVolume_NonVSCNodeSkips(t *testing.T) {
 
 func TestControllerUnpublishVolume_SkipDetachFlag(t *testing.T) {
 	cs := &controllerServer{skipDetach: true}
-	req := &csi.ControllerUnpublishVolumeRequest{VolumeId: "cpfs-123", NodeId: LingjunNodeIDPrefix + "i-1"}
-	resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
-	assert.NoError(t, err)
-	assert.NotNil(t, resp)
+	for _, volumeID := range []string{"cpfs-123", "cpfs-123+ap-abc", "cpfs-123+fset-456", "cpfs-123+efc-cache-cache-id"} {
+		t.Run(volumeID, func(t *testing.T) {
+			req := &csi.ControllerUnpublishVolumeRequest{VolumeId: volumeID, NodeId: LingjunNodeIDPrefix + "i-1"}
+			resp, err := cs.ControllerUnpublishVolume(context.Background(), req)
+			assert.NoError(t, err)
+			assert.NotNil(t, resp)
+		})
+	}
 }
 
 // fakeVscBackend serves one already-ready VSC, so EnsurePrimaryVsc never polls
