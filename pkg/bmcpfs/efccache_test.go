@@ -122,6 +122,40 @@ func TestValidateEFCCache(t *testing.T) {
 	assert.Equal(t, "cpfs-pov", config.sourceScheme)
 }
 
+func TestNodePublishVolumeCacheWithNumberedCPFSHost(t *testing.T) {
+	object := validEFCCache()
+	require.NoError(t, unstructured.SetNestedSlice(object.Object, []any{map[string]any{
+		"name": "data", "source": "cpfs-vpc://cpfs-1234-0.cn-wulanchabu-oxs.cpfs.aliyuncs200.com/data",
+	}}, "spec", "sources"))
+	for _, test := range []struct {
+		name     string
+		volumeID string
+		code     codes.Code
+	}{
+		{name: "matching filesystem", volumeID: "cpfs-1234+cache"},
+		{name: "different filesystem", volumeID: "cpfs-5678+cache", code: codes.FailedPrecondition},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ns := newTestNodeServer(t)
+			ns.cacheGetter = &fakeEFCCacheGetter{object: object}
+			req := publishReq(test.volumeID, t.TempDir()+"/target", map[string]string{
+				efcCacheRefAttribute: "default/training/data",
+			}, nil, nil)
+			_, err := ns.NodePublishVolume(t.Context(), req)
+			assert.Equal(t, test.code, status.Code(err))
+			mounts := ns.mounter.(*k8smount.FakeMounter).MountPoints
+			if test.code != codes.OK {
+				require.ErrorContains(t, err, "does not match volume filesystem")
+				assert.Empty(t, mounts)
+				return
+			}
+			require.NoError(t, err)
+			require.Len(t, mounts, 1)
+			assert.Contains(t, mounts[0].Opts, "g_tier_DadiDomainName=efc-cache-training.default.svc")
+		})
+	}
+}
+
 func TestValidateEFCCacheRejectsInvalidObjects(t *testing.T) {
 	ref := efcCacheReference{namespace: "default", cache: "training", source: "data"}
 	tests := []struct {
@@ -249,6 +283,8 @@ func TestValidateEFCCacheRejectsInvalidObjects(t *testing.T) {
 
 func TestCPFSFilesystemID(t *testing.T) {
 	for host, expected := range map[string]string{
+		"cpfs-1234-0.cn-wulanchabu-oxs.cpfs.aliyuncs200.com":                  "cpfs-1234",
+		"cpfs-1234-0.cn-wulanchabu-oxs.cpfs.nas.aliyuncs200.com":              "cpfs-1234",
 		"cpfs-xxxxxxxxx-vpc.cn-hangzhou.cpfs.nas.aliyuncs.com":                "cpfs-xxxxxxxxx",
 		"cpfs-0123abcd-vsc.cn-hangzhou.cpfs.nas.aliyuncs.com":                 "cpfs-0123abcd",
 		"cpfs-00012een3ng3uxhqlg7io-vpc-rs4set.cn-hangzhou.cpfs.aliyuncs.com": "cpfs-00012een3ng3uxhqlg7io",
@@ -260,7 +296,10 @@ func TestCPFSFilesystemID(t *testing.T) {
 		assert.True(t, ok, host)
 		assert.Equal(t, expected, id, host)
 	}
-	for _, host := range []string{"10.0.0.1", "cpfs.cn-hangzhou.cpfs.aliyuncs.com", "0d2ab4b84c-xyz12.cn-hangzhou.nas.aliyuncs.com"} {
+	for _, host := range []string{
+		"10.0.0.1", "cpfs.cn-hangzhou.cpfs.aliyuncs.com", "0d2ab4b84c-xyz12.cn-hangzhou.nas.aliyuncs.com",
+		"cpfs-1234-0.cn-wulanchabu-oxs.cpfs.aliyuncs200.com.example.com",
+	} {
 		_, ok := cpfsFilesystemID(host)
 		assert.False(t, ok, host)
 	}

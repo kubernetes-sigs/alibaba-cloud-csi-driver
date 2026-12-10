@@ -51,7 +51,7 @@ var efcCacheGVR = schema.GroupVersionResource{
 
 // The first two labels of a CPFS mount target are the filesystem ID, e.g.
 // cpfs-<id>-vpc-<suffix>.<region>.cpfs.aliyuncs.com
-var cpfsMountTargetPattern = regexp.MustCompile(`^([0-9a-z]+-[0-9a-z]+)(?:-[-0-9a-z]+)?\.[-0-9a-z]+\.cpfs(?:\.aliyuncs|\.nas\.aliyuncs)?\.com$`)
+var cpfsMountTargetPattern = regexp.MustCompile(`^([0-9a-z]+-[0-9a-z]+)(?:-[-0-9a-z]+)?\.[-0-9a-z]+\.cpfs(?:\.(?:nas\.)?\w+)?\.com$`)
 
 func cpfsFilesystemID(mountTarget string) (string, bool) {
 	match := cpfsMountTargetPattern.FindStringSubmatch(strings.ToLower(mountTarget))
