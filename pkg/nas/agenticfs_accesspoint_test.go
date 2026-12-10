@@ -5,11 +5,16 @@ package nas
 import (
 	"context"
 	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
 	sdk "github.com/alibabacloud-go/nas-20170626/v4/client"
 	"github.com/alibabacloud-go/tea/tea"
+	nascloud "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/cloud"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/interfaces"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -274,4 +279,52 @@ func TestAgenticfsPollAcceptsLowercaseActive(t *testing.T) {
 	require.NoError(t, awaitAgenticfsPollResult(t, done))
 	assert.Equal(t, "ap.example.com", server)
 	assert.False(t, clk.HasWaiters(), "timers must be stopped on return")
+}
+
+// The NAS throttler retries a throttled call until its retry budget ends. The
+// poll must hand Describe its remaining budget, or a CSI deadline longer than
+// the budget keeps a throttled poll running until that deadline. This drives
+// the production client over HTTP, so the production throttler delays apply:
+// its first retry is due after 1s, well past this poll budget.
+func TestAgenticfsPollEndsAtBudgetUnderPersistentThrottling(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = io.WriteString(w, `{"RequestId":"req","Code":"Throttling.Api","Message":"Request was denied due to api flow control."}`)
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("NAS_ENDPOINT", strings.TrimPrefix(srv.URL, "http://"))
+	t.Setenv("ALICLOUD_CLIENT_SCHEME", "HTTP")
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_ID", "test-access-key-id")
+	t.Setenv("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "test-access-key-secret")
+
+	for _, tt := range []struct {
+		name       string
+		deleting   bool
+		wantCode   codes.Code
+		wantDetail string
+	}{
+		{"create", false, codes.DeadlineExceeded, "to become Active after 300ms"},
+		{"delete", true, codes.Aborted, "still being deleted after 300ms"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			client, err := nascloud.NewNasClientFactory().V2("cn-hangzhou")
+			require.NoError(t, err)
+			ctrl := &agenticfsController{
+				nasClient: client, clock: clock.RealClock{},
+				apPollInterval: 50 * time.Millisecond, apPollTimeout: 300 * time.Millisecond,
+			}
+			ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+			defer cancel()
+			start := time.Now()
+			if tt.deleting {
+				err = ctrl.waitAccessPointGone(ctx, "fs", "ap")
+			} else {
+				err = ctrl.waitAccessPointActive(ctx, "fs", "ap", nil)
+			}
+			assert.Equal(t, tt.wantCode, status.Code(err), "%v", err)
+			assert.ErrorContains(t, err, tt.wantDetail)
+			assert.Less(t, time.Since(start), 5*time.Second, "the poll must end at its budget, not at the CSI deadline")
+		})
+	}
 }

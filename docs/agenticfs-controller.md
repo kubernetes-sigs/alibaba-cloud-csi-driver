@@ -100,6 +100,12 @@ wins. The timer is stopped on every exit. The polling budget is not a guarantee 
 total SDK duration: credential refresh in progress cannot be interrupted.
 Clock injection does not change that contract.
 
+Each Describe call gets the remaining polling budget as its retry budget. Once
+the budget is spent, the NAS throttler stops holding and retrying a poll call,
+without cutting short an attempt already sent, and the call made after the
+budget is sent once. A CSI deadline longer than the polling budget therefore
+does not keep a throttled poll running.
+
 ## OpenAPI rate limits
 
 NAS meters the control plane per (region, action, account), so the driver paces
@@ -125,8 +131,10 @@ and then ramps admission back up instead of releasing the whole backlog at
 once. Other actions are not held back. A throttled call
 is retried until it succeeds, fails with another error, or its context ends;
 the context carries the CSI deadline, so that deadline is the retry budget.
-Timeouts and 5xx are not retried, because their outcome is unknown and
-`CreateAccessPoint` has no ClientToken.
+The accesspoint poll sets a shorter one, see [Time and cancellation](#time-and-cancellation).
+Timeouts and 5xx are not retried, even when a 5xx carries a `Throttling.*`
+code, because their outcome is unknown and `CreateAccessPoint` has no
+ClientToken.
 
 On the reference account, 300 concurrent AgenticFS volumes at 40 QPS per action
 produced no throttling response.

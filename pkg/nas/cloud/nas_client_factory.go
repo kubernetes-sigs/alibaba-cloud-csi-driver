@@ -1,10 +1,12 @@
 package cloud
 
 import (
+	"errors"
 	"os"
 	"strconv"
 	"time"
 
+	"github.com/alibabacloud-go/tea/tea"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/throttle"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/wrap"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/interfaces"
@@ -69,8 +71,24 @@ type actionPacing struct {
 func newActionPacing(qps float64) *actionPacing {
 	return &actionPacing{
 		limiter:   rate.NewLimiter(rate.Limit(qps), burstFor(qps)),
-		throttler: throttle.NewThrottler(throttleInitDelay, throttleMaxDelay, throttle.V2Classifier),
+		throttler: throttle.NewThrottler(throttleInitDelay, throttleMaxDelay, classifyNAS),
 	}
+}
+
+// classifyNAS is throttle.V2Classifier, except that a Throttling code on a
+// 5xx response is not retried. Only a 4xx shows the request was rejected; a
+// 5xx leaves its outcome unknown, and CreateAccessPoint has no ClientToken to
+// make a replay safe. Such an error is returned as is and leaves the throttle
+// state alone.
+func classifyNAS(err error) (throttle.Class, string) {
+	class, requestID := throttle.V2Classifier(err)
+	if class != throttle.ClassThrottling {
+		return class, requestID
+	}
+	if sdkErr, ok := errors.AsType[*tea.SDKError](err); ok && tea.IntValue(sdkErr.StatusCode) >= 500 {
+		return throttle.ClassUnknown, requestID
+	}
+	return class, requestID
 }
 
 // burstFor keeps a burst within one second of quota: a larger burst would put

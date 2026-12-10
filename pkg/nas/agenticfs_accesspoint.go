@@ -10,6 +10,7 @@ import (
 
 	sdk "github.com/alibabacloud-go/nas-20170626/v4/client"
 	"github.com/alibabacloud-go/tea/tea"
+	nascloud "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/nas/cloud"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"k8s.io/klog/v2"
@@ -330,6 +331,8 @@ type apPoll struct {
 // Clock injection follows disk/waitstatus. Preserve polling policy: observe first,
 // accept the target state before checking the poll budget, and check cancellation
 // before every API call. This deadline does not interrupt SDK credential resolution.
+// Describe gets the remaining budget as its retry budget, so the throttler cannot
+// hold a call past the budget, and the call after the budget is sent once.
 func (c *agenticfsController) pollAccessPoint(ctx context.Context, filesystemId, accesspointId string, p apPoll) error {
 	logger := klog.FromContext(ctx)
 	deadline := c.clock.Now().Add(c.apPollTimeout)
@@ -343,7 +346,8 @@ func (c *agenticfsController) pollAccessPoint(ctx context.Context, filesystemId,
 		default:
 		}
 		var ap *sdk.DescribeAccessPointResponseBodyAccessPoint
-		resp, err := c.nasClient.DescribeAccesspoint(ctx, filesystemId, accesspointId)
+		budgetCtx := nascloud.WithRetryBudget(ctx, deadline.Sub(c.clock.Now()))
+		resp, err := c.nasClient.DescribeAccesspoint(budgetCtx, filesystemId, accesspointId)
 		notFound := isNotFoundError(err)
 		switch {
 		case err == nil:

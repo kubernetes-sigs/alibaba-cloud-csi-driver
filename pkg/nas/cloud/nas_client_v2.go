@@ -102,6 +102,19 @@ func waitLimiter(ctx context.Context, logger klog.Logger, l *rate.Limiter, actio
 	return nil
 }
 
+// retryBudgetKey carries the wall-clock end of a retry budget set by
+// WithRetryBudget.
+type retryBudgetKey struct{}
+
+// WithRetryBudget bounds the retries of calls made with the returned context
+// to budget from now, for a caller that polls under a budget shorter than
+// ctx. When budget runs out, the action's throttler stops holding and
+// retrying such a call, but an attempt already sent runs to completion. A
+// call made with no budget left is sent once and not retried.
+func WithRetryBudget(ctx context.Context, budget time.Duration) context.Context {
+	return context.WithValue(ctx, retryBudgetKey{}, time.Now().Add(budget))
+}
+
 // doCall sends one OpenAPI call. Every attempt passes the aggregate bucket
 // and then the action's own bucket, so a retry spends the same budget as the
 // first attempt.
@@ -110,19 +123,22 @@ func waitLimiter(ctx context.Context, logger klog.Logger, l *rate.Limiter, actio
 // response it holds this and every later call of the action, probes until
 // the service accepts one, and then releases them. A throttled call is
 // therefore retried until it succeeds, fails with any other error, or its
-// context ends; the context carries the CSI deadline, which is the retry
-// budget. Other errors, including timeouts and 5xx whose outcome is unknown,
-// are returned without a retry.
+// retry budget ends. The budget is the context, which carries the CSI
+// deadline, unless WithRetryBudget set a shorter one. Other errors,
+// including timeouts and 5xx whose outcome is unknown, are returned without
+// a retry.
 func doCall[T any](ctx context.Context, c *NasClientV2, action string, call func() (T, error)) (T, error) {
 	var resp T
 	logger := klog.FromContext(ctx)
 	pacing := c.actions[action]
-	attempt := func() error {
-		if err := waitLimiter(ctx, logger, c.limiter, action, "aggregate"); err != nil {
+	// waitCtx bounds only the waits in front of the call; the call itself runs
+	// under ctx, so a retry budget never cuts an attempt short.
+	attempt := func(waitCtx context.Context) error {
+		if err := waitLimiter(waitCtx, logger, c.limiter, action, "aggregate"); err != nil {
 			return err
 		}
 		if pacing != nil {
-			if err := waitLimiter(ctx, logger, pacing.limiter, action, "action"); err != nil {
+			if err := waitLimiter(waitCtx, logger, pacing.limiter, action, "action"); err != nil {
 				return err
 			}
 		}
@@ -131,14 +147,28 @@ func doCall[T any](ctx context.Context, c *NasClientV2, action string, call func
 		return err
 	}
 	if pacing == nil {
-		return resp, attempt()
+		err := attempt(ctx)
+		return resp, err
+	}
+	retryCtx := ctx
+	if end, ok := ctx.Value(retryBudgetKey{}).(time.Time); ok {
+		if !time.Now().Before(end) {
+			// No budget left: one attempt that the throttler neither holds
+			// nor retries.
+			err := attempt(ctx)
+			return resp, err
+		}
+		var cancel context.CancelFunc
+		retryCtx, cancel = context.WithDeadline(ctx, end)
+		defer cancel()
 	}
 	// The throttler returns a bare ctx.Err() for a context that is already
 	// done; report it as never sent, like the limiters do.
-	if err := ctx.Err(); err != nil {
+	if err := retryCtx.Err(); err != nil {
 		return resp, fmt.Errorf("%w: %w", ErrRateLimiterWait, err)
 	}
-	return resp, pacing.throttler.Throttle(ctx, attempt)
+	err := pacing.throttler.Throttle(retryCtx, func() error { return attempt(retryCtx) })
+	return resp, err
 }
 
 func doCallErr(ctx context.Context, c *NasClientV2, action string, call func() error) error {
