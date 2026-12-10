@@ -477,6 +477,8 @@ func TestAgenticfsVolumeAs(t *testing.T) {
 
 func TestAgenticfsCreateVolumeSuccess(t *testing.T) {
 	fake := newFakeNasClientV2()
+	fake.apDomainSet = true
+	fake.apDomain = "different.example.com"
 	ctrl := newAgenticfsCtrl(t, fake)
 
 	resp, err := ctrl.CreateVolume(context.Background(), agenticfsCreateReq(testAgenticFsPVName, 20*GiB, nil))
@@ -484,11 +486,12 @@ func TestAgenticfsCreateVolumeSuccess(t *testing.T) {
 	require.NotNil(t, resp)
 
 	vc := resp.Volume.VolumeContext
-	// Must use the package-wide filesystemIDKey: getNASIDFromMapOrServer would otherwise split the AP domain.
+	// Keep the domain from creation even if a later observation differs.
 	assert.Equal(t, testAgenticFsAPDomain, vc[vcKeyServer])
 	assert.Equal(t, "/", vc[vcKeyPath])
 	assert.Equal(t, mountProtocolAlinas, vc[vcKeyMountProtocol])
 	assert.Equal(t, defaultAgenticFsMountOptions, vc[vcKeyOptions])
+	// Without this key getNASIDFromMapOrServer would split the AP domain.
 	assert.Equal(t, testAgenticFsFilesystemID, vc[filesystemIDKey])
 	assert.Equal(t, testAgenticFsAccessPointID, vc[vcKeyAccesspointId])
 	assert.Equal(t, testAgenticFsAgenticSpaceID, vc[vcKeyAgenticSpaceId])
@@ -886,6 +889,7 @@ func TestAgenticfsCreateVolumeRetryCreatesOneAccessPoint(t *testing.T) {
 	assert.Equal(t, testAgenticFsPVName, tea.StringValue(fake.createAgenticSpaceReqs[1].ClientToken))
 	assert.Equal(t, "1796724462642507", first.Volume.VolumeContext[vcKeyAccessPointCreatedAt])
 	assert.Equal(t, first.Volume.VolumeContext, second.Volume.VolumeContext)
+	assert.Equal(t, 2, fake.describeCalls, "each CreateVolume reads the timestamp from its successful readiness poll")
 }
 
 func TestAgenticfsCreateVolumePrefersAnActiveAccessPoint(t *testing.T) {

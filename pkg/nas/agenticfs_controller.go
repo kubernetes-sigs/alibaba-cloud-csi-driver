@@ -99,8 +99,14 @@ func (c *agenticfsController) CreateVolume(ctx context.Context, req *csi.CreateV
 	if err != nil {
 		return nil, err
 	}
-	createdAt, err := c.waitAccessPointActive(ctx, args.FileSystemID, accesspointID, &server)
-	if err != nil {
+	var createdAt string
+	observe := func(ap *sdk.DescribeAccessPointResponseBodyAccessPoint) {
+		if server == "" {
+			server = tea.StringValue(ap.DomainName)
+		}
+		createdAt = tea.StringValue(ap.CreateTime)
+	}
+	if err := c.waitAccessPointActive(ctx, args.FileSystemID, accesspointID, observe); err != nil {
 		return nil, err
 	}
 	if server == "" {

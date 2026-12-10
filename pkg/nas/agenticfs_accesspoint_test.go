@@ -115,16 +115,19 @@ func TestAgenticfsPollRecoversReadAfterWriteAndTransientErrorsWithFakeClock(t *t
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
-	server := ""
+	var observed []accessPointStatus
+	observe := func(ap *sdk.DescribeAccessPointResponseBodyAccessPoint) {
+		observed = append(observed, normalizeAccessPointStatus(ap.Status))
+	}
 	done := make(chan error, 1)
-	go func() { _, err := ctrl.waitAccessPointActive(ctx, "fs", "ap", &server); done <- err }()
+	go func() { done <- ctrl.waitAccessPointActive(ctx, "fs", "ap", observe) }()
 	for range 4 {
 		awaitAgenticfsPollTimer(t, clk)
 		clk.Step(ctrl.apPollInterval)
 	}
 	require.NoError(t, awaitAgenticfsPollResult(t, done))
 	assert.Equal(t, 5, calls)
-	assert.Equal(t, "ap.example.com", server)
+	assert.Equal(t, []accessPointStatus{"pending", accessPointStatusActive}, observed)
 	assert.False(t, clk.HasWaiters(), "timers must be stopped on return")
 }
 
@@ -161,13 +164,11 @@ func TestAgenticfsPollBudgetAndCompletionOrderWithFakeClock(t *testing.T) {
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			done := make(chan error, 1)
-			server := "original.example.com"
 			go func() {
 				if tt.deleting {
 					done <- ctrl.waitAccessPointGone(ctx, "fs", "ap")
 				} else {
-					_, err := ctrl.waitAccessPointActive(ctx, "fs", "ap", &server)
-					done <- err
+					done <- ctrl.waitAccessPointActive(ctx, "fs", "ap", nil)
 				}
 			}()
 			awaitAgenticfsPollTimer(t, clk)
@@ -178,7 +179,6 @@ func TestAgenticfsPollBudgetAndCompletionOrderWithFakeClock(t *testing.T) {
 				require.ErrorContains(t, err, tt.wantDetail)
 			}
 			assert.Equal(t, 2, calls)
-			assert.Equal(t, "original.example.com", server, "do not replace an already known endpoint")
 			assert.False(t, clk.HasWaiters())
 		})
 	}
@@ -212,7 +212,7 @@ func TestAgenticfsPollCancellationAndPermanentErrors(t *testing.T) {
 				cancel()
 			}
 			done := make(chan error, 1)
-			go func() { _, err := ctrl.waitAccessPointActive(ctx, "fs", "ap", nil); done <- err }()
+			go func() { done <- ctrl.waitAccessPointActive(ctx, "fs", "ap", nil) }()
 			if !tt.cancelBefore && tt.apiError == nil {
 				awaitAgenticfsPollTimer(t, clk)
 				cancel()
@@ -269,10 +269,8 @@ func TestAgenticfsPollAcceptsLowercaseActive(t *testing.T) {
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	defer cancel()
-	server := ""
 	done := make(chan error, 1)
-	go func() { _, err := ctrl.waitAccessPointActive(ctx, "fs", "ap", &server); done <- err }()
+	go func() { done <- ctrl.waitAccessPointActive(ctx, "fs", "ap", nil) }()
 	require.NoError(t, awaitAgenticfsPollResult(t, done))
-	assert.Equal(t, "ap.example.com", server)
 	assert.False(t, clk.HasWaiters(), "timers must be stopped on return")
 }
