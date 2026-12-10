@@ -116,13 +116,13 @@ func TestSubstrateCreateUsesStableBackendHandleOnlyWhenExplicit(t *testing.T) {
 			req := agenticfsDirectCreateReq("substrate-test-data", 10<<30, map[string]string{utils.SubstrateModeKey: mode})
 			args, err := controller.getAgenticfsVolumeOptions(context.Background(), req)
 			require.NoError(t, err)
-			volume := args.volume("agentic-1", "ap-1", "server")
+			volume := args.volume("agentic-1", "ap-1", "server", "")
 			if mode == "true" {
 				assert.Equal(t, "substrate-agenticfs:"+testAgenticFsDirectFilesystemID+":agentic-1", volume.VolumeId)
 			} else {
 				assert.Equal(t, req.Name, volume.VolumeId)
 			}
-			assert.Equal(t, volume.VolumeId, args.volume("agentic-1", "ap-1", "server").VolumeId)
+			assert.Equal(t, volume.VolumeId, args.volume("agentic-1", "ap-1", "server", "").VolumeId)
 		})
 	}
 }

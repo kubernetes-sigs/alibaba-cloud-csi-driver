@@ -25,9 +25,7 @@ func TestAgenticfsAccessPointActiveStatusCasing(t *testing.T) {
 					return agenticfsDescribeResponse(state, "ap.example.com"), nil
 				}},
 			}
-			server := ""
-			require.NoError(t, ctrl.waitAccessPointActive(t.Context(), "fs", "ap", &server))
-			require.Equal(t, "ap.example.com", server)
+			require.NoError(t, ctrl.waitAccessPointActive(t.Context(), "fs", "ap", nil))
 		})
 	}
 }
