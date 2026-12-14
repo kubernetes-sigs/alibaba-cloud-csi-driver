@@ -5,7 +5,7 @@ e2fsprogs 1.47.2-3+b12
 fdisk 2.41.5-0+deb13u1
 grep 3.11-4
 libblkid1 2.41.5-0+deb13u1
-libc6 2.41-12+deb13u5
+libc6 2.41-12+deb13u6
 libcom-err2 1.47.2-3+b12
 libext2fs2t64 1.47.2-3+b12
 libfdisk1 2.41.5-0+deb13u1
