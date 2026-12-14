@@ -132,6 +132,11 @@ func (h *Driver) Mount(ctx context.Context, req *proxy.MountRequest, fuseFd int)
 	})
 }
 
+// alinasEFCOpsCLI is an incremental component: older images may not ship it.
+// Init probes for it once and skips starting when absent, so a missing binary
+// does not turn into a retry error log every second from runCommandForever.
+const alinasEFCOpsCLI = "/usr/bin/aliyun-alinas-efc-ops-cli"
+
 func (h *Driver) Init() {
 	setupDefaultConfigs()
 	if server.InitNASRSAPEM {
@@ -141,6 +146,14 @@ func (h *Driver) Init() {
 	}
 	go runCommandForever("aliyun-alinas-mount-watchdog")
 	go runCommandForever("aliyun-cpfs-mount-watchdog")
+	if _, err := exec.LookPath(alinasEFCOpsCLI); err != nil {
+		klog.InfoS("Skipping aliyun-alinas-efc-ops-cli: not installed", "path", alinasEFCOpsCLI, "err", err)
+		return
+	}
+	go runCommandForever(alinasEFCOpsCLI,
+		"--client_GlobalFlagFile=/etc/aliyun/alinas/flag_conf.efc.ops.cli.json",
+		"--apsara_log_conf_path=/etc/aliyun/alinas/log_conf.efc.ops.cli.json",
+		"--client_VscLogConfPath=/etc/aliyun/alinas/log_conf.efc.ops.cli.vsc.json")
 }
 
 // alinasKeygenCommand is the helper script shipped by aliyun-alinas-utils that
