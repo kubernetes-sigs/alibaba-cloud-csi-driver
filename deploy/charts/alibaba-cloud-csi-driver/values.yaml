@@ -194,7 +194,7 @@ images:
     tag: "v8.5.1-aliyun"
   pluginRegistrar:
     repo: acs/csi-node-driver-registrar
-    tag: "v2.17.0-aliyun"
+    tag: "v2.18.1-aliyun"
   ossfs:
     repo: acs/csi-ossfs
     tag: "v1.91.12.ack.2-5cf3371"
