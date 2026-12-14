@@ -18,7 +18,7 @@ type iChangeNodeGroupShrinkRequest interface {
 }
 
 type ChangeNodeGroupShrinkRequest struct {
-	// Specifies whether to skip failed nodes. Default value: False.
+	// Specifies whether to skip failed nodes. Default value: false.
 	//
 	// example:
 	//

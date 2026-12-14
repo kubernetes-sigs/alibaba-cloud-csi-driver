@@ -34,43 +34,43 @@ type iAssignIpv6AddressesRequest interface {
 }
 
 type AssignIpv6AddressesRequest struct {
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length.***	- For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that the value is unique among different requests. The **ClientToken*	- parameter can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The IPv6 addresses to assign to the ENI. Valid values of N: 1 to 10.
+	// The IPv6 addresses to be allocated to the Elastic network interface controller (NIC). You can specify a maximum of 10 IPv6 addresses. Valid values of N: 1 to 10.
 	//
 	// Example: Ipv6Address.1=2001:db8:1234:1a00::\\*\\*\\*\\*
 	//
-	// >  You must specify `Ipv6Addresses.N` or `Ipv6AddressCount`, but not both.
+	// > When you invoke this operation, you must configure the Settings for either the Ipv6Addresses.N parameter or the Ipv6AddressCount parameter, but you cannot configure both.
 	//
 	// example:
 	//
 	// 2001:db8:1234:1a00::****
 	Ipv6Address []*string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty" type:"Repeated"`
-	// The number of IPv6 addresses to randomly generate for the ENI. Valid values: 1 to 10.
+	// The number of randomly generated IPv6 addresses to be allocated to the Elastic network interface controller (NIC). Valid values: 1 to 10.
 	//
-	// >  You must specify `Ipv6Addresses.N` or `Ipv6AddressCount`, but not both.
+	// > When you invoke this operation, you must configure the Settings for either the Ipv6Addresses.N parameter or the Ipv6AddressCount parameter, but you cannot configure both.
 	//
 	// example:
 	//
 	// 1
 	Ipv6AddressCount *int32 `json:"Ipv6AddressCount,omitempty" xml:"Ipv6AddressCount,omitempty"`
-	// The IPv6 prefixes to assign to the ENI. Valid values of N: 1 to 10.
+	// The IPv6 prefixes to be allocated to the Elastic network interface controller (NIC). Valid values of N: 1 to 10.
 	//
-	// >  To assign IPv6 prefixes to the ENI, you must specify Ipv6Prefix.N or Ipv6PrefixCount, but not both.
+	// > If you want to allocate IPv6 prefixes to the Elastic network interface controller (NIC), you must configure the Settings for either the Ipv6Prefix.N parameter or the Ipv6PrefixCount parameter, but you cannot configure both.
 	Ipv6Prefix []*string `json:"Ipv6Prefix,omitempty" xml:"Ipv6Prefix,omitempty" type:"Repeated"`
-	// The number of IPv6 prefixes to assign to the ENI. Valid values: 1 to 10.
+	// The number of IPv6 prefixes to be allocated to the Elastic network interface controller (NIC). Valid values: 1 to 10.
 	//
-	// >  To assign IPv6 prefixes to the ENI, you must specify Ipv6Prefix.N or Ipv6PrefixCount, but not both.
+	// > If you want to allocate IPv6 prefixes to the Elastic network interface controller (NIC), you must configure the Settings for either the Ipv6Prefix.N parameter or the Ipv6PrefixCount parameter, but you cannot configure both.
 	//
 	// example:
 	//
-	// hide
+	// 1
 	Ipv6PrefixCount *int32 `json:"Ipv6PrefixCount,omitempty" xml:"Ipv6PrefixCount,omitempty"`
-	// The ENI ID.
+	// The ID of the Elastic network interface controller (NIC).
 	//
 	// This parameter is required.
 	//
@@ -80,7 +80,7 @@ type AssignIpv6AddressesRequest struct {
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
 	OwnerAccount       *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId            *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the ENI. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the Elastic network interface controller (NIC). You can invoke the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//

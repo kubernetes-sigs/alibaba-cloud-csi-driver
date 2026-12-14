@@ -28,11 +28,9 @@ type CreateCpfsAccessPointRequest struct {
 	//
 	// - The description must be 2 to 128 characters in length.
 	//
-	// - The description must start with a letter.
+	// - It must start with a letter or a Chinese character, and cannot start with http:// or https://.
 	//
-	// - The description cannot start with http:// or https://.
-	//
-	// - The description can contain digits, colons (:), underscores (_), or hyphens (-).
+	// - It can contain digits, colons (:), underscores (_), and hyphens (-).
 	//
 	// example:
 	//
@@ -40,9 +38,9 @@ type CreateCpfsAccessPointRequest struct {
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	// The file system ID.
 	//
-	// - Cloud Parallel File Storage (CPFS): must start with `cpfs-`, such as cpfs-125487\\*\\*\\*\\*.
+	// - CPFS: The ID must start with `cpfs-`, such as cpfs-125487\*\*\*\*.
 	//
-	// - CPFS for Lingjun: must start with `bmcpfs-`, such as bmcpfs-0015\\*\\*\\*\\*.
+	// - CPFS for Lingjun: The ID must start with `bmcpfs-`, such as bmcpfs-0015\*\*\*\*.
 	//
 	// This parameter is required.
 	//
@@ -58,9 +56,9 @@ type CreateCpfsAccessPointRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The root directory of the access point. Default value: "/".
+	// The root directory of the access point. Default value: /.
 	RootDirectory *CreateCpfsAccessPointRequestRootDirectory `json:"RootDirectory,omitempty" xml:"RootDirectory,omitempty" type:"Struct"`
-	// The list of tags for the CPFS access point.
+	// The tags of the CPFS access point.
 	Tag []*CreateCpfsAccessPointRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -136,7 +134,7 @@ func (s *CreateCpfsAccessPointRequest) Validate() error {
 }
 
 type CreateCpfsAccessPointRequestRootDirectory struct {
-	// The root directory of the access point. The value must start and end with a forward slash (/).
+	// The root directory of the access point. It must start and end with a forward slash (/).
 	//
 	// example:
 	//

@@ -33,11 +33,11 @@ type ModifyElasticityAssuranceAutoRenewAttributeRequest struct {
 	PrivatePoolOptions *ModifyElasticityAssuranceAutoRenewAttributeRequestPrivatePoolOptions `json:"PrivatePoolOptions,omitempty" xml:"PrivatePoolOptions,omitempty" type:"Struct"`
 	OwnerAccount       *string                                                               `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId            *int64                                                                `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The auto-renewal period for the elasticity assurance.
+	// Specifies the auto-renewal duration for the instance.
 	//
-	// 	- Valid values when `PeriodUnit` is set to `Year`: 1, 3, and 5.
+	// - If `PeriodUnit` is set to `Year`, valid values are 1, 3, and 5.
 	//
-	// 	- Valid values when `PeriodUnit` is set to `Month`: 1.
+	// - If `PeriodUnit` is set to `Month`, the valid value is 1.
 	//
 	// Default value: 1.
 	//
@@ -47,9 +47,9 @@ type ModifyElasticityAssuranceAutoRenewAttributeRequest struct {
 	Period *int32 `json:"Period,omitempty" xml:"Period,omitempty"`
 	// The unit of the renewal duration. Valid values:
 	//
-	// 	- Month
+	// - Month
 	//
-	// 	- Year
+	// - Year
 	//
 	// Default value: Month.
 	//
@@ -57,7 +57,7 @@ type ModifyElasticityAssuranceAutoRenewAttributeRequest struct {
 	//
 	// Month
 	PeriodUnit *string `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
-	// The ID of the region to which the elasticity assurance belongs. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the elasticity assurance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -65,13 +65,13 @@ type ModifyElasticityAssuranceAutoRenewAttributeRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The auto-renewal status of the elasticity assurance. Valid values:
+	// The auto-renewal status of the instance. Valid values:
 	//
-	// 	- AutoRenewal: Auto-renewal is enabled for the elasticity assurance.
+	// - AutoRenewal: enables auto-renewal.
 	//
-	// 	- Normal: Auto-renewal is disabled for the elasticity assurance.
+	// - Normal: disables auto-renewal.
 	//
-	// 	- NotRenewal: The elasticity assurance is not renewed. The system no longer sends an expiration notification but sends only a renewal notification three days before the elasticity assurance expires. You can change the value of this parameter from NotRenewal to `Normal` for an elasticity assurance, and then manually renew the elasticity assurance. Alternatively, you can set the RenewalStatus parameter to AutoRenewal.
+	// - NotRenewal: does not renew the instance. If you set this parameter to NotRenewal, the system no longer sends expiration reminders and sends a non-renewal reminder only three days before expiration. You can change the status of an elasticity assurance that is set to NotRenewal to Normal, and then manually renew it or enable auto-renewal.
 	//
 	// example:
 	//
@@ -180,9 +180,9 @@ func (s *ModifyElasticityAssuranceAutoRenewAttributeRequest) Validate() error {
 }
 
 type ModifyElasticityAssuranceAutoRenewAttributeRequestPrivatePoolOptions struct {
-	// The IDs of elasticity assurances.
+	// The IDs of the elasticity assurances to be modified. This parameter is required. If this parameter is not specified, the MissingParameter.PrivatePoolOptionsId error is returned.
 	//
-	// >  You can renew up to 50 elasticity assurances at a time.
+	// > You can modify up to 50 elasticity assurances at a time.
 	Id []*string `json:"Id,omitempty" xml:"Id,omitempty" type:"Repeated"`
 }
 

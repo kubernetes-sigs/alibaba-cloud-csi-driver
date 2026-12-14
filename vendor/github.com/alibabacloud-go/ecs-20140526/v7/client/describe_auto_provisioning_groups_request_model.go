@@ -38,7 +38,7 @@ type iDescribeAutoProvisioningGroupsRequest interface {
 }
 
 type DescribeAutoProvisioningGroupsRequest struct {
-	// The ID of the auto provisioning group. You can specify up to 20 IDs.
+	// The IDs of auto-provisioning groups. You can specify up to 20 auto-provisioning group IDs.
 	//
 	// example:
 	//
@@ -50,18 +50,19 @@ type DescribeAutoProvisioningGroupsRequest struct {
 	//
 	// testAutoProvisioningGroupName
 	AutoProvisioningGroupName *string `json:"AutoProvisioningGroupName,omitempty" xml:"AutoProvisioningGroupName,omitempty"`
-	// The status of the auto provisioning group.
+	// The list of statuses of auto-provisioning groups.
 	//
 	// example:
 	//
 	// active
 	AutoProvisioningGroupStatus []*string `json:"AutoProvisioningGroupStatus,omitempty" xml:"AutoProvisioningGroupStatus,omitempty" type:"Repeated"`
-	AutoProvisioningGroupTypes  []*string `json:"AutoProvisioningGroupTypes,omitempty" xml:"AutoProvisioningGroupTypes,omitempty" type:"Repeated"`
-	OwnerAccount                *string   `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
-	OwnerId                     *int64    `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The page number.
+	// The type of the auto-provisioning group. Valid values: request, maintain, and candidate.
+	AutoProvisioningGroupTypes []*string `json:"AutoProvisioningGroupTypes,omitempty" xml:"AutoProvisioningGroupTypes,omitempty" type:"Repeated"`
+	OwnerAccount               *string   `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
+	OwnerId                    *int64    `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
+	// The page number of the list to return in a paging query.
 	//
-	// Pages start from page 1.
+	// Minimum value: 1.
 	//
 	// Default value: 1.
 	//
@@ -69,9 +70,9 @@ type DescribeAutoProvisioningGroupsRequest struct {
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of entries per page.
+	// The number of entries per page in a paging query.
 	//
-	// Valid values: 1 to 100.
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -79,7 +80,7 @@ type DescribeAutoProvisioningGroupsRequest struct {
 	//
 	// 2
 	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The region ID of the auto provisioning group.
+	// The ID of the region where the auto-provisioning group resides.
 	//
 	// This parameter is required.
 	//
@@ -87,7 +88,7 @@ type DescribeAutoProvisioningGroupsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the auto provisioning group belongs.
+	// The ID of the resource group to which the auto-provisioning group belongs.
 	//
 	// example:
 	//
@@ -95,7 +96,7 @@ type DescribeAutoProvisioningGroupsRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags that are added to the auto provisioning group.
+	// The tags attached to the auto-provisioning group.
 	Tag []*DescribeAutoProvisioningGroupsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -238,17 +239,17 @@ func (s *DescribeAutoProvisioningGroupsRequest) Validate() error {
 }
 
 type DescribeAutoProvisioningGroupsRequestTag struct {
-	// The key of tag N that is added to the auto provisioning group.
+	// The tag key of the auto-provisioning group.
 	//
-	// Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot contain http:// or https://. The tag key cannot start with acs: or aliyun.
+	// Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with aliyun or acs:. The tag key cannot contain http:// or https://.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N that is added to the auto provisioning group.
+	// The tag value of the auto-provisioning group.
 	//
-	// Valid values of N: 1 to 20. The tag value can be an empty string. The tag key can be up to 128 characters in length and cannot contain http:// or https://.
+	// Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain http:// or https://.
 	//
 	// example:
 	//

@@ -40,51 +40,59 @@ type iCreateImageComponentRequest interface {
 }
 
 type CreateImageComponentRequest struct {
-	// The client token that is used to ensure the idempotency of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The **token*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but make sure that the token is unique among different requests. The value of **ClientToken*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The type of the image component. Only image building components and image test components are supported.
+	// The component type. Image build components and test components are supported.
 	//
 	// Valid values:
 	//
-	// 	- Build
+	// - Build
 	//
-	// 	- Test
+	// - Test
 	//
 	// Default value: Build.
 	//
-	// >  Image building components can be used only in image building templates. Image test components can be used only in image test templates.
+	// > Build components can be used only in build templates, and test components can be used only in test templates.
 	//
 	// example:
 	//
 	// Build
 	ComponentType *string `json:"ComponentType,omitempty" xml:"ComponentType,omitempty"`
-	// The version number of the image component, which is used together with the name of the image component. The version number is in the \\<major>.\\<minor>.\\<patch> format. Set \\<major>, \\<minor>, and \\<patch> to non-negative integers.
+	// The component version number, which is used together with the component name. The format is major.minor.patch, and all values are non-negative integers.
 	//
-	// Default value: (x + 1).0.0, in which x is the maximum major version number of the image component.
+	// Default value: (x+1).0.0, where x is the current maximum major version number of the component.
 	//
 	// example:
 	//
-	// null
+	// 1.0.0
 	ComponentVersion *string `json:"ComponentVersion,omitempty" xml:"ComponentVersion,omitempty"`
-	// The content of the image component. The image component consists of multiple commands. The command content cannot exceed 16 KB in size. For information about the commands supported by Image Builder and the formats of the commands, see [Commands supported by Image Builder](https://help.aliyun.com/document_detail/200206.html).
+	// The component content, which consists of multiple commands. The content cannot exceed 16 KB. For more information about supported commands and command formats, see [Commands supported by Image Builder](https://help.aliyun.com/document_detail/200206.html).
 	//
 	// example:
 	//
-	// RUN yum update -y
+	// Tasks:
+	//
+	//   - Name: HelloWorld
+	//
+	//     Action: RunShellCommand
+	//
+	//     Properties:
+	//
+	//       commandContent: echo hello world
 	Content *string `json:"Content,omitempty" xml:"Content,omitempty"`
-	// The description. The description must be 2 to 256 characters in length and cannot start with [http:// or https://](http://https://。).
+	// The description. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
 	// example:
 	//
 	// This is description.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The name of the image component. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with http:// or https://. The name can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The component name. The name must be 2 to 128 characters in length and must start with a letter or a Chinese character. The name cannot start with http:// or https://. The name can contain letters, Chinese characters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// >  If you do not specify `Name`, the return value of `ImageComponentId` is used.
+	// > If you do not specify Name, the ImageComponentId return value is used by default.
 	//
 	// example:
 	//
@@ -92,7 +100,7 @@ type CreateImageComponentRequest struct {
 	Name         *string `json:"Name,omitempty" xml:"Name,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -100,7 +108,7 @@ type CreateImageComponentRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group.
+	// The ID of the enterprise resource group.
 	//
 	// example:
 	//
@@ -108,13 +116,13 @@ type CreateImageComponentRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The type of the operating system supported by the image component.
+	// The operating system supported by the component.
 	//
 	// Valid values:
 	//
-	// 	- Linux
+	// - Linux
 	//
-	// 	- Windows
+	// - Windows
 	//
 	// Default value: Linux.
 	//
@@ -274,13 +282,13 @@ func (s *CreateImageComponentRequest) Validate() error {
 }
 
 type CreateImageComponentRequestTag struct {
-	// The key of tag N. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot contain [http:// or https://](http://https://。). The tag key cannot start with acs: or aliyun.
+	// The tag key. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with aliyun or acs:. The tag key cannot contain http:// or https://.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain [http:// or https://](http://https://。). The tag value cannot start with acs:.
+	// The tag value. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot start with acs:. The tag value cannot contain http:// or https://.
 	//
 	// example:
 	//

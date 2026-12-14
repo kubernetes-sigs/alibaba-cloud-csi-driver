@@ -14,7 +14,7 @@ type iRetryLifecycleRetrieveJobResponseBody interface {
 }
 
 type RetryLifecycleRetrieveJobResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

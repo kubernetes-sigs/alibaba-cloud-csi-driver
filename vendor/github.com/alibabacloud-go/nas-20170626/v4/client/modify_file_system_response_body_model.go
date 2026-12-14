@@ -14,7 +14,7 @@ type iModifyFileSystemResponseBody interface {
 }
 
 type ModifyFileSystemResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

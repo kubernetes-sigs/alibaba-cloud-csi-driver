@@ -18,7 +18,7 @@ type iCreateLifecycleRetrieveJobRequest interface {
 }
 
 type CreateLifecycleRetrieveJobRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//
@@ -34,11 +34,13 @@ type CreateLifecycleRetrieveJobRequest struct {
 	//
 	// Paths.1=/pathway/doc1,Paths.2=/pathway/doc2
 	Paths []*string `json:"Paths,omitempty" xml:"Paths,omitempty" type:"Repeated"`
-	// The storage class. Valid values:
+	// The tiered storage class. Valid values:
 	//
-	// - InfrequentAccess (default): IA storage class.
+	// - InfrequentAccess: IA storage class.
 	//
 	// - Archive: Archive storage class.
+	//
+	// Default value: InfrequentAccess.
 	//
 	// example:
 	//

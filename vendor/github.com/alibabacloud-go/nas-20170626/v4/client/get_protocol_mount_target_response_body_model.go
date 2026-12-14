@@ -18,15 +18,15 @@ type iGetProtocolMountTargetResponseBody interface {
 }
 
 type GetProtocolMountTargetResponseBody struct {
-	// If the response is truncated, you can use NextToken to send a subsequent request to retrieve the content after the current truncation point.
+	// The next token. If the response is truncated, you can use NextToken to send another request to retrieve the remaining results.
 	//
 	// example:
 	//
 	// M18xMA==
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The export directory information of the protocol service.
+	// The information about the protocol service export directory.
 	ProtocolMountTarget *GetProtocolMountTargetResponseBodyProtocolMountTarget `json:"ProtocolMountTarget,omitempty" xml:"ProtocolMountTarget,omitempty" type:"Struct"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -79,7 +79,7 @@ func (s *GetProtocolMountTargetResponseBody) Validate() error {
 }
 
 type GetProtocolMountTargetResponseBodyProtocolMountTarget struct {
-	// The permission group name.
+	// The name of the permission group.
 	//
 	// Default permission group: DEFAULT_VPC_GROUP_NAME.
 	//
@@ -87,27 +87,27 @@ type GetProtocolMountTargetResponseBodyProtocolMountTarget struct {
 	//
 	// DEFAULT_VPC_GROUP_NAME
 	AccessGroupName *string `json:"AccessGroupName,omitempty" xml:"AccessGroupName,omitempty"`
-	// The creation time.
+	// The time when the export directory was created.
 	//
-	// Format: yyyy-MM-dd HH:mm:ss
+	// Format: yyyy-MM-dd HH:mm:ss.
 	//
 	// example:
 	//
 	// 2025-12-22 17:49:25
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The description of the protocol service export.
+	// The description of the protocol service export directory.
 	//
 	// example:
 	//
-	// Description of this protocol service export
+	// The description of this protocol service export directory
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The export directory ID.
+	// The ID of the export directory.
 	//
 	// example:
 	//
 	// exp-19abf5beab8d****
 	ExportId *string `json:"ExportId,omitempty" xml:"ExportId,omitempty"`
-	// Fileset ID。
+	// The fileset ID.
 	//
 	// example:
 	//
@@ -117,9 +117,9 @@ type GetProtocolMountTargetResponseBodyProtocolMountTarget struct {
 	//
 	// Format:
 	//
-	// - The path is 1 to 1,024 characters in length.
+	// - The path must be 1 to 1,024 characters in length.
 	//
-	// - The path is encoded in UTF-8.
+	// - The path must be encoded in UTF-8.
 	//
 	// - The path must start and end with a forward slash (/). The root directory is `/`.
 	//
@@ -137,11 +137,11 @@ type GetProtocolMountTargetResponseBodyProtocolMountTarget struct {
 	//
 	// Valid values:
 	//
-	// - NFS: NFS protocol
+	// - NFS: NFS file protocol.
 	//
-	// - SMB: SMB protocol
+	// - SMB: SMB file protocol.
 	//
-	// - cpfs: the protocol type supported by CPFS file systems
+	// - cpfs: The protocol type supported by CPFS file systems.
 	//
 	// example:
 	//
@@ -149,29 +149,29 @@ type GetProtocolMountTargetResponseBodyProtocolMountTarget struct {
 	ProtocolType *string `json:"ProtocolType,omitempty" xml:"ProtocolType,omitempty"`
 	// The status of the protocol service export directory. Valid values:
 	//
-	// - CREATING: Being created.
+	// - CREATING: The export directory is being created.
 	//
-	// - AVAILABLE: Available.
+	// - AVAILABLE: The export directory is available.
 	//
-	// - MODIFYING: Being modified.
+	// - MODIFYING: The export directory is being modified.
 	//
-	// - DELETING: Being deleted.
+	// - DELETING: The export directory is being deleted.
 	//
-	// - STOPPING: Being stopped.
+	// - STOPPING: The export directory is being stopped.
 	//
 	// example:
 	//
 	// AVAILABLE
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The vSwitch ID of the protocol service export.
+	// The ID of the vSwitch to which the protocol service export directory belongs.
 	//
 	// example:
 	//
 	// vsw-8vb2qjnxs6hiobzve****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The list of vSwitch IDs of the protocol service export.
+	// The IDs of the vSwitches to which the protocol service export directory belongs.
 	VSwitchIds []*string `json:"VSwitchIds,omitempty" xml:"VSwitchIds,omitempty" type:"Repeated"`
-	// The virtual private cloud (VPC) ID of the protocol service export.
+	// The ID of the VPC to which the protocol service export directory belongs.
 	//
 	// example:
 	//

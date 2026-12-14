@@ -14,7 +14,9 @@ type iCancelRecycleBinJobRequest interface {
 }
 
 type CancelRecycleBinJobRequest struct {
-	// The job ID.
+	// The ID of the task to be cancelled.
+	//
+	// You can call the [ListRecycleBinJobs](https://help.aliyun.com/document_detail/2412172.html) operation to query the task ID.
 	//
 	// This parameter is required.
 	//

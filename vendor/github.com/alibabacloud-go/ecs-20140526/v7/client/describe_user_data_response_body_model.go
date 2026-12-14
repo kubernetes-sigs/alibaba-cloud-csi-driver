@@ -26,7 +26,7 @@ type DescribeUserDataResponseBody struct {
 	//
 	// i-bp14bnftyqhxg9ij****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The region ID of the instance.
+	// The region ID.
 	//
 	// example:
 	//
@@ -40,7 +40,7 @@ type DescribeUserDataResponseBody struct {
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
 	// The user data of the instance.
 	//
-	// >  If no user data is configured for the instance, an empty string is returned.
+	// > If no user data exists for the instance, an empty string is returned.
 	//
 	// example:
 	//

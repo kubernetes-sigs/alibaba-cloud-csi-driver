@@ -16,11 +16,11 @@ type iModifyDiskChargeTypeResponseBody interface {
 }
 
 type ModifyDiskChargeTypeResponseBody struct {
-	// The ID of the order.
+	// The ID of the generated order.
 	//
 	// example:
 	//
-	// 1234567890
+	// 123456****
 	OrderId *string `json:"OrderId,omitempty" xml:"OrderId,omitempty"`
 	// The request ID.
 	//

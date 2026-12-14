@@ -54,17 +54,23 @@ type DescribeManagedInstancesRequest struct {
 	//
 	// 4ECEEE12-56F1-4FBC-9AB1-890F7494****
 	ActivationId *string `json:"ActivationId,omitempty" xml:"ActivationId,omitempty"`
+	// Indicates whether the managed instance is connected. Valid values:
+	//
+	// - true: The managed instance is connected. You can use Cloud Assistant to manage the managed instance.
+	//
+	// - false: The managed instance is not connected. The server may be stopped or the Cloud Assistant Agent is not properly installed.
+	//
 	// example:
 	//
 	// true
 	Connected *string `json:"Connected,omitempty" xml:"Connected,omitempty"`
-	// The ID of managed instance N. Valid values of N: 1 to 50.
+	// The ID of the managed instance. Valid values of N: 1 to 50.
 	//
 	// example:
 	//
-	// mi-hz018jrc1o0****
+	// ["mi-hz018jrc1o0****"]
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
-	// The internal or public IP address of the managed instance.
+	// The internal IP address or public IP address of the managed instance.
 	//
 	// example:
 	//
@@ -76,33 +82,39 @@ type DescribeManagedInstancesRequest struct {
 	//
 	// my-webapp-server
 	InstanceName *string `json:"InstanceName,omitempty" xml:"InstanceName,omitempty"`
-	// The value of the MachineId parameter that you specify when you register a managed instance. A maximum of 36 characters are allowed. Sample registration script:
+	// The value of the MachineId parameter specified when the managed instance was registered. The value can be up to 36 characters in length.
 	//
-	//     aliyun-service --register \\
+	// Sample registration script:
 	//
-	//       --RegionId=cn-hangznou \\
+	// ```
 	//
-	//       --ActivationId=xxxxxxxxxxx \\
+	// aliyun-service --register \\
 	//
-	//       --ActivationCode=xxxxxxxxx \\
+	//   --RegionId=cn-hangznou \\
 	//
-	//     --MachineId=xxxxxx \\ # Optional. The unique identifier of the machine.
+	//   --ActivationId=xxxxxxxxxxx \\
 	//
-	//       --ForceResue
+	//   --ActivationCode=xxxxxxxxx \\
 	//
-	// 	- If the MachineId and ForceResult parameters are specified during registration, the Cloud Assistant generates a fixed managed instance ID for this MachineId.
+	//   --MachineId=xxxxxx \\ # Optional parameter. The unique identifier of the machine.
 	//
-	// 	- If the MachineId parameter is not explicitly specified, the Cloud Assistant will automatically generate a MachineId value based on the hardware information of the machine.
+	//   --ForceResue
 	//
-	// 	- We recommend that you explicitly specify the MachineId and ForceResult parameters to mark the mapping between a managed instance and an on-premises machine.
+	// ```
+	//
+	// - If the MachineId and ForceResult parameters are specified during registration, Cloud Assistant generates a fixed managed instance ID for the MachineId.
+	//
+	// - If the MachineId parameter is not explicitly specified, Cloud Assistant automatically generates a MachineId value based on the hardware information of the machine.
+	//
+	// - Recommendation: Explicitly specify the MachineId and ForceResult parameters to mark the mapping between the managed instance and the on-premises machine.
 	//
 	// example:
 	//
 	// GOG4X8312A0188
 	MachineId *string `json:"MachineId,omitempty" xml:"MachineId,omitempty"`
-	// The maximum number of entries per page.
+	// The maximum number of entries per page during paging.
 	//
-	// Valid values: 1 to 50.
+	// Maximum value: 50.
 	//
 	// Default value: 10.
 	//
@@ -110,7 +122,7 @@ type DescribeManagedInstancesRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token. Set the value to the NextToken value returned from the previous API call.
 	//
 	// example:
 	//
@@ -118,11 +130,11 @@ type DescribeManagedInstancesRequest struct {
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	// The operating system type of the managed instance. Valid values:
 	//
-	// 	- windows
+	// - windows
 	//
-	// 	- linux
+	// - linux
 	//
-	// 	- FreeBSD
+	// - FreeBSD
 	//
 	// example:
 	//
@@ -130,21 +142,21 @@ type DescribeManagedInstancesRequest struct {
 	OsType       *string `json:"OsType,omitempty" xml:"OsType,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated. Use NextToken and MaxResults to perform paged query operations.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int64 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated. Use NextToken and MaxResults to perform paged query operations.
 	//
 	// example:
 	//
 	// 10
 	PageSize *int64 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The region ID. Supported regions: China (Qingdao), China (Beijing), China (Zhangjiakou), China (Hohhot), China (Ulanqab), China (Hangzhou), China (Shanghai), China (Shenzhen), China (Heyuan), China (Guangzhou), China (Chengdu), China (Hong Kong), Singapore, Japan (Tokyo), US (Silicon Valley), and US (Virginia).
+	// The region ID. Supported regions: China (Qingdao), China (Beijing), China (Zhangjiakou), China (Hohhot), China (Ulanqab), China (Hangzhou), China (Shanghai), China (Shenzhen), China (Heyuan), China (Guangzhou), China (Chengdu), Hong Kong (China), Singapore, Japan (Tokyo), US (Silicon Valley), and US (Virginia).
 	//
-	// You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to view region IDs and other information.
 	//
 	// This parameter is required.
 	//
@@ -160,7 +172,7 @@ type DescribeManagedInstancesRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags of the managed instance.
+	// The list of tags.
 	Tag []*DescribeManagedInstancesRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -348,17 +360,17 @@ func (s *DescribeManagedInstancesRequest) Validate() error {
 }
 
 type DescribeManagedInstancesRequestTag struct {
-	// The key of tag N of the managed instance. Valid values of N: 1 to 20. The tag key cannot be an empty string.
+	// The tag key of the managed instance. Valid values of N: 1 to 20. The tag key cannot be an empty string.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added can be displayed in the response. If multiple tags are specified to query resources, up to 1,000 resources that have all these tags added can be displayed in the response. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the number of returned resources cannot exceed 1,000. If you use multiple tags to filter resources, the number of returned resources that have multiple tags attached cannot exceed 1,000. If the number of resources exceeds 1,000, use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
-	// The tag key can be up to 64 characters in length and cannot start with `acs:` or `aliyun`. It cannot contain `http://` or `https://`.
+	// The tag key can be up to 64 characters in length. It cannot start with `aliyun` or `acs:`, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the managed instance. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the managed instance. Valid values of N: 1 to 20. The tag value can be an empty string.
 	//
 	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//

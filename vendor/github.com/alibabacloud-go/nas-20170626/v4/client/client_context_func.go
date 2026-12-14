@@ -11,11 +11,11 @@ import (
 //
 // Summary:
 //
-// Adds a client to the blacklist of a Cloud Parallel File Storage (CPFS) file system and revokes the write access from the client. The blacklist serves as an I/O fence.
+// Adds a client to the blacklist in Cloud Parallel File Storage (CPFS) to evict its write requests and implement I/O fencing.
 //
 // Description:
 //
-// The API operation is available only for CPFS file systems.
+// This operation supports only Cloud Parallel File Storage (CPFS) parallel file systems.
 //
 // @param request - AddClientToBlackListRequest
 //
@@ -77,9 +77,9 @@ func (client *Client) AddClientToBlackListWithContext(ctx context.Context, reque
 //
 // *Before you begin**
 //
-// Only Advanced Extreme NAS file systems support this operation. Before you call this operation, complete the following preparations:
+// This operation is supported only by Advanced Extreme NAS file systems. Before you call this operation, complete the following preparations:
 //
-// - An Advanced Extreme NAS file system is created. When you invoke the [CreateFileSystem](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createfilesystem) operation to create a file system, set the following parameters:
+// - An Advanced Extreme NAS file system is created. When you invoke the [CreateFileSystem](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createfilesystem) operation to create the file system, you must configure the following parameter Settings:
 //
 //   - FileSystemType: extreme
 //
@@ -87,29 +87,29 @@ func (client *Client) AddClientToBlackListWithContext(ctx context.Context, reque
 //
 // - An automatic snapshot policy is created. For more information, see [CreateAutoSnapshotPolicy](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createautosnapshotpolicy).
 //
-// - The AliyunNASManageENIRole console authorization is completed. Before you create an Extreme NAS file system, associate the service-linked role AliyunNASManageENIRole with File Storage NAS to allow NAS to manage elastic network interfaces (ENIs), which are network interface controller (NIC) resources. For more information, see [Manage NAS service-linked roles](https://help.aliyun.com/document_detail/208530.html).
+// - You have completed the console authorization for AliyunNASManageENIRole. Before you create an Extreme NAS file system, you must grant authorization to the NAS service-linked role AliyunNASManageENIRole to allow NAS to associate and manage elastic network interfaces (ENIs) and the network interface controller (NIC). For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
 //
 // **Usage notes**
 //
 // <props="china">
 //
-// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) is not guaranteed.
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA) protocol](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) is not guaranteed.
 //
-// - Each file system can have only one automatic snapshot policy applied.
+// - You can apply only one automatic snapshot policy to a file system.
 //
-// - An automatic snapshot policy can be applied to multiple file systems.
+// - You can apply an automatic snapshot policy to multiple file systems.
 //
-// - If the target file system already has an automatic snapshot policy applied, calling the ApplyAutoSnapshotPolicy operation replaces the current automatic snapshot policy of the file system.
+// - If an automatic snapshot policy is already applied to the destination file system, you can invoke the ApplyAutoSnapshotPolicy operation to replace the current automatic snapshot policy.
 //
 // <props="intl">
 //
 // - This feature is in free public preview.
 //
-// - Each file system can have only one automatic snapshot policy applied.
+// - You can apply only one automatic snapshot policy to a file system.
 //
-// - An automatic snapshot policy can be applied to multiple file systems.
+// - You can apply an automatic snapshot policy to multiple file systems.
 //
-// - If the target file system already has an automatic snapshot policy applied, calling the ApplyAutoSnapshotPolicy operation replaces the current automatic snapshot policy of the file system.
+// - If an automatic snapshot policy is already applied to the destination file system, you can call the ApplyAutoSnapshotPolicy operation to replace the current automatic snapshot policy.
 //
 // @param request - ApplyAutoSnapshotPolicyRequest
 //
@@ -157,29 +157,29 @@ func (client *Client) ApplyAutoSnapshotPolicyWithContext(ctx context.Context, re
 
 // Summary:
 //
-// Configures automatic updates for a specified data flow.
+// Configures auto-refresh for a specified data flow.
 //
 // Description:
 //
-// - This operation applies only to Cloud Parallel File Storage (CPFS) file systems.
+// - This operation applies only to CPFS file systems.
 //
 // - Only CPFS 2.2.0 and later support data flows. You can view the version information on the file system details page in the console.
 //
-// - You can add auto-refresh configurations only for data flows in the `Running` state.
+// - You can add an auto-refresh configuration only to data flows in the `Running` (normal) state.
 //
-// - You can add up to five auto-refresh configurations for a data flow.
+// - You can add up to five auto-refresh configurations to a data flow.
 //
-// - It takes 2 to 5 minutes to create an auto-refresh configuration. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/336901.html) to query the data flow status.
+// - Creating an auto-refresh configuration usually takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/336901.html) to query the data flow status.
 //
-// - Auto-refresh relies on EventBridge to collect object modification events from the source OSS storage. [Activate EventBridge](https://help.aliyun.com/document_detail/182246.html) before you proceed.
+// - Auto-refresh relies on EventBridge to collect object modification events from the source OSS bucket. You must first [activate EventBridge](https://help.aliyun.com/document_detail/182246.html).
 //
-//	> The event buses and event rules that CPFS creates in EventBridge contain the description `Create for cpfs auto refresh`. Do not modify or delete these event buses or event rules. Otherwise, auto-refresh cannot work properly.
+//	> The event buses and event rules that CPFS creates in EventBridge have the description `Create for cpfs auto refresh`. Do not modify or delete the event buses or event rules. Otherwise, auto-refresh cannot work properly.
 //
-// - Auto-refresh targets a prefix specified by the RefreshPath parameter. When you configure auto-refresh for a prefix in a CPFS data flow, an event bus is created on the user side, and an event rule is created for the prefix of the source OSS bucket. When objects within the prefix of the source OSS bucket are modified, OSS events are generated in EventBridge and processed by the CPFS data flow.
+// - Auto-refresh applies to a prefix specified by the RefreshPath parameter. When you configure auto-refresh for a prefix in a CPFS data stream, the system creates an event bus in your account and creates an event rule for the prefix of the source OSS bucket. After an object in the prefix of the source OSS bucket is modified, EventBridge generates an OSS event, and the CPFS data stream processes the event.
 //
-// - After you configure auto-refresh (AutoRefresh), when data changes in the source storage, the changed metadata is automatically synchronized to the CPFS file system. The changed data is loaded on demand when a user accesses the file, or loaded by starting a data flow node to load data.
+// - After you configure auto-refresh (AutoRefresh), when data in the source storage changes, automatic synchronization of the changed metadata to the CPFS file system is performed. The changed data is loaded on demand when you access files, or you can start a data stream node to load the data.
 //
-// - The auto-refresh interval (AutoRefreshInterval) specifies the interval at which CPFS checks whether data updates exist in the prefix of the source OSS bucket. If data updates exist, an auto-refresh node is started. When the frequency of object modification events in the source OSS bucket exceeds the processing capacity of the CPFS data flow, automatic synchronization nodes accumulate, metadata updates are delayed, and the data stream status changes to Misconfigured. To resolve this issue, upgrade the data stream specifications or reduce the modification frequency in OSS.
+// - The auto-refresh interval (AutoRefreshInterval) specifies how often CPFS checks whether data in the prefix of the source OSS bucket is updated. If updates exist, CPFS starts an auto-refresh node. If the frequency of object modification events in the source OSS bucket exceeds the processing capacity of the CPFS data stream, auto-refresh nodes accumulate, metadata updates are delayed, and the data stream status becomes Misconfigured. To resolve this issue, upgrade the data stream specification or reduce the OSS modification frequency.
 //
 // @param request - ApplyDataFlowAutoRefreshRequest
 //
@@ -247,13 +247,13 @@ func (client *Client) ApplyDataFlowAutoRefreshWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Associates a Virtual Storage Channel (VSC) device with a file system.
+// Associates a VSC device with a file system.
 //
 // Description:
 //
 // - Only CPFS for Lingjun supports this feature.
 //
-// - Batch operations are supported. In batch mode, only one VscId can be associated with multiple FileSystemId values. This means the ResourceIds.VscId values must be the same.
+// - Batch execution is supported. In batch execution, only one VscId can be associated with multiple FileSystemIds. That is, the ResourceIds.VscId values must be the same.
 //
 // @param request - AttachVscToFilesystemsRequest
 //
@@ -305,7 +305,7 @@ func (client *Client) AttachVscToFilesystemsWithContext(ctx context.Context, req
 
 // Summary:
 //
-// Cancels the automatic snapshot policy that has been created for a file system.
+// Cancels the automatic snapshot policy that is created for a file system.
 //
 // Description:
 //
@@ -315,7 +315,7 @@ func (client *Client) AttachVscToFilesystemsWithContext(ctx context.Context, req
 //
 // -  Only Advanced Extreme NAS supports this feature.
 //
-// -  Before you begin: An automatic snapshot policy has been applied to the target Extreme NAS file system by calling [ApplyAutoSnapshotPolicy](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-applyautosnapshotpolicy).
+// -  Before you begin: You have applied an automatic snapshot policy to the target Extreme NAS file system by calling [ApplyAutoSnapshotPolicy](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-applyautosnapshotpolicy).
 //
 // <props="intl">
 //
@@ -323,7 +323,7 @@ func (client *Client) AttachVscToFilesystemsWithContext(ctx context.Context, req
 //
 // -  Only Advanced Extreme NAS supports this feature.
 //
-// -  Before you begin: An automatic snapshot policy has been applied to the target Extreme NAS file system by calling [ApplyAutoSnapshotPolicy](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-applyautosnapshotpolicy).
+// -  Before you begin: You have applied an automatic snapshot policy to the target Extreme NAS file system by calling [ApplyAutoSnapshotPolicy](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-applyautosnapshotpolicy).
 //
 // @param request - CancelAutoSnapshotPolicyRequest
 //
@@ -367,17 +367,17 @@ func (client *Client) CancelAutoSnapshotPolicyWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Cancels the AutoRefresh configuration for a dataflow.
+// Cancels the auto-update configuration of a specified data flow.
 //
 // Description:
 //
-// - 该接口仅适用于CPFS文件系统。
+// - This operation is applicable only to Cloud Parallel File Storage (CPFS) file systems.
 //
-// - 仅CPFS 2.2.0及以上版本支持数据流动。您可以在控制台文件系统详情页面查看版本信息。
+// - Data flows are supported only in CPFS 2.2.0 and later. You can view the version information on the file system details page in the console.
 //
-// - 仅支持取消`Running（正常）`、`Stopped（停止）`状态数据流动的自动更新配置。
+// - You can cancel the auto-update configuration only for data flows in the `Running` or `Stopped` state.
 //
-// - 取消自动更新配置一般耗时2～5分钟，您可以通过[DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html)查询取消自动更新任务的状态。
+// - Canceling the auto-update configuration typically takes 2 to 5 minutes. You can call the [DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html) operation to query the status of the cancel task.
 //
 // @param request - CancelDataFlowAutoRefreshRequest
 //
@@ -443,11 +443,11 @@ func (client *Client) CancelDataFlowAutoRefreshWithContext(ctx context.Context, 
 //
 // *Prerequisite resource creation process**
 //
-// Before canceling a data flow streaming subtask, create resources in the following order:
+// Before you cancel a data flow streaming subtask, create the following resources in order:
 //
 // 1. Create a data flow: Call [CreateDataFlow](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflow-bmcpfs) to create a data flow.
 //
-// 2. Create a data flow task: Call [CreateDataFlowTask](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflowtask-bmcpfs) to create a StreamImport or StreamExport task.
+// 2. Create a data flow task: Call [CreateDataFlowTask](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflowtask-bmcpfs) to create a streaming import (StreamImport) or streaming export (StreamExport) task.
 //
 // 3. Create a data flow streaming subtask: Call [CreateDataFlowSubTask](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflowsubtask-bmcpfs) to create a streaming subtask.
 //
@@ -559,7 +559,7 @@ func (client *Client) CancelDataFlowSubTaskWithContext(ctx context.Context, requ
 //
 // - Canceling a data flow task typically takes 5 to 10 minutes. You can call [DescribeDataFlowTasks](https://help.aliyun.com/document_detail/2402275.html) to query the task execution status.
 //
-// - If a streaming task contains running streaming subtasks, the streaming task cannot be canceled. Otherwise, the InvalidStatus.ResourceMismatch error is returned.
+// - If a streaming data flow task contains running streaming subtasks, the streaming task cannot be canceled. Otherwise, the InvalidStatus.ResourceMismatch error is returned.
 //
 // @param request - CancelDataFlowTaskRequest
 //
@@ -619,7 +619,7 @@ func (client *Client) CancelDataFlowTaskWithContext(ctx context.Context, request
 
 // Summary:
 //
-// Cancels a directory quota for a file system.
+// Cancels the directory quota of a file system.
 //
 // Description:
 //
@@ -679,7 +679,7 @@ func (client *Client) CancelDirQuotaWithContext(ctx context.Context, request *Ca
 
 // Summary:
 //
-// Cancels the quota configured for a fileset.
+// Cancels the quota set for a fileset.
 //
 // Description:
 //
@@ -687,11 +687,13 @@ func (client *Client) CancelDirQuotaWithContext(ctx context.Context, request *Ca
 //
 // **Before you begin**
 //
-// - This operation applies only to CPFS for Lingjun file systems of version 2.7.0 or later.
+// - This operation is applicable only to CPFS for Lingjun 2.7.0 and later file systems.
+//
+// - The fileset feature is available only to whitelisted users. To use this feature, submit a ticket to apply for the fileset whitelist.
 //
 // - The file system ID must start with `bmcpfs-`.
 //
-// - Before you call this operation, make sure that a quota has been configured for the target fileset by calling the [SetFilesetQuota](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-setfilesetquota-bmcpfs) operation.
+// - Before you call this operation, make sure that a quota is set for the target fileset by calling the [SetFilesetQuota](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-setfilesetquota-bmcpfs) operation.
 //
 // @param request - CancelFilesetQuotaRequest
 //
@@ -747,11 +749,11 @@ func (client *Client) CancelFilesetQuotaWithContext(ctx context.Context, request
 
 // Summary:
 //
-// Cancels a running data retrieval task.
+// Cancels a data retrieval task that is in the active state.
 //
 // Description:
 //
-// Only General-purpose NAS file systems support this operation.
+// Only general-purpose NAS file systems support this feature.
 //
 // @param request - CancelLifecycleRetrieveJobRequest
 //
@@ -766,6 +768,10 @@ func (client *Client) CancelLifecycleRetrieveJobWithContext(ctx context.Context,
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.FileSystemId) {
+		query["FileSystemId"] = request.FileSystemId
+	}
+
 	if !dara.IsNil(request.JobId) {
 		query["JobId"] = request.JobId
 	}
@@ -795,17 +801,19 @@ func (client *Client) CancelLifecycleRetrieveJobWithContext(ctx context.Context,
 
 // Summary:
 //
-// Cancels a running job of the recycle bin.
+// Cancels a running task in the recycle bin.
 //
 // Description:
 //
-//	  Only General-purpose NAS file systems support this operation.
+// ### Operation description
 //
-//		- You can cancel only jobs that are in the Running state. You cannot cancel jobs that are in the PartialSuccess, Success, Fail, or Cancelled state.
+// - This feature is supported only by General-purpose NAS file systems.
 //
-//		- If you cancel a running job that permanently deletes files, you cannot restore the files that are already permanently deleted.
+// - You can cancel only running tasks. The cancel operation does not take effect on tasks that have reached a terminal state (PartialSuccess: partially successful, Success: successful, Fail: failed, or Cancelled: cancelled).
 //
-//		- If you cancel a running job that restores files, you can query the restored files from the file system, and query the unrestored files from the recycle bin.
+// - When you cancel a running permanent deletion task, the permanently deleted files cannot be recovered.
+//
+// - When you cancel a running file restoration task, you can query the restored files in the file system and the unrestored files in the recycle bin.
 //
 // @param request - CancelRecycleBinJobRequest
 //
@@ -845,7 +853,7 @@ func (client *Client) CancelRecycleBinJobWithContext(ctx context.Context, reques
 
 // Summary:
 //
-// Changes the resource group to which a file system instance belongs.
+// Modifies the resource group to which a file system instance belongs.
 //
 // @param request - ChangeResourceGroupRequest
 //
@@ -905,9 +913,9 @@ func (client *Client) ChangeResourceGroupWithContext(ctx context.Context, reques
 //
 // Description:
 //
-// - You can create up to 20 permission groups in a single region within an Alibaba Cloud account.
+// - A maximum of 20 permission groups can be created per Alibaba Cloud account in a single region.
 //
-// - A permission group supports up to 300 rules.
+// - A maximum of 300 rules can be added to a permission group.
 //
 // - Only permission groups of the VPC network type can be created.
 //
@@ -969,11 +977,11 @@ func (client *Client) CreateAccessGroupWithContext(ctx context.Context, request 
 //
 // Description:
 //
-// - When you invoke the CreateAccessPoint operation to create an access point, some resources are generated asynchronously. After the CreateAccessPoint operation succeeds, invoke the [DescribeAccessPoints](https://help.aliyun.com/document_detail/2712239.html) or [DescribeAccessPoint](https://help.aliyun.com/document_detail/2712240.html) operation to query the access point status. Mount the file system only after the access point status becomes **Active**. Otherwise, the mount operation may fail.
+// - When you invoke the CreateAccessPoint operation to create an access point, some resources are generated asynchronously. Therefore, after you successfully execute the CreateAccessPoint operation, invoke the [DescribeAccessPoints](https://help.aliyun.com/document_detail/2712239.html) or [DescribeAccessPoint](https://help.aliyun.com/document_detail/2712240.html) operation to query the status of the access point. Wait until the access point enters the **Active*	- state before you mount the file system. Otherwise, the mount operation may fail.
 //
-// - Only General-purpose NAS file systems that use the NFS protocol support this feature.
+// - Only General-purpose NAS NFS file systems support this feature.
 //
-// - If you enable the RAM policy (EnabledRam), configure the corresponding RAM permissions. For more information, see [Manage access points](https://help.aliyun.com/document_detail/2545998.html).
+// - If you enable the RAM policy (EnabledRam), you must configure the corresponding RAM permissions. For more information, see [Manage access points](https://help.aliyun.com/document_detail/2545998.html).
 //
 // @param request - CreateAccessPointRequest
 //
@@ -1073,11 +1081,11 @@ func (client *Client) CreateAccessPointWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// Creates a permission rule for a permission group.
+// Creates a permission group rule.
 //
 // Description:
 //
-// A maximum of 300 rules can be added to a permission group.
+// A single permission group supports up to 300 rules.
 //
 // @param request - CreateAccessRuleRequest
 //
@@ -1151,15 +1159,17 @@ func (client *Client) CreateAccessRuleWithContext(ctx context.Context, request *
 //
 // *Before you begin**
 //
-// Complete the following preparations before calling this operation:
+// Before calling this operation, complete the following preparations:
 //
 // 1. **An Agentic file system is created**: When calling [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) to create a file system, set the following parameters:
+//
+//   - `FileSystemType`: Set to `standard`.
 //
 //   - `StorageType`: Set to `Agentic`.
 //
 //   - `ProtocolType`: Set to `NFS`.
 //
-//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. Check the console for details.
+//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. Go to the [NAS console](https://nasnext.console.aliyun.com/) to view the available regions and zones, or contact Alibaba Cloud technical support for the latest list of supported regions.
 //
 // **Usage notes**
 //
@@ -1167,11 +1177,11 @@ func (client *Client) CreateAccessRuleWithContext(ctx context.Context, request *
 //
 // - Complete call chain example:
 //
-//  1. Call CreateFileSystem to create an Agentic file system (StorageType=Agentic, ProtocolType=NFS).
+//  1. Call CreateFileSystem to create an Agentic file system (FileSystemType=standard, StorageType=Agentic, ProtocolType=NFS).
 //
-//  2. After the file system is created (status is Running), call this operation CreateAgenticSpace to create an Agentic space.
+//  2. After the file system is created and its status changes to Running, call this CreateAgenticSpace operation to create an Agentic space.
 //
-//  3. To modify the Agentic space configuration, call the [ModifyAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-modifyagenticspace) operation.
+//  3. To modify the configurations of the Agentic space, call the [ModifyAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-modifyagenticspace) operation.
 //
 // @param request - CreateAgenticSpaceRequest
 //
@@ -1249,9 +1259,9 @@ func (client *Client) CreateAgenticSpaceWithContext(ctx context.Context, request
 //
 // - Only Advanced Extreme NAS file systems support this feature.
 //
-// - Each Alibaba Cloud account can create up to 100 automatic snapshot policies in a region.
+// - You can create up to 100 automatic snapshot policies per region for each Alibaba Cloud account.
 //
-// - If a file system contains a large amount of data and the time required to create an automatic snapshot exceeds the interval between two scheduled time points, the next time point is automatically skipped. For example, you set 09:00, 10:00, 11:00, and 12:00 as the automatic snapshot time points. Because the file system contains a large amount of data, the snapshot creation starts at 09:00 and is completed at 10:20, which takes 80 minutes. The system skips the 10:00 time point and creates the next automatic snapshot at 11:00.
+// - If a file system contains a large amount of data and the time required to create an automatic snapshot exceeds the interval between two scheduled time points, the next time point is automatically skipped. For example, you set 09:00, 10:00, 11:00, and 12:00 as the automatic snapshot time points. Because the file system contains a large amount of data, the snapshot creation starts at 09:00 and is completed at 10:20, which takes 80 minutes. The system skips the 10:00 time point and continues to create an automatic snapshot at 11:00.
 //
 // - Each file system supports up to 128 automatic snapshots. After the snapshot quota is reached, the system automatically deletes the earliest automatic snapshots. Manual snapshots are not affected.
 //
@@ -1261,7 +1271,7 @@ func (client *Client) CreateAgenticSpaceWithContext(ctx context.Context, request
 //
 // - Automatic snapshot policies cannot be executed on file systems that are not in the Normal state.
 //
-// - Automatic snapshots follow a unified naming format: `auto_yyyyMMdd_X`. In this format, `auto` indicates an automatic snapshot, which distinguishes it from manual snapshots. `yyyyMMdd` indicates the date when the snapshot is created, where `y` represents the year, `M` represents the month, and `d` represents the day. `X` indicates the sequence number of the automatic snapshot created on that day. For example, `auto_20201018_1` indicates the first automatic snapshot created on October 18, 2020.
+// - Automatic snapshots follow a unified naming format: `auto_yyyyMMdd_X`. In this format, `auto` indicates an automatic snapshot, which distinguishes it from manual snapshots. `yyyyMMdd` indicates the date when the snapshot is created, where `y` indicates the year, `M` indicates the month, and `d` indicates the day. `X` indicates the sequence number of the automatic snapshot created on that day. For example, `auto_20201018_1` indicates the first automatic snapshot created on October 18, 2020.
 //
 // - A created automatic snapshot policy can be applied to any file system by calling ApplyAutoSnapshotPolicy, and the policy content can be modified by calling ModifyAutoSnapshotPolicy.
 //
@@ -1271,9 +1281,9 @@ func (client *Client) CreateAgenticSpaceWithContext(ctx context.Context, request
 //
 // - Only Advanced Extreme NAS file systems support this feature.
 //
-// - Each Alibaba Cloud account can create up to 100 automatic snapshot policies in a region.
+// - You can create up to 100 automatic snapshot policies per region for each Alibaba Cloud account.
 //
-// - If a file system contains a large amount of data and the time required to create an automatic snapshot exceeds the interval between two scheduled time points, the next time point is automatically skipped. For example, you set 09:00, 10:00, 11:00, and 12:00 as the automatic snapshot time points. Because the file system contains a large amount of data, the snapshot creation starts at 09:00 and is completed at 10:20, which takes 80 minutes. The system skips the 10:00 time point and creates the next automatic snapshot at 11:00.
+// - If a file system contains a large amount of data and the time required to create an automatic snapshot exceeds the interval between two scheduled time points, the next time point is automatically skipped. For example, you set 09:00, 10:00, 11:00, and 12:00 as the automatic snapshot time points. Because the file system contains a large amount of data, the snapshot creation starts at 09:00 and is completed at 10:20, which takes 80 minutes. The system skips the 10:00 time point and continues to create an automatic snapshot at 11:00.
 //
 // - Each file system supports up to 128 automatic snapshots. After the snapshot quota is reached, the system automatically deletes the earliest automatic snapshots. Manual snapshots are not affected.
 //
@@ -1283,7 +1293,7 @@ func (client *Client) CreateAgenticSpaceWithContext(ctx context.Context, request
 //
 // - Automatic snapshot policies cannot be executed on file systems that are not in the Normal state.
 //
-// - Automatic snapshots follow a unified naming format: `auto_yyyyMMdd_X`. In this format, `auto` indicates an automatic snapshot, which distinguishes it from manual snapshots. `yyyyMMdd` indicates the date when the snapshot is created, where `y` represents the year, `M` represents the month, and `d` represents the day. `X` indicates the sequence number of the automatic snapshot created on that day. For example, `auto_20201018_1` indicates the first automatic snapshot created on October 18, 2020.
+// - Automatic snapshots follow a unified naming format: `auto_yyyyMMdd_X`. In this format, `auto` indicates an automatic snapshot, which distinguishes it from manual snapshots. `yyyyMMdd` indicates the date when the snapshot is created, where `y` indicates the year, `M` indicates the month, and `d` indicates the day. `X` indicates the sequence number of the automatic snapshot created on that day. For example, `auto_20201018_1` indicates the first automatic snapshot created on October 18, 2020.
 //
 // - A created automatic snapshot policy can be applied to any file system by calling ApplyAutoSnapshotPolicy, and the policy content can be modified by calling ModifyAutoSnapshotPolicy.
 //
@@ -1345,11 +1355,11 @@ func (client *Client) CreateAutoSnapshotPolicyWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Creates an access point for a CPFS for Lingjun file system.
+// Creates an access point for CPFS for Lingjun.
 //
 // Description:
 //
-// Creates an access point for a CPFS for Lingjun file system.
+// Creates an access point for CPFS for Lingjun.
 //
 // @param request - CreateCpfsAccessPointRequest
 //
@@ -1409,135 +1419,137 @@ func (client *Client) CreateCpfsAccessPointWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Creates a data flow between a CPFS General-purpose or CPFS for Lingjun file system and source storage.
+// Creates a data flow between a General-purpose CPFS or CPFS for Lingjun file system and a source storage.
 //
 // Description:
 //
-// - This operation applies to the following products:
+// - This operation is applicable to the following services:
 //
-// | Product | File system ID format | Minimum version that supports data flows |
+// | Service | File system ID format | Minimum version that supports data flows |
 //
-// |------|----------------|------------------------|
+// |---------|-----------------------|------------------------------------------|
 //
-// | **CPFS General-purpose*	- | Starts with `cpfs-`, such as cpfs-125487***	- | 2.2.0 or later |
+// | **General-purpose CPFS*	- | Starts with `cpfs-`, such as cpfs-125487***	- | 2.2.0 and later |
 //
-// | **CPFS for Lingjun*	- | Starts with `bmcpfs-`, such as bmcpfs-0015***	- | 2.4.0 or later |
+// | **CPFS for Lingjun*	- | Starts with `bmcpfs-`, such as bmcpfs-0015***	- | 2.4.0 and later |
 //
-// > CPFS General-purpose and CPFS for Lingjun share the same set of APIs but differ in parameter values and feature support. Refer to the corresponding section based on your product type.
+// > : General-purpose CPFS and CPFS for Lingjun share the same set of API operations, but differ in parameter values and supported features. Refer to the corresponding section based on the service you use.
 //
 // - Basic operations
 //
-//   - You can create a data flow only when the CPFS General-purpose or CPFS for Lingjun file system is in the Running state.
+//   - You can create a data flow only when the General-purpose CPFS or CPFS for Lingjun file system is in the Running state.
 //
-//   - A maximum of **10*	- data flows can be created for a single CPFS General-purpose or CPFS for Lingjun file system.
+//   - You can create a maximum of **10*	- data flows for a General-purpose CPFS or CPFS for Lingjun file system.
 //
-//   - Creating a data flow typically takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/336901.html) to check whether the data flow is created.
+//   - Creating a data flow typically takes 2 to 5 minutes. You can call the [DescribeDataFlows](https://help.aliyun.com/document_detail/336901.html) operation to check whether the data flow is created.
 //
 // - Permissions.
 //
-//	When you create a data flow, Cloud Parallel File Storage associates the `AliyunServiceRoleForNasOssDataflow` and `AliyunServiceRoleForNasEventNotification` service-linked roles. For more information, see [CPFS service-linked roles](https://help.aliyun.com/document_detail/185138.html).
+//	When you create a data flow, Cloud Parallel File Storage assumes the `AliyunServiceRoleForNasOssDataflow` and `AliyunServiceRoleForNasEventNotification` service-linked roles to associate the service for the data stream. For more information, see [Service-linked roles for Cloud Parallel File Storage](https://help.aliyun.com/document_detail/185138.html).
 //
-// - CPFS General-purpose usage notes.
+// - Usage notes for General-purpose CPFS.
 //
-//	   This section applies to CPFS General-purpose file systems whose IDs start with `cpfs-`.
+//	   This section applies to General-purpose CPFS file systems whose IDs start with `cpfs-`.
 //
 //	- Billing
 //
-//	  - Creating a data flow incurs charges based on the data flow bandwidth. For more information, see [CPFS General-purpose billing](https://help.aliyun.com/document_detail/111858.html).
+//	  - You are billed for a data flow based on the data flow bandwidth. For more information, see [Billing of General-purpose CPFS](https://help.aliyun.com/document_detail/111858.html).
 //
-//	  - When you use auto-refresh (AutoRefresh), EventBridge collects object modification events from the source OSS storage, which incurs fees. For more information, see [EventBridge billing](https://help.aliyun.com/document_detail/163752.html).
+//	  - If you enable auto-refresh, EventBridge is used to collect object modification events from the source OSS bucket. You are billed for these events. For more information, see [Billing of EventBridge](https://help.aliyun.com/document_detail/163752.html).
 //
 //	- Data flow specifications
 //
-//	    - Data flow bandwidth (Throughput) supports three specifications: 600 MB/s, 1200 MB/s, and 1500 MB/s. The data flow bandwidth refers to the maximum transfer bandwidth that the data flow can achieve during data import or export.
+//	    - The data flow bandwidth (Throughput) supports three specifications: 600 MB/s, 1200 MB/s, and 1500 MB/s. The data flow bandwidth is the maximum transmission bandwidth that the data flow can achieve when importing or exporting data.
 //
-//	  - Creating a data flow consumes one vSwitch IP address used by the Cloud Parallel File Storage General-purpose mount target. Ensure that sufficient vSwitch IP resources are available.
+//	  - Creating a data flow consumes one vSwitch IP address used by a General-purpose Cloud Parallel File Storage mount target. Make sure that the vSwitch has sufficient IP addresses.
 //
-//	  - Inventory check: When DryRun is set to true, you can verify whether the resources required to create a data flow of the specified specification are available.
+//	  - Resource check: If you set the DryRun Settings parameter to true, the system checks whether the resources required to create a data flow (data stream) of the specified specification are sufficient.
 //
 //	- Fileset
 //
-//	  - The destination of a data flow is a Fileset in the CPFS General-purpose file system. A Fileset is a new directory tree structure in the CPFS General-purpose file system. It is a small file system within the parent file system that has an independent inode space and management capability.
+//	  - The destination of a data flow is a fileset in a General-purpose CPFS file system. A fileset is a new directory tree structure in a General-purpose CPFS file system. It is a small file system within the parent file system and has an independent inode space and management capabilities.
 //
-//	  - The Fileset must already exist when you create a data flow, and it cannot be nested with other Filesets. Only one data flow can be created on a Fileset, corresponding to one source storage.
+//	  - The fileset must already exist when you create a data flow, and it cannot be nested with other filesets. You can create only one data flow on a fileset, which corresponds to one source storage.
 //
-//	  - The maximum number of files in a Fileset is 1 million. If the number of files imported from an OSS bucket exceeds this limit, creating new files returns a `no space` error.
+//	  - A fileset can contain a maximum of 1 million files. If the number of files imported from the OSS bucket exceeds this limit, a `no space` error is reported when you create new files.
 //
-//	 > If data already exists in the Fileset, the existing data in the Fileset is cleared and replaced with data synchronized from OSS after the data flow is created.
+//	 > If the fileset already contains data, the existing data in the fileset is cleared and replaced with the data synchronized from the OSS bucket after the data flow is created.
 //
 //	- Auto-refresh
 //
-//	  - After auto-refresh (AutoRefresh) is configured, when data in the source storage changes, the changed metadata is automatically synchronized to the Cloud Parallel File Storage General-purpose file system. The changed data is loaded on demand when a user accesses the file, or loaded by starting a data flow task to load data.
+//	  - After you configure auto-refresh, when the data in the source storage changes, the changed metadata undergoes automatic synchronization to the General-purpose Cloud Parallel File Storage file system. The changed data is loaded on demand when users access the files, or you can start a data flow node to load the data.
 //
-//	  - Auto-refresh relies on EventBridge to collect object modification events from the source OSS storage. You must first [activate EventBridge](https://help.aliyun.com/document_detail/182246.html).
+//	  - Auto-refresh relies on EventBridge to collect object modification events from the source OSS bucket. You must first [activate EventBridge](https://help.aliyun.com/document_detail/182246.html).
 //
-//	  - The scope of auto-refresh is a prefix, specified by the RefreshPath parameter. A maximum of 5 auto-refresh directories can be configured for a data flow.
+//	  - The scope of auto-refresh is a prefix, which is specified by the RefreshPath parameter. You can configure a maximum of five auto-refresh folders for a data flow (data stream).
 //
-//	  - The auto-refresh interval (AutoRefreshInterval) specifies the interval at which Cloud Parallel File Storage General-purpose checks whether data updates exist in the specified prefix of the source OSS bucket. If data updates exist, an auto-refresh task is started. When the frequency of object modification events in the source OSS exceeds the processing capacity of the Cloud Parallel File Storage General-purpose data flow, auto-refresh tasks accumulate, metadata updates are delayed, and the data flow status becomes `Misconfigured`. You can resolve this issue by upgrading the data flow specification or reducing the OSS modification frequency.
+//	  - The auto-refresh interval (AutoRefreshInterval) is the time interval configured in the Settings by General-purpose Cloud Parallel File Storage to check whether data updates exist within the prefix in the source OSS bucket. If data updates exist, an auto-refresh node is started. If the frequency of object modification events in the source OSS bucket exceeds the processing capability of the General-purpose Cloud Parallel File Storage data flow, auto-refresh nodes accumulate, metadata updates are delayed, and the status of the data flow becomes `Misconfigured`. To resolve this issue, you can upgrade the data flow specification or reduce the modification frequency in the OSS bucket.
 //
-//	  - When auto-refresh is configured for a prefix in the Cloud Parallel File Storage General-purpose data flow, an event bus is created on the user side, and an event rule is created for the prefix of the source OSS bucket. When an object modification occurs in the prefix of the source OSS bucket, an OSS event is generated in EventBridge and processed by the Cloud Parallel File Storage General-purpose data flow.
+//	  - When you configure auto-refresh for a prefix in a General-purpose Cloud Parallel File Storage data flow, an event bus is created on the user side, and an event rule is created for the prefix of the source OSS bucket. When an object in the prefix of the source OSS bucket is modified, an OSS event is generated in EventBridge and processed by the General-purpose Cloud Parallel File Storage data flow.
 //
-//	   > The event bus and event rules created by Cloud Parallel File Storage General-purpose in EventBridge have the description `Create for cpfs auto refresh`. Do not modify or delete the event bus or event rules. Otherwise, auto-refresh does not work properly.
+//	   > The event bus and event rule created by General-purpose Cloud Parallel File Storage in EventBridge contain the `Create for cpfs auto refresh` description. You cannot modify or delete the event bus or event rule. Otherwise, auto-refresh cannot remain in a Normal state.
 //
 //	- Source storage
 //
-//	   - Only OSS is supported as source storage. The source storage (SourceStorage) of a data flow must be an OSS bucket.
+//	   - Only OSS is supported Cloud Parallel File Storage. The source storage (SourceStorage) of a data flow must be an OSS bucket.
 //
-//	   - Cloud Parallel File Storage General-purpose data flows support both encrypted and non-encrypted access to OSS. When you select encrypted (SSL) access to OSS, confirm that the encryption in transit settings of the OSS bucket support encrypted access.
+//	   - General-purpose CPFS data flows support encrypted and unencrypted access to OSS. If you select the encrypted (SSL) access method, make sure that encryption in transit is enabled for the OSS bucket.
 //
-//	   - If multiple Cloud Parallel File Storage General-purpose data flows or multiple data flows of the same Cloud Parallel File Storage General-purpose file system use the same OSS bucket as source storage, enable versioning for the OSS bucket to prevent data conflicts when multiple Cloud Parallel File Storage General-purpose file systems export data to the same source.
+//	   - If multiple General-purpose CPFS data flows or multiple data flows of the same General-purpose CPFS file system use the same OSS bucket Cloud Parallel File Storage, you must enable versioning for the OSS bucket to prevent data conflicts when multiple General-purpose CPFS file systems export data to the same source.
 //
-//	   - Cross-region OSS data flows are not supported. The OSS bucket must be in the same region as the Cloud Parallel File Storage General-purpose file system.
+//	   - Cross-region OSS data flows are not supported. The OSS bucket must be in the same region as the General-purpose CPFS file system.
 //
-//	     > Before creating a data flow, set a tag (key: cpfs-dataflow, value: true) on the source OSS bucket so that the Cloud Parallel File Storage General-purpose data flow can access the data in the bucket. Do not delete or modify this tag during the use of the data flow. Otherwise, the Cloud Parallel File Storage General-purpose data flow cannot access the data in the bucket.
+//	     > Before you create a data flow, you must add a tag (key: cpfs-dataflow, value: true) to the source OSS bucket so that the General-purpose CPFS data flow can access the data in the bucket. Do not delete or modify this tag while the data flow is in use. Otherwise, the General-purpose CPFS data flow cannot access the data in the bucket.
 //
-// - CPFS for Lingjun usage notes.
+// - Usage notes for CPFS for Lingjun.
 //
 //	   This section applies to CPFS for Lingjun file systems whose IDs start with `bmcpfs-`.
 //
 //	- Source storage
 //
-//	    - Only OSS is supported as source storage. The source storage (SourceStorage) of a data flow must be an OSS bucket.
+//	    - Only OSS is supported as the source storage. The source storage (SourceStorage) of a data flow must be an OSS bucket.
 //
-//	    - CPFS for Lingjun data flows support both encrypted and non-encrypted access to OSS. When you select encrypted (SSL) access to OSS, ensure that the encryption in transit of the OSS bucket supports encrypted access.
+//	    - CPFS for Lingjun data flows support encrypted and unencrypted access to OSS. If you select the encrypted (SSL) access method, make sure that encryption in transit is enabled for the OSS bucket.
 //
-//	    - If multiple CPFS for Lingjun data flows or multiple data flows of the same CPFS for Lingjun file system use the same OSS bucket as source storage, enable versioning for the OSS bucket to prevent data conflicts when multiple CPFS for Lingjun file systems export data to the same source.
+//	    - If multiple CPFS for Lingjun data flows or multiple data flows of the same CPFS for Lingjun file system use the same OSS bucket as the source storage, you must enable versioning for the OSS bucket to prevent data conflicts when multiple CPFS for Lingjun file systems export data to the same source.
 //
 //	    - Cross-region OSS data flows are not supported. The OSS bucket must be in the same region as the CPFS for Lingjun file system.
 //
-//	   - CPFS for Lingjun 2.6.0 or later supports creating data flows with cross-account OSS.
+//	   - CPFS for Lingjun 2.6.0 and later support creating data flows by using cross-account OSS buckets.
 //
-//	   - The account ID parameter is required only when you use cross-account OSS.
+//	   - You need to set the account id parameter only when you use a cross-account OSS bucket.
 //
-//	   - When you use cross-account OSS, authorize the accounts first. For more information, see [Cross-account data flow authorization](https://help.aliyun.com/document_detail/2713462.html).
+//	   - Before you use a cross-account OSS bucket, you must grant permissions to the account. For more information, see [Authorize cross-account data flows](https://help.aliyun.com/document_detail/2713462.html).
 //
-//	     > Before creating a data flow, set a tag (key: cpfs-dataflow, value: true) on the source OSS bucket so that the CPFS for Lingjun data flow can access the data in the bucket. Do not delete or modify this tag during the use of the data flow. Otherwise, the CPFS for Lingjun data flow cannot access the data in the bucket.
+//	     > Before you create a data flow, you must add a tag (key: cpfs-dataflow, value: true) to the source OSS bucket so that the CPFS for Lingjun data flow can access the data in the bucket. Do not delete or modify this tag while the data flow is in use. Otherwise, the CPFS for Lingjun data flow cannot access the data in the bucket.
 //
-//	- Data flow restrictions on the file system.
+//	- Limits of data flows on file systems.
 //
-//	  - In the file system path associated with the data flow, you cannot rename non-empty directories. Otherwise, a Permission Denied or directory not empty error is returned.
+//	  - You cannot rename a non-empty directory in the file system path associated with the data flow. Otherwise, a Permission Denied or Directory Not Empty error is reported.
 //
 //	   - Use special characters in directory and file names with caution. Supported characters include uppercase and lowercase letters, digits, exclamation marks (!), hyphens (-), underscores (_), periods (.), asterisks (*), and parentheses (()).
 //
-//	  - Excessively long paths are not supported. The maximum path length supported by data flows is 1023 characters.
+//	  - Ultra-long paths are not supported. The maximum path length supported by a data flow is 1,023 characters.
 //
-//	- Data flow import restrictions.
+//	- Limits on data flow imports.
 //
-//	  - After Symlink files are imported to CPFS for Lingjun, they are converted to regular files that contain data, and the Symlink information is lost.
+//	  - When a symbolic link file is imported into CPFS for Lingjun, it is converted into a regular file containing data, and the symbolic link information is lost.
 //
-//	  - If the OSS bucket has multiple versions, only the latest version is copied.
+//	  - If an OSS bucket has multiple versions, only the latest version is copied.
 //
-//	  - File names or subdirectory names longer than 255 bytes are not supported.
+//	  - File or subdirectory names longer than 255 bytes are not supported.
 //
-//	- Data flow export restrictions
+//	- Data flow export limits
 //
-//	  - After Symlink files are synchronized to OSS, the files pointed to by the Symlink are not synchronized. Instead, the Symlink becomes a regular empty object with no data.
+//	- Limits on data flow exports
 //
-//	  - Hardlink files are synchronized to OSS as regular files.
+//	  - After a symlink file is synchronized to OSS, the file pointed to by the symlink is not synchronized. Instead, the symlink file becomes a regular empty object without data.
 //
-//	  - Socket, Device, and Pipe files exported to the OSS bucket become regular empty objects with no data.
+//	  - Hardlink files are synchronized to OSS only as regular files.
 //
-//	  - Directory paths longer than 1023 characters are not supported.
+//	  - When socket, device, or pipe files are exported to an OSS bucket, they become regular empty objects without data.
+//
+//	  - Directory paths longer than 1,023 characters are not supported.
 //
 // @param request - CreateDataFlowRequest
 //
@@ -1733,29 +1745,29 @@ func (client *Client) CreateDataFlowSubTaskWithContext(ctx context.Context, requ
 //
 // Description:
 //
-// - Notes on CPFS
+// - CPFS usage notes
 //
-//   - Only CPFS 2.2.0 and later support data flow. You can view the version information on the file system details page in the console.
+//   - Only CPFS 2.2.0 and later support data flows. You can view the version information on the file system details page in the console.
 //
-//   - Data flow tasks are executed asynchronously. You can call [DescribeDataFlowTasks](https://help.aliyun.com/document_detail/2402275.html) to query the task execution status. The time required for a task depends on the amount of data to be imported or exported. For large amounts of data, split the data into multiple tasks.
+//   - Data flow tasks are executed asynchronously. You can call the [DescribeDataFlowTasks](https://help.aliyun.com/document_detail/2402275.html) operation to query the task execution status. The time required to complete a task depends on the amount of data to be imported or exported. For a large amount of data, split the data into multiple tasks.
 //
-//   - You can create a data flow task only on a data flow in the Running state.
+//   - You can create data flow tasks only for data flows in the Running state.
 //
-//   - When you manually run a data flow task, the automatic data update task of the data flow is interrupted and waits.
+//   - When you manually execute a data flow task, the automatic data update task of the data flow is interrupted and queued.
 //
-//   - When you create an export task, make sure that the total length of the absolute path of the file to be exported from CPFS does not exceed 1,023 characters.
+//   - When you create an export task, ensure that the total length of the absolute paths of the files to be exported from CPFS does not exceed 1,023 characters.
 //
-// - Notes on CPFS for Lingjun
+// - CPFS for Lingjun usage notes
 //
-//   - Only CPFS for Lingjun 2.4.0 and later support data flow. You can view the version information on the file system details page in the console.
+//   - Only CPFS for Lingjun 2.4.0 and later support data flows. You can view the version information on the file system details page in the console.
 //
-//   - Data flow tasks are executed asynchronously. You can call [DescribeDataFlowTasks](https://help.aliyun.com/document_detail/2402275.html) to query the task execution status. The time required for a task depends on the amount of data to be imported or exported. For large amounts of data, split the data into multiple tasks.
+//   - Data flow tasks are executed asynchronously. You can call the [DescribeDataFlowTasks](https://help.aliyun.com/document_detail/2402275.html) operation to query the task execution status. The time required to complete a task depends on the amount of data to be imported or exported. For a large amount of data, split the data into multiple tasks.
 //
-//   - You can create a data flow task only on a data flow in the Running state.
+//   - You can create data flow tasks only for data flows in the Running state.
 //
-//   - When you create an export task, make sure that the total length of the absolute path of the file to be exported from CPFS for Lingjun does not exceed 1,023 characters.
+//   - When you create an export task, ensure that the total length of the absolute paths of the files to be exported from CPFS for Lingjun does not exceed 1,023 characters.
 //
-//   - CPFS for Lingjun supports two task types: batch tasks and streaming tasks. For more information, see [Task type overview](https://help.aliyun.com/document_detail/2845429.html).
+//   - CPFS for Lingjun supports batch tasks and streaming tasks. For more information, see [Task types](https://help.aliyun.com/document_detail/2845429.html).
 //
 // @param request - CreateDataFlowTaskRequest
 //
@@ -1855,7 +1867,7 @@ func (client *Client) CreateDataFlowTaskWithContext(ctx context.Context, request
 //
 // Description:
 //
-// Only General-purpose Network File System (NFS) file systems support this operation.
+// Only General-purpose NAS NFS file systems support this feature.
 //
 // @param request - CreateDirRequest
 //
@@ -1870,6 +1882,10 @@ func (client *Client) CreateDirWithContext(ctx context.Context, request *CreateD
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.DryRun) {
+		query["DryRun"] = request.DryRun
+	}
+
 	if !dara.IsNil(request.FileSystemId) {
 		query["FileSystemId"] = request.FileSystemId
 	}
@@ -1919,27 +1935,27 @@ func (client *Client) CreateDirWithContext(ctx context.Context, request *CreateD
 
 // Summary:
 //
-// Creates a directory or file.
+// Creates a directory or a file.
 //
 // Description:
 //
-// - This operation is available only to specific users.
+// - This API operation is available only to selected users.
 //
-// - Only General-purpose NAS file systems that use the SMB Protocol Type and have access control enabled are supported. Alibaba Cloud Key Management Service (KMS) must also be activated.
+// - This operation supports only General-purpose NAS file systems of the SMB Protocol Type that have access control enabled. You must also activate Alibaba Cloud Key Management Service (KMS).
 //
 // ## Prerequisites
 //
-// Before calling this API to create a file, complete the following four steps:
+// Before you call this API operation to create a file, you must complete the following four prerequisite steps:
 //
-// 1. **Create an SMB General-purpose NAS file system**: Call the [CreateFileSystem](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createfilesystem) operation with ProtocolType set to SMB to create a General-purpose NAS file system that supports the SMB protocol.
+// 1. **Create a General-purpose NAS file system that uses the SMB protocol**: Call the [CreateFileSystem](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createfilesystem) operation and set ProtocolType to SMB to create a General-purpose NAS file system that supports the SMB protocol.
 //
 // 2. **Activate KMS**: Activate KMS by using one of the following methods:
 //
 //   - Call the Kms.OpenKmsService API operation.
 //
-//   - Go to the [console activation page](https://common-buy.aliyun.com/?commodityCode=kms#/open).
+//   - Go to the [console to activate the service](https://common-buy.aliyun.com/?commodityCode=kms#/open).
 //
-// 3. **Enable SMB ACL**: Call the [EnableSmbAcl](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-enablesmbacl) operation to enable the SMB ACL feature. Recommended configuration:
+// 3. **Enable SMB ACL**: Call the [EnableSmbAcl](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-enablesmbacl) operation to enable the SMB ACL feature. Recommended configurations:
 //
 //   - AuthMethod=NTLM
 //
@@ -1947,7 +1963,7 @@ func (client *Client) CreateDirWithContext(ctx context.Context, request *CreateD
 //
 //   - This configuration does not require an AD domain Keytab and is easier to use.
 //
-// 4. **Call CreateFile**: After completing the preceding steps, call this operation to create a directory or file.
+// 4. **Call CreateFile**: After you complete the preceding prerequisite steps, call this API operation to create a directory or a file.
 //
 // @param request - CreateFileRequest
 //
@@ -2013,19 +2029,19 @@ func (client *Client) CreateFileWithContext(ctx context.Context, request *Create
 //
 // <props="china">
 //
-// - Before you call this operation, make sure that you fully understand the billing and pricing of File Storage NAS. For more information, see [Billing](https://help.aliyun.com/document_detail/178365.html) and [Pricing](https://www.aliyun.com/price/product?#/nas/).
+// - Before you call this operation, make sure that you fully understand the billing rules and pricing of File Storage NAS. For more information, see [Billing overview](https://help.aliyun.com/document_detail/178365.html) and [Pricing](https://www.aliyun.com/price/product?#/nas/).
 //
-// - To create a file system instance, complete real-name verification. For more information, see [Real-name verification](https://help.aliyun.com/document_detail/48263.html).
+// - To create a file system, you must pass real-name verification. For more information, see [Real-name verification](https://help.aliyun.com/document_detail/48263.html).
 //
-// - When you invoke this operation, the NAS service-linked role associated with the operation is automatically created. For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
+// - When you invoke this operation, the system performs automatic creation of the service-linked role associated with NAS. For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
 //
 // <props="intl">
 //
-// - Before you call this operation, make sure that you fully understand the billing and pricing of File Storage NAS. For more information, see [Billing](https://help.aliyun.com/document_detail/178365.html) and [Pricing](https://www.alibabacloud.com/zh/product/nas/pricing?_p_lc=1&spm=a2796.7960336.8215766810.64.414bb91aiZQiRG&spm=a2c4g.11186623.help-menu-27516.d_5_1_4_2_0.572a1880hEiKCk).
+// - Before you call this operation, make sure that you fully understand the billing rules and pricing of File Storage NAS. For more information, see [Billing overview](https://help.aliyun.com/document_detail/178365.html) and [Pricing](https://www.alibabacloud.com/zh/product/nas/pricing?_p_lc=1&spm=a2796.7960336.8215766810.64.414bb91aiZQiRG&spm=a2c4g.11186623.help-menu-27516.d_5_1_4_2_0.572a1880hEiKCk).
 //
-// - To create a file system instance, complete real-name verification. For more information, see [Real-name verification](https://help.aliyun.com/document_detail/48263.html).
+// - To create a file system, you must pass real-name verification. For more information, see [Real-name verification](https://help.aliyun.com/document_detail/48263.html).
 //
-// - When you invoke this operation, the NAS service-linked role associated with the operation is automatically created. For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
+// - When you invoke this operation, the system performs automatic creation of the service-linked role associated with NAS. For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
 //
 // @param request - CreateFileSystemRequest
 //
@@ -2076,12 +2092,20 @@ func (client *Client) CreateFileSystemWithContext(ctx context.Context, request *
 		query["FileSystemType"] = request.FileSystemType
 	}
 
+	if !dara.IsNil(request.HpnZone) {
+		query["HpnZone"] = request.HpnZone
+	}
+
 	if !dara.IsNil(request.KmsKeyId) {
 		query["KmsKeyId"] = request.KmsKeyId
 	}
 
 	if !dara.IsNil(request.ProtocolType) {
 		query["ProtocolType"] = request.ProtocolType
+	}
+
+	if !dara.IsNil(request.ReadCacheCapacity) {
+		query["ReadCacheCapacity"] = request.ReadCacheCapacity
 	}
 
 	if !dara.IsNil(request.RedundancyType) {
@@ -2145,45 +2169,45 @@ func (client *Client) CreateFileSystemWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Creates a fileset.
+// Creates a Fileset.
 //
 // Description:
 //
-// - CPFS使用说明
+// - CPFS usage notes.
 //
-//   - 仅支持CPFS 2.2.0及以上版本创建Fileset。您可以在控制台文件系统详情页面查看版本信息。
+//   - Only CPFS 2.2.0 and later support Fileset creation. You can view the version information on the file system details page in the console.
 //
-//   - 单个CPFS文件系统最多支持创建10个Fileset。
+//   - A single CPFS file system supports the creation of up to 10 Filesets.
 //
-//   - 父目录必须是已存在的目录。
+//   - The parent directory must be an existing directory.
 //
-//   - Fileset路径支持的最大深度为8层，根目录/为0层。例如，Fileset路径为/test/aaa/ccc/，则表示路径深度为3层。
+//   - The maximum supported depth of a Fileset path is 8 levels. The root directory / is level 0. For example, if the Fileset path is /test/aaa/ccc/, the path depth is 3 levels.
 //
-//   - 不支持Fileset中嵌套Fileset。即当父目录已指定为Fileset，其子目录不支持指定为Fileset。
+//   - You cannot nest Filesets. If a parent directory is already specified as a Fileset, its subdirectories cannot be specified as Filesets.
 //
-//   - Fileset最多支持100万个文件，如果文件数量超过此上限，添加新文件会返回`no space`错误信息。
+//   - A Fileset supports up to 1 million files. If the number of files exceeds this limit, adding a new file returns the `no space` error message.
 //
-// - CPFS智算版使用说明
+// - CPFS for Lingjun usage notes
 //
-//   - 仅支持CPFS智算版 2.7.0及以上版本创建Fileset。您可以在控制台文件系统详情页面查看版本信息。
+//   - Only CPFS for Lingjun 2.7.0 and later support Fileset creation. You can view the version information on the file system details page in the console.
 //
-//   - 单个CPFS文件系统最多支持创建500个Fileset。
+//   - A single CPFS for Lingjun file system supports the creation of up to 500 Filesets.
 //
-//   - Fileset路径必须为新路径，不能为已存在路径，Fileset 路径不支持重命名，不支持路径为软链接。
+//   - The Fileset path must be a new path and cannot be an existing path. Fileset paths cannot be renamed and cannot be symbolic links.
 //
-//   - Fileset路径支持的最大深度为8层，根目录/为0层。例如，Fileset路径为/test/aaa/ccc/，则表示路径深度为3层。
+//   - The maximum supported depth of a Fileset path is 8 levels. The root directory / is level 0. For example, if the Fileset path is /test/aaa/ccc/, the path depth is 3 levels.
 //
-//   - Fileset路径为多层目录时，父目录必须是已存在的目录。
+//   - If the Fileset path contains multiple directory levels, the parent directory must be an existing directory.
 //
-//   - 不支持在 Fileset 中嵌套 Fileset，即当父目录已指定为Fileset，其子目录不支持指定为Fileset。一个 Fileset 路径只支持一个配额。
+//   - You cannot nest Filesets. If a parent directory is already specified as a Fileset, its subdirectories cannot be specified as Filesets. Each Fileset path supports only one quota.
 //
-//   - Fileset容量配额，最小起步10 GiB，扩容单位为1 GiB。
+//   - For the Fileset capacity quota, the minimum initial value is 10 GiB, and the expansion unit is 1 GiB.
 //
-//   - Fileset最多支持100亿个文件或目录，最小起步10000，扩容单位为1。
+//   - A Fileset supports up to 10 billion files or directories. The minimum initial value is 10,000, and the expansion unit is 1.
 //
-//   - 修改目录配额时，设置的配额容量或文件数必须高于已使用容量或文件数。
+//   - When you modify a directory quota, the configured quota capacity or file count must be greater than the used capacity or file count.
 //
-//   - 配额的统计有15分钟的延迟，当前的实际使用量15分钟之后才会生效。
+//   - Quota statistics have a 15-minute delay. The current actual usage is reflected only after 15 minutes.
 //
 // @param request - CreateFilesetRequest
 //
@@ -2253,7 +2277,7 @@ func (client *Client) CreateFilesetWithContext(ctx context.Context, request *Cre
 //
 // Summary:
 //
-// Creates LDAP configurations.
+// Adds an LDAP configuration.
 //
 // @param request - CreateLDAPConfigRequest
 //
@@ -2313,11 +2337,11 @@ func (client *Client) CreateLDAPConfigWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// - Only General-purpose NAS file systems and CPFS for Lingjun support creating lifecycle management policies.
+// - Only General-purpose NAS file systems and CPFS for Lingjun support the creation of lifecycle management policies.
 //
-// - Each CPFS for Lingjun file system supports up to 10 Auto-type and 100 OnDemand-type lifecycle management policies.
+// - You can create up to 10 Auto-type and 100 OnDemand-type lifecycle management policies for each CPFS for Lingjun file system.
 //
-// - Up to 20 lifecycle management policies for General-purpose NAS can be created in each region.
+// - You can create up to 20 lifecycle management policies for General-purpose NAS in each region.
 //
 // @param request - CreateLifecyclePolicyRequest
 //
@@ -2459,7 +2483,7 @@ func (client *Client) CreateLifecycleRetrieveJobWithContext(ctx context.Context,
 
 // Summary:
 //
-// Dumps the logs of a General-purpose NAS file system to Simple Log Service.
+// Delivers system logs of a General-purpose NAS file system to log analysis.
 //
 // @param request - CreateLogAnalysisRequest
 //
@@ -2511,9 +2535,9 @@ func (client *Client) CreateLogAnalysisWithContext(ctx context.Context, request 
 //
 // Description:
 //
-// - When you call the CreateMountTarget operation to create a mount target, some resources are generated asynchronously. After the CreateMountTarget operation succeeds, first invoke the DescribeMountTargets operation to query the mount target status. Execute the file system mount operation only after the mount target status changes to **Active**. Otherwise, the mount operation may fail.
+// - When you invoke the CreateMountTarget operation to create a mount target, some resources are generated asynchronously. Therefore, after the CreateMountTarget operation succeeds, invoke the DescribeMountTargets operation to query the status of the mount target. Execute the file system mount operation only after the mount target enters the **Active*	- state. Otherwise, the mount operation may result in a failed state.
 //
-// - Invoking this operation triggers the automatic creation of the service-linked role required for the operation. For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
+// - Invoking this operation triggers the automatic creation of the service-linked role and will associate it with the NAS service. For more information, see [Manage the service-linked role for NAS](https://help.aliyun.com/document_detail/208530.html).
 //
 // @param request - CreateMountTargetRequest
 //
@@ -2589,21 +2613,21 @@ func (client *Client) CreateMountTargetWithContext(ctx context.Context, request 
 //
 // Description:
 //
-// -  This operation applies only to Cloud Parallel File Storage (CPFS) file systems.
+// - This operation is applicable only to CPFS file systems.
 //
-// -  Before you begin
+// - Before you begin
 //
-//	The target CPFS file system must be in the Running state, and a protocol service must have been created.
+//	The target CPFS file system must be in the Running state, and a protocol service must be created.
 //
-// - Other information
+// - Other limits
 //
 //   - The VPC CIDR block of the protocol service export must not overlap with the VPC CIDR block of the file system.
 //
-//   - The VPC CIDR blocks of multiple exports on the same protocol service must not overlap with each other.
+//   - The CIDR blocks of multiple export VPCs on the same protocol service must not overlap.
 //
 //   - You can create up to 10 export directories for a single protocol service.
 //
-//   - Creating a protocol service export directory consumes IP addresses from the specified vSwitch (up to 32 IP addresses). Make sure that the target vSwitch has sufficient IP address resources.
+//   - Creating an export directory for a protocol service consumes IP addresses on the specified vSwitch (up to 32 IP addresses). Make sure that the target vSwitch has sufficient IP addresses.
 //
 // @param request - CreateProtocolMountTargetRequest
 //
@@ -2687,39 +2711,37 @@ func (client *Client) CreateProtocolMountTargetWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Creates a protocol service for a Cloud Parallel File Storage (CPFS) file system. The creation process takes approximately 5 to 10 minutes.
+// Creates a protocol service for a CPFS file system. The creation process takes about 5 to 10 minutes.
 //
 // Description:
 //
 // - This operation is applicable only to CPFS file systems.
 //
-// -  Only CPFS 2.3.0 and later support protocol services. You can call the [DescribeFileSystems](https://help.aliyun.com/document_detail/163314.html) operation to query the version of the file system.
+// - Only CPFS 2.3.0 and later support protocol services. You can call the [DescribeFileSystems](https://help.aliyun.com/document_detail/163314.html) operation to query the version of the target file system.
 //
 // - Protocol service specifications.
 //
-//	Protocol services include two Protocol Types: General and Cache. Compared with the General type, the Cache type provides hot spot data caching. When the cache is hit, the bandwidth of the Cache type protocol service can exceed the bandwidth of the CPFS file system and reach the maximum bandwidth configured for the protocol service.
+// Protocol services include two protocol types: General-purpose and Cache. Compared with the General-purpose type, the Cache type provides the capability to cache hot spot data. When a cache hit occurs, the bandwidth of a Cache protocol service can exceed the bandwidth of the CPFS file system and reach the maximum bandwidth configured for the protocol service.
 //
+//   - General-purpose: Provides NFS protocol access and [folder-level mount targets](https://help.aliyun.com/document_detail/427175.html) for CPFS. Users do not need to configure a POSIX client for cluster management. This feature is free of charge.
 //
+//   - Cache: Provides server-side memory caching based on the LRU policy in addition to the features of the General-purpose type. When data is cached in memory, CPFS can provide higher internal network bandwidth. Cache protocol services are divided into two specifications: Cache 1 and Cache 2. The difference lies in the internal network bandwidth and memory cache size.
 //
-//	  -   General: Provides NFS protocol access and [folder-level mount targets](https://help.aliyun.com/document_detail/427175.html) for CPFS. You do not need to configure a POSIX client cluster management. This feature is free of charge.
+//     > Cache protocol services are paid services and are currently in invitational preview. For the billing methods of Cache protocol services, see [Billable items](https://help.aliyun.com/document_detail/111858.html). If you have any feedback or questions, join the DingTalk group (group ID: 31045006299) to communicate and discuss with CPFS engineers.
 //
-//	  -  Cache: Provides server-side in-memory caching based on the LRU policy in addition to the General type capabilities. When data is cached in memory, CPFS can provide higher internal network bandwidth. The Cache type protocol service is available in two specifications: Cache L1 and Cache L2, which differ in internal network bandwidth and memory cache size.
+// - Protocol types.
 //
-//	   >  The Cache type protocol service is a paid service and is in invitational preview. For information about the billing of the Cache type protocol service, see [Billable items](https://help.aliyun.com/document_detail/111858.html). If you have any feedback or questions, join the DingTalk user group (group ID: 31045006299) to communicate with CPFS engineers.
-//
-// - Protocol type.
-//
-//	Only NFSv3 is supported.
+// Only the NFSv3 protocol is supported.
 //
 // - Prerequisites.
 //
-//	The CPFS file system must be created and in the Running state.
+// The target CPFS file system must be created and in the Running state.
 //
-// - Other information.
+// - Others.
 //
-//   - Only one protocol service can be created for each CPFS file system.
+//   - You can create only one protocol service for a CPFS file system.
 //
-//   - Creating a protocol service consumes IP addresses on the specified vSwitch (up to 32 IP addresses). Make sure that the target vSwitch has sufficient IP address resources.
+//   - Creating a protocol service consumes IP addresses on the specified vSwitch (up to 32 IP addresses). Make sure that the target vSwitch has sufficient IP addresses.
 //
 // @param request - CreateProtocolServiceRequest
 //
@@ -2795,7 +2817,7 @@ func (client *Client) CreateProtocolServiceWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Creates a task to permanently delete a file or directory from the recycle bin.
+// Creates a task to permanently delete files or directories in the recycle bin.
 //
 // Description:
 //
@@ -2803,11 +2825,11 @@ func (client *Client) CreateProtocolServiceWithContext(ctx context.Context, requ
 //
 // - The recycle bin must be enabled.
 //
-// - Mount the file system by using NFS or SMB (mount the file system on an ECS instance in the same VPC), and then delete the target file in the mount directory to move it to the recycle bin.
+// - Mount the file system over NFS or SMB (you must use an ECS instance in the same VPC to mount the file system), and then delete the target files in the mount directory to move them to the recycle bin.
 //
-// - When you permanently delete a directory, the contents of the directory are recursively deleted.
+// - When a directory is permanently deleted, its contents are recursively deleted.
 //
-// - Only one permanent deletion task can be run at a time for a single file system. While a file or directory is being permanently deleted, you cannot initiate a new restoration or cleanup task.
+// - Only one permanent deletion task can be executed at a time for a single file system. You cannot initiate a new restoration or cleanup task while files or directories are being permanently deleted.
 //
 // @param request - CreateRecycleBinDeleteJobRequest
 //
@@ -2853,11 +2875,11 @@ func (client *Client) CreateRecycleBinDeleteJobWithContext(ctx context.Context, 
 //
 // - Only General-purpose NAS file systems support this feature.
 //
-// - A single file system can execute only one file restoration or cleanup task at a time. While a file is being restored, you cannot initiate a new file restoration or cleanup task.
+// - A single file system can execute only one file restoration or cleanup task at a time. You cannot initiate a new file restoration or cleanup task while a file is being restored.
 //
 // - A single restoration task can restore only one file or directory. Restoring a specified directory recursively restores all files in the directory.
 //
-// - After a file is restored, data reorganization is performed. Read request performance slightly decreases during data reorganization.
+// - After a file is restored, data organization is performed. During data organization, the performance of read requests slightly decreases.
 //
 // @param request - CreateRecycleBinRestoreJobRequest
 //
@@ -2901,23 +2923,45 @@ func (client *Client) CreateRecycleBinRestoreJobWithContext(ctx context.Context,
 //
 // Description:
 //
-//	  The snapshot feature is in public preview and is provided free of charge. [File Storage NAS Service Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed in public preview.
+// <props="china">
 //
-//		- Only advanced Extreme NAS file systems support the snapshot feature.
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.40a34bbe4vbvKY) is not guaranteed.
 //
-//		- You can create a maximum of 128 snapshots for a file system.
+// - Only Advanced Extreme NAS file systems support snapshot creation.
 //
-//		- The compute node on which a file system is mounted must function as expected. Otherwise, you cannot create a snapshot for the file system.
+// - A maximum of 128 snapshots can be created for a single file system.
 //
-//		- You can create only one snapshot for a file system at a time.
+// - The instance on which the file system is mounted must be in the Normal state. Otherwise, snapshots cannot be created.
 //
-//		- If the file system expires when a snapshot is being created, the file system is released and the snapshot is deleted.
+// - If a snapshot is being created, you cannot create another snapshot for the same file system.
 //
-//		- When you create a snapshot for a file system, the I/O performance of the file system may be degraded for a short period of time. We recommend that you create snapshots during off-peak hours.
+// - If the file system reaches its expire and release time while a snapshot is being created, the file system is released and the snapshot in the Creating state is also deleted.
 //
-//		- A snapshot is a backup of a file system at a specific point in time. After you create a snapshot, incremental data that is generated in the file system will not be synchronized to the snapshot.
+// - Creating a snapshot may slightly degrade the performance of the file system and temporarily slow down I/O performance. Avoid creating snapshots during peak hours.
 //
-//		- Manually created snapshots will not be deleted until 15 days after the service is suspended due to overdue payments. We recommend that you delete unnecessary snapshots at regular intervals to prevent extra fees incurred by the snapshots.
+// - A snapshot only captures a backup of data at a specific point in time. Incremental data generated by file system operations during snapshot creation is not subject to synchronization to the snapshot.
+//
+// - Manually created snapshots are retained until they are deleted 15 days after your account has an overdue payment and services are suspended. Periodically delete snapshots that are no longer needed to avoid ongoing snapshot size charges.
+//
+// <props="intl">
+//
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed.
+//
+// - Only Advanced Extreme NAS file systems support snapshot creation.
+//
+// - A maximum of 128 snapshots can be created for a single file system.
+//
+// - The instance on which the file system is mounted must be in the Normal state. Otherwise, snapshots cannot be created.
+//
+// - If a snapshot is being created, you cannot create another snapshot for the same file system.
+//
+// - If the file system reaches its expire and release time while a snapshot is being created, the file system is released and the snapshot in the Creating state is also deleted.
+//
+// - Creating a snapshot may slightly degrade the performance of the file system and temporarily slow down I/O performance. Avoid creating snapshots during peak hours.
+//
+// - A snapshot only captures a backup of data at a specific point in time. Incremental data generated by file system operations during snapshot creation is not subject to synchronization to the snapshot.
+//
+// - Manually created snapshots are retained until they are deleted 15 days after your account has an overdue payment and services are suspended. Periodically delete snapshots that are no longer needed to avoid ongoing snapshot size charges.
 //
 // @param request - CreateSnapshotRequest
 //
@@ -2973,11 +3017,11 @@ func (client *Client) CreateSnapshotWithContext(ctx context.Context, request *Cr
 
 // Summary:
 //
-// Delete an existing access group.
+// Deletes an existing permission group.
 //
 // Description:
 //
-// The default access group (DEFAULT_VPC_GROUP_NAME) cannot be deleted.
+// The default permission group (DEFAULT_VPC_GROUP_NAME) cannot be deleted.
 //
 // @param request - DeleteAccessGroupRequest
 //
@@ -3029,9 +3073,9 @@ func (client *Client) DeleteAccessGroupWithContext(ctx context.Context, request 
 //
 // Description:
 //
-//	  Only General-purpose Network File System (NFS) file systems support access points.
+// - This feature is supported only by General-purpose NAS NFS file systems.
 //
-//		- After an access point is deleted, all I/O operations that are being performed on the directory accessed over the access point are interrupted immediately. Exercise caution when you perform this operation.
+// - After you delete an access point, all I/O operations that are currently accessing this folder through the access point will immediately break. Proceed with caution.
 //
 // @param request - DeleteAccessPointRequest
 //
@@ -3139,7 +3183,7 @@ func (client *Client) DeleteAccessRuleWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// Applicable to agentic file systems.
+// Applies to Agentic file systems.
 //
 // @param request - DeleteAgenticSpaceRequest
 //
@@ -3199,11 +3243,21 @@ func (client *Client) DeleteAgenticSpaceWithContext(ctx context.Context, request
 //
 // Description:
 //
-//	  The snapshot feature is in public preview and is provided free of charge. [File Storage NAS Service Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed in public preview.
+// <props="china">
 //
-//		- Only advanced Extreme NAS file systems support the snapshot feature.
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) is not guaranteed.
 //
-//		- If you delete an automatic snapshot policy that is applied to a file system, snapshots for the file system are no longer created based on the policy.
+// - Only Advanced Extreme NAS file systems support this feature.
+//
+// - If the automatic snapshot policy has been applied to a file system, the file system no longer executes the policy after the policy is deleted.
+//
+// <props="intl">
+//
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed.
+//
+// - Only Advanced Extreme NAS file systems support this feature.
+//
+// - If the automatic snapshot policy has been applied to a file system, the file system no longer executes the policy after the policy is deleted.
 //
 // @param request - DeleteAutoSnapshotPolicyRequest
 //
@@ -3303,15 +3357,15 @@ func (client *Client) DeleteCpfsAccessPointWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Deletes a dataflow.
+// Deletes a data flow.
 //
 // Description:
 //
-// - 仅CPFS 2.2.0及以上版本、智算CPFS 2.4.0及以上版本支持数据流动。您可以在控制台文件系统详情页面查看版本信息。
+// - Only CPFS 2.2.0 and later and CPFS for Lingjun 2.4.0 and later support data flows. You can view the version information on the file system details page in the console.
 //
-// - 仅支持删除`Running`、`Stopped`状态的数据流动。
+// - You can delete only data flows in the `Running` or `Stopped` state.
 //
-// - 删除后，数据流动相关的资源会被释放，且无法恢复。如需数据流动，请您重新创建。
+// - After a data flow is deleted, its related resources are released and cannot be recovered. To use a data flow again, create a new one.
 //
 // @param request - DeleteDataFlowRequest
 //
@@ -3371,11 +3425,11 @@ func (client *Client) DeleteDataFlowWithContext(ctx context.Context, request *De
 //
 // Description:
 //
-// - 仅当文件系统的挂载点数目为0时，支持删除文件系统实例。
+// - A file system instance can be deleted only when the number of mount targets for the file system is 0.
 //
-// - 当文件系统未创建生命周期策略时，支持删除文件系统实例。
+// - A file system instance can be deleted only when no lifecycle management policy is created for the file system.
 //
-// - 文件系统实例一旦删除，数据将不可恢复，请谨慎操作。
+// - Once a file system instance is deleted, the data cannot be recovered. Proceed with caution.
 //
 // @param request - DeleteFileSystemRequest
 //
@@ -3390,6 +3444,10 @@ func (client *Client) DeleteFileSystemWithContext(ctx context.Context, request *
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.DryRun) {
+		query["DryRun"] = request.DryRun
+	}
+
 	if !dara.IsNil(request.FileSystemId) {
 		query["FileSystemId"] = request.FileSystemId
 	}
@@ -3423,13 +3481,13 @@ func (client *Client) DeleteFileSystemWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// - Only CPFS 2.2.0 and later and CPFS for Lingjun 2.7.0 and later support fileset deletion. After a fileset is deleted, all data in the directory is permanently deleted and cannot be recovered. Proceed with caution.
+// - Only CPFS 2.2.0 and CPFS for Lingjun 2.7.0 and later support deleting filesets. After a fileset is deleted, all data in the directory is also deleted and cannot be recovered. Proceed with caution.
 //
-// - If deletion protection is enabled, you must disable deletion protection before you can delete the fileset.
+// - If deletion protection is enabled, you must disable it before you can delete the fileset.
 //
-// - All filesets on the target file system must be in the CREATED desired state before you can perform the delete operation.
+// - All filesets in the destination file system must be in the CREATED desired state before you can perform the delete operation.
 //
-// - Deleting a CPFS general-purpose fileset immediately releases disk space. Deleting a CPFS for Lingjun fileset gradually releases disk space. Deleted data cannot be recovered. Proceed with caution.
+// - Deleting a fileset in a general-purpose CPFS file system immediately releases disk space. Deleting a fileset in a CPFS for Lingjun file system gradually releases disk space. Deleted data cannot be recovered. Proceed with caution.
 //
 // @param request - DeleteFilesetRequest
 //
@@ -3487,13 +3545,13 @@ func (client *Client) DeleteFilesetWithContext(ctx context.Context, request *Del
 //
 // Summary:
 //
-// {"summary1":""}
+// Deletes LDAP settings.
 //
 // Description:
 //
-// # 说明
+// # Description
 //
-// 本接口只支持CPFS并行文件系统。
+// This operation supports only Cloud Parallel File Storage (CPFS) parallel file systems.
 //
 // @param request - DeleteLDAPConfigRequest
 //
@@ -3537,11 +3595,11 @@ func (client *Client) DeleteLDAPConfigWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Deletes a lifecycle policy.
+// Deletes a lifecycle management policy.
 //
 // Description:
 //
-// 仅通用型NAS文件系统和CPFS智算版支持该功能。
+// Only General-purpose NAS file systems and CPFS for Lingjun support this feature.
 //
 // @param request - DeleteLifecyclePolicyRequest
 //
@@ -3593,7 +3651,7 @@ func (client *Client) DeleteLifecyclePolicyWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Disables log dumping for a General-purpose NAS file system.
+// Stops log analysis for a General-purpose NAS file system.
 //
 // @param request - DeleteLogAnalysisRequest
 //
@@ -3641,11 +3699,11 @@ func (client *Client) DeleteLogAnalysisWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// Deletes a mount target.
+// Deletes an existing mount target.
 //
 // Description:
 //
-// 删除挂载点后，无法恢复，请谨慎操作。
+// Deleted mount targets cannot be recovered. Proceed with caution.
 //
 // @param request - DeleteMountTargetRequest
 //
@@ -3660,6 +3718,10 @@ func (client *Client) DeleteMountTargetWithContext(ctx context.Context, request 
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.DryRun) {
+		query["DryRun"] = request.DryRun
+	}
+
 	if !dara.IsNil(request.FileSystemId) {
 		query["FileSystemId"] = request.FileSystemId
 	}
@@ -3697,7 +3759,7 @@ func (client *Client) DeleteMountTargetWithContext(ctx context.Context, request 
 //
 // Description:
 //
-// 该接口仅适用于CPFS文件系统。
+// This operation applies only to Cloud Parallel File Storage (CPFS) file systems.
 //
 // @param request - DeleteProtocolMountTargetRequest
 //
@@ -3757,13 +3819,13 @@ func (client *Client) DeleteProtocolMountTargetWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Deletes a protocol service of a Cloud Parallel File Storage (CPFS) file system.
+// Deletes the protocol service of a Cloud Parallel File Storage (CPFS) file system.
 //
 // Description:
 //
-// - 该接口仅适用于CPFS文件系统。
+// - This operation is applicable only to Cloud Parallel File Storage (CPFS) file systems.
 //
-// - 删除协议服务时，会同时删除协议服务中的导出目录。
+// - When you delete a protocol service, the export directories in the protocol service are also deleted.
 //
 // @param request - DeleteProtocolServiceRequest
 //
@@ -3819,7 +3881,7 @@ func (client *Client) DeleteProtocolServiceWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Deletes a specified snapshot or cancels a snapshot that is being created.
+// Deletes a specified snapshot or cancels an ongoing snapshot creation task.
 //
 // Description:
 //
@@ -3941,7 +4003,7 @@ func (client *Client) DescribeAccessGroupsWithContext(ctx context.Context, reque
 //
 // Description:
 //
-// Only General-purpose NAS file systems that use the NFS protocol support this feature.
+// Only General-purpose NAS NFS file systems support this feature.
 //
 // @param request - DescribeAccessPointRequest
 //
@@ -4115,29 +4177,29 @@ func (client *Client) DescribeAccessRulesWithContext(ctx context.Context, reques
 
 // Summary:
 //
-// Queries an Agentic space.
+// Queries Agentic spaces.
 //
 // Description:
 //
-// Applicable to Agentic file systems.
+// Applies to Agentic file systems.
 //
 // ## Before you begin
 //
-// Before you call this operation, create resources in the following order:
+// Before you call this operation, you must create resources in the following order:
 //
-// 1. **Create an Agentic file system**: Call [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) to create a file system with the following parameters:
+// 1. **Create an Agentic file system**: When you call [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) to create a file system, you must set the following parameters:
 //
 //   - `StorageType`: Set to `Agentic`.
 //
 //   - `ProtocolType`: Set to `NFS`.
 //
-//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. Check the console for details.
+//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. For more information, see the console.
 //
-// 2. **Query the AgenticSpace list**: After the file system is created (status is Running), call this operation DescribeAgenticSpaces to query the list of AgenticSpaces in the file system.
+// 2. **Query the AgenticSpace list**: After the file system is created and its status changes to Running, call the DescribeAgenticSpaces operation to query the AgenticSpace list under the file system.
 //
-//   - If AgenticSpaces have been created in the file system, the complete list is returned.
+//   - If AgenticSpaces are created under the file system, the complete list is returned.
 //
-//   - If no AgenticSpaces have been created in the file system, an empty list is returned.
+//   - If no AgenticSpaces are created under the file system, an empty list is returned.
 //
 // @param request - DescribeAgenticSpacesRequest
 //
@@ -4199,15 +4261,15 @@ func (client *Client) DescribeAgenticSpacesWithContext(ctx context.Context, requ
 //
 // <props="china">
 //
-// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) protocol is not guaranteed.
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) is not guaranteed.
 //
-// - Only Advanced Extreme NAS supports this feature.
+// - Only Advanced Extreme NAS file systems support this feature.
 //
 // <props="intl">
 //
-// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) protocol is not guaranteed.
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed.
 //
-// - Only Advanced Extreme NAS supports this feature.
+// - Only Advanced Extreme NAS file systems support this feature.
 //
 // @param request - DescribeAutoSnapshotPoliciesRequest
 //
@@ -4271,13 +4333,13 @@ func (client *Client) DescribeAutoSnapshotPoliciesWithContext(ctx context.Contex
 //
 // - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) is not guaranteed.
 //
-// - Only Advanced Extreme NAS supports this feature.
+// - Only Advanced Extreme NAS file systems support this feature.
 //
 // <props="intl">
 //
 // - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed.
 //
-// - Only Advanced Extreme NAS supports this feature.
+// - Only Advanced Extreme NAS file systems support this feature.
 //
 // @param request - DescribeAutoSnapshotTasksRequest
 //
@@ -4339,11 +4401,13 @@ func (client *Client) DescribeAutoSnapshotTasksWithContext(ctx context.Context, 
 //
 // Summary:
 //
-// Queries the status of clients in the blacklist of a Cloud Parallel File Storage (CPFS) file system.
+// Retrieves the status of blacklisted clients in the Cloud Parallel File Storage (CPFS) service.
 //
 // Description:
 //
-// The API operation is available only for CPFS file systems.
+// # Description
+//
+// This operation applies only to CPFS parallel file systems.
 //
 // @param request - DescribeBlackListClientsRequest
 //
@@ -4395,11 +4459,11 @@ func (client *Client) DescribeBlackListClientsWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Queries the list of clients mounted to an access point of a CPFS for Lingjun file system.
+// Queries the list of clients mounted to a CPFS for Lingjun access point.
 //
 // Description:
 //
-// Queries the list of clients mounted to an access point of a CPFS for Lingjun file system.
+// Queries the list of clients mounted to a CPFS for Lingjun access point.
 //
 // @param request - DescribeCpfsAccessPointMountedClientsRequest
 //
@@ -4459,11 +4523,11 @@ func (client *Client) DescribeCpfsAccessPointMountedClientsWithContext(ctx conte
 
 // Summary:
 //
-// Queries access points of CPFS for Lingjun.
+// Queries the access points of CPFS for Lingjun.
 //
 // Description:
 //
-// Queries access points of CPFS for Lingjun.
+// Queries the access points of CPFS for Lingjun.
 //
 // @param request - DescribeCpfsAccessPointsRequest
 //
@@ -4527,23 +4591,23 @@ func (client *Client) DescribeCpfsAccessPointsWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Queries data flow batch subtasks.
+// Queries the batch subtasks of a data flow.
 //
 // Description:
 //
-// Only CPFS for Lingjun 2.6.0 and later support this operation. You can view the version information on the file system details page in the console.
+// Supported only by CPFS for Lingjun 2.6.0 and later. You can view the version information on the file system details page in the console.
 //
 // **Before you begin**
 //
-// Before calling this operation to query data flow subtasks, complete resource creation and task startup in the following order:
+// Before you call this operation to query data flow subtasks, you must create resources and start tasks in the following order:
 //
-// 1. **Create a bmcpfs file system**: Create a CPFS for Lingjun file system in the console and wait until the status changes to Running.
+// 1. **Create a bmcpfs file system**: You must create a CPFS for Lingjun file system in the console and wait until its status changes to Running.
 //
-// 2. **Create a data flow**: Call [CreateDataFlow](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflow-bmcpfs) to create a data flow channel on the file system.
+// 2. **Create a data flow rule**: Call the [CreateDataFlow](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflow-bmcpfs) operation on the file system to establish a data flow channel.
 //
-// 3. **Start a data flow task**: Call [CreateDataFlowTask](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflowtask-bmcpfs) to create and start a data flow task. The task status must be Running.
+// 3. **Start a data flow task**: Call the [CreateDataFlowTask](https://www.alibabacloud.com/help/en/cpfs/bmcpfs/developer-reference/api-nas-2017-06-26-createdataflowtask-bmcpfs) operation to create and start a data flow task. The task status must be Running.
 //
-// 4. **Query subtasks**: Subtasks are automatically generated during the execution of a data flow task. Call the DescribeDataFlowSubTasks operation to query the list of these subtasks.
+// 4. **Query the subtask list**: Subtasks are automatically generated during the execution of a data flow task. Call the DescribeDataFlowSubTasks operation to query the list of these subtasks.
 //
 // @param request - DescribeDataFlowSubTasksRequest
 //
@@ -4603,7 +4667,7 @@ func (client *Client) DescribeDataFlowSubTasksWithContext(ctx context.Context, r
 //
 // Description:
 //
-// Only CPFS 2.2.0 and later and CPFS for Lingjun 2.4.0 and later support querying data flow tasks. You can view the version information on the file system details page in the console.
+// Only CPFS 2.2.0 and later, and CPFS for Lingjun 2.4.0 and later support querying data flow tasks. You can view the version information on the file system details page in the console.
 //
 // @param request - DescribeDataFlowTasksRequest
 //
@@ -4663,13 +4727,13 @@ func (client *Client) DescribeDataFlowTasksWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Queries data flow information of a CPFS file system.
+// Queries the data flow information of a CPFS file system.
 //
 // Description:
 //
-// - Only CPFS 2.2.0 and later and CPFS for Lingjun 2.4.0 and later support data flows. You can view the version information on the file system details page in the console.
+// - Data flow is supported only by CPFS 2.2.0 and later, and CPFS for Lingjun 2.4.0 and later. You can view the version information on the file system details page in the console.
 //
-// - For filter keys (Filters), FsetIds, DataFlowIds, SourceStorage, ThroughputList, and Status require exact match. FileSystemPath, Description, and SourceStoragePath support fuzzy match.
+// - Among the filter keys in Filters, FsetIds, DataFlowIds, SourceStorage, ThroughputList, and Status require exact match, while FileSystemPath, Description, and SourceStoragePath support fuzzy match.
 //
 // - Combined queries are supported.
 //
@@ -4727,11 +4791,11 @@ func (client *Client) DescribeDataFlowsWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// Queries the directory quotas of a file system.
+// Queries the details of directory quotas in a file system.
 //
 // Description:
 //
-// Only General-purpose NAS file systems support the directory quota feature.
+// Only General-purpose NAS NFS file systems support the directory quota feature.
 //
 // @param request - DescribeDirQuotasRequest
 //
@@ -4789,7 +4853,7 @@ func (client *Client) DescribeDirQuotasWithContext(ctx context.Context, request 
 //
 // Summary:
 //
-// Queries the statistics of file systems that are owned by the current account.
+// Lists the statistics information of file systems under the current account.
 //
 // @param request - DescribeFileSystemStatisticsRequest
 //
@@ -4909,15 +4973,15 @@ func (client *Client) DescribeFileSystemsWithContext(ctx context.Context, reques
 
 // Summary:
 //
-// Queries the list of created filesets.
+// Queries a list of created filesets.
 //
 // Description:
 //
-// - Only CPFS 2.2.0 and later and CPFS for Lingjun 2.7.0 and later support filesets. You can view the version information on the file system details page in the console.
+// - Only CPFS 2.2.0 and CPFS for Lingjun 2.7.0 and later support filesets. You can view the version information on the file system details page in the console.
 //
-// - For filter keys (Filters), FsetIds requires an exact match, while FileSystemPath and Description support fuzzy match.
+// - For filter keys, FsetIds requires an exact match, whereas FileSystemPath and Description support fuzzy matching.
 //
-// - Combination queries are supported.
+// - Combined queries are supported.
 //
 // @param request - DescribeFilesetsRequest
 //
@@ -4981,13 +5045,13 @@ func (client *Client) DescribeFilesetsWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Retrieves the list of HpnZones for a file system. Access performance is optimal when compute nodes are located in one of the associated HpnZones.
+// Queries the HpnZones associated with a file system. Access performance is optimal when compute nodes are located in the associated HpnZones.
 //
 // Description:
 //
-// - 仅支持CPFS智算版文件系统。
+// - Only CPFS for Lingjun file systems are supported.
 //
-// - 此接口为批量接口，每次最多允许查询 20 个文件系统。
+// - This is a batch operation that allows you to query up to 20 file systems at a time.
 //
 // @param tmpReq - DescribeFilesystemsAssociatedHpnZonesRequest
 //
@@ -5041,15 +5105,15 @@ func (client *Client) DescribeFilesystemsAssociatedHpnZonesWithContext(ctx conte
 
 // Summary:
 //
-// Queries the virtual storage channel information associated with file systems.
+// Queries the information about virtual storage channels associated with file systems.
 //
 // Description:
 //
-// - Only CPFS for Lingjun supports this feature.
+// - Only CPFS for Lingjun supports this feature. To use CPFS for Lingjun, you must first submit a ticket to apply for the service whitelist, and then create a file system in the NAS console.
 //
-// - Batch execution is supported. In batch execution mode, only one VscId can be associated with multiple FileSystemIds. This means the ResourceIds.VscId values must be the same.
+// - Batch execution is supported. In batch execution, only one VscId can be associated with multiple FileSystemIds. This means the ResourceIds.VscId values must be identical.
 //
-// - To query the association results between file systems and virtual storage channels, call AttachVscToFilesystems to complete the association first. You can call ListVscs of Lingjun Intelligent Computing eflo-controller/2022-12-15 to query VscIds. If no virtual storage channel has been created, call CreateVsc to create one.
+// - To query the association results between file systems and virtual storage channels, call AttachVscToFilesystems to complete the association first. You can call the ListVscs operation of Lingjun AI Computing Service eflo-controller/2022-12-15 to query the VscId. If the virtual storage channel is not created, call CreateVsc to create one.
 //
 // @param request - DescribeFilesystemsVscAttachInfoRequest
 //
@@ -5105,11 +5169,11 @@ func (client *Client) DescribeFilesystemsVscAttachInfoWithContext(ctx context.Co
 
 // Summary:
 //
-// Retrieves the list of lifecycle management policies.
+// Retrieves a list of lifecycle management policies.
 //
 // Description:
 //
-// Only General-purpose NAS file systems and CPFS for Lingjun support this feature.
+// This feature is supported only by General-purpose NAS file systems and CPFS for Lingjun.
 //
 // @param request - DescribeLifecyclePoliciesRequest
 //
@@ -5149,11 +5213,17 @@ func (client *Client) DescribeLifecyclePoliciesWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Queries the execution logs of a lifecycle management policy. You can query logs from the last 90 days, with a maximum of 1000 log entries. Only CPFS for Lingjun is supported.
+// Queries the execution logs of a lifecycle policy. You can query up to 1,000 logs from the last 90 days. This operation is supported only by CPFS for Lingjun.
 //
 // Description:
 //
-// Queries the execution logs of a lifecycle management policy. You can query logs from the last 90 days, with a maximum of 1000 log entries. Only CPFS for Lingjun is supported.
+// Queries the execution logs of a lifecycle policy. You can query up to 1,000 logs from the last 90 days. This operation is supported only by CPFS for Lingjun.
+//
+// ## Before you begin
+//
+// - Ensure that the file system specified by FileSystemId is a CPFS for Lingjun file system.
+//
+// - Before you call this operation, call [DescribeLifecyclePolicies](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-describelifecyclepolicies) to query and obtain a valid LifecyclePolicyId.
 //
 // @param request - DescribeLifecyclePolicyLogsRequest
 //
@@ -5325,13 +5395,13 @@ func (client *Client) DescribeMountTargetsWithContext(ctx context.Context, reque
 
 // Summary:
 //
-// Queries the clients on which a file system is mounted.
+// Queries the list of mounted clients.
 //
 // Description:
 //
-// - 仅通用型NAS支持该接口。
+// - Only General-purpose NAS file systems support this operation.
 //
-// - 客户端列表显示近一分钟对文件系统有读写访问的客户端IP，部分已挂载而没有访问文件系统的客户端IP可能不在此列表中显示。
+// - The client list displays client IP addresses that have read or write access to the file system within the last minute. Some mounted client IP addresses that have not accessed the file system may not appear in this list.
 //
 // @param request - DescribeMountedClientsRequest
 //
@@ -5395,11 +5465,11 @@ func (client *Client) DescribeMountedClientsWithContext(ctx context.Context, req
 
 // Summary:
 //
-// Queries whether the NFS ACL feature is enabled for a file system.
+// Queries whether the NFS ACL feature is enabled for a specified file system.
 //
 // Description:
 //
-// 仅通用型NAS NFS协议文件系统支持该功能。
+// Only General-purpose NAS NFS file systems support this feature.
 //
 // @param request - DescribeNfsAclRequest
 //
@@ -5433,6 +5503,102 @@ func (client *Client) DescribeNfsAclWithContext(ctx context.Context, request *De
 		BodyType:    dara.String("json"),
 	}
 	_result = &DescribeNfsAclResponse{}
+	_body, _err := client.CallApiWithCtx(ctx, params, req, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = dara.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Summary:
+//
+// Queries the price of a file system instance based on the selected configurations.
+//
+// Description:
+//
+// Queries the commodity price of a file system instance based on all selected configuration parameters, such as region, zone, file system type, storage type, protocol type, capacity, and features.
+//
+// This operation is used for price estimation before creating a file system instance. It only calculates the price and does not create or modify any resources, nor does it verify inventory. To verify inventory availability, call CreateFileSystem or UpgradeFileSystem with DryRun=true.
+//
+// The returned price is calculated based on the currently selected configurations. The actual price at checkout may vary due to promotions, coupons, and other factors.
+//
+// @param request - DescribePriceRequest
+//
+// @param runtime - runtime options for this request RuntimeOptions
+//
+// @return DescribePriceResponse
+func (client *Client) DescribePriceWithContext(ctx context.Context, request *DescribePriceRequest, runtime *dara.RuntimeOptions) (_result *DescribePriceResponse, _err error) {
+	if dara.BoolValue(client.EnableValidate) == true {
+		_err = request.Validate()
+		if _err != nil {
+			return _result, _err
+		}
+	}
+	query := map[string]interface{}{}
+	if !dara.IsNil(request.Capacity) {
+		query["Capacity"] = request.Capacity
+	}
+
+	if !dara.IsNil(request.DryRun) {
+		query["DryRun"] = request.DryRun
+	}
+
+	if !dara.IsNil(request.EnableLifecycleRules) {
+		query["EnableLifecycleRules"] = request.EnableLifecycleRules
+	}
+
+	if !dara.IsNil(request.EnableRecycleBin) {
+		query["EnableRecycleBin"] = request.EnableRecycleBin
+	}
+
+	if !dara.IsNil(request.EncryptType) {
+		query["EncryptType"] = request.EncryptType
+	}
+
+	if !dara.IsNil(request.FileSystemType) {
+		query["FileSystemType"] = request.FileSystemType
+	}
+
+	if !dara.IsNil(request.HpnZone) {
+		query["HpnZone"] = request.HpnZone
+	}
+
+	if !dara.IsNil(request.ProtocolType) {
+		query["ProtocolType"] = request.ProtocolType
+	}
+
+	if !dara.IsNil(request.ReadCacheCapacity) {
+		query["ReadCacheCapacity"] = request.ReadCacheCapacity
+	}
+
+	if !dara.IsNil(request.RegionId) {
+		query["RegionId"] = request.RegionId
+	}
+
+	if !dara.IsNil(request.StorageType) {
+		query["StorageType"] = request.StorageType
+	}
+
+	if !dara.IsNil(request.ZoneId) {
+		query["ZoneId"] = request.ZoneId
+	}
+
+	req := &openapiutil.OpenApiRequest{
+		Query: openapiutil.Query(query),
+	}
+	params := &openapiutil.Params{
+		Action:      dara.String("DescribePrice"),
+		Version:     dara.String("2017-06-26"),
+		Protocol:    dara.String("HTTPS"),
+		Pathname:    dara.String("/"),
+		Method:      dara.String("POST"),
+		AuthType:    dara.String("AK"),
+		Style:       dara.String("RPC"),
+		ReqBodyType: dara.String("formData"),
+		BodyType:    dara.String("json"),
+	}
+	_result = &DescribePriceResponse{}
 	_body, _err := client.CallApiWithCtx(ctx, params, req, runtime)
 	if _err != nil {
 		return _result, _err
@@ -5511,11 +5677,11 @@ func (client *Client) DescribeProtocolMountTargetWithContext(ctx context.Context
 
 // Summary:
 //
-// Queries the information about protocol services.
+// Queries protocol service information.
 //
 // Description:
 //
-// 该接口仅适用于CPFS文件系统。
+// This operation is applicable only to CPFS file systems.
 //
 // @param request - DescribeProtocolServiceRequest
 //
@@ -5639,7 +5805,7 @@ func (client *Client) DescribeRegionsWithContext(ctx context.Context, request *D
 //
 // Description:
 //
-// - Before you begin: Before calling this API, ensure that the KMS service is activated in the target region. You can activate it by calling the [Kms.OpenKmsService](https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-openkmsservice) API or through the console. This restriction also applies to unencrypted file systems with EncryptType=0.
+// - Before you begin: Before calling this API, ensure that the KMS service is activated in the target region. You can activate it by calling the [Kms.OpenKmsService](https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-openkmsservice) API or through the console. This restriction also applies to unencrypted file systems where EncryptType=0.
 //
 // @param request - DescribeSmbAclRequest
 //
@@ -5769,7 +5935,87 @@ func (client *Client) DescribeSnapshotsWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// You can call the DescribeStoragePackages operation to query the list of storage plans.
+// Queries the available specification configurations and constraint relationships between modules for a file system.
+//
+// Description:
+//
+// Queries the available values of other optional modules and the constraint relationships between modules based on selected parameters such as region, zone, and file system type.
+//
+// This operation is used to query resource availability before creating a file system instance. After you select the region, zone, and file system type, call this operation to obtain the available values for subsequent optional modules.
+//
+// The query results are organized by configuration module (Config). Specifications.Specification is an array of configuration modules. Each module describes a type of optional attribute and has a unified structure:
+//
+// - Key: The driving dimension (selector), which includes Name (dimension name) and Option (array of optional values). If Key is absent, the configuration is not driven by other dimensions and directly exposes Value.
+//
+// - Value: The output dimension, which includes Name and Option (array of optional values). Capacity configurations additionally include Definition (array of capacity tier definitions). Each item contains OptionName (tier name) and Parameter (array of parameters). The parameters describe the Min/Max/Step capacity ranges as ParameterName/Value key-value pairs.
+//
+// - Relation: The mapping relationship from Key to Value. Configuration modules with a Key use Relation to control the display of optional values.
+//
+// - Override: Conditional override, which is used to narrow down Value.Option under specific dimension combinations. Configuration modules with only a Value (such as EncryptConfig) use Override to control the display.
+//
+// - Invisible: Visibility control. If the parameters selected by the user match all conditions of an Invisible item, the entire configuration module is hidden.
+//
+// Calling this operation does not create or modify any resources. It is only used to query available resource information.
+//
+// @param request - DescribeSpecificationsRequest
+//
+// @param runtime - runtime options for this request RuntimeOptions
+//
+// @return DescribeSpecificationsResponse
+func (client *Client) DescribeSpecificationsWithContext(ctx context.Context, request *DescribeSpecificationsRequest, runtime *dara.RuntimeOptions) (_result *DescribeSpecificationsResponse, _err error) {
+	if dara.BoolValue(client.EnableValidate) == true {
+		_err = request.Validate()
+		if _err != nil {
+			return _result, _err
+		}
+	}
+	query := map[string]interface{}{}
+	if !dara.IsNil(request.FileSystemType) {
+		query["FileSystemType"] = request.FileSystemType
+	}
+
+	if !dara.IsNil(request.ProtocolType) {
+		query["ProtocolType"] = request.ProtocolType
+	}
+
+	if !dara.IsNil(request.RegionId) {
+		query["RegionId"] = request.RegionId
+	}
+
+	if !dara.IsNil(request.StorageType) {
+		query["StorageType"] = request.StorageType
+	}
+
+	if !dara.IsNil(request.ZoneId) {
+		query["ZoneId"] = request.ZoneId
+	}
+
+	req := &openapiutil.OpenApiRequest{
+		Query: openapiutil.Query(query),
+	}
+	params := &openapiutil.Params{
+		Action:      dara.String("DescribeSpecifications"),
+		Version:     dara.String("2017-06-26"),
+		Protocol:    dara.String("HTTPS"),
+		Pathname:    dara.String("/"),
+		Method:      dara.String("POST"),
+		AuthType:    dara.String("AK"),
+		Style:       dara.String("RPC"),
+		ReqBodyType: dara.String("formData"),
+		BodyType:    dara.String("json"),
+	}
+	_result = &DescribeSpecificationsResponse{}
+	_body, _err := client.CallApiWithCtx(ctx, params, req, runtime)
+	if _err != nil {
+		return _result, _err
+	}
+	_err = dara.Convert(_body, &_result)
+	return _result, _err
+}
+
+// Summary:
+//
+// Queries the list of storage plans.
 //
 // @param request - DescribeStoragePackagesRequest
 //
@@ -5825,7 +6071,7 @@ func (client *Client) DescribeStoragePackagesWithContext(ctx context.Context, re
 
 // Summary:
 //
-// Queries all zones in a region and the file system types that are supported in each zone.
+// Queries all zones in a region and the file system types supported by each zone.
 //
 // @param request - DescribeZonesRequest
 //
@@ -5873,13 +6119,13 @@ func (client *Client) DescribeZonesWithContext(ctx context.Context, request *Des
 
 // Summary:
 //
-// Disassociates a Virtual Storage Channel (VSC) device from a file system.
+// Dissociates a VSC device from a file system.
 //
 // Description:
 //
 // - Only CPFS for Lingjun supports this feature.
 //
-// - Batch operations are supported. In batch mode, only one VscId can be associated with multiple FileSystemId values. This means the ResourceIds.VscId values must be the same.
+// - Batch execution is supported. In batch execution, only one VscId can be associated with multiple FileSystemIds. This means the ResourceIds.VscId values must be identical.
 //
 // @param request - DetachVscFromFilesystemsRequest
 //
@@ -5931,15 +6177,15 @@ func (client *Client) DetachVscFromFilesystemsWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Disables and empties the recycle bin of a General-purpose NAS file system.
+// Disables the recycle bin feature for a General-purpose NAS file system and clears the data in the recycle bin.
 //
 // Description:
 //
-//	  Only General-purpose NAS file systems support this operation.
+// - Only General-purpose NAS file systems support this feature.
 //
-//		- If you disable the recycle bin, all files in the recycle bin are permanently deleted.
+// - Disabling the recycle bin permanently deletes all files in the recycle bin.
 //
-//		- If you disable and then enable the recycle bin, the recycle bin is empty. You cannot retrieve the deleted files.
+// - After you re-enable a disabled recycle bin, the recycle bin is empty, and you cannot recover files that were deleted before the recycle bin feature was enabled.
 //
 // @param request - DisableAndCleanRecycleBinRequest
 //
@@ -5983,7 +6229,7 @@ func (client *Client) DisableAndCleanRecycleBinWithContext(ctx context.Context, 
 //
 // Description:
 //
-// - This operation is currently in invitational preview. To use this feature, submit a ticket.
+// - This feature is currently in invitational preview. To use this feature, submit a ticket.
 //
 // @param request - DisableDataInsightRequest
 //
@@ -6027,11 +6273,11 @@ func (client *Client) DisableDataInsightWithContext(ctx context.Context, request
 
 // Summary:
 //
-// Disables the NFS ACL feature for a file system.
+// Disables the NFS ACL feature.
 //
 // Description:
 //
-// 仅通用型NAS NFS协议文件系统支持该功能。
+// Only General-purpose NAS NFS file systems support this feature.
 //
 // @param request - DisableNfsAclRequest
 //
@@ -6079,7 +6325,7 @@ func (client *Client) DisableNfsAclWithContext(ctx context.Context, request *Dis
 //
 // Description:
 //
-// - Before you begin: Before calling this API, ensure that Key Management Service (KMS) is activated in the target region. You can activate KMS by calling the [Kms.OpenKmsService](https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-openkmsservice) API or through the console. The file system protocol type must be SMB. You can call [DescribeFileSystems](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-describefilesystems) to verify the file system protocol type.
+// - Before you begin: Before calling this API, make sure that Key Management Service (KMS) is activated in the target region. You can activate KMS by calling the [Kms.OpenKmsService](https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-openkmsservice) API or by using the console. The file system protocol type must be SMB. You can call [DescribeFileSystems](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-describefilesystems) to verify the file system protocol type.
 //
 // @param request - DisableSmbAclRequest
 //
@@ -6127,7 +6373,13 @@ func (client *Client) DisableSmbAclWithContext(ctx context.Context, request *Dis
 //
 // Description:
 //
-// - This feature is currently in invitational preview. To use this feature, submit a ticket.
+// Enables the EBS Lens feature. This feature is supported only by CPFS for Lingjun and is currently in the invitational preview phase.
+//
+// ## Before you begin
+//
+// 1. You have obtained the qualification for the invitational preview of CPFS for Lingjun by submitting a ticket.
+//
+// 2. You have purchased a CPFS for Lingjun file system through the NAS console and obtained a file system ID with the `bmcpfs-*` prefix.
 //
 // @param request - EnableDataInsightRequest
 //
@@ -6171,11 +6423,11 @@ func (client *Client) EnableDataInsightWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// Enables the NFS ACL feature for a file system.
+// Enables the NFS ACL feature.
 //
 // Description:
 //
-// 仅通用型NAS NFS协议文件系统支持该功能。
+// Only General-purpose NAS NFS file systems support this feature.
 //
 // @param request - EnableNfsAclRequest
 //
@@ -6219,11 +6471,11 @@ func (client *Client) EnableNfsAclWithContext(ctx context.Context, request *Enab
 
 // Summary:
 //
-// Enables the recycle bin feature for a file system.
+// Enables the recycle bin feature.
 //
 // Description:
 //
-// Only General-purpose NAS file systems support this operation.
+// Only General-purpose NAS file systems support this API operation.
 //
 // @param request - EnableRecycleBinRequest
 //
@@ -6275,9 +6527,9 @@ func (client *Client) EnableRecycleBinWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// - By connecting the mount target of an SMB file system to an AD domain, you can implement user identity authentication management and file-level access permissions control in the AD domain. Before you mount and use an SMB file system as an AD domain user, you must register the service for the SMB file system in the AD domain, generate a Keytab file, and upload it to the NAS console to enable the SMB ACL feature. [Generate a Keytab file](https://help.aliyun.com/document_detail/154930.html).
+// - By connecting the mount target of an SMB file system to an AD domain, you can implement user identity authentication management and file-level access permissions control in the AD domain. Before you mount and use an SMB file system as an AD domain user, you must register a service for the SMB file system in the AD domain, generate a keytab file, and upload the file to the NAS console to enable the SMB ACL feature. [Generate a keytab file](https://help.aliyun.com/document_detail/154930.html).
 //
-// - Before you begin: Before invoking this API, confirm that Key Management Service (KMS) is activated in the target area. You can invoke the [Kms.OpenKmsService](https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-openkmsservice) API or activate it in the console.
+// - Before you begin: Before invoking this operation, confirm that Key Management Service (KMS) is activated in the target area. You can invoke the [Kms.OpenKmsService](https://www.alibabacloud.com/help/en/kms/key-management-service/developer-reference/api-kms-2016-01-20-openkmsservice) operation or activate KMS in the console.
 //
 // @param request - EnableSmbAclRequest
 //
@@ -6333,7 +6585,23 @@ func (client *Client) EnableSmbAclWithContext(ctx context.Context, request *Enab
 //
 // Description:
 //
-// Applies to agentic-type file systems.
+// Applies to Agentic file systems.
+//
+// ## Before you begin
+//
+// Before you call this operation, create resources in the following order:
+//
+// 1. **Create an Agentic file system**: When you call [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) to create a file system, set the following parameters:
+//
+//   - `FileSystemType`: Set to `standard`.
+//
+//   - `StorageType`: Set to `Agentic`.
+//
+//   - `ProtocolType`: Set to `NFS`.
+//
+//   - **Supported regions**: The Agentic storage class is available only in specific regions and zones. Go to the [NAS console](https://nasnext.console.aliyun.com/) to view the available regions and zones, or contact Alibaba Cloud technical support to obtain the latest list of supported regions.
+//
+// 2. **Create an Agentic space**: After the file system is created and its status changes to Running, call the [CreateAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createagenticspace) operation to create an Agentic space in the file system and obtain the returned AgenticSpaceId.
 //
 // @param request - GetAgenticSpaceRequest
 //
@@ -6433,11 +6701,11 @@ func (client *Client) GetDirectoryOrFilePropertiesWithContext(ctx context.Contex
 
 // Summary:
 //
-// Queries the information about the created fileset.
+// Queries the details of a created Fileset.
 //
 // Description:
 //
-// 仅CPFS 2.2.0和CPFS智算版2.7.0及以上版本支持Fileset。您可以在控制台文件系统详情页面查看版本信息。
+// Only CPFS 2.2.0 and CPFS for Lingjun 2.7.0 and later support Filesets. You can view the version information on the file system details page in the console.
 //
 // @param request - GetFilesetRequest
 //
@@ -6485,21 +6753,21 @@ func (client *Client) GetFilesetWithContext(ctx context.Context, request *GetFil
 
 // Summary:
 //
-// Queries the export directory information of a protocol service.
+// Queries the information about protocol service export directories.
 //
 // Description:
 //
-// Queries the export directory information of a protocol service.
+// Queries the information about protocol service export directories.
 //
 // **Before you begin**
 //
-// Before you call this operation, make sure that each dependent resource in the following three-layer resource model already exists:
+// Before you call this operation, make sure that each dependent resource in the following three-tier resource model exists:
 //
 // 1. **File system (FileSystem)**: Call [DescribeFileSystems](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-describefilesystems) to obtain the FileSystemId.
 //
-// 2. **Protocol service (ProtocolService)**: Call [DescribeProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolservice-cpfs) to obtain the ProtocolServiceId, or call [CreateProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolservice-cpfs) to create one.
+// 2. **Protocol service (ProtocolService)**: Call [DescribeProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolservice-cpfs) to obtain the ProtocolServiceId, or call [CreateProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolservice-cpfs) to create a protocol service.
 //
-// 3. **Export directory (ProtocolMountTarget)**: Call [CreateProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolmounttarget-cpfs) to create an export directory and obtain the ExportId, or call [DescribeProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolmounttarget-cpfs) to query the ExportId.
+// 3. **Export directory (ProtocolMountTarget)**: Call [CreateProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolmounttarget-cpfs) to create an export directory and obtain the ExportId, or call [DescribeProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolmounttarget-cpfs) to query the export directory.
 //
 // @param request - GetProtocolMountTargetRequest
 //
@@ -6563,7 +6831,7 @@ func (client *Client) GetProtocolMountTargetWithContext(ctx context.Context, req
 
 // Summary:
 //
-// Queries the recycle bin configuration of a specified General-purpose NAS file system.
+// Queries the recycle bin configurations of a specified General-purpose NAS file system.
 //
 // Description:
 //
@@ -6667,7 +6935,7 @@ func (client *Client) ListAccessPointsWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Retrieves the directory structure of EBS Lens.
+// Retrieves the EBS Lens folder structure.
 //
 // Description:
 //
@@ -6961,7 +7229,7 @@ func (client *Client) ListRecycleBinJobsWithContext(ctx context.Context, request
 //
 // Description:
 //
-// Only General-purpose NAS file systems support this feature.
+// Only General-purpose NAS supports this feature.
 //
 // @param request - ListRecycledDirectoriesAndFilesRequest
 //
@@ -7001,7 +7269,7 @@ func (client *Client) ListRecycledDirectoriesAndFilesWithContext(ctx context.Con
 
 // Summary:
 //
-// Queries tags.
+// Queries a list of tags.
 //
 // @param request - ListTagResourcesRequest
 //
@@ -7113,11 +7381,11 @@ func (client *Client) ModifyAccessGroupWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// Modifies access point information.
+// Modifies the information of an access point.
 //
 // Description:
 //
-// Only General-purpose NAS NFS file systems support this feature.
+// This feature is supported only by General-purpose NAS NFS file systems.
 //
 // @param request - ModifyAccessPointRequest
 //
@@ -7257,31 +7525,31 @@ func (client *Client) ModifyAccessRuleWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// *Prerequisites**
+// *Before you begin**
 //
-// Before you call this operation, complete the following preparations:
+// Before calling this operation, complete the following preparations:
 //
-// 1. **Obtain an AgenticSpaceId**: Call the [CreateAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createagenticspace) operation to create an Agentic space and obtain the AgenticSpaceId.
+// 1. **Obtained the AgenticSpaceId**: Call the [CreateAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createagenticspace) operation to create an Agentic space and obtain the AgenticSpaceId.
 //
-// 2. **Create an Agentic file system**: When you call the [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) operation to create a file system, set the following parameters:
+// 2. **Created an Agentic file system**: When calling [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) to create a file system, set the following parameters:
 //
 //   - `StorageType`: Set to `Agentic`.
 //
 //   - `ProtocolType`: Set to `NFS`.
 //
-//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. Check the console for details.
+//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. For more information, see the console.
 //
 // **Usage notes**
 //
 // - This operation applies only to Agentic file systems.
 //
-// - Complete call chain example:
+// - Example of a complete call chain:
 //
 //  1. Call CreateFileSystem to create an Agentic file system (StorageType=Agentic, ProtocolType=NFS).
 //
 //  2. After the file system is created (status is Running), call CreateAgenticSpace to create an Agentic space.
 //
-//  3. Call this operation (ModifyAgenticSpace) to modify the Agentic space configurations.
+//  3. Call this ModifyAgenticSpace operation to modify the configurations of the Agentic space.
 //
 // @param request - ModifyAgenticSpaceRequest
 //
@@ -7341,13 +7609,21 @@ func (client *Client) ModifyAgenticSpaceWithContext(ctx context.Context, request
 
 // Summary:
 //
-// An automatic snapshot policy is modified. After you modify an automatic snapshot policy that is applied to a file system, the modification immediately applies to subsequent snapshots that are created for the file system.
+// Modifies an automatic snapshot policy. After you modify an automatic snapshot policy, file systems to which the policy has been applied immediately execute the modified policy.
 //
 // Description:
 //
-//	  The snapshot feature is in public preview and is provided free of charge. [File Storage NAS Service Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed in public preview.
+// <props="china">
 //
-//		- Only advanced Extreme NAS file systems support this feature.
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://terms.aliyun.com/legal-agreement/terms/suit_bu1_ali_cloud/suit_bu1_ali_cloud201803061139_99860.html?spm=a2c4g.11186623.0.0.5c895ff2YPLrwe) is not guaranteed.
+//
+// - Only Advanced Extreme NAS file systems support this feature.
+//
+// <props="intl">
+//
+// - This feature is in free public preview. During the public preview, the [File Storage NAS Service-Level Agreement (SLA)](https://www.alibabacloud.com/help/legal/latest/network-attached-storage-service-level-agreement) is not guaranteed.
+//
+// - Only Advanced Extreme NAS file systems support this feature.
 //
 // @param request - ModifyAutoSnapshotPolicyRequest
 //
@@ -7407,11 +7683,11 @@ func (client *Client) ModifyAutoSnapshotPolicyWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Modifies an access point of a CPFS for Lingjun file system.
+// Modifies an access point of CPFS for Lingjun.
 //
 // Description:
 //
-// Modifies an access point of a CPFS for Lingjun file system.
+// Modifies an access point of CPFS for Lingjun.
 //
 // @param request - ModifyCpfsAccessPointRequest
 //
@@ -7473,19 +7749,19 @@ func (client *Client) ModifyCpfsAccessPointWithContext(ctx context.Context, requ
 //
 // - CPFS 2.2.0 and later and CPFS for Lingjun 2.4.0 and later support data streams.
 //
-// - Only data streams in the `Running (Normal)` state can have their properties modified.
+// - You can modify the properties of a data stream only when the data stream is in the `Running (Normal)` state.
 //
 // - Modifying a data stream typically takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html) to query the status of the data stream modification.
 //
 // - CPFS data stream specifications:
 //
-//   - Data stream bandwidth (Throughput) supports three specifications: 600 MB/s, 1,200 MB/s, and 1,500 MB/s. The data stream bandwidth refers to the maximum transmission bandwidth that can be achieved when the data stream imports or exports data.
+//   - Data stream bandwidth (Throughput) supports three specifications: 600 MB/s, 1,200 MB/s, and 1,500 MB/s. The data stream bandwidth specifies the maximum transmission bandwidth that the data stream can achieve during data import or export.
 //
-//   - Inventory query: When you set DryRun to true, you can verify whether the resources required to modify the data stream with the specified specifications are sufficient.
+//   - Inventory check: If you set DryRun to true, you can check whether the resources required to modify the data stream to the specified specification are sufficient.
 //
 // - CPFS billing
 //
-//	Modifying the data stream bandwidth (Throughput) involves data stream bandwidth billing. Familiarize yourself with the billable methods of CPFS in advance. For more details, see [CPFS billing](https://help.aliyun.com/document_detail/111858.html).
+//	Modifying the data stream bandwidth (Throughput) incurs data stream bandwidth fees. Familiarize yourself with the billable methods of CPFS in advance. For details, see [CPFS billing](https://help.aliyun.com/document_detail/111858.html).
 //
 // @param request - ModifyDataFlowRequest
 //
@@ -7557,9 +7833,9 @@ func (client *Client) ModifyDataFlowWithContext(ctx context.Context, request *Mo
 //
 // - Only CPFS 2.2.0 and later support dataflows. You can view the version information on the file system details page in the console.
 //
-// - You can modify the automatic update configuration only for dataflows in the `Running` or `Stopped` state.
+// - You can modify the automatic update configuration of a dataflow only when the dataflow is in the `Running` or `Stopped` state.
 //
-// - Modifying the automatic update configuration typically takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html) to query the status of the automatic update task modification.
+// - Modifying the automatic update configuration typically takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html) to query the status of the automatic update task.
 //
 // @param request - ModifyDataFlowAutoRefreshRequest
 //
@@ -7639,11 +7915,19 @@ func (client *Client) ModifyFileSystemWithContext(ctx context.Context, tmpReq *M
 	}
 	request := &ModifyFileSystemShrinkRequest{}
 	openapiutil.Convert(tmpReq, request)
+	if !dara.IsNil(tmpReq.AutoUpgradeConfig) {
+		request.AutoUpgradeConfigShrink = openapiutil.ArrayToStringWithSpecifiedStyle(tmpReq.AutoUpgradeConfig, dara.String("AutoUpgradeConfig"), dara.String("json"))
+	}
+
 	if !dara.IsNil(tmpReq.Options) {
 		request.OptionsShrink = openapiutil.ArrayToStringWithSpecifiedStyle(tmpReq.Options, dara.String("Options"), dara.String("json"))
 	}
 
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.AutoUpgradeConfigShrink) {
+		query["AutoUpgradeConfig"] = request.AutoUpgradeConfigShrink
+	}
+
 	if !dara.IsNil(request.Description) {
 		query["Description"] = request.Description
 	}
@@ -7681,11 +7965,11 @@ func (client *Client) ModifyFileSystemWithContext(ctx context.Context, tmpReq *M
 
 // Summary:
 //
-// Modifies a fileset.
+// Modifies the information of a fileset.
 //
 // Description:
 //
-// 仅支持CPFS 2.2.0和CPFS智算版2.7.0及以上版本修改Fileset信息。
+// Only CPFS 2.2.0 and CPFS for Lingjun 2.7.0 or later support modifying fileset information.
 //
 // @param request - ModifyFilesetRequest
 //
@@ -7751,11 +8035,11 @@ func (client *Client) ModifyFilesetWithContext(ctx context.Context, request *Mod
 //
 // Summary:
 //
-// Used to modify LDAP configuration.
+// Modifies the LDAP configuration.
 //
 // Description:
 //
-// The API operation is available only for Cloud Parallel File Storage (CPFS) file systems.
+// This operation supports only Cloud Parallel File Storage (CPFS) parallel file systems.
 //
 // @param request - ModifyLDAPConfigRequest
 //
@@ -7815,7 +8099,7 @@ func (client *Client) ModifyLDAPConfigWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// Only General-purpose NAS file systems support this feature.
+// This feature is supported only by General-purpose NAS file systems.
 //
 // @param request - ModifyLifecyclePolicyRequest
 //
@@ -7830,6 +8114,10 @@ func (client *Client) ModifyLifecyclePolicyWithContext(ctx context.Context, requ
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.Description) {
+		query["Description"] = request.Description
+	}
+
 	if !dara.IsNil(request.FileSystemId) {
 		query["FileSystemId"] = request.FileSystemId
 	}
@@ -7947,23 +8235,23 @@ func (client *Client) ModifyMountTargetWithContext(ctx context.Context, request 
 
 // Summary:
 //
-// Modifies the export directory parameters of a protocol service. You can modify only the permission group and description. The VPC ID and vSwitch ID cannot be modified. To change them, delete the export directory and create a new one.
+// Modifies the parameters of an export directory for a protocol service. Only the permission group and description can be modified. The VPC ID and vSwitch ID cannot be modified. To change them, delete the export directory and create a new one.
 //
 // Description:
 //
-// - Before you begin: This operation applies only to Cloud Parallel File Storage (CPFS) file systems.
+// - Before you begin: This API operation applies only to CPFS file systems.
 //
-// - Status prerequisite: Before calling this operation, the export directory corresponding to ExportId must be in the AVAILABLE state. Call [DescribeProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolmounttarget-cpfs) to query the status and wait until the creation is complete before retrying.
+// - Status prerequisite: Before you call this operation, the export directory specified by the ExportId parameter must be in the AVAILABLE state. Call [DescribeProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolmounttarget-cpfs) to query the status and wait until the creation is complete before you retry.
 //
-// - Dependency chain:
+// - Prerequisite dependency chain:
 //
-//  1. Call [DescribeFileSystems](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describefilesystems-cpfs) (with FileSystemType set to cpfs) to obtain the CPFS file system.
+//  1. Call [DescribeFileSystems](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describefilesystems-cpfs) (with the FileSystemType parameter set to cpfs) to obtain the CPFS file system.
 //
-//  2. Call [DescribeProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolservice-cpfs) to verify that the protocol service is in the Running state.
+//  2. Call [DescribeProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolservice-cpfs) to confirm that the protocol service is in the Running state.
 //
-//  3. Call [DescribeProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolmounttarget-cpfs) to verify that the export directory is in the AVAILABLE state.
+//  3. Call [DescribeProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolmounttarget-cpfs) to confirm that the export directory is in the AVAILABLE state.
 //
-//  4. If no export directory exists, call [CreateProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolmounttarget-cpfs) to create one first.
+//  4. If no export directory exists, call [CreateProtocolMountTarget](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolmounttarget-cpfs) to create one.
 //
 // @param request - ModifyProtocolMountTargetRequest
 //
@@ -8027,19 +8315,19 @@ func (client *Client) ModifyProtocolMountTargetWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Modifies a protocol service. You can modify the description of a protocol service.
+// Modifies a protocol service. You can use this operation to modify the description of the protocol service.
 //
 // Description:
 //
-// This operation applies only to Cloud Parallel File Storage (CPFS) file systems.
+// This operation is applicable only to Cloud Parallel File Storage (CPFS) file systems.
 //
 // - This operation allows you to modify the description of a protocol service.
 //
-// - You can obtain the protocol service ID (ProtocolServiceId) by using one of the following methods:
+// - To obtain the protocol service ID (ProtocolServiceId):
 //
-//   - Call the [CreateProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolservice-cpfs) operation to create a protocol service. The protocol service ID is returned in the response.
+//   - Call the [CreateProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createprotocolservice-cpfs) operation to create a protocol service and obtain the ID from the response.
 //
-//   - Call the [DescribeProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolservice-cpfs) operation to query existing protocol services.
+//   - Call the [DescribeProtocolService](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-describeprotocolservice-cpfs) operation to query the list of existing protocol services.
 //
 // @param request - ModifyProtocolServiceRequest
 //
@@ -8103,7 +8391,7 @@ func (client *Client) ModifyProtocolServiceWithContext(ctx context.Context, requ
 //
 // Description:
 //
-// Before you begin: Make sure that Key Management Service (KMS) is activated in the target region. Call sequence: Activate KMS → Call EnableSmbAcl to initialize → Call ModifySmbAcl.
+// Before you begin: Make sure that Key Management Service (KMS) is activated in the target region before you call this operation. Call sequence: Activate KMS → Call EnableSmbAcl to initialize → Call ModifySmbAcl.
 //
 // @param request - ModifySmbAclRequest
 //
@@ -8177,11 +8465,11 @@ func (client *Client) ModifySmbAclWithContext(ctx context.Context, request *Modi
 //
 // Summary:
 //
-// Remove the client from the blacklist.
+// Removes a client from the blacklist in Cloud Parallel File Storage (CPFS) to resume its write requests.
 //
 // Description:
 //
-// The API operation is available only for CPFS file systems.
+// This operation supports only CPFS parallel file systems.
 //
 // @param request - RemoveClientFromBlackListRequest
 //
@@ -8237,7 +8525,7 @@ func (client *Client) RemoveClientFromBlackListWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Rolls back a file system to the state of a specified historical snapshot.
+// Rolls back a file system to the state of a historical snapshot.
 //
 // Description:
 //
@@ -8253,7 +8541,7 @@ func (client *Client) RemoveClientFromBlackListWithContext(ctx context.Context, 
 //
 // - Dependency chain:
 //
-// - (1) Grant the AliyunNASManageENIRole permission in the Resource Access Management (RAM) console.
+// - (1) Grant the AliyunNASManageENIRole role in the Resource Access Management (RAM) console.
 //
 // - (2) Call CreateFileSystem (FileSystemType=extreme, StorageType=advance).
 //
@@ -8277,7 +8565,7 @@ func (client *Client) RemoveClientFromBlackListWithContext(ctx context.Context, 
 //
 // - Dependency chain:
 //
-// - (1) Grant the AliyunNASManageENIRole permission in the Resource Access Management (RAM) console.
+// - (1) Grant the AliyunNASManageENIRole role in the Resource Access Management (RAM) console.
 //
 // - (2) Call CreateFileSystem (FileSystemType=extreme, StorageType=advance).
 //
@@ -8354,6 +8642,10 @@ func (client *Client) RetryLifecycleRetrieveJobWithContext(ctx context.Context, 
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.FileSystemId) {
+		query["FileSystemId"] = request.FileSystemId
+	}
+
 	if !dara.IsNil(request.JobId) {
 		query["JobId"] = request.JobId
 	}
@@ -8389,19 +8681,19 @@ func (client *Client) RetryLifecycleRetrieveJobWithContext(ctx context.Context, 
 //
 // *Before you begin**
 //
-// Before you call this operation, complete the following preparations:
+// Before calling this operation, complete the following preparations:
 //
-// 1. **Obtain an AgenticSpaceId**: Call the [CreateAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createagenticspace) operation to create an Agentic space and obtain the AgenticSpaceId.
+// 1. **Obtain the AgenticSpaceId**: Call the [CreateAgenticSpace](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createagenticspace) operation to create an Agentic space and obtain the AgenticSpaceId.
 //
-// 2. **Create an Agentic file system**: When you call the [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) operation to create a file system, set `StorageType=Agentic`.
+// 2. **Create an Agentic file system**: When calling [CreateFileSystem](https://www.alibabacloud.com/help/en/cpfs/cpfsonecs/developer-reference/api-nas-2017-06-26-createfilesystem-cpfs) to create a file system, set `StorageType=Agentic`.
 //
-//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. Check the console for details.
+//   - **Supported regions**: The Agentic storage type is available only in specific regions and zones. For more information, refer to the console.
 //
 // **Usage notes**
 //
 // - This operation applies only to Agentic file systems.
 //
-// - Quota statistics have a 15-minute delay. The actual usage takes effect 15 minutes later.
+// - Quota statistics have a 15-minute delay. The current actual usage takes effect after 15 minutes.
 //
 // @param request - SetAgenticSpaceQuotaRequest
 //
@@ -8465,11 +8757,11 @@ func (client *Client) SetAgenticSpaceQuotaWithContext(ctx context.Context, reque
 
 // Summary:
 //
-// Sets a directory quota for a file system.
+// Set a directory quota for a file system.
 //
 // Description:
 //
-// Only General-purpose NAS file systems support the directory quota feature.
+// Only general-purpose NAS file systems support the directory quota feature.
 //
 // @param request - SetDirQuotaRequest
 //
@@ -8484,6 +8776,10 @@ func (client *Client) SetDirQuotaWithContext(ctx context.Context, request *SetDi
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.DryRun) {
+		query["DryRun"] = request.DryRun
+	}
+
 	if !dara.IsNil(request.FileCountLimit) {
 		query["FileCountLimit"] = request.FileCountLimit
 	}
@@ -8543,13 +8839,13 @@ func (client *Client) SetDirQuotaWithContext(ctx context.Context, request *SetDi
 //
 // - Only CPFS for Lingjun 2.7.0 and later support setting quotas for filesets.
 //
-// - The minimum fileset capacity quota is 10 GiB, and the capacity is increased in increments of 1 GiB.
+// - The minimum fileset capacity quota is 10 GiB, and the capacity can be increased in increments of 1 GiB.
 //
-// - A fileset supports up to 10 billion files or directories. The minimum value is 10,000, and the value is increased in increments of 1.
+// - A fileset supports up to 10 billion files or directories. The minimum value is 10,000, and the value can be increased in increments of 1.
 //
 // - When you modify a directory quota, the quota capacity or file count must be greater than the used capacity or file count.
 //
-// - Specify at least one of the capacity limit and file count limit.
+// - You must specify at least one of the capacity limit and the file count limit.
 //
 // - Quota statistics have a 15-minute delay. The actual usage takes effect 15 minutes later.
 //
@@ -8615,19 +8911,19 @@ func (client *Client) SetFilesetQuotaWithContext(ctx context.Context, request *S
 
 // Summary:
 //
-// Enables a dataflow.
+// Starts a data flow.
 //
 // Description:
 //
-// - 该接口仅适用于CPFS文件系统。
+// - This operation is applicable only to CPFS file systems.
 //
-// - 仅CPFS 2.2.0及以上版本支持数据流动。您可以在控制台文件系统详情页面查看版本信息。
+// - Only CPFS 2.2.0 and later support data flows. You can view the version information on the file system details page in the console.
 //
-// - 只能启动`Stopped（停止）`状态的数据流动。
+// - Only data flows in the `Stopped` state can be started.
 //
-// - 当DryRun为`true`时，可校验启动该规格的数据流动的资源是否充足。如果库存资源不足，数据流动则无法启动。
+// - When DryRun is set to `true`, you can check whether sufficient resources are available to start a data flow with the specified specifications. If resources are insufficient, the data flow cannot be started.
 //
-// - 启动数据流动一般耗时2～5分钟，您可通过[DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html)查询数据流动状态。
+// - Starting a data flow typically takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/2402270.html) to query the status of the data flow.
 //
 // @param request - StartDataFlowRequest
 //
@@ -8687,7 +8983,7 @@ func (client *Client) StartDataFlowWithContext(ctx context.Context, request *Sta
 //
 // Description:
 //
-// This operation is supported only when the `LifecyclePolicyType` of a lifecycle policy is set to `OnDemand` for a CPFS AI-Computing Edition file system.
+// Starts the execution of a lifecycle policy. This operation is supported only when the LifecyclePolicyType parameter of the lifecycle management policy for a CPFS for Lingjun file system is set to OnDemand.
 //
 // @param request - StartLifecyclePolicyExecutionRequest
 //
@@ -8735,21 +9031,21 @@ func (client *Client) StartLifecyclePolicyExecutionWithContext(ctx context.Conte
 
 // Summary:
 //
-// Disables a dataflow.
+// Disables a data flow.
 //
 // Description:
 //
-// - 该接口仅适用于CPFS文件系统。
+// - This operation applies only to CPFS file systems.
 //
-// - 仅CPFS 2.2.0及以上版本支持数据流动。您可以在控制台文件系统详情页面查看版本信息。
+// - Only CPFS 2.2.0 and later support data flows. You can view the version information on the file system details page in the console.
 //
-// - 只能停用`Running（正常）`状态的数据流动。
+// - Only data flows in the `Running` (normal) state can be disabled.
 //
-// - 停用后，不可在数据流动上创建数据流动任务。如果配置了自动更新，源端发生的数据更新也不会同步到CPFS上。
+// - After a data flow is disabled, you cannot create data flow tasks for the data flow. If automatic update is configured, data updates that occur on the source are not synchronized to CPFS.
 //
-// - 停用后，由于资源被回收，数据流动带宽将不再计费，但重新启动数据流动可能因为库存不足导致启动失败。
+// - After a data flow is disabled, the data flow bandwidth is no longer billed because resources are reclaimed. However, restarting the data flow may fail due to insufficient inventory.
 //
-// - 停用数据流动一般耗时2～5分钟，您可通过[DescribeDataFlows](https://help.aliyun.com/document_detail/2402271.html)查询数据流动状态。
+// - Disabling a data flow typically takes 2 to 5 minutes. You can call [DescribeDataFlows](https://help.aliyun.com/document_detail/2402271.html) to query the data flow status.
 //
 // @param request - StopDataFlowRequest
 //
@@ -8811,7 +9107,7 @@ func (client *Client) StopDataFlowWithContext(ctx context.Context, request *Stop
 //
 // Stops the execution of a lifecycle policy.
 //
-// This operation is supported only when LifecyclePolicyType is set to OnDemand in the lifecycle management policy of a CPFS for Lingjun file system.
+// This operation is supported only when the LifecyclePolicyType parameter is set to OnDemand in the lifecycle management policy of a CPFS for Lingjun file system.
 //
 // @param request - StopLifecyclePolicyExecutionRequest
 //
@@ -8859,7 +9155,7 @@ func (client *Client) StopLifecyclePolicyExecutionWithContext(ctx context.Contex
 
 // Summary:
 //
-// Creates tags and binds the tags to file systems.
+// Creates and binds tags to a specified resource. File systems and access points are supported.
 //
 // @param request - TagResourcesRequest
 //
@@ -8874,6 +9170,10 @@ func (client *Client) TagResourcesWithContext(ctx context.Context, request *TagR
 		}
 	}
 	query := map[string]interface{}{}
+	if !dara.IsNil(request.DryRun) {
+		query["DryRun"] = request.DryRun
+	}
+
 	if !dara.IsNil(request.ResourceId) {
 		query["ResourceId"] = request.ResourceId
 	}
@@ -8911,7 +9211,7 @@ func (client *Client) TagResourcesWithContext(ctx context.Context, request *TagR
 
 // Summary:
 //
-// Removes tags from a file system.
+// Deletes the specified resource tags.
 //
 // @param request - UntagResourcesRequest
 //
@@ -8967,9 +9267,7 @@ func (client *Client) UntagResourcesWithContext(ctx context.Context, request *Un
 
 // Summary:
 //
-// Updates the rules of a lifecycle management policy. Only CPFS for Lingjun is supported.
-//
-// UpdateLifecyclePolicy uses overwrite semantics. If an optional parameter is left empty, the corresponding field is deleted. To append lifecycle rules, first call the DescribeLifecyclePolicies operation to obtain the current lifecycle rule configurations, append the new lifecycle rule configurations, and then call the UpdateLifecyclePolicy operation to update the lifecycle rule configurations.
+// Updates the rules of a lifecycle management policy. This operation is supported only by CPFS for Lingjun. UpdateLifecyclePolicy uses overwrite semantics. If a non-required parameter is left empty, the corresponding field is deleted. To append lifecycle rules, first call the DescribeLifecyclePolicies operation to obtain the current lifecycle rule configurations, append the new lifecycle rule configurations, and then call the UpdateLifecyclePolicy operation to update the lifecycle rule configurations.
 //
 // @param request - UpdateLifecyclePolicyRequest
 //
@@ -9041,11 +9339,11 @@ func (client *Client) UpdateLifecyclePolicyWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Modifies the retention period of data in the recycle bin of a file system.
+// Modifies the retention period of data in the recycle bin.
 //
 // Description:
 //
-// Only General-purpose NAS file systems support this operation.
+// Only General-purpose NAS file systems support this feature.
 //
 // @param request - UpdateRecycleBinAttributeRequest
 //
@@ -9085,13 +9383,13 @@ func (client *Client) UpdateRecycleBinAttributeWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Scales up an Extreme NAS file system or a Cloud Parallel File Storage (CPFS) file system.
+// Expands the storage capacity of an Extreme NAS file system or a CPFS file system.
 //
 // Description:
 //
-// - 仅支持极速型NAS文件系统和CPFS文件系统扩容。
+// - Only Extreme NAS file systems and CPFS file systems support capacity expansion.
 //
-// - 通用型NAS按需自动扩容，无须使用本API。
+// - General-purpose NAS file systems are automatically expanded on demand. You do not need to call this API operation.
 //
 // @param request - UpgradeFileSystemRequest
 //
@@ -9120,6 +9418,10 @@ func (client *Client) UpgradeFileSystemWithContext(ctx context.Context, request 
 
 	if !dara.IsNil(request.FileSystemId) {
 		query["FileSystemId"] = request.FileSystemId
+	}
+
+	if !dara.IsNil(request.ReadCacheCapacity) {
+		query["ReadCacheCapacity"] = request.ReadCacheCapacity
 	}
 
 	req := &openapiutil.OpenApiRequest{

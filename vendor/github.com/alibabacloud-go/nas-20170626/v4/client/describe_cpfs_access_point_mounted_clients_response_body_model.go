@@ -24,13 +24,13 @@ type iDescribeCpfsAccessPointMountedClientsResponseBody interface {
 type DescribeCpfsAccessPointMountedClientsResponseBody struct {
 	// The clients mounted to the access point.
 	MountedClient []*DescribeCpfsAccessPointMountedClientsResponseBodyMountedClient `json:"MountedClient,omitempty" xml:"MountedClient,omitempty" type:"Repeated"`
-	// The page number of the list.
+	// The page number.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of results on each page. Valid values: 1 to 100. Default value: 10.
+	// The number of entries returned on each page. Valid values: 1 to 100. Default value: 10.
 	//
 	// example:
 	//
@@ -117,11 +117,7 @@ func (s *DescribeCpfsAccessPointMountedClientsResponseBody) Validate() error {
 }
 
 type DescribeCpfsAccessPointMountedClientsResponseBodyMountedClient struct {
-	// The type of the client mounted to the access point. Valid values:
-	//
-	// - vsc
-	//
-	// - tcp
+	// The channel type of the client mounted to the access point, such as vsc or tcp.
 	//
 	// example:
 	//

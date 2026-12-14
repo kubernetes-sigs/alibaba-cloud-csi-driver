@@ -22,7 +22,7 @@ type iCreateFileRequest interface {
 }
 
 type CreateFileRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//
@@ -30,9 +30,9 @@ type CreateFileRequest struct {
 	//
 	// 1ca404****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The portable account ID.
+	// The ID of the portable account.
 	//
-	// Limit: The value is a 16-character string that supports digits and lowercase letters.
+	// Limits: The ID must be a 16-character string that contains only digits and lowercase English letters.
 	//
 	// example:
 	//
@@ -40,13 +40,13 @@ type CreateFileRequest struct {
 	Owner *string `json:"Owner,omitempty" xml:"Owner,omitempty"`
 	// Specifies whether to share directory permissions. Valid values:
 	//
-	// - false (default): does not share directory permissions.
+	// - false (default): Does not share directory permissions.
 	//
-	// - true: shares directory permissions.
+	// - true: Shares directory permissions.
 	//
 	// > - This parameter takes effect only when Type is set to Directory and Owner is not empty.
 	//
-	// > - The directory has inheritable Owner permissions. The Owner has read and write permissions on subdirectories and files created under this directory, even if they are created by other users.
+	// > - The directory has inheritable Owner permissions. Subdirectories and files created in this directory inherit read and write permissions for this Owner, even if they are created by other users.
 	//
 	// example:
 	//
@@ -68,9 +68,9 @@ type CreateFileRequest struct {
 	Path *string `json:"Path,omitempty" xml:"Path,omitempty"`
 	// The object type. Valid values:
 	//
-	// - File: file.
+	// - File: file
 	//
-	// - Directory: directory.
+	// - Directory: directory
 	//
 	// This parameter is required.
 	//

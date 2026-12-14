@@ -38,19 +38,19 @@ type ListFreeHyperNodesRequest struct {
 	//
 	// efg1.nvga1
 	MachineType *string `json:"MachineType,omitempty" xml:"MachineType,omitempty"`
-	// The number of entries per page in a paged query. Maximum value: 100.
+	// The maximum number of results per paging for a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// •If this parameter is not specified or is set to a value less than 20, the default value is 20.
+	// - If this parameter is not specified or the Settings value is less than 20, the default value is 20.
 	//
-	// •If this parameter is set to a value greater than 100, the default value is 100.
+	// - If the Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 20
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token. Set this parameter to the value of NextToken that was returned from the last API call.
+	// The pagination token. The value is the NextToken parameter returned by the previous API call.
 	//
 	// example:
 	//
@@ -62,7 +62,7 @@ type ListFreeHyperNodesRequest struct {
 	//
 	// rg-aekzyqdwnfabx6q
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
-	// The list of unused node statuses to return.
+	// The list of statuses of unused nodes to return.
 	Status []*string `json:"Status,omitempty" xml:"Status,omitempty" type:"Repeated"`
 	// The list of tags.
 	Tags []*ListFreeHyperNodesRequestTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`

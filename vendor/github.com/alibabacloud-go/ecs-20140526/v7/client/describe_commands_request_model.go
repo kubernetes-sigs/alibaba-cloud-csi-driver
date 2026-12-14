@@ -48,17 +48,17 @@ type iDescribeCommandsRequest interface {
 }
 
 type DescribeCommandsRequest struct {
-	// The ID of the command.
+	// The command ID.
 	//
 	// example:
 	//
 	// c-hz01272yr52****
 	CommandId *string `json:"CommandId,omitempty" xml:"CommandId,omitempty"`
-	// The encoding mode of the `CommandContent` and `Output` values in the response. Valid values:
+	// The encoding mode of the CommandContent and Output fields in the response. Valid values:
 	//
-	// 	- PlainText: returns the original command content and command output.
+	// - PlainText: returns the original script content and output information.
 	//
-	// 	- Base64: returns the Base64-encoded command content and command output.
+	// - Base64: returns the Base64-encoded script content and output information.
 	//
 	// Default value: Base64.
 	//
@@ -68,19 +68,19 @@ type DescribeCommandsRequest struct {
 	ContentEncoding *string `json:"ContentEncoding,omitempty" xml:"ContentEncoding,omitempty"`
 	// The description of the command.
 	//
-	// If you specify `Provider`, fuzzy search is supported by default.
+	// - When you specify the Provider parameter parameter query public commands, fuzzy match is supported by default.
 	//
-	// If you do not specify `Provider`, prefix-based fuzzy search is supported. For example, if you specify `test*`, all commands whose descriptions start with `test` are queried.
+	// - When you do not specify the Provider parameter parameter query private commands, fuzzy match is supported. For example, if you enter test*, the system searches for all commands whose descriptions start with test. If you enter *test, the system searches for all commands whose descriptions end with test. If you enter *test*, the system searches for all commands whose descriptions contain test.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// Specifies whether to query only the latest version of common commands when common commands are queried. This parameter does not affect the query for private commands.
+	// Specifies whether to query only the latest version of public commands if the query result includes public commands. This parameter does not affect the query of private commands.
 	//
-	// 	- true: queries only the latest version of common commands.
+	// - true: queries only the latest version of public commands.
 	//
-	// 	- false: queries all versions of common commands.
+	// - false: queries all versions of public commands.
 	//
 	// Default value: false.
 	//
@@ -88,9 +88,9 @@ type DescribeCommandsRequest struct {
 	//
 	// true
 	Latest *bool `json:"Latest,omitempty" xml:"Latest,omitempty"`
-	// The maximum number of entries per page.
+	// The maximum number of entries per page for a paging query.
 	//
-	// Valid values: 1 to 50.
+	// Maximum value: 50.
 	//
 	// Default value: 10.
 	//
@@ -100,15 +100,15 @@ type DescribeCommandsRequest struct {
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
 	// The name of the command.
 	//
-	// If you specify `Provider`, fuzzy search is supported by default.
+	// - When you specify the Provider parameter parameter query public commands, fuzzy match is supported by default.
 	//
-	// If you do not specify `Provider`, prefix-based fuzzy search is supported. For example, if you specify `command*`, all commands whose names start with `command` are queried.
+	// - When you do not specify the Provider parameter parameter query private commands, fuzzy match is supported. For example, if you enter command*, the system searches for all commands whose names start with command. If you enter *command, the system searches for all commands whose names end with command. If you enter *command*, the system searches for all commands whose names contain command.
 	//
 	// example:
 	//
 	// testName
 	Name *string `json:"Name,omitempty" xml:"Name,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token. Set the value to the NextToken value returned from the previous API call.
 	//
 	// example:
 	//
@@ -116,35 +116,35 @@ type DescribeCommandsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated soon. We recommend that you use NextToken and MaxResults for paging.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int64 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated soon. We recommend that you use NextToken and MaxResults for paging.
 	//
 	// example:
 	//
 	// 10
 	PageSize *int64 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The provider of the common command. Take note of the following items:
+	// The provider of the public command. Valid values:
 	//
-	// 	- If you do not specify this parameter, all the commands that you created are queried.
+	// - If you do not specify this parameter, the system queries all Cloud Assistant commands that you manually created by default.
 	//
-	// 	- If you set this parameter to `AlibabaCloud`, all the common commands provided by Alibaba Cloud are queried.
+	// - If you set this parameter to AlibabaCloud, the system queries all public commands provided by Alibaba Cloud.
 	//
-	// 	- If you set this parameter to a specific provider, all the common commands provided by the provider are queried. Examples:
+	// - If you set this parameter to a specific public command provider, the system queries all public commands provided by the provider. Examples:
 	//
-	//     	- If you set `Provider` to AlibabaCloud.ECS.GuestOS, all the common commands provided by `AlibabaCloud.ECS.GuestOS` are queried.
+	//     - If you set Provider to AlibabaCloud.ECS.GuestOS, the system queries the public commands provided by AlibabaCloud.ECS.GuestOS.
 	//
-	//     	- If you set `Provider` to AlibabaCloud.ECS.GuestOSDiagnose, all the common commands provided by `AlibabaCloud.ECS.GuestOSDiagnose` are queried.
+	//     - If you set Provider to AlibabaCloud.ECS.GuestOSDiagnose, the system queries the public commands provided by AlibabaCloud.ECS.GuestOSDiagnose.
 	//
 	// example:
 	//
 	// AlibabaCloud
 	Provider *string `json:"Provider,omitempty" xml:"Provider,omitempty"`
-	// The region ID of the command. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -164,11 +164,11 @@ type DescribeCommandsRequest struct {
 	Tag []*DescribeCommandsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 	// The type of the command. Valid values:
 	//
-	// 	- RunBatScript: batch command, applicable to Windows instances
+	// - RunBatScript: The command is a batch script that runs on a Windows instance.
 	//
-	// 	- RunPowerShellScript: PowerShell command, applicable to Windows instances
+	// - RunPowerShellScript: The command is a PowerShell script that runs on a Windows instance.
 	//
-	// 	- RunShellScript: shell command, applicable to Linux instances
+	// - RunShellScript: The command is a shell script that runs on a Linux instance.
 	//
 	// example:
 	//
@@ -360,19 +360,19 @@ func (s *DescribeCommandsRequest) Validate() error {
 }
 
 type DescribeCommandsRequestTag struct {
-	// The key of tag N of the command. Valid values of N: 1 to 20. The tag key cannot be an empty string.
+	// The tag key of the command. Valid values of N: 1 to 20. The value cannot be an empty string.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added can be displayed in the response. If multiple tags are specified to query resources, up to 1,000 resources that have all these tags added can be displayed in the response. To query more than 1,000 resources that have specified tags, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count returned for this tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources that are attached to multiple tags at the same time cannot exceed 1,000. If the resource count exceeds 1,000, you must use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
-	// The tag key can be up to 64 characters in length and cannot start with `acs:` or `aliyun`. It cannot contain `http://` or `https://`.
+	// The tag key can be up to 64 characters in length. It cannot start with aliyun or acs:, and cannot contain http:// or https://.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the command. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the command. Valid values of N: 1 to 20. The value can be an empty string.
 	//
-	// It can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The tag value can be up to 128 characters in length and cannot contain http:// or https://.
 	//
 	// example:
 	//

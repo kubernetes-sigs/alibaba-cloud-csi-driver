@@ -25,15 +25,15 @@ type DescribeFilesetsResponseBody struct {
 	//
 	// The file system ID.
 	//
-	// - CPFS: The ID starts with `cpfs-`, such as cpfs-099394bd928c****.
+	// - CPFS: Must start with `cpfs-`, such as cpfs-099394bd928c****.
 	//
-	// - CPFS for Lingjun: The ID starts with `bmcpfs-`, such as bmcpfs-290w65p03ok64ya****.
+	// - CPFS for Lingjun: Must start with `bmcpfs-`, such as bmcpfs-290w65p03ok64ya****.
 	//
 	// example:
 	//
 	// bmcpfs-290w65p03ok64ya****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. If the return results are truncated, use NextToken to initiate a new request to retrieve the content after the truncation point.
+	// The pagination token. If the returned results are truncated, you can use this token to initiate another request to retrieve the remaining results.
 	//
 	// example:
 	//

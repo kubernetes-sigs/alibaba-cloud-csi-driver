@@ -18,7 +18,7 @@ type iReportNodeStatusRequest interface {
 }
 
 type ReportNodeStatusRequest struct {
-	// The detailed description of the exception.
+	// The detailed description of the issue.
 	//
 	// This parameter is required.
 	//
@@ -26,11 +26,7 @@ type ReportNodeStatusRequest struct {
 	//
 	// GPU 0 reporting XID 79 (fallen off bus)
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The diagnosis type. Valid values:
-	//
-	// - QUICK: quick diagnosis
-	//
-	// - COMPREHENSIVE: comprehensive diagnosis
+	// The diagnosis type. Currently, only COMPREHENSIVE (comprehensive diagnosis) is supported. Specifying QUICK returns a 400 error (Only COMPREHENSIVE diagnosis type is supported). The actual supported values are subject to the server.
 	//
 	// This parameter is required.
 	//
@@ -38,13 +34,13 @@ type ReportNodeStatusRequest struct {
 	//
 	// COMPREHENSIVE
 	DiagnosisType *string `json:"DiagnosisType,omitempty" xml:"DiagnosisType,omitempty"`
-	// The node ID.
+	// The node ID. You can report multiple nodes at a time by separating node IDs with commas, such as e01-eowpxmsldd,e01-eowpxmslxx. A maximum of 20 nodes can be reported at a time. If only one ID is specified, a single node is reported.
 	//
 	// This parameter is required.
 	//
 	// example:
 	//
-	// e01-eowpxmsldd
+	// e01-eowpxmsldd,e01-eowpxmslxx
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
 }
 

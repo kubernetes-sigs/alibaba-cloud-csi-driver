@@ -36,19 +36,19 @@ type iCreateClusterShrinkRequest interface {
 }
 
 type CreateClusterShrinkRequest struct {
-	// The cluster description.
+	// The description of the cluster.
 	//
 	// example:
 	//
-	// 标准集群测试
+	// Standard cluster test
 	ClusterDescription *string `json:"ClusterDescription,omitempty" xml:"ClusterDescription,omitempty"`
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
 	// Standard_Cluster
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The cluster type.
+	// The type of the cluster.
 	//
 	// example:
 	//
@@ -62,7 +62,7 @@ type CreateClusterShrinkRequest struct {
 	//
 	// A1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// Specifies whether to skip failed nodes. Default value: False.
+	// Specifies whether to skip failed nodes. Default value: false.
 	//
 	// example:
 	//
@@ -72,7 +72,7 @@ type CreateClusterShrinkRequest struct {
 	NetworksShrink *string `json:"Networks,omitempty" xml:"Networks,omitempty"`
 	// The node vSwitches.
 	NimizVSwitchesShrink *string `json:"NimizVSwitches,omitempty" xml:"NimizVSwitches,omitempty"`
-	// The list of node groups.
+	// The list of node groups. This parameter is actually required. If it is not provided, the API returns InvalidParameter (NodeGroups field required).
 	NodeGroupsShrink *string `json:"NodeGroups,omitempty" xml:"NodeGroups,omitempty"`
 	// Specifies whether the network interface supports jumbo frames.
 	//

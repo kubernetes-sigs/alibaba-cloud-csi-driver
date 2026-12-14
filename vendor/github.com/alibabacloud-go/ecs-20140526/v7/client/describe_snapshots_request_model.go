@@ -63,57 +63,61 @@ type iDescribeSnapshotsRequest interface {
 
 type DescribeSnapshotsRequest struct {
 	Filter []*DescribeSnapshotsRequestFilter `json:"Filter,omitempty" xml:"Filter,omitempty" type:"Repeated"`
-	// The category of the snapshot. Valid values:
+	// The snapshot category. Valid values:
 	//
-	// 	- Standard: standard snapshot.
+	// - Standard: Standard snapshot.
 	//
-	// 	- Flash: local snapshot. This value will be deprecated. The local snapshot feature is replaced by the instant access feature. When you specify this parameter, take note of the following items:
+	// - Flash: Local snapshot. This value will soon be deprecated. Local snapshots are replaced by the snapshot instant access feature. The parameter description is as follows:
 	//
-	//     	- If you have used local snapshots before December 14, 2020, you can use this parameter.
+	//   - If you used local snapshots before December 14, 2020, you can use this parameter normally.
 	//
-	//     	- If you have not used local snapshots before December 14, 2020, you cannot use this parameter.
+	//   - If you did not use local snapshots before December 14, 2020, you cannot use this parameter.
 	//
-	// 	- archive: archive snapshot.
+	// - archive: Archive snapshot.
+	//
+	//
+	//
+	// <props="china">For more information, see [Notice on Alibaba Cloud Snapshot Service Upgrade and New Billing Items on December 14](https://help.aliyun.com/noticelist/articleid/1060755542.html).
 	//
 	// example:
 	//
 	// Standard
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The disk ID.
+	// The ID of the disk.
 	//
 	// example:
 	//
 	// d-bp67acfmxazb4p****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to only perform a dry run for this request.
 	//
-	// 	- true: performs only a dry run. The system checks your AccessKey pair, the permissions of the RAM user, and the required parameters. If the request passes the dry run, the DryRunOperation error code is returned. Otherwise, an error message is returned.
+	// - true: The system sends a check request without querying resources. The check items include whether the AccessKey pair is valid, the authorization of Resource Access Management (RAM) users, and whether required parameters are specified. If the check fails, the system returns an error. If the check succeeds, the system returns the error code DryRunOperation.
 	//
-	// 	- false (default): performs a dry run and performs the actual request. If the request passes the dry run, a 2xx HTTP status code is returned and the operation is performed.
+	// - false (default): The system sends a normal request. If the request passes the check, the system returns an HTTP status code 2xx and queries resources.
 	//
 	// example:
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether the snapshot is encrypted. Default value: false.
+	// Specifies whether to filter encrypted snapshots. Default value: false.
 	//
 	// example:
 	//
 	// false
 	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
-	// The ID of the instance whose cloud disk snapshots you want to query.
+	// The specified instance ID. This parameter specifies the instance whose disk snapshots you want to query.
 	//
 	// example:
 	//
 	// i-bp67acfmxazb4p****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The ID of the Key Management Service (KMS) key that is used for the data disk.
+	// The ID of the KMS key that corresponds to the data disk.
 	//
 	// example:
 	//
 	// 0e478b7a-4262-4802-b8cb-00d3fb40****
 	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
-	// The number of entries per page. Maximum value: 100
+	// The number of entries per page for a paged query. Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -121,7 +125,7 @@ type DescribeSnapshotsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token. You can obtain the token from the response of the previous request.
 	//
 	// example:
 	//
@@ -129,13 +133,13 @@ type DescribeSnapshotsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated soon. We recommend that you use the NextToken and MaxResults parameters to perform a paged query.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated soon. We recommend that you use the NextToken and MaxResults parameters to perform a paged query.
 	//
 	// example:
 	//
@@ -149,9 +153,9 @@ type DescribeSnapshotsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The resource group ID. If you configure this parameter to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response.
+	// The ID of the resource group. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// > Resources in the default resource group are displayed in the response regardless of whether you configure this parameter.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -159,73 +163,79 @@ type DescribeSnapshotsRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The IDs of snapshots. You can specify a JSON array that consists of up to 100 snapshot IDs. Separate the snapshot IDs with commas (,).
+	// The snapshot IDs. The value can be a JSON array that consists of up to 100 snapshot IDs. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//
 	// ["s-bp67acfmxazb4p****", "s-bp67acfmxazb5p****", … "s-bp67acfmxazb6p****"]
 	SnapshotIds *string `json:"SnapshotIds,omitempty" xml:"SnapshotIds,omitempty"`
-	// The snapshot chain ID. You can specify a JSON array that contains up to 100 snapshot chain IDs. Separate the snapshot chain IDs with commas (,).
+	// The ID of the snapshot chain.
 	//
 	// example:
 	//
-	// ["sl-bp1grgphbcc9brb5****", "sl-bp1c4izumvq0i5bs****", … "sl-bp1akk7isz866dds****"]
+	// sl-bp1grgphbcc9brb5****
 	SnapshotLinkId *string `json:"SnapshotLinkId,omitempty" xml:"SnapshotLinkId,omitempty"`
-	// The name of the snapshot.
+	// The snapshot name.
 	//
 	// example:
 	//
 	// testSnapshotName
 	SnapshotName *string `json:"SnapshotName,omitempty" xml:"SnapshotName,omitempty"`
-	// The type of the snapshot. Valid values:
+	// The automatic creation type. Valid values:
 	//
-	// 	- auto: automatic snapshot
 	//
-	// 	- user: manual snapshot
 	//
-	// 	- all (default): all snapshot types
+	// - auto: The snapshot is automatically created.
+	//
+	// - user: The snapshot is manually created.
+	//
+	// - all (default): All automatic creation types.
 	//
 	// example:
 	//
 	// all
 	SnapshotType *string `json:"SnapshotType,omitempty" xml:"SnapshotType,omitempty"`
-	// The source disk type of the snapshot. Valid values:
+	// The type of the source disk from which the snapshot is created. Valid values:
 	//
-	// 	- system: system disk.
 	//
-	// 	- data: data disk.
 	//
-	// >  The value of this parameter is case-insensitive.
+	// - system: System disk.
+	//
+	// - data: Data disk.
+	//
+	// > The values are not case-sensitive.
 	//
 	// example:
 	//
-	// Data
+	// system
 	SourceDiskType *string `json:"SourceDiskType,omitempty" xml:"SourceDiskType,omitempty"`
-	// The status of the snapshot. Valid values:
+	// The snapshot status. Valid values:
 	//
-	// 	- progressing: The snapshot is being created.
 	//
-	// 	- accomplished: The snapshot is created.
 	//
-	// 	- failed: The snapshot fails to be created.
+	// - progressing: The snapshot is being created.
 	//
-	// 	- all (default): This value indicates all snapshot states.
+	// - accomplished: The snapshot is created.
+	//
+	// - failed: The snapshot fails to be created.
+	//
+	// - all (default): All snapshot statuses.
 	//
 	// example:
 	//
 	// all
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The tags of the snapshot.
+	// The list of tags.
 	Tag []*DescribeSnapshotsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// Specifies whether the snapshot has been used to create custom images or disks. Valid values:
+	// The usage of the snapshot. Valid values:
 	//
-	// 	- image: The snapshot has been used to create custom images.
+	// - image: The snapshot is used to create a custom image.
 	//
-	// 	- disk: The snapshot has been used to create disks.
+	// - disk: The snapshot is used to create a disk.
 	//
-	// 	- image_disk: The snapshot has been used to create both custom images and data disks.
+	// - image_disk: The snapshot is used to create a data disk and a custom image.
 	//
-	// 	- none: The snapshot has not been used to create custom images or disks.
+	// - none: The snapshot is not used.
 	//
 	// example:
 	//
@@ -489,13 +499,13 @@ func (s *DescribeSnapshotsRequest) Validate() error {
 }
 
 type DescribeSnapshotsRequestFilter struct {
-	// The key of filter 1 that is used to query resources. Set the value to `CreationStartTime`. You can specify a time by configuring both `Filter.1.Key` and `Filter.1.Value` to query resources that were created after the time.
+	// The filter key used when querying resources. The value must be `CreationStartTime`. If you specify both `Filter.1.Key` and `Filter.1.Value`, you can query the resources created after the specified point in time.
 	//
 	// example:
 	//
 	// CreationStartTime
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of filter 1 that is used to query resources. Set the value to a time. If you configure this parameter, you must also configure `Filter.1.Key`. Specify the time in the `yyyy-MM-ddTHH:mmZ` format. The time must be in UTC.
+	// The filter value used when querying resources. If you specify this parameter, you must also specify the `Filter.1.Key` parameter. The value must be in the `yyyy-MM-ddTHH:mmZ` format and use the UTC+0 time zone.
 	//
 	// example:
 	//
@@ -534,15 +544,15 @@ func (s *DescribeSnapshotsRequestFilter) Validate() error {
 }
 
 type DescribeSnapshotsRequestTag struct {
-	// The key of tag N of the snapshot. Valid values of N: 1 to 20
+	// The tag key of the snapshot. Valid values of N: 1 to 20.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added are returned. If multiple tags are specified to query resources, up to 1,000 resources that have all these tags added are returned. To query more than 1,000 resources with the specified tags, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count under this tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources that are attached with multiple tags cannot exceed 1,000. If the resource count exceeds 1,000, use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the snapshot. Valid values of N: 1 to 20.
+	// The tag value of the snapshot. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

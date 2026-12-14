@@ -24,15 +24,15 @@ type iDescribeManagedInstancesResponseBody interface {
 }
 
 type DescribeManagedInstancesResponseBody struct {
-	// The queried managed instances.
+	// The list of managed instances.
 	Instances []*DescribeManagedInstancesResponseBodyInstances `json:"Instances,omitempty" xml:"Instances,omitempty" type:"Repeated"`
-	// A pagination token. It can be used in the next request to retrieve a new page of results.
+	// The pagination token returned by the current call.
 	//
 	// example:
 	//
 	// AAAAAdDWBF2
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The page number.
+	// The page number of the managed instance list.
 	//
 	// example:
 	//
@@ -50,7 +50,9 @@ type DescribeManagedInstancesResponseBody struct {
 	//
 	// 77115469-F2C5-4ECA-94F7-FA04F2FD****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The total number of queried managed instances.
+	// The total number of managed instances queried.
+	//
+	// > When you use the MaxResults and NextToken parameters for paging, the returned TotalCount value is meaningless.
 	//
 	// example:
 	//
@@ -140,7 +142,7 @@ type DescribeManagedInstancesResponseBodyInstances struct {
 	//
 	// 3704F543-F768-43FA-9864-897F75B3****
 	ActivationId *string `json:"ActivationId,omitempty" xml:"ActivationId,omitempty"`
-	// The version number of Cloud Assistant Agent.
+	// The version number of the Cloud Assistant Agent.
 	//
 	// example:
 	//
@@ -148,9 +150,9 @@ type DescribeManagedInstancesResponseBodyInstances struct {
 	AgentVersion *string `json:"AgentVersion,omitempty" xml:"AgentVersion,omitempty"`
 	// Indicates whether the managed instance is connected. Valid values:
 	//
-	// 	- true: The managed instance is connected. You can manage the instance by using Cloud Assistant.
+	// - true: The managed instance is connected. You can use Cloud Assistant to manage the managed instance.
 	//
-	// 	- false: The managed instance is not connected. The managed instance may be down or Cloud Assistant Agent may be incorrectly installed.
+	// - false: The managed instance is not connected. The server may be stopped or the Cloud Assistant Agent is not properly installed.
 	//
 	// example:
 	//
@@ -186,13 +188,13 @@ type DescribeManagedInstancesResponseBodyInstances struct {
 	//
 	// ``10.0.**.**``
 	IntranetIp *string `json:"IntranetIp,omitempty" xml:"IntranetIp,omitempty"`
-	// The number of times that Cloud Assistant tasks were executed on the managed instance.
+	// The number of times the managed instance executed Cloud Assistant tasks.
 	//
 	// example:
 	//
 	// 1
 	InvocationCount *int64 `json:"InvocationCount,omitempty" xml:"InvocationCount,omitempty"`
-	// The time when the last Cloud Assistant task was executed.
+	// The time when the Cloud Assistant task was last executed. The time is in ISO 8601 format and in UTC.
 	//
 	// example:
 	//
@@ -204,7 +206,7 @@ type DescribeManagedInstancesResponseBodyInstances struct {
 	//
 	// e03231b37ab14e53b5795ad625fc****
 	MachineId *string `json:"MachineId,omitempty" xml:"MachineId,omitempty"`
-	// The operating system type of the managed instance.
+	// The operating system of the managed instance.
 	//
 	// example:
 	//
@@ -216,7 +218,7 @@ type DescribeManagedInstancesResponseBodyInstances struct {
 	//
 	// Linux_#38~18.04.1-Ubuntu SMP Wed Jan 6 18:26:30 UTC 2021_x86_64
 	OsVersion *string `json:"OsVersion,omitempty" xml:"OsVersion,omitempty"`
-	// The time when the managed instance was registered.
+	// The time when the managed instance was registered. The time is in ISO 8601 format and in UTC.
 	//
 	// example:
 	//
@@ -228,7 +230,7 @@ type DescribeManagedInstancesResponseBodyInstances struct {
 	//
 	// rg-123******
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
-	// The tags of the managed instance.
+	// The list of tags.
 	Tags []*DescribeManagedInstancesResponseBodyInstancesTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
 }
 
@@ -398,17 +400,17 @@ func (s *DescribeManagedInstancesResponseBodyInstances) Validate() error {
 }
 
 type DescribeManagedInstancesResponseBodyInstancesTags struct {
-	// The key of tag N of the managed instance. Valid values of N: 1 to 20. The tag key cannot be an empty string.
+	// The tag key of the managed instance. Valid values of N: 1 to 20. The tag key cannot be an empty string.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added are returned. If multiple tags are specified to query resources, up to 1,000 resources that have all these tags added are returned. To query more than 1,000 resources that have the specified tags, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the number of returned resources cannot exceed 1,000. If you use multiple tags to filter resources, the number of returned resources that have multiple tags attached cannot exceed 1,000. If the number of resources exceeds 1,000, use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
-	// The tag key can be up to 64 characters in length and cannot contain `http://` or `https://`. The tag key cannot start with `acs:` or `aliyun`.
+	// The tag key can be up to 64 characters in length. It cannot start with `aliyun` or `acs:`, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	TagKey *string `json:"TagKey,omitempty" xml:"TagKey,omitempty"`
-	// The value of tag N of the managed instance. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the managed instance. Valid values of N: 1 to 20. The tag value can be an empty string.
 	//
 	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//

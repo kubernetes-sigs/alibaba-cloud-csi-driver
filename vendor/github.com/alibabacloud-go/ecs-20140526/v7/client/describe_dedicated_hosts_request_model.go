@@ -21,6 +21,8 @@ type iDescribeDedicatedHostsRequest interface {
 	GetLockReason() *string
 	SetMaxResults(v int32) *DescribeDedicatedHostsRequest
 	GetMaxResults() *int32
+	SetNeedHostDetail(v string) *DescribeDedicatedHostsRequest
+	GetNeedHostDetail() *string
 	SetNextToken(v string) *DescribeDedicatedHostsRequest
 	GetNextToken() *string
 	SetOwnerAccount(v string) *DescribeDedicatedHostsRequest
@@ -58,7 +60,7 @@ type DescribeDedicatedHostsRequest struct {
 	//
 	// dc-bp12wlf6am0vz9v2****
 	DedicatedHostClusterId *string `json:"DedicatedHostClusterId,omitempty" xml:"DedicatedHostClusterId,omitempty"`
-	// The list of DDH IDs. You can specify up to 100 deployment set IDs in each request. Separate the deployment set IDs with commas (,).
+	// The list of dedicated host IDs. You can specify up to 100 IDs. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//
@@ -70,7 +72,7 @@ type DescribeDedicatedHostsRequest struct {
 	//
 	// MyDDHTestName
 	DedicatedHostName *string `json:"DedicatedHostName,omitempty" xml:"DedicatedHostName,omitempty"`
-	// The type of the DDH. You can call the [DescribeDedicatedHostTypes](https://help.aliyun.com/document_detail/134240.html) operation to query the most recent list of DDH types.
+	// The dedicated host type. You can call the [DescribeDedicatedHostTypes](https://help.aliyun.com/document_detail/134240.html) operation to query the most recent list of dedicated host types.
 	//
 	// example:
 	//
@@ -78,17 +80,17 @@ type DescribeDedicatedHostsRequest struct {
 	DedicatedHostType *string `json:"DedicatedHostType,omitempty" xml:"DedicatedHostType,omitempty"`
 	// The reason why the dedicated host is locked. Valid values:
 	//
-	// 	- financial: The dedicated host is locked due to overdue payments.
+	// - financial: The dedicated host is locked due to overdue payments.
 	//
-	// 	- security: The dedicated host is locked due to security reasons.
+	// - security: The dedicated host is locked due to security reasons.
 	//
 	// example:
 	//
 	// financial
 	LockReason *string `json:"LockReason,omitempty" xml:"LockReason,omitempty"`
-	// The maximum number of entries per page. If you specify this parameter, both MaxResults and NextToken are used for a paged query.
+	// The maximum number of entries per page in a paged query. If this parameter is specified, the combination of MaxResults and NextToken is used for the query.
 	//
-	// Valid values: 1 to 100.
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -96,7 +98,13 @@ type DescribeDedicatedHostsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// Specifies whether to return the details of the dedicated host.
+	//
+	// example:
+	//
+	// false
+	NeedHostDetail *string `json:"NeedHostDetail,omitempty" xml:"NeedHostDetail,omitempty"`
+	// The query token. Set the value to the NextToken value returned from the previous call to this operation. You do not need to specify this parameter when you call this operation for the first time.
 	//
 	// example:
 	//
@@ -104,19 +112,20 @@ type DescribeDedicatedHostsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. You can use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated soon. We recommend that you use NextToken and MaxResults to perform paged queries.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. You can use NextToken and MaxResults for a paged query.
+	// > This parameter will be deprecated soon. We recommend that you use NextToken and MaxResults to perform paged queries.
 	//
 	// example:
 	//
 	// 10
-	PageSize       *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	QueryInventory *bool  `json:"QueryInventory,omitempty" xml:"QueryInventory,omitempty"`
+	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
+	// Specifies whether to query the inventory information of the dedicated host.
+	QueryInventory *bool `json:"QueryInventory,omitempty" xml:"QueryInventory,omitempty"`
 	// The region ID of the dedicated host. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
@@ -125,9 +134,9 @@ type DescribeDedicatedHostsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the dedicated host belongs. When this parameter is specified to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response.
+	// The ID of the resource group to which the dedicated host belongs. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// > Resources in the default resource group are displayed in the response regardless of how this parameter is set.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -135,33 +144,37 @@ type DescribeDedicatedHostsRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// Specifies whether to display socket information. You can view the remaining resources (vCPUs, memory usage, remaining resources, and total resources) based on the capacity information of the socket dimension. Then you can determine whether ECS instances of the corresponding specifications can be created. Valid values:
+	// Specifies whether to display the capacity information at the socket level. You can view the remaining resource information (vCPU and memory usage, remaining amount, and total amount) at the socket level to determine whether ECS instances of the corresponding types can be created. Valid values:
 	//
-	// 	- true Only some DDHs support the information about resources in the socket dimension. For more information, see [View and export information about DDHs](https://help.aliyun.com/document_detail/68989.html).
+	// - true: Display the capacity information. Only dedicated hosts of specific types support displaying socket-level resource information. For more information, see [View and export dedicated host information](https://help.aliyun.com/document_detail/68989.html).
 	//
-	// 	- false
+	// - false: Do not display the capacity information.
 	//
-	// >  Each DDH generally has two CPUs, and each CPU corresponds to Socket 0 and Socket 1. To maximize the performance of an ECS instance on a DDH, ECS instances are not created across sockets.
+	// 	Notice:
 	//
-	// 	- If one socket has available computing resources for creating the ECS instance, creation succeeds.
+	// Generally, each dedicated host has two CPUs, and the ID of each CPU is Socket 0 or Socket 1. On an exclusive dedicated host, to ensure the maximum performance of ECS instances, ECS instances are not created across sockets. This means that an ECS instance is created based on only one socket.
 	//
-	// 	- If not, creation fails even if the combined available resources of both sockets are sufficient. Although the remaining resources of the two sockets on the DDH are larger than the ECS instance type, the ECS instance cannot be created.
+	// - If the remaining computing resources of one socket are greater than or equal to the requirements of the ECS instance type to be created, the ECS instance is created.
+	//
+	// - If the remaining computing resources of each socket are less than the requirements of the ECS instance type to be created, the ECS instance fails to be created. Even if the total remaining resources of the two sockets on the dedicated host meet the requirements of the ECS instance type, the ECS instance still cannot be created.
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// true
 	SocketDetails *string `json:"SocketDetails,omitempty" xml:"SocketDetails,omitempty"`
-	// The service state of the dedicated host. Valid values:
+	// The usage status of the dedicated host. Valid values:
 	//
-	// 	- Available: The dedicated host is running normally.
+	// - Available: The dedicated host is running. This is the normal running status of a dedicated host.
 	//
-	// 	- UnderAssessment: The dedicated host is available but has potential risks that may cause the ECS instances on the dedicated host to fail.
+	// - UnderAssessment: The physical machine has risks, which indicates the incubation period of a fault. The physical machine is available but may cause issues for the ECS instances on the dedicated host.
 	//
-	// 	- PermanentFailure: The dedicated host encounters permanent failures and is unavailable.
+	// - PermanentFailure: A permanent failure occurs and the dedicated host is unavailable.
 	//
-	// 	- TempUnavailable: The dedicated host is temporarily unavailable.
+	// - TempUnavailable: The dedicated host is temporarily unavailable.
 	//
-	// 	- Redeploying: The dedicated host is being restored.
+	// - Redeploying: The dedicated host is being recovered.
 	//
 	// Default value: Available.
 	//
@@ -169,9 +182,9 @@ type DescribeDedicatedHostsRequest struct {
 	//
 	// Available
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The list of tags. The list length ranges from 0 to 20.
+	// The list of tags. The list can contain 0 to 20 tags.
 	Tag []*DescribeDedicatedHostsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The zone ID of the dedicated host. You can call the [DescribeZones](https://help.aliyun.com/document_detail/25610.html) operation to query the most recent zone list.
+	// The zone ID. You can call the [DescribeZones](https://help.aliyun.com/document_detail/25610.html) operation to query the most recent zone list.
 	//
 	// example:
 	//
@@ -209,6 +222,10 @@ func (s *DescribeDedicatedHostsRequest) GetLockReason() *string {
 
 func (s *DescribeDedicatedHostsRequest) GetMaxResults() *int32 {
 	return s.MaxResults
+}
+
+func (s *DescribeDedicatedHostsRequest) GetNeedHostDetail() *string {
+	return s.NeedHostDetail
 }
 
 func (s *DescribeDedicatedHostsRequest) GetNextToken() *string {
@@ -297,6 +314,11 @@ func (s *DescribeDedicatedHostsRequest) SetMaxResults(v int32) *DescribeDedicate
 	return s
 }
 
+func (s *DescribeDedicatedHostsRequest) SetNeedHostDetail(v string) *DescribeDedicatedHostsRequest {
+	s.NeedHostDetail = &v
+	return s
+}
+
 func (s *DescribeDedicatedHostsRequest) SetNextToken(v string) *DescribeDedicatedHostsRequest {
 	s.NextToken = &v
 	return s
@@ -381,13 +403,13 @@ func (s *DescribeDedicatedHostsRequest) Validate() error {
 }
 
 type DescribeDedicatedHostsRequestTag struct {
-	// The key of tag N of the DDH. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot contain `http://` or `https://`. The tag key cannot start with `acs:` or `aliyun`.
+	// The tag key of the dedicated host. If you specify this parameter, it cannot be an empty string. The tag key can be up to 128 characters in length. It cannot start with `aliyun` or `acs:`, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the DDH. You can specify empty strings as tag values. The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The tag value of the dedicated host. If you specify this parameter, it can be an empty string. The tag value can be up to 128 characters in length, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

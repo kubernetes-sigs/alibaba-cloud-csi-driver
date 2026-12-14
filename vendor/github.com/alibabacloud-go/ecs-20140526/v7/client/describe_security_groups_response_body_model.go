@@ -26,15 +26,15 @@ type iDescribeSecurityGroupsResponseBody interface {
 }
 
 type DescribeSecurityGroupsResponseBody struct {
-	// A pagination token. If the return value of this parameter is empty when MaxResults and NextToken are used for a paged query, no next page exists.
+	// The pagination token returned in this invoke. If this value is empty when you use MaxResults and NextToken for paged query with paging, no more data is available.
 	//
 	// example:
 	//
 	// e71d8a535bd9cc11
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The page number.
+	// The current page number.
 	//
-	// > This parameter will be deprecated in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be offline soon. Use NextToken and MaxResults for paged query and paging operations.
 	//
 	// example:
 	//
@@ -42,7 +42,7 @@ type DescribeSecurityGroupsResponseBody struct {
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
 	// The number of entries per page.
 	//
-	// > This parameter will be deprecated in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be offline soon. Use NextToken and MaxResults for paged query and paging operations.
 	//
 	// example:
 	//
@@ -61,7 +61,7 @@ type DescribeSecurityGroupsResponseBody struct {
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E
 	RequestId      *string                                           `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
 	SecurityGroups *DescribeSecurityGroupsResponseBodySecurityGroups `json:"SecurityGroups,omitempty" xml:"SecurityGroups,omitempty" type:"Struct"`
-	// The total number of security groups returned. If `MaxResults` and `NextToken` are specified in the request, the value of this parameter is not returned.
+	// The total number of security groups. This parameter is not returned when you use `MaxResults` and `NextToken` parameter query.
 	//
 	// example:
 	//

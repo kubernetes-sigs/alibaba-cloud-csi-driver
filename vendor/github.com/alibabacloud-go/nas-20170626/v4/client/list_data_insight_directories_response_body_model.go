@@ -22,7 +22,7 @@ type iListDataInsightDirectoriesResponseBody interface {
 }
 
 type ListDataInsightDirectoriesResponseBody struct {
-	// The directory information.
+	// The collection of directory information.
 	Directory *ListDataInsightDirectoriesResponseBodyDirectory `json:"Directory,omitempty" xml:"Directory,omitempty" type:"Struct"`
 	// The file system ID.
 	//
@@ -30,13 +30,13 @@ type ListDataInsightDirectoriesResponseBody struct {
 	//
 	// bmcpfs-370lx1ev9ss27o0****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The maximum number of directories returned.
+	// The maximum number of directories to return for the query.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token returned in this call.
+	// The query token returned by the current call.
 	//
 	// example:
 	//
@@ -113,7 +113,7 @@ func (s *ListDataInsightDirectoriesResponseBody) Validate() error {
 }
 
 type ListDataInsightDirectoriesResponseBodyDirectory struct {
-	// The directory capacity.
+	// The capacity of the directory.
 	//
 	// example:
 	//
@@ -137,7 +137,7 @@ type ListDataInsightDirectoriesResponseBodyDirectory struct {
 	//
 	// 2343232
 	FileCount *int64 `json:"FileCount,omitempty" xml:"FileCount,omitempty"`
-	// The number of Infrequent Access (IA) files.
+	// The number of IA files.
 	//
 	// example:
 	//
@@ -155,7 +155,7 @@ type ListDataInsightDirectoriesResponseBodyDirectory struct {
 	//
 	// 2343
 	Inode *int64 `json:"Inode,omitempty" xml:"Inode,omitempty"`
-	// The subdirectory information.
+	// The collection of subdirectory information.
 	SubDirectories []*ListDataInsightDirectoriesResponseBodyDirectorySubDirectories `json:"SubDirectories,omitempty" xml:"SubDirectories,omitempty" type:"Repeated"`
 }
 
@@ -253,7 +253,7 @@ func (s *ListDataInsightDirectoriesResponseBodyDirectory) Validate() error {
 }
 
 type ListDataInsightDirectoriesResponseBodyDirectorySubDirectories struct {
-	// The time when the directory was created. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the directory was created. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
@@ -277,13 +277,13 @@ type ListDataInsightDirectoriesResponseBodyDirectorySubDirectories struct {
 	//
 	// 345518080
 	DirCapacityOnline *int64 `json:"DirCapacityOnline,omitempty" xml:"DirCapacityOnline,omitempty"`
-	// The subdirectory level.
+	// The level of the subdirectory.
 	//
 	// example:
 	//
 	// 1
 	DirLevel *int32 `json:"DirLevel,omitempty" xml:"DirLevel,omitempty"`
-	// The subdirectory name.
+	// The name of the subdirectory.
 	//
 	// example:
 	//
@@ -313,13 +313,13 @@ type ListDataInsightDirectoriesResponseBodyDirectorySubDirectories struct {
 	//
 	// 140288
 	Inode *int64 `json:"Inode,omitempty" xml:"Inode,omitempty"`
-	// The time when the database directory data record was last updated. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The update time of the database directory data record. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2026-07-29T03:41:12Z
 	LastAccessTime *string `json:"LastAccessTime,omitempty" xml:"LastAccessTime,omitempty"`
-	// The time when the directory was last accessed. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The last access time of the directory. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//

@@ -31,6 +31,8 @@ type iCreateImagePipelineRequest interface {
 	GetImageName() *string
 	SetImageOptions(v *CreateImagePipelineRequestImageOptions) *CreateImagePipelineRequest
 	GetImageOptions() *CreateImagePipelineRequestImageOptions
+	SetImageSecurityOptions(v *CreateImagePipelineRequestImageSecurityOptions) *CreateImagePipelineRequest
+	GetImageSecurityOptions() *CreateImagePipelineRequestImageSecurityOptions
 	SetImportImageOptions(v *CreateImagePipelineRequestImportImageOptions) *CreateImagePipelineRequest
 	GetImportImageOptions() *CreateImagePipelineRequestImportImageOptions
 	SetInstanceType(v string) *CreateImagePipelineRequest
@@ -47,6 +49,8 @@ type iCreateImagePipelineRequest interface {
 	GetOwnerId() *int64
 	SetRegionId(v string) *CreateImagePipelineRequest
 	GetRegionId() *string
+	SetRepairItem(v []*string) *CreateImagePipelineRequest
+	GetRepairItem() []*string
 	SetRepairMode(v string) *CreateImagePipelineRequest
 	GetRepairMode() *string
 	SetResourceGroupId(v string) *CreateImagePipelineRequest
@@ -68,7 +72,7 @@ type iCreateImagePipelineRequest interface {
 }
 
 type CreateImagePipelineRequest struct {
-	// The IDs of Alibaba Cloud accounts to which to share the image that will be created based on the image template. You can specify up to 20 account IDs.
+	// The Alibaba Cloud account ID for image sharing of the destination image. Valid values of N: 1 to 20.
 	//
 	// example:
 	//
@@ -78,23 +82,23 @@ type CreateImagePipelineRequest struct {
 	AdvancedOptions *CreateImagePipelineRequestAdvancedOptions `json:"AdvancedOptions,omitempty" xml:"AdvancedOptions,omitempty" type:"Struct"`
 	// The source image.
 	//
-	// 	- If you set `BaseImageType` to IMAGE, set BaseImage to the ID of a custom image.
+	// - If BaseImageType is set to IMAGE, set this parameter to the image ID.
 	//
-	// 	- If you set `BaseImageType` to IMAGE_FAMILY, set BaseImage to the name of an image family.
+	// - If BaseImageType is set to IMAGE_FAMILY, set this parameter to the image family name.
 	//
-	// 	- If you set `BaseImageType` to OSS, you do not need to specify BaseImage.
+	// - If BaseImageType is set to OSS, you do not need to specify this parameter.
 	//
 	// example:
 	//
 	// m-bp67acfmxazb4p****
 	BaseImage *string `json:"BaseImage,omitempty" xml:"BaseImage,omitempty"`
-	// The type of the source image. Valid values:
+	// The source image type. Valid values:
 	//
-	// 	- IMAGE: image
+	// - IMAGE: image.
 	//
-	// 	- IMAGE_FAMILY: image family
+	// - IMAGE_FAMILY: image family.
 	//
-	// 	- OSS: Object Storage Service (OSS) object
+	// - OSS: OSS object.
 	//
 	// This parameter is required.
 	//
@@ -102,33 +106,35 @@ type CreateImagePipelineRequest struct {
 	//
 	// IMAGE
 	BaseImageType *string `json:"BaseImageType,omitempty" xml:"BaseImageType,omitempty"`
-	// The build content in the image template. The content cannot exceed 16 KB in size. For information about the commands supported by Image Builder, see [Commands supported by Image Builder](https://help.aliyun.com/document_detail/200206.html).
+	// The content of the image build template. The content size cannot exceed 16 KB. For more information about supported commands, see [Commands supported by Image Builder](https://help.aliyun.com/document_detail/200206.html).
 	//
 	// example:
 	//
-	// FROM IMAGE:m-bp67acfmxazb4p****
+	// COMPONENT ic-bp12dvdzvr9k9*****
+	//
+	// COMPONENT acs:ecs:cn-hangzhou:18689161186*****:imagecomponent/ComponentName/1.*.*
 	BuildContent *string `json:"BuildContent,omitempty" xml:"BuildContent,omitempty"`
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length.***	- For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The **ClientToken*	- parameter can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// Specifies whether to release the intermediate instance when the image cannot be created. Valid values:
+	// Specifies whether to release the intermediate instance if the image build fails. Valid values:
 	//
-	// 	- true
+	// - true: releases the instance.
 	//
-	// 	- false
+	// - false: does not release the instance.
 	//
 	// Default value: true.
 	//
-	// > If the intermediate instance cannot be started, the instance is released by default.
+	// > If the intermediate instance fails to start, the instance is not retained by default.
 	//
 	// example:
 	//
 	// true
 	DeleteInstanceOnFailure *bool `json:"DeleteInstanceOnFailure,omitempty" xml:"DeleteInstanceOnFailure,omitempty"`
-	// The description of the image template. The description must be 2 to 256 characters in length. It cannot start with `http://` or `https://`.
+	// The description. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
 	// example:
 	//
@@ -136,37 +142,47 @@ type CreateImagePipelineRequest struct {
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	// Deprecated
 	//
-	// The family of the image created based on the image template.
+	// The destination image family.
 	//
-	// >  This parameter is no longer used. We recommend that you use ImageOptions.ImageFamily.
+	// <notice>
+	//
+	// This parameter is deprecated. Use ImageOptions.ImageFamily instead.
+	//
+	// </notice>
 	//
 	// example:
 	//
-	// null
+	// family
 	ImageFamily *string `json:"ImageFamily,omitempty" xml:"ImageFamily,omitempty"`
 	// Deprecated
 	//
-	// The name prefix of the image created based on the image template.
+	// The prefix of the destination image name.
 	//
-	// >  This parameter is no longer used. We recommend that you use ImageOptions.ImageName.
+	// <notice>
+	//
+	// This parameter is deprecated. Use ImageOptions.ImageName instead.
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// testImageName
 	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
-	// The attributes of the image created based on the image template.
+	// The properties of the destination image.
 	ImageOptions *CreateImagePipelineRequestImageOptions `json:"ImageOptions,omitempty" xml:"ImageOptions,omitempty" type:"Struct"`
-	// The attributes and settings of the image that you want to import. If you set `BaseImageType` to OSS, you must specify this parameter.
+	// The security-related properties and settings of the image.
+	ImageSecurityOptions *CreateImagePipelineRequestImageSecurityOptions `json:"ImageSecurityOptions,omitempty" xml:"ImageSecurityOptions,omitempty" type:"Struct"`
+	// The properties and settings of the imported image. This parameter is required when BaseImageType is set to OSS.
 	ImportImageOptions *CreateImagePipelineRequestImportImageOptions `json:"ImportImageOptions,omitempty" xml:"ImportImageOptions,omitempty" type:"Struct"`
-	// The instance type. You can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) to query instance types.
+	// The instance type. You can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation to query available instance types.
 	//
-	// If you do not configure this parameter, an instance type that provides the fewest vCPUs and memory resources is automatically selected. This configuration is subject to resource availability of instance types. For example, the ecs.g6.large instance type is automatically selected. If available ecs.g6.large resources are insufficient, the ecs.g6.xlarge instance type is selected.
+	// If you do not specify this parameter, the system automatically selects an instance type with the minimum number of vCPUs and memory size based on resource availability. For example, the system selects the ecs.g6.large instance type by default. If ecs.g6.large is out of stock, the system selects ecs.g6.xlarge.
 	//
 	// example:
 	//
 	// ecs.g6.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// The size of the outbound public bandwidth for the intermediate instance. Unit: Mbit/s. Valid values: 0 to 100.
+	// The outbound public bandwidth of the intermediate instance. Unit: Mbit/s. Valid values: 0 to 100.
 	//
 	// Default value: 0.
 	//
@@ -174,9 +190,9 @@ type CreateImagePipelineRequest struct {
 	//
 	// 0
 	InternetMaxBandwidthOut *int32 `json:"InternetMaxBandwidthOut,omitempty" xml:"InternetMaxBandwidthOut,omitempty"`
-	// The name of the launch template. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with `http://` or `https://`. The name can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the template. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character, and cannot start with `http://` or `https://`. It can contain letters, digits, Chinese characters, colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// >  If you do not specify `Name`, the return value of `ImagePipelineId` is used.
+	// > If `Name` is not specified, the return value of `ImagePipelineId` is used by default.
 	//
 	// example:
 	//
@@ -184,9 +200,13 @@ type CreateImagePipelineRequest struct {
 	Name *string `json:"Name,omitempty" xml:"Name,omitempty"`
 	// Deprecated
 	//
-	// Specifies whether the image created based on the image template supports the NVMe protocol.
+	// Specifies whether the destination image to be built supports NVMe.
 	//
-	// >  This parameter is no longer used. We recommend that you use ImageOptions.ImageFeatures.NvmeSupport.
+	// <notice>
+	//
+	// This parameter is deprecated. Use ImageOptions.ImageFeatures.NvmeSupport instead.
+	//
+	// </notice>
 	//
 	// example:
 	//
@@ -194,7 +214,7 @@ type CreateImagePipelineRequest struct {
 	NvmeSupport  *string `json:"NvmeSupport,omitempty" xml:"NvmeSupport,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The ID of the region. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -202,41 +222,113 @@ type CreateImagePipelineRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The repair mode of the image template.
+	// The image repair items.
+	//
+	// - Repair items supported by Linux:
+	//
+	//    - fstab: repairs disk attach configuration issues.
+	//
+	//    - grub: repairs GRUB boot configuration issues.
+	//
+	//    - dhcp: repairs network DHCP issues.
+	//
+	//    - selinux: repairs Security-Enhanced Linux (SELinux) issues.
+	//
+	//    - growpart: repairs online automatic scale-out issues of the root partition.
+	//
+	//    - cloudinit: installs the cloud-init initialization service.
+	//
+	//    - aegis: installs the Security Center agent.
+	//
+	//    - nvme: repairs NVMe driver issues.
+	//
+	//    - virtio: repairs virtio driver issues.
+	//
+	//    - standardizedtimezone: repairs standard time zone issues.
+	//
+	// - Repair items supported by Windows:
+	//
+	//    - bcd: repairs boot configuration data file issues.
+	//
+	//    - hotfix: repairs Windows patch issues.
+	//
+	//    - disk: repairs disk Settings issues.
+	//
+	//    - update: repairs Windows Update process issues.
+	//
+	//    - server: repairs service configuration issues.
+	//
+	//    - bootmgr: repairs Windows Boot Manager issues.
+	//
+	//    - vminit: repairs Windows initialization agent issues.
+	//
+	//    - osloader: repairs Windows OS Loader issues.
+	//
+	//    - virtio: repairs virtio driver issues.
+	//
+	//    - standardizedtimezone: repairs standard time zone issues.
+	RepairItem []*string `json:"RepairItem,omitempty" xml:"RepairItem,omitempty" type:"Repeated"`
+	// The repair mode in the image template.
 	//
 	// Valid values:
 	//
-	// 	- Standard: the standard mode.
+	// - Standard: standard repair mode.
 	//
-	//     Supported check items in Linux operating systems:
+	//   The standard repair package for Linux includes the following items:
 	//
-	//     	- GUESTOS.CloudInit
+	//   - GUESTOS.CloudInit
 	//
-	//     	- GUESTOS.Dhcp
+	//   - GUESTOS.Dhcp
 	//
-	//     	- GUESTOS.Virtio
+	//   - GUESTOS.Virtio
 	//
-	//     	- GUESTOS.OnlineResizeFS
+	//   - GUESTOS.OnlineResizeFS
 	//
-	//     	- GUESTOS.Grub
+	//   - GUESTOS.Grub
 	//
-	//     	- GUESTOS.Fstab
+	//   - GUESTOS.Fstab
 	//
-	//     Supported check items in Windows operating systems:
+	//   - GUESTOS.Nvme
 	//
-	//     	- GUESTOS.Virtio
+	//   The standard repair package for Windows includes the following items:
 	//
-	//     	- GUESTOS.Update
+	//   - GUESTOS.Virtio
 	//
-	//     	- GUESTOS.Hotfix
+	//   - GUESTOS.Update
 	//
-	//     	- GUESTOS.Server
+	//   - GUESTOS.Hotfix
 	//
-	// >  As the check and repair capabilities continue to improve, the number of check items may increase. For more information about check items, see [Overview of image check](https://help.aliyun.com/document_detail/439819.html).
+	//   - GUESTOS.Server
+	//
+	//   - GUESTOS.Bcd
+	//
+	//   - GUESTOS.Disk
+	//
+	//   - GUESTOS.Bootmgr
+	//
+	//   - GUESTOS.OSLoader
+	//
+	//   - GUESTOS.Vminit
+	//
+	// - All: full repair mode.
+	//
+	//   The full repair package for Linux includes the following items in addition to those in the standard repair package:
+	//
+	//   - GUESTOS.Selinux
+	//
+	//   - GUESTOS.SecurityCenterAgent
+	//
+	//   The full repair package for Windows includes the following items in addition to those in the standard repair package:
+	//
+	//   - GUESTOS.Server
+	//
+	// - Customized: custom repair mode. In this mode, the repair items in the repair package are specified by the RepairItem parameter.
+	//
+	// > As detection and repair capabilities improve, the included repair items may increase. For more information about the specific meanings of repair items, see [Image check overview](https://help.aliyun.com/document_detail/439819.html).
 	//
 	// example:
 	//
-	// null
+	// Standard
 	RepairMode *string `json:"RepairMode,omitempty" xml:"RepairMode,omitempty"`
 	// The ID of the resource group.
 	//
@@ -254,25 +346,27 @@ type CreateImagePipelineRequest struct {
 	//
 	// 40
 	SystemDiskSize *int32 `json:"SystemDiskSize,omitempty" xml:"SystemDiskSize,omitempty"`
-	// The tags to add to the template.
+	// The list of tags.
 	Tag []*CreateImagePipelineRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The test content in the image template. The content cannot exceed 16 KB in size. For information about the commands supported by Image Builder, see [Commands supported by Image Builder](https://help.aliyun.com/document_detail/200206.html).
+	// The content of the image test template. The content size cannot exceed 16 KB. For more information about supported commands, see [Commands supported by Image Builder](https://help.aliyun.com/document_detail/200206.html).
 	//
 	// example:
 	//
-	// null
-	TestContent *string `json:"TestContent,omitempty" xml:"TestContent,omitempty"`
-	// The IDs of regions to which you want to distribute the image that is created based on the image template. You can specify up to 20 region IDs.
+	// COMPONENT ic-bp12dvdzvr9k9*****
 	//
-	// If you do not specify this parameter, the image is created only in the current region.
+	// COMPONENT acs:ecs:cn-hangzhou:18689161186*****:imagecomponent/ComponentName/1.*.*
+	TestContent *string `json:"TestContent,omitempty" xml:"TestContent,omitempty"`
+	// The list of regions to which the destination image is distributed. Valid values of N: 1 to 20.
+	//
+	// If you do not specify this parameter, the image is created only in the current region by default.
 	//
 	// example:
 	//
 	// cn-hangzhou
 	ToRegionId []*string `json:"ToRegionId,omitempty" xml:"ToRegionId,omitempty" type:"Repeated"`
-	// The ID of the vSwitch.
+	// The vSwitch ID of the VPC.
 	//
-	// If you do not specify this parameter, a new VPC and vSwitch are created. Make sure that the VPC quota in your account is sufficient. For more information, see [Limits and quotas](https://help.aliyun.com/document_detail/27750.html).
+	// If you do not specify this parameter, a new VPC and vSwitch are created by default. Make sure that your account has sufficient VPC resource quotas. For more information, see [Limits](https://help.aliyun.com/document_detail/27750.html).
 	//
 	// example:
 	//
@@ -332,6 +426,10 @@ func (s *CreateImagePipelineRequest) GetImageOptions() *CreateImagePipelineReque
 	return s.ImageOptions
 }
 
+func (s *CreateImagePipelineRequest) GetImageSecurityOptions() *CreateImagePipelineRequestImageSecurityOptions {
+	return s.ImageSecurityOptions
+}
+
 func (s *CreateImagePipelineRequest) GetImportImageOptions() *CreateImagePipelineRequestImportImageOptions {
 	return s.ImportImageOptions
 }
@@ -362,6 +460,10 @@ func (s *CreateImagePipelineRequest) GetOwnerId() *int64 {
 
 func (s *CreateImagePipelineRequest) GetRegionId() *string {
 	return s.RegionId
+}
+
+func (s *CreateImagePipelineRequest) GetRepairItem() []*string {
+	return s.RepairItem
 }
 
 func (s *CreateImagePipelineRequest) GetRepairMode() *string {
@@ -455,6 +557,11 @@ func (s *CreateImagePipelineRequest) SetImageOptions(v *CreateImagePipelineReque
 	return s
 }
 
+func (s *CreateImagePipelineRequest) SetImageSecurityOptions(v *CreateImagePipelineRequestImageSecurityOptions) *CreateImagePipelineRequest {
+	s.ImageSecurityOptions = v
+	return s
+}
+
 func (s *CreateImagePipelineRequest) SetImportImageOptions(v *CreateImagePipelineRequestImportImageOptions) *CreateImagePipelineRequest {
 	s.ImportImageOptions = v
 	return s
@@ -492,6 +599,11 @@ func (s *CreateImagePipelineRequest) SetOwnerId(v int64) *CreateImagePipelineReq
 
 func (s *CreateImagePipelineRequest) SetRegionId(v string) *CreateImagePipelineRequest {
 	s.RegionId = &v
+	return s
+}
+
+func (s *CreateImagePipelineRequest) SetRepairItem(v []*string) *CreateImagePipelineRequest {
+	s.RepairItem = v
 	return s
 }
 
@@ -551,6 +663,11 @@ func (s *CreateImagePipelineRequest) Validate() error {
 			return err
 		}
 	}
+	if s.ImageSecurityOptions != nil {
+		if err := s.ImageSecurityOptions.Validate(); err != nil {
+			return err
+		}
+	}
 	if s.ImportImageOptions != nil {
 		if err := s.ImportImageOptions.Validate(); err != nil {
 			return err
@@ -569,23 +686,23 @@ func (s *CreateImagePipelineRequest) Validate() error {
 }
 
 type CreateImagePipelineRequestAdvancedOptions struct {
-	// Specifies whether to disable the feature that automatically adds a suffix to the name of the image created based on the image template. Valid value:
+	// Specifies whether to disable the automatic addition of a suffix to the destination image name. Valid values:
 	//
-	// 	- disable
+	// - disable: disables the automatic addition.
 	//
 	// example:
 	//
 	// disable
 	ImageNameSuffix *string `json:"ImageNameSuffix,omitempty" xml:"ImageNameSuffix,omitempty"`
-	// Specifies whether to retain Cloud Assistant Agent that is installed during the image building process. During the image building process, the system automatically installs Cloud Assistant Agent on the intermediate instance to run commands. You can choose whether to retain Cloud Assistant Agent that is installed during the image building process in the new image. Valid values:
+	// Specifies whether to retain Cloud Assistant. During the build process, the system automatically installs Cloud Assistant on the intermediate instance to execute commands. You can choose whether to retain it in the destination image. Valid values:
 	//
-	// 	- true
+	// - true: retains Cloud Assistant.
 	//
-	// 	- false
+	// - false: does not retain Cloud Assistant.
 	//
 	// Default value: false.
 	//
-	// >  The setting of this parameter does not affect Cloud Assistant Agent that comes with your image.
+	// > This setting does not affect the Cloud Assistant that is pre-installed in your image.
 	//
 	// example:
 	//
@@ -624,29 +741,29 @@ func (s *CreateImagePipelineRequestAdvancedOptions) Validate() error {
 }
 
 type CreateImagePipelineRequestImageOptions struct {
-	// The description of the image. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The description. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
 	// example:
 	//
 	// This is description.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The image family. The image family name must be 2 to 128 characters in length. The name must start with a letter and cannot start with acs: or aliyun. The name cannot contain http:// or https:// and can contain letters, digits, colons (:), underscores (_), and hyphens (-).
+	// The target image family. The value must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with aliyun or acs:. It cannot contain http:// or https://. It can contain digits, colons (:), underscores (_), and hyphens (-).
 	//
 	// example:
 	//
 	// family
 	ImageFamily *string `json:"ImageFamily,omitempty" xml:"ImageFamily,omitempty"`
-	// The feature attributes of the image.
+	// The properties related to destination image features.
 	ImageFeatures *CreateImagePipelineRequestImageOptionsImageFeatures `json:"ImageFeatures,omitempty" xml:"ImageFeatures,omitempty" type:"Struct"`
-	// The prefix of the image name. The prefix must be 2 to 64 characters in length. The prefix must start with a letter and cannot start with `http://` or `https://`. The prefix can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The prefix of the target image name. It must be 2 to 64 characters in length, start with a letter or a Chinese character, and cannot start with `http://` or `https://`. It can contain Chinese characters, letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// The system generates the final image name that consists of the specified prefix and the ID of the build task (`ExecutionId`) in the format of `{ImageName}_{ExecutionId}`.
+	// The final image name is automatically generated by the system by concatenating the prefix and the build task ID (`ExecutionId`) in the format of `{ImageName}_{ExecutionId}`.
 	//
 	// example:
 	//
 	// testImageName
 	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
-	// The tags to add to the image.
+	// The tags of the destination image.
 	ImageTags []*CreateImagePipelineRequestImageOptionsImageTags `json:"ImageTags,omitempty" xml:"ImageTags,omitempty" type:"Repeated"`
 }
 
@@ -722,13 +839,13 @@ func (s *CreateImagePipelineRequestImageOptions) Validate() error {
 }
 
 type CreateImagePipelineRequestImageOptionsImageFeatures struct {
-	// Specifies whether the image created based on the image template supports the NVMe protocol. Valid values:
+	// Specifies whether the destination image to be built supports NVMe. Valid values:
 	//
-	// 	- supported: The image supports the NVMe protocol. Instances created from the image also support the NVMe protocol.
+	// - supported: supported. This indicates that instances created by using this image support the NVMe protocol.
 	//
-	// 	- unsupported: The image does not support the NVMe protocol. Instances created from the image do not support the NVMe protocol.
+	// - unsupported: not supported. This indicates that instances created by using this image do not support the NVMe protocol.
 	//
-	// 	- auto: The system automatically detects whether the image supports the NVMe protocol. The system automatically detects whether the NVMe driver is installed on your image before the new image is built. If you install or uninstall the NVMe driver during the image building process, the detection result may be incorrect. We recommend that you set the value to supported or unsupported based on the image building content.
+	// - auto: automatic detection. The system automatically detects whether the NVMe driver is installed in your image. This detection occurs before the build phase. If you install or uninstall the NVMe driver during the build, the detection result may be inaccurate. We recommend that you set this parameter to supported or unsupported based on the build content.
 	//
 	// example:
 	//
@@ -758,13 +875,13 @@ func (s *CreateImagePipelineRequestImageOptionsImageFeatures) Validate() error {
 }
 
 type CreateImagePipelineRequestImageOptionsImageTags struct {
-	// The key of tag N to add to the image. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with `acs:` or `aliyun`. The tag key cannot contain `http://` or `https://`.
+	// The tag key. Valid values of N: 1 to 20. The tag key cannot be an empty string. It can be up to 128 characters in length and cannot start with aliyun or acs:. It cannot contain http:// or https://.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the image. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot start with `acs:`. It cannot contain `http://` or `https://`.
+	// The tag value. Valid values of N: 1 to 20. The tag value can be an empty string. It can be up to 128 characters in length and cannot start with acs:. It cannot contain http:// or https://.
 	//
 	// example:
 	//
@@ -802,12 +919,44 @@ func (s *CreateImagePipelineRequestImageOptionsImageTags) Validate() error {
 	return dara.Validate(s)
 }
 
+type CreateImagePipelineRequestImageSecurityOptions struct {
+	// The security scan mode. Valid values:
+	//
+	// - agentless: uses the agentless scan mode of Security Center.
+	//
+	// example:
+	//
+	// agentless
+	SecurityScanMode *string `json:"SecurityScanMode,omitempty" xml:"SecurityScanMode,omitempty"`
+}
+
+func (s CreateImagePipelineRequestImageSecurityOptions) String() string {
+	return dara.Prettify(s)
+}
+
+func (s CreateImagePipelineRequestImageSecurityOptions) GoString() string {
+	return s.String()
+}
+
+func (s *CreateImagePipelineRequestImageSecurityOptions) GetSecurityScanMode() *string {
+	return s.SecurityScanMode
+}
+
+func (s *CreateImagePipelineRequestImageSecurityOptions) SetSecurityScanMode(v string) *CreateImagePipelineRequestImageSecurityOptions {
+	s.SecurityScanMode = &v
+	return s
+}
+
+func (s *CreateImagePipelineRequestImageSecurityOptions) Validate() error {
+	return dara.Validate(s)
+}
+
 type CreateImagePipelineRequestImportImageOptions struct {
-	// The system architecture of the system disk. If you specify a data disk snapshot to create the system disk of the image, use Architecture to specify the system architecture of the system disk. Valid values:
+	// The system architecture of the system disk. This parameter is required when you specify a data disk snapshot as the system disk of the image. Valid values:
 	//
-	// 	- x86_64
+	// - x86_64
 	//
-	// 	- arm64
+	// - arm64
 	//
 	// Default value: x86_64.
 	//
@@ -815,38 +964,53 @@ type CreateImagePipelineRequestImportImageOptions struct {
 	//
 	// x86_64
 	Architecture *string `json:"Architecture,omitempty" xml:"Architecture,omitempty"`
-	// The new boot mode of the image. Valid values:
+	// The boot mode of the image. Valid values:
 	//
-	// 	- BIOS: BIOS mode
+	// - BIOS: BIOS boot mode.
 	//
-	// 	- UEFI: Unified Extensible Firmware Interface (UEFI) mode
+	// - UEFI: UEFI boot mode.
 	//
-	// Default value: BIOS. If you set Architecture to `arm64`, set this parameter to UEFI.
+	// Default value: BIOS. If Architecture is set to arm64, the default value is UEFI, and only UEFI is supported.
 	//
-	// >  Before you specify this parameter, make sure that you are familiar with the boot modes supported by the image. If you specify a boot mode that is not supported by the image, ECS instances created from the image cannot start as expected. For information about the boot modes of images, see the [Boot modes of images](~~2244655#b9caa9b8bb1wf~~) section of the "Best practices for ECS instance boot modes" topic.
+	// <notice>
+	//
+	// To prevent instances from failing to start due to unsupported boot modes, make sure that you understand the boot modes supported by the destination image before you specify this parameter. For more information about image boot modes, see [Image boot modes](~~2244655#b9caa9b8bb1wf~~).
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// BIOS
-	BootMode    *string `json:"BootMode,omitempty" xml:"BootMode,omitempty"`
+	BootMode *string `json:"BootMode,omitempty" xml:"BootMode,omitempty"`
+	// The description of the imported image.
+	//
+	// example:
+	//
+	// This is description.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The information of disks from which the custom images are created.
+	// The list of custom image information.
 	//
-	// 	- When the N value is 1, this parameter creates a custom image from the system disk.
+	// - If N is set to 1, the disk is a system disk.
 	//
-	// 	- When the N value is an integer in the range of 2 to 17, this parameter creates a custom image from a data disk.
+	// - If N ranges from 2 to 17, the disk is a data disk.
 	DiskDeviceMappings []*CreateImagePipelineRequestImportImageOptionsDiskDeviceMappings `json:"DiskDeviceMappings,omitempty" xml:"DiskDeviceMappings,omitempty" type:"Repeated"`
-	// The attributes of the image.
-	Features        *CreateImagePipelineRequestImportImageOptionsFeatures          `json:"Features,omitempty" xml:"Features,omitempty" type:"Struct"`
-	ImageName       *string                                                        `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
+	// The properties related to image features.
+	Features *CreateImagePipelineRequestImportImageOptionsFeatures `json:"Features,omitempty" xml:"Features,omitempty" type:"Struct"`
+	// The name of the imported image.
+	//
+	// example:
+	//
+	// testImageName
+	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
+	// The list of tags for the image.
 	ImportImageTags []*CreateImagePipelineRequestImportImageOptionsImportImageTags `json:"ImportImageTags,omitempty" xml:"ImportImageTags,omitempty" type:"Repeated"`
-	// The type of the license to use to activate the operating system after the image is imported. Valid values:
+	// The license type used to activate the operating system after the image is imported. Valid values:
 	//
-	// 	- Auto: ECS detects the operating system of the image and allocates a license to the operating system. In this mode, the system first checks whether a license allocated by an official Alibaba Cloud channel is available for the operating system version specified by `Platform`. If a license allocated by an official Alibaba Cloud channel is available for the operating system version, the system allocates the license to the imported image. If no such license is available, the Bring Your Own License (BYOL) mode is used.
+	// - Auto: Alibaba Cloud detects the source operating system and assigns a license. In Auto mode, the system first checks whether the Platform you specified has a license from Alibaba Cloud official channels and assigns it to the imported image. If no such license is available, the system switches to the Bring Your Own License (BYOL) mode.
 	//
-	// 	- Aliyun: The license allocated by an official Alibaba Cloud channel for the operating system version specified by `Platform` is used.
+	// - Aliyun: uses a license from Alibaba Cloud official channels based on the Platform you specified.
 	//
-	// 	- BYOL: The license that comes with the source operating system is used. When you use the BYOL license, make sure that your license key is supported by Alibaba Cloud.
+	// - BYOL: uses the license provided by the source operating system. If you use BYOL, you must ensure that your license key is supported on Alibaba Cloud.
 	//
 	// Default value: Auto.
 	//
@@ -854,11 +1018,11 @@ type CreateImagePipelineRequestImportImageOptions struct {
 	//
 	// Auto
 	LicenseType *string `json:"LicenseType,omitempty" xml:"LicenseType,omitempty"`
-	// The operating system type. Valid value:
+	// The operating system type. Valid values:
 	//
-	// 	- windows
+	// - windows
 	//
-	// 	- linux
+	// - linux
 	//
 	// Default value: linux.
 	//
@@ -866,76 +1030,100 @@ type CreateImagePipelineRequestImportImageOptions struct {
 	//
 	// linux
 	OSType *string `json:"OSType,omitempty" xml:"OSType,omitempty"`
-	// The version of the operating system. Valid values:
+	// The operating system version. Valid values:
 	//
-	// 	- Aliyun
+	// - Aliyun
 	//
-	// 	- Anolis
+	// - Anolis
 	//
-	// 	- CentOS
+	// - CentOS
 	//
-	// 	- Ubuntu
+	// - Ubuntu
 	//
-	// 	- CoreOS
+	// - CoreOS
 	//
-	// 	- SUSE
+	// - SUSE
 	//
-	// 	- Debian
+	// - Debian
 	//
-	// 	- OpenSUSE
+	// - OpenSUSE
 	//
-	// 	- FreeBSD
+	// - FreeBSD
 	//
-	// 	- RedHat
+	// - RedHat
 	//
-	// 	- Kylin
+	// - Kylin
 	//
-	// 	- UOS
+	// - UOS
 	//
-	// 	- Fedora
+	// - Fedora
 	//
-	// 	- Fedora CoreOS
+	// - Fedora CoreOS
 	//
-	// 	- CentOS Stream
+	// - CentOS Stream
 	//
-	// 	- AlmaLinux
+	// - AlmaLinux
 	//
-	// 	- Rocky Linux
+	// - Rocky Linux
 	//
-	// 	- Gentoo
+	// - Gentoo
 	//
-	// 	- Customized Linux
+	// - Customized Linux
 	//
-	// 	- Others Linux
+	// - Others Linux
 	//
-	// 	- Windows Server 2022
+	// - Windows Server 2022
 	//
-	// 	- Windows Server 2019
+	// - Windows Server 2019
 	//
-	// 	- Windows Server 2016
+	// - Windows Server 2016
 	//
-	// 	- Windows Server 2012
+	// - Windows Server 2012
 	//
-	// 	- Windows Server 2008
+	// - Windows Server 2008
 	//
-	// 	- Windows Server 2003
+	// - Windows Server 2003
 	//
-	// 	- Other Windows
+	// - Other Windows
 	//
-	// Default value: Others Linux when the operating system type is linux, and Other Windows when the operating system type is windows.
+	// Default value: Others Linux if the operating system type is Linux, or Other Windows if the operating system type is Windows.
 	//
 	// example:
 	//
 	// Aliyun
 	Platform *string `json:"Platform,omitempty" xml:"Platform,omitempty"`
-	// >  This parameter is in invitational preview.
+	// <notice>
+	//
+	// This parameter is deprecated. Use ImportImageOptions.RetentionStrategy instead.
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// false
-	RetainImportedImage *bool   `json:"RetainImportedImage,omitempty" xml:"RetainImportedImage,omitempty"`
-	RetentionStrategy   *string `json:"RetentionStrategy,omitempty" xml:"RetentionStrategy,omitempty"`
-	RoleName            *string `json:"RoleName,omitempty" xml:"RoleName,omitempty"`
+	RetainImportedImage *bool `json:"RetainImportedImage,omitempty" xml:"RetainImportedImage,omitempty"`
+	// The data retention policy for the imported image. Valid values:
+	//
+	// - RetainOnlySuccessful: retains the image only if the build succeeds.
+	//
+	// - RetainOnlyFailed: retains the image only if the build fails.
+	//
+	// - RetainAlways: always retains the image regardless of the build result.
+	//
+	// - RetainNever: never retains the image regardless of the build result.
+	//
+	// Default value: RetainNever.
+	//
+	// example:
+	//
+	// RetainAlways
+	RetentionStrategy *string `json:"RetentionStrategy,omitempty" xml:"RetentionStrategy,omitempty"`
+	// The name of the RAM role used to import the image.
+	//
+	// example:
+	//
+	// AliyunECSImageImportDefaultRole
+	RoleName *string `json:"RoleName,omitempty" xml:"RoleName,omitempty"`
 }
 
 func (s CreateImagePipelineRequestImportImageOptions) String() string {
@@ -1091,41 +1279,41 @@ func (s *CreateImagePipelineRequestImportImageOptions) Validate() error {
 }
 
 type CreateImagePipelineRequestImportImageOptionsDiskDeviceMappings struct {
-	// The size of disk N in the custom image after the source image is imported.
+	// The size of the custom image after the image is imported.
 	//
-	// You can use this parameter to specify the sizes of the system disk and data disks in the custom image. When you specify the size of the system disk, make sure that the specified size is greater than or equal to the size of the source image file. Unit: GiB. Valid values:
+	// The space consists of the system disk and data disks. You must ensure that the system disk size is greater than or equal to the size of the imported image file. Valid values:
 	//
-	// 	- When the N value is 1, this parameter specifies the size of the system disk in the custom image. Valid values: 1 to 2048.
+	// - If N is set to 1, the disk is a system disk. Valid values: 1 to 2048. Unit: GiB.
 	//
-	// 	- When the N value is an integer in the range of 2 to 17, this parameter creates a custom image from a data disk. Valid values: 1 to 2048.
+	// - If N ranges from 2 to 17, the disk is a data disk. Valid values: 1 to 2048. Unit: GiB.
 	//
-	// After the image file is uploaded to an OSS bucket, you can view the size of the image file in the OSS bucket.
+	// After you upload the source image file to OSS, you can view the size of the image file in the OSS bucket.
 	//
 	// example:
 	//
 	// 40
 	DiskImageSize *int32 `json:"DiskImageSize,omitempty" xml:"DiskImageSize,omitempty"`
-	// The format of the source image. Valid values:
+	// The image format. Valid values:
 	//
-	// 	- RAW
+	// - RAW
 	//
-	// 	- VHD
+	// - VHD
 	//
-	// 	- QCOW2
+	// - QCOW2
 	//
-	// This parameter is empty by default, which indicates that the system checks the format of the image and uses the check result as the value of this parameter.
+	// Default value: none. This indicates that Alibaba Cloud automatically detects the image format and uses the detected format.
 	//
 	// example:
 	//
 	// RAW
 	Format *string `json:"Format,omitempty" xml:"Format,omitempty"`
-	// The Object Storage Service (OSS) bucket where the image file is stored.
+	// The OSS bucket where the image file is stored.
 	//
 	// example:
 	//
 	// ecsimageos
 	OSSBucket *string `json:"OSSBucket,omitempty" xml:"OSSBucket,omitempty"`
-	// The name (key) of the object that the image file is stored as in the OSS bucket.
+	// The name (key) of the image file saved in the OSS bucket after the image is uploaded.
 	//
 	// example:
 	//
@@ -1182,12 +1370,23 @@ func (s *CreateImagePipelineRequestImportImageOptionsDiskDeviceMappings) Validat
 }
 
 type CreateImagePipelineRequestImportImageOptionsFeatures struct {
+	// The metadata access mode of the image. Valid values:
+	//
+	// - v1: When you create an ECS instance by using this image, you cannot set the metadata access mode to "Reinforced mode only".
+	//
+	// - v2: When you create an ECS instance by using this image, you can set the metadata access mode to "Reinforced mode only".
+	//
+	// Default value: v1.
+	//
+	// example:
+	//
+	// v2
 	ImdsSupport *string `json:"ImdsSupport,omitempty" xml:"ImdsSupport,omitempty"`
-	// Specifies whether the imported source image supports the Non-Volatile Memory Express (NVMe) protocol. Valid value:
+	// Specifies whether the imported original image supports NVMe. Valid values:
 	//
-	// 	- supported Instances created from the image also support the NVMe protocol.
+	// - supported: supported. This indicates that instances created by using this image support the NVMe protocol.
 	//
-	// 	- unsupported Instances created from the image do not support the NVMe protocol.
+	// - unsupported: not supported. This indicates that instances created by using this image do not support the NVMe protocol.
 	//
 	// Default value: unsupported.
 	//
@@ -1228,7 +1427,17 @@ func (s *CreateImagePipelineRequestImportImageOptionsFeatures) Validate() error 
 }
 
 type CreateImagePipelineRequestImportImageOptionsImportImageTags struct {
-	Key   *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The tag key of the image.
+	//
+	// example:
+	//
+	// testKey
+	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The tag value of the image.
+	//
+	// example:
+	//
+	// testValue
 	Value *string `json:"Value,omitempty" xml:"Value,omitempty"`
 }
 
@@ -1263,13 +1472,13 @@ func (s *CreateImagePipelineRequestImportImageOptionsImportImageTags) Validate()
 }
 
 type CreateImagePipelineRequestTag struct {
-	// The key of tag N. Valid values of N: 1 to 20. You cannot specify empty strings as tag keys. The tag key must be 1 to 128 characters in length and cannot contain `http://` or `https://`. It cannot start with `acs:` or `aliyun`.
+	// The tag key. Valid values of N: 1 to 20. The tag key cannot be an empty string. It can be up to 128 characters in length and cannot start with aliyun or acs:. It cannot contain http:// or https://.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value must be 0 to 128 characters in length. It cannot start with `acs:` or contain `http://` or `https://`.
+	// The tag value. Valid values of N: 1 to 20. The tag value can be an empty string. It can be up to 128 characters in length and cannot start with acs:. It cannot contain http:// or https://.
 	//
 	// example:
 	//

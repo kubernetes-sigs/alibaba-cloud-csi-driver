@@ -24,7 +24,7 @@ type iDeleteImagePipelineRequest interface {
 }
 
 type DeleteImagePipelineRequest struct {
-	// The ID of the image template.
+	// The image template ID.
 	//
 	// This parameter is required.
 	//
@@ -34,7 +34,7 @@ type DeleteImagePipelineRequest struct {
 	ImagePipelineId *string `json:"ImagePipelineId,omitempty" xml:"ImagePipelineId,omitempty"`
 	OwnerAccount    *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId         *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the image template. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//

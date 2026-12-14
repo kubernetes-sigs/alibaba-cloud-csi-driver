@@ -16,19 +16,19 @@ type iStopLifecyclePolicyExecutionResponseBody interface {
 }
 
 type StopLifecyclePolicyExecutionResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
-	// A request ID is returned regardless of whether the call is successful.
+	// A request ID is returned regardless of whether the API call succeeds.
 	//
 	// example:
 	//
 	// 98696EF0-1607-4E9D-B01D-F20930B6****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The request status.
+	// The status of the request.
 	//
 	// Valid values:
 	//
-	// - true: The request was successful.
+	// - true: The request succeeded.
 	//
 	// - false: The request failed.
 	//

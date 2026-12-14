@@ -18,13 +18,13 @@ type iDescribeDataFlowTasksResponseBody interface {
 }
 
 type DescribeDataFlowTasksResponseBody struct {
-	// The pagination token that is used in the next request to retrieve a new page of results. If the return results are truncated, you can use NextToken to initiate a new request to retrieve the content after the truncation point.
+	// The token used to retrieve the next page of results when the returned results are truncated.
 	//
 	// example:
 	//
 	// TGlzdFJlc291cmNlU****mVzJjE1MTI2NjY4NzY5MTAzOTEmMiZORnI4NDhVeEtrUT0=
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -389,6 +389,7 @@ type DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats struct {
 	FilesDone    *int64 `json:"FilesDone,omitempty" xml:"FilesDone,omitempty"`
 	FilesTotal   *int64 `json:"FilesTotal,omitempty" xml:"FilesTotal,omitempty"`
 	RemainTime   *int64 `json:"RemainTime,omitempty" xml:"RemainTime,omitempty"`
+	ScanFinished *bool  `json:"ScanFinished,omitempty" xml:"ScanFinished,omitempty"`
 }
 
 func (s DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) String() string {
@@ -431,6 +432,10 @@ func (s *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) GetRemainTi
 	return s.RemainTime
 }
 
+func (s *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) GetScanFinished() *bool {
+	return s.ScanFinished
+}
+
 func (s *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) SetActualBytes(v int64) *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats {
 	s.ActualBytes = &v
 	return s
@@ -468,6 +473,11 @@ func (s *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) SetFilesTot
 
 func (s *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) SetRemainTime(v int64) *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats {
 	s.RemainTime = &v
+	return s
+}
+
+func (s *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats) SetScanFinished(v bool) *DescribeDataFlowTasksResponseBodyTaskInfoTaskProgressStats {
+	s.ScanFinished = &v
 	return s
 }
 

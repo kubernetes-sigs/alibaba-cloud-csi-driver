@@ -16,11 +16,11 @@ type iDeleteDiagnosticMetricSetsRequest interface {
 }
 
 type DeleteDiagnosticMetricSetsRequest struct {
-	// The IDs of diagnostic metric sets. You can specify up to 10 set IDs.
+	// The IDs of the diagnostic metric sets. A maximum of 10 IDs are supported.
 	//
 	// This parameter is required.
 	MetricSetIds []*string `json:"MetricSetIds,omitempty" xml:"MetricSetIds,omitempty" type:"Repeated"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the latest list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//

@@ -14,15 +14,13 @@ type iDescribeRegionsRequest interface {
 }
 
 type DescribeRegionsRequest struct {
-	// The natural language that is used to filter responses. For more information, see RFC 7231.
+	// The language used to filter the returned results, such as Chinese, English, and Japanese. For more information, see RFC 7231. Valid values:
 	//
-	// zh-CN en-US Default value: zh-CN.
+	// zh-CN
 	//
-	// Valid values:
+	// en-US
 	//
-	// 	- en-US
-	//
-	// 	- zh-CN
+	// Default value: zh-CN.
 	//
 	// example:
 	//

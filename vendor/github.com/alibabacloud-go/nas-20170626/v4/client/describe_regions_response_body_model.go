@@ -28,7 +28,7 @@ type DescribeRegionsResponseBody struct {
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of regions on each page.
+	// The number of regions returned on each page.
 	//
 	// example:
 	//

@@ -24,9 +24,9 @@ type iDescribeImageFromFamilyRequest interface {
 }
 
 type DescribeImageFromFamilyRequest struct {
-	// The family name of the image that you want to use to create the instances.
+	// The name of the image family.
 	//
-	// You can configure image families for custom images, public images, community images, and shared images. For more information, see [Overview of image families](https://help.aliyun.com/document_detail/174241.html).
+	// Custom images, public images, community images, and shared images all support image families. For more information, see [Image family overview](https://help.aliyun.com/document_detail/174241.html).
 	//
 	// This parameter is required.
 	//
@@ -36,7 +36,7 @@ type DescribeImageFromFamilyRequest struct {
 	ImageFamily  *string `json:"ImageFamily,omitempty" xml:"ImageFamily,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The ID of the region in which to create the custom image. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the image. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//

@@ -20,21 +20,21 @@ type iListHyperNodesResponseBody interface {
 }
 
 type ListHyperNodesResponseBody struct {
-	// The list of nodes.
+	// The list of hypernodes.
 	HyperNodes []*ListHyperNodesResponseBodyHyperNodes `json:"HyperNodes,omitempty" xml:"HyperNodes,omitempty" type:"Repeated"`
-	// The number of entries per page in a paged query. Maximum value: 100.
+	// The maximum number of entries to return per page for paging in a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// - If this parameter is not specified or is set to a value less than 20, the default value is 20.
+	// - If no Settings are specified or the Settings value is less than 20, the default value is 20.
 	//
-	// - If this parameter is set to a value greater than 100, the default value is 100.
+	// - If the Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 20
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The NextToken for the next page. Include this value when requesting the next page.
+	// The token used to query the next page. Include this value in the request to query the next page.
 	//
 	// example:
 	//
@@ -106,13 +106,13 @@ func (s *ListHyperNodesResponseBody) Validate() error {
 }
 
 type ListHyperNodesResponseBodyHyperNodes struct {
-	// The cluster ID.
+	// The ID of the cluster.
 	//
 	// example:
 	//
 	// i115226661755786900341
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
@@ -124,13 +124,13 @@ type ListHyperNodesResponseBodyHyperNodes struct {
 	//
 	// bccluster_eflocomputing_public_cn
 	CommodityCode *string `json:"CommodityCode,omitempty" xml:"CommodityCode,omitempty"`
-	// The creation time. The time is in ISO 8601 format.
+	// The time when the hypernode was created. The time follows the ISO 8601 standard.
 	//
 	// example:
 	//
 	// 2025-07-09T10:41:56.577
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The expiration time. The time is in ISO 8601 format. The Z in the example indicates UTC.
+	// The time when the hypernode expires. The time follows the ISO 8601 standard. The Z in the example indicates UTC.
 	//
 	// example:
 	//
@@ -148,7 +148,7 @@ type ListHyperNodesResponseBodyHyperNodes struct {
 	//
 	// A1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// The node ID.
+	// The ID of the hypernode.
 	//
 	// example:
 	//
@@ -160,25 +160,25 @@ type ListHyperNodesResponseBodyHyperNodes struct {
 	//
 	// efg2.GN9C.cn8
 	MachineType *string `json:"MachineType,omitempty" xml:"MachineType,omitempty"`
-	// The node group ID.
+	// The ID of the node group.
 	//
 	// example:
 	//
 	// i121135081698451727812
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The node group.
+	// The name of the node group.
 	//
 	// example:
 	//
 	// l20c-0801
 	NodeGroupName *string `json:"NodeGroupName,omitempty" xml:"NodeGroupName,omitempty"`
-	// The hyper node status.
+	// The operating state of the hypernode.
 	//
 	// example:
 	//
 	// Using
 	OperatingState *string `json:"OperatingState,omitempty" xml:"OperatingState,omitempty"`
-	// The resource group ID.
+	// The ID of the resource group.
 	//
 	// example:
 	//
@@ -186,7 +186,7 @@ type ListHyperNodesResponseBodyHyperNodes struct {
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	// Deprecated
 	//
-	// The node status.
+	// The status of the node.
 	//
 	// example:
 	//
@@ -194,7 +194,7 @@ type ListHyperNodesResponseBodyHyperNodes struct {
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
 	// The list of tags.
 	Tags []*ListHyperNodesResponseBodyHyperNodesTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
-	// The task ID.
+	// The ID of the task.
 	//
 	// example:
 	//

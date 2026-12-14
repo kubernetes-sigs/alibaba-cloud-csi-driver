@@ -32,17 +32,17 @@ type iStopInstanceRequest interface {
 }
 
 type StopInstanceRequest struct {
-	// This parameter will be removed in the future and is retained only to ensure compatibility. We recommend that you ignore this parameter.
+	// This parameter is being deprecated and is retained only for compatibility purposes. Ignore this parameter when you call this operation.
 	//
 	// example:
 	//
 	// true
 	ConfirmStop *bool `json:"ConfirmStop,omitempty" xml:"ConfirmStop,omitempty"`
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform a dry run. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, service limits, and available ECS resources. If the request fails the dry run, an error message is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	// - true: Performs a dry run without stopping the instance. The system checks whether the required parameters are specified, the request format is valid, service limits are met, and ECS inventory is sufficient. If the check fails, the corresponding error is returned. If the check passes, the error code `DryRunOperation` is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request.
+	// - false: Performs a normal request. After the check passes, the instance is stopped.
 	//
 	// Default value: false.
 	//
@@ -50,11 +50,11 @@ type StopInstanceRequest struct {
 	//
 	// true
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether to forcefully stop the ECS instance. Valid values:
+	// Specifies whether to forcefully stop the instance. Valid values:
 	//
-	// 	- true: forcefully stops the ECS instance. If you set ForceStop to true, this operation is equivalent to a power-off operation. Cache data that is not written to storage devices on the instance is lost.
+	// - true: Forcefully stops the instance. This is equivalent to a typical power-off operation. All cached data that is not written to the storage device is lost.
 	//
-	// 	- false: normally stops the ECS instance.
+	// - false: Normally stops the instance.
 	//
 	// Default value: false.
 	//
@@ -62,13 +62,13 @@ type StopInstanceRequest struct {
 	//
 	// false
 	ForceStop *bool `json:"ForceStop,omitempty" xml:"ForceStop,omitempty"`
-	// > This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not available for use.
 	//
 	// example:
 	//
 	// hide
 	Hibernate *bool `json:"Hibernate,omitempty" xml:"Hibernate,omitempty"`
-	// The ID of the instance.
+	// The instance ID.
 	//
 	// This parameter is required.
 	//
@@ -80,27 +80,29 @@ type StopInstanceRequest struct {
 	OwnerId              *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The stop mode of the pay-as-you-go instance. Valid values:
+	// The stop mode for a pay-as-you-go ECS instance. Valid values:
 	//
-	// 	- StopCharging: economical mode. After an instance is stopped in economical mode:
+	//   - StopCharging: Economical mode. After economical mode is enabled:
 	//
-	//     	- Billing for the following resources of the instance stops: computing resources (vCPUs, memory, and GPUs), image licenses, and public bandwidth of the static public IP address (if any) that uses the pay-by-bandwidth metering method.
+	//     - Billing is suspended for compute resources (vCPUs, memory, and GPUs), image license fees, and the pay-by-bandwidth mode for static public IP addresses.
 	//
-	//     	- Billing for the following resources of the instance continues: system disk, data disks, and public bandwidth of the elastic IP address (EIP) (if any) that uses the pay-by-bandwidth metering method.
+	//     - Billing continues for system disks, data disks, and the pay-by-bandwidth mode for elastic IP addresses (EIPs).
 	//
-	//     	- The instance may fail to restart due to the reclaimed computing resources or insufficient resources. Try again later or change the instance type of the instance.
+	//     - Because compute resources are reclaimed, the instance may fail to start due to insufficient inventory. In this case, try again later or change the instance type.
 	//
-	//     	- If an EIP is associated with the instance before the instance is stopped, the EIP remains unchanged after the instance is restarted. If a static public IP address is associated with the instance before the instance is stopped, the static public IP address may change, but the private IP address does not change.
+	//     - If an EIP is associated with the instance before the instance is stopped, the IP address remains unchanged after the instance is restarted. Otherwise, the static public IP address may change, but the private IP address remains unchanged.
 	//
 	//     For more information, see [Economical mode](https://help.aliyun.com/document_detail/63353.html).
 	//
-	//     **
+	//     	Notice:
 	//
-	//     **Note*	- If the instance does not support the economical mode, the system stops the instance and does not report errors during the operation call. The following types of instances are not supported: classic network instances, local disks, and monthly instances.
+	// If the instance does not support economical mode, the API does not return an error. The instance is stopped as a priority. Instance types that do not support economical mode include instances with local disks and subscription instances.
 	//
-	// 	- KeepCharging: standard mode. After the instance is stopped in standard mode, you continue to be charged for the instance.
 	//
-	// Default value: If the conditions for [enabling the economical mode for an instance in a VPC](~~63353#default~~) are met and you have enabled this mode in the ECS console, the default value is `StopCharging`. Otherwise, the default value is `KeepCharging`.
+	//
+	//   - KeepCharging: Standard stop mode. Billing continues after the instance is stopped.
+	//
+	// Default value: If you enable the economical mode for instances in a VPC in the ECS console (for more information, see [Enable economical mode by default](~~63353#default~~)) and the conditions are met, the default value is `StopCharging`. Otherwise, the default value is `KeepCharging`.
 	//
 	// example:
 	//

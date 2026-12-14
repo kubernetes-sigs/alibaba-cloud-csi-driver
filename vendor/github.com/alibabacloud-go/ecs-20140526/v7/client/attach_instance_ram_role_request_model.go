@@ -26,22 +26,22 @@ type iAttachInstanceRamRoleRequest interface {
 }
 
 type AttachInstanceRamRoleRequest struct {
-	// The IDs of ECS instances. You can specify 1 to 100 ECS instances.
+	// The instance ID array. Array length: 1 to 100.
 	//
 	// This parameter is required.
 	//
 	// example:
 	//
-	// [“i-bp14ss25xca5ex1u****”, “i-bp154z5o1qjalfse****”, “i-bp10ws62o04ubhvi****”…]
+	// ["i-bp14ss25xca5ex1u****","i-bp154z5o1qjalfse****", "i-bp10ws62o04ubhvi****"]
 	InstanceIds *string `json:"InstanceIds,omitempty" xml:"InstanceIds,omitempty"`
 	OwnerId     *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The additional policy. When you attach an instance RAM role to instances, you can specify an additional policy to further limit the permissions of the role. For more information, see [Policy overview](https://help.aliyun.com/document_detail/93732.html). The value of this parameter must be 1 to 1,024 characters in length.
+	// The additional access policy. You can specify an additional access policy to further restrict the permissions of the RAM role. For more information, see [Overview of access policies](https://help.aliyun.com/document_detail/93732.html). Length: 1 to 1,024 characters.
 	//
 	// example:
 	//
 	// {"Statement": [{"Action": ["*"],"Effect": "Allow","Resource": ["*"]}],"Version":"1"}
 	Policy *string `json:"Policy,omitempty" xml:"Policy,omitempty"`
-	// The name of the instance RAM role. You can call the [ListRoles](https://help.aliyun.com/document_detail/28713.html) operation provided by RAM to query the instance RAM roles that you created.
+	// The name of the instance RAM role. You can call the RAM API [ListRoles](https://help.aliyun.com/document_detail/28713.html) to query the instance RAM roles that you have created.
 	//
 	// This parameter is required.
 	//
@@ -49,7 +49,7 @@ type AttachInstanceRamRoleRequest struct {
 	//
 	// testRamRoleName
 	RamRoleName *string `json:"RamRoleName,omitempty" xml:"RamRoleName,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//

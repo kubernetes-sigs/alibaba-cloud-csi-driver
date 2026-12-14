@@ -26,25 +26,25 @@ type iDescribeDiagnosticReportsRequest interface {
 }
 
 type DescribeDiagnosticReportsRequest struct {
-	// The number of entries per page. Valid values: 1 to 100.
+	// The number of entries to return on each page in a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// 	- If this parameter is left empty, the default value is 10.
+	// - If you do not specify a value in the Settings, the default value is 10.
 	//
-	// 	- If you set this parameter to a value that is greater than 100, the default value is 100.
+	// - If the value specified in the Settings is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of `NextToken`.
+	// The query token. Set the value to the `NextToken` parameter returned from the previous call. You do not need to specify this parameter for the first call.
 	//
 	// example:
 	//
 	// caeba0bbb2be03f84eb48b699f0a4883
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the latest list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -52,33 +52,33 @@ type DescribeDiagnosticReportsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The IDs of diagnostic reports.
+	// The list of diagnostic report IDs. A maximum of 100 IDs are supported.
 	ReportIds []*string `json:"ReportIds,omitempty" xml:"ReportIds,omitempty" type:"Repeated"`
-	// The IDs of resources. You can specify up to 100 resource IDs.
+	// The list of resource IDs. A maximum of 100 IDs are supported.
 	ResourceIds []*string `json:"ResourceIds,omitempty" xml:"ResourceIds,omitempty" type:"Repeated"`
-	// The severity level of the diagnostic report. Valid values:
+	// The severity level. Valid values:
 	//
-	// 	- Unknown: The diagnostic did not start, failed to run, or unexpectedly exited without a diagnosis.
+	// - Unknown: The initial state, which indicates that the diagnosis has not started or the diagnostic program exited abnormally. No diagnostic conclusion is available.
 	//
-	// 	- Normal: No exceptions were detected.
+	// - Normal: The diagnosis is normal and no issues are found.
 	//
-	// 	- Info: Diagnostic information was recorded and may be related to exceptions.
+	// - Info: Associated information is available, which may be related to an exception.
 	//
-	// 	- Warn: Diagnostic information was recorded and may indicate exceptions.
+	// - Warn: Associated information is available, which may cause an exception.
 	//
-	// 	- Critical: Critical exceptions were detected.
+	// - Critical: A critical exception exists.
 	//
 	// example:
 	//
 	// Normal
 	Severity *string `json:"Severity,omitempty" xml:"Severity,omitempty"`
-	// The status of the diagnostic report. Valid values:
+	// The report status. Valid values:
 	//
-	// 	- InProgress
+	// - InProgress: The diagnosis is in progress.
 	//
-	// 	- Failed
+	// - Failed: The diagnosis failed.
 	//
-	// 	- Finished
+	// - Finished: The diagnosis is completed.
 	//
 	// example:
 	//

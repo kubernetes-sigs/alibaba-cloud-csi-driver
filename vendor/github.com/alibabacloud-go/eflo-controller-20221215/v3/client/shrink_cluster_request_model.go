@@ -24,13 +24,13 @@ type ShrinkClusterRequest struct {
 	//
 	// i15dfa12e8f27c44f4a006c2c8bb
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// Specifies whether to skip failed nodes. The default value is False.
+	// Specifies whether to skip failed nodes. Default value: false.
 	//
 	// example:
 	//
 	// False
 	IgnoreFailedNodeTasks *bool `json:"IgnoreFailedNodeTasks,omitempty" xml:"IgnoreFailedNodeTasks,omitempty"`
-	// The information about the node groups.
+	// The node group information. Note: This parameter is actually required. If it is not provided, the API returns a 400 InvalidParameter error (NodeGroups field required).
 	NodeGroups []*ShrinkClusterRequestNodeGroups `json:"NodeGroups,omitempty" xml:"NodeGroups,omitempty" type:"Repeated"`
 }
 
@@ -83,7 +83,7 @@ func (s *ShrinkClusterRequest) Validate() error {
 }
 
 type ShrinkClusterRequestNodeGroups struct {
-	// The list of hyper nodes.
+	// The hypernode list.
 	HyperNodes []*ShrinkClusterRequestNodeGroupsHyperNodes `json:"HyperNodes,omitempty" xml:"HyperNodes,omitempty" type:"Repeated"`
 	// The node group ID.
 	//
@@ -91,7 +91,7 @@ type ShrinkClusterRequestNodeGroups struct {
 	//
 	// ng-3b6fbd24b1b845a0
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The list of nodes.
+	// The node list.
 	Nodes []*ShrinkClusterRequestNodeGroupsNodes `json:"Nodes,omitempty" xml:"Nodes,omitempty" type:"Repeated"`
 }
 
@@ -153,7 +153,7 @@ func (s *ShrinkClusterRequestNodeGroups) Validate() error {
 }
 
 type ShrinkClusterRequestNodeGroupsHyperNodes struct {
-	// The hyper node ID.
+	// The hypernode ID.
 	//
 	// example:
 	//

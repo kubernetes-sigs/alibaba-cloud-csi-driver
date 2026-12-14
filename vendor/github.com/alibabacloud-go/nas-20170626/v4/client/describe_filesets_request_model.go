@@ -26,11 +26,11 @@ type iDescribeFilesetsRequest interface {
 type DescribeFilesetsRequest struct {
 	// The file system ID.
 	//
-	// - CPFS: The ID must start with `cpfs-`, such as cpfs-099394bd928c****.
+	// - CPFS: Must start with `cpfs-`, such as cpfs-099394bd928c****.
 	//
-	// - CPFS for Lingjun: The ID must start with `bmcpfs-`, such as bmcpfs-290w65p03ok64ya****.
+	// - CPFS for Lingjun: Must start with `bmcpfs-`, such as bmcpfs-290w65p03ok64ya****.
 	//
-	// > This operation supports only CPFS file systems (with ID prefixes cpfs-	- or bmcpfs-*). General-purpose NAS and Extreme NAS file systems are not supported.
+	// > This operation supports only CPFS file systems (with an ID prefix of cpfs-	- or bmcpfs-*). Standard NAS and Extreme NAS file systems are not supported.
 	//
 	// This parameter is required.
 	//
@@ -38,9 +38,9 @@ type DescribeFilesetsRequest struct {
 	//
 	// bmcpfs-290w65p03ok64ya****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The filter key information for the filesets to query.
+	// The filter conditions for the filesets to query.
 	Filters []*DescribeFilesetsRequestFilters `json:"Filters,omitempty" xml:"Filters,omitempty" type:"Repeated"`
-	// The number of results for each query.
+	// The maximum number of entries to return for a single request.
 	//
 	// Valid values: 10 to 100. Default value: 20.
 	//
@@ -48,21 +48,21 @@ type DescribeFilesetsRequest struct {
 	//
 	// 20
 	MaxResults *int64 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. If the return results are truncated, use NextToken to initiate a new request to retrieve the content after the truncation point.
+	// The pagination token. If the returned results are truncated, you can use this token to initiate another request to retrieve the remaining results.
 	//
 	// example:
 	//
 	// TGlzdFJlc291cmNlU****mVzJjE1MTI2NjY4NzY5MTAzOTEmMiZORnI4NDhVeEtrUT0=
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The field used for sorting.
+	// The sort field.
 	//
-	// - FileCountLimit: the quota file count limit.
+	// - FileCountLimit: The file count limit of the quota.
 	//
-	// - SizeLimit: the quota capacity limit.
+	// - SizeLimit: The capacity limit of the quota.
 	//
-	// - FileCountUsage: the file count usage.
+	// - FileCountUsage: The file count usage.
 	//
-	// - SpaceUsage: the capacity usage.
+	// - SpaceUsage: The capacity usage.
 	//
 	// example:
 	//
@@ -70,11 +70,11 @@ type DescribeFilesetsRequest struct {
 	OrderByField *string `json:"OrderByField,omitempty" xml:"OrderByField,omitempty"`
 	// The sort order.
 	//
-	// - asc (default): ascending order, which sorts results from smallest to largest.
+	// - asc (default): Ascending order. Results are sorted from smallest to largest.
 	//
-	// - desc: descending order, which sorts results from largest to smallest.
+	// - desc: Descending order. Results are sorted from largest to smallest.
 	//
-	// > This field takes effect only when the OrderByField parameter is specified.
+	// > This parameter takes effect only when the OrderByField parameter is specified.
 	//
 	// example:
 	//
@@ -160,13 +160,13 @@ func (s *DescribeFilesetsRequest) Validate() error {
 type DescribeFilesetsRequestFilters struct {
 	// The name of the filter key. Valid values:
 	//
-	// - FsetIds: filters by fileset ID.
+	// - FsetIds: Filters by fileset ID.
 	//
-	// - FileSystemPath: filters by the path of the fileset in the CPFS file system.
+	// - FileSystemPath: Filters by the path of the fileset in the CPFS file system.
 	//
-	// - Description: filters by the description of the fileset.
+	// - Description: Filters by the description of the fileset.
 	//
-	// - QuotaExists: filters by whether a quota exists.
+	// - QuotaExists: Filters by whether a quota exists.
 	//
 	// > Only CPFS for Lingjun 2.7.0 and later support filtering by the QuotaExists parameter.
 	//
@@ -174,15 +174,15 @@ type DescribeFilesetsRequestFilters struct {
 	//
 	// FsetIds
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of the filter key. Wildcards are not supported for this parameter.
+	// The value of the filter key. This parameter does not support wildcards.
 	//
-	// - If Key is set to FsetIds, Value is set to a fileset ID. You can specify one or more fileset IDs, up to a maximum of 10. Separate multiple values with commas (,). Example: `fset-1902718ea0ae****` or `fset-1902718ea0ae****,fset-3212718ea0ae****`.
+	// - When Key is set to FsetIds, Value is set to the fileset ID. You can specify one or more fileset IDs. You can specify up to 10 fileset IDs. Separate multiple values with commas (,). Example: `fset-1902718ea0ae****` or `fset-1902718ea0ae****,fset-3212718ea0ae****`.
 	//
-	// - If Key is set to FileSystemPath, Value is set to the path or a partial path of the fileset in the CPFS file system. The value must be 2 to 1,024 characters in length and encoded in UTF-8.
+	// - When Key is set to FileSystemPath, Value is set to the path or a part of the path of the fileset in the CPFS file system. The value must be 2 to 1,024 characters in length and encoded in UTF-8.
 	//
-	// - If Key is set to Description, Value is set to the description or a partial description of the fileset.
+	// - When Key is set to Description, Value is set to the description or a part of the description of the fileset.
 	//
-	// - If Key is set to QuotaExists, Value is set to true or false. If this parameter is left empty, all filesets are returned.
+	// - When Key is set to QuotaExists, Value is set to true or false. If you do not specify this parameter, all filesets are returned.
 	//
 	// example:
 	//

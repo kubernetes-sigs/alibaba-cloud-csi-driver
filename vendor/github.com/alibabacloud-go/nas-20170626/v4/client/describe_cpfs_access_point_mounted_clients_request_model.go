@@ -38,15 +38,13 @@ type DescribeCpfsAccessPointMountedClientsRequest struct {
 	//
 	// bmcpfs-370lx1ev9ss27o0****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The page number of the list.
+	// The page number.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of results on each page. Valid values: 1 to 100.
-	//
-	// Default value: 10.
+	// The number of entries to return on each page. Valid values: 1 to 100. Default value: 10.
 	//
 	// example:
 	//

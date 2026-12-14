@@ -34,23 +34,23 @@ type iLockSnapshotRequest interface {
 }
 
 type LockSnapshotRequest struct {
-	// A client token that is used to ensure the idempotence of the request. You can use the client to generate a client token. Make sure that a unique client token is used for each request. ClientToken only supports ASCII characters and cannot exceed 64 characters. For more information, see [How to ensure idempotence](https://help.aliyun.com/zh/ecs/developer-reference/how-to-ensure-idempotence?spm=a2c4g.11186623.0.0.2a29d467Bh2sO5).
+	// Ensures the idempotence of the request. You can generate a parameter value on your client to ensure that the value is unique across different requests. The ClientToken parameter supports only ASCII characters and can be up to 64 characters in length. For more information, see [How to ensure idempotence](https://www.alibabacloud.com/help/en/ecs/developer-reference/how-to-ensure-idempotence).
 	//
 	// example:
 	//
 	// 5EC38E7D-389F-1925-ABE2-D7925A8F****
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// Cooling-off period. In compliance mode, you can set a cooling-off period or skip the cooling-off period to directly lock the snapshot.
+	// The cool-off period. In compliance mode, you can set a cool-off period or skip the cool-off period to lock the snapshot directly.
 	//
-	// During the cooling-off period, users with corresponding RAM permissions can unlock snapshots, extend or shorten the cooling-off period, and extend or shorten the lock duration. Snapshots cannot be deleted during the cooling-off period.
+	// During the cool-off period, users with the required RAM permissions can unlock the snapshot, extend or shorten the cool-off period, and extend or shorten the lock duration. The snapshot cannot be deleted during the cool-off period.
 	//
-	// After the cooling-off period ends, only extending the lock duration is supported.
+	// After the cool-off period ends, you can only extend the lock duration.
 	//
 	// Unit: hours.
 	//
-	// Valid values: 0 to 72. A value of 0 indicates skipping the cooling-off period and directly locking the snapshot.
+	// Valid values: 0 to 72. A value of 0 indicates that the cool-off period is skipped and the snapshot is locked directly.
 	//
-	// If the snapshot has entered the compliance mode lock period, set this parameter to 0 when extending the lock duration.
+	// If the snapshot has entered the compliance mode lock period, you must set this parameter to 0 to extend the lock duration.
 	//
 	// This parameter is required.
 	//
@@ -58,17 +58,17 @@ type LockSnapshotRequest struct {
 	//
 	// 3
 	CoolOffPeriod *int32 `json:"CoolOffPeriod,omitempty" xml:"CoolOffPeriod,omitempty"`
-	// Specifies whether to perform only a dry run. Valid values:
+	// Specifies whether to only precheck the request. Valid values:
 	//
-	// 	- true: The request is checked and is not executed. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, and service limits. If the check fails, the corresponding error is returned. If the check passes, the error code DryRunOperation is returned.
+	// - true: Sends a check request. The operation is not performed. The system checks whether required parameters are specified, the request format, and service limits. If the check fails, the corresponding error is returned. If the check succeeds, the DryRunOperation error code is returned.
 	//
-	// 	- false (default): Sends a normal request, checks it, and executes the request directly if it passes the check.
+	// - false (default): Sends a normal request. The request is directly executed after the check succeeds.
 	//
 	// example:
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Lock duration. After the lock duration ends, the snapshot lock will automatically expire.
+	// The lock duration. The snapshot lock automatically expires after the lock duration ends.
 	//
 	// Unit: days.
 	//
@@ -82,7 +82,7 @@ type LockSnapshotRequest struct {
 	LockDuration *int32 `json:"LockDuration,omitempty" xml:"LockDuration,omitempty"`
 	// The lock mode. Valid values:
 	//
-	// 	- compliance: The snapshot is locked in compliance mode. A snapshot that is locked in compliance mode cannot be unlocked by any user. It can be deleted only after the lock duration expires. Users cannot shorten the lock duration, but users with the corresponding RAM permissions can extend the lock duration at any time. When locking a snapshot in compliance mode, you can optionally specify a cooling-off period.
+	// - compliance: Locks the snapshot in compliance mode. A snapshot locked in compliance mode cannot be unlocked by any user and can be deleted only after the lock duration expires. Users cannot shorten the lock duration, but users with the required RAM permissions can extend the lock duration at any time. When you lock a snapshot in compliance mode, you can optionally specify a cool-off period.
 	//
 	// This parameter is required.
 	//
@@ -98,7 +98,7 @@ type LockSnapshotRequest struct {
 	//
 	// 158704318252****
 	OwnerId *int64 `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID You can call the [DescribeRegions](https://help.aliyun.com/zh/ecs/developer-reference/api-ecs-2014-05-26-describeregions?spm=a2c4g.11186623.0.i2) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://www.alibabacloud.com/help/en/ecs/developer-reference/api-ecs-2014-05-26-describeregions) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//

@@ -20,7 +20,7 @@ type iModifyDiskDefaultKMSKeyIdRequest interface {
 }
 
 type ModifyDiskDefaultKMSKeyIdRequest struct {
-	// The ID of the new KMS key.
+	// The KMS key ID.
 	//
 	// This parameter is required.
 	//

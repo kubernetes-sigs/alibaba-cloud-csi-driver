@@ -16,7 +16,7 @@ type iCreateAccessRuleResponseBody interface {
 }
 
 type CreateAccessRuleResponseBody struct {
-	// The ID of the permission rule.
+	// The ID of the permission group rule.
 	//
 	// example:
 	//

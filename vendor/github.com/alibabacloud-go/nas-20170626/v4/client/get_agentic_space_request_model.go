@@ -16,7 +16,7 @@ type iGetAgenticSpaceRequest interface {
 }
 
 type GetAgenticSpaceRequest struct {
-	// AgenticSpace Id。
+	// The AgenticSpace ID.
 	//
 	// This parameter is required.
 	//
@@ -24,7 +24,7 @@ type GetAgenticSpaceRequest struct {
 	//
 	// agentic-229oypxjgpau2****
 	AgenticSpaceId *string `json:"AgenticSpaceId,omitempty" xml:"AgenticSpaceId,omitempty"`
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//

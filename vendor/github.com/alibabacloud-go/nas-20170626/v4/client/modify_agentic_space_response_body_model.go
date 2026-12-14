@@ -14,7 +14,7 @@ type iModifyAgenticSpaceResponseBody interface {
 }
 
 type ModifyAgenticSpaceResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

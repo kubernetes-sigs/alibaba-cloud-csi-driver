@@ -16,13 +16,13 @@ type iCreateAgenticSpaceResponseBody interface {
 }
 
 type CreateAgenticSpaceResponseBody struct {
-	// The Agentic space ID. This is a globally unique identifier assigned by the system after the Agentic space (an independent workspace allocated to a single agent end user in AgenticFS) is created.
+	// The ID of the Agentic space. The globally unique identifier assigned by the system after the Agentic space (an independent workspace allocated to a single agent end user in AgenticFS) is created.
 	//
 	// example:
 	//
 	// agentic-229oypxjgpau2****
 	AgenticSpaceId *string `json:"AgenticSpaceId,omitempty" xml:"AgenticSpaceId,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

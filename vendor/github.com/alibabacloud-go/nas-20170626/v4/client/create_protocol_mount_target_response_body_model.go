@@ -16,13 +16,13 @@ type iCreateProtocolMountTargetResponseBody interface {
 }
 
 type CreateProtocolMountTargetResponseBody struct {
-	// The ID of the protocol service export directory.
+	// The ID of the export directory for the protocol service.
 	//
 	// example:
 	//
 	// exp-19abf5beab8d****
 	ExportId *string `json:"ExportId,omitempty" xml:"ExportId,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

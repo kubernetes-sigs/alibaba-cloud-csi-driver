@@ -28,20 +28,27 @@ type iDeleteImageRequest interface {
 }
 
 type DeleteImageRequest struct {
+	// Specifies whether to perform a dry run. Valid values:
+	//
+	// - true: Performs a dry run and does not delete the image. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	//
+	// - false: Performs a normal request and deletes the image if the request passes the check.
+	//
+	// Default value: false.
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether to forcefully delete the custom image. Valid values:
+	// Specifies whether to execute a force delete. Valid values:
 	//
-	// 	- true: forcefully deletes the custom image, regardless of whether the image is being used by instances.
+	// - true: Executes a force delete of the custom image, regardless of whether the image is in use by other instances.
 	//
-	// 	- false: verifies that the custom image is not being used by instances and then deletes the image.
+	// - false: Deletes the custom image normally. The system checks whether the image is in use by other instances before the deletion.
 	//
-	// Default value: false
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	Force *bool `json:"Force,omitempty" xml:"Force,omitempty"`
-	// The ID of the image. If the specified custom image does not exist, the request is ignored.
+	// The image ID. If the specified custom image does not exist, the request is ignored.
 	//
 	// This parameter is required.
 	//

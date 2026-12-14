@@ -34,16 +34,23 @@ type iModifyImageSharePermissionRequest interface {
 }
 
 type ModifyImageSharePermissionRequest struct {
-	// The IDs of Alibaba Cloud accounts to which you want to share the custom image. Valid values of N: 1 to 10. If you specify more than 10 Alibaba Cloud account IDs, the system processes only the first 10 account IDs. The excess account IDs are ignored.
+	// The Alibaba Cloud account ID for shared image authorization. Valid values of N: 1 to 10. If you commit more than 10 Alibaba Cloud account IDs at a time, the system processes only the first 10 account IDs and ignores the rest.
 	//
 	// example:
 	//
 	// 1234567890
 	AddAccount []*string `json:"AddAccount,omitempty" xml:"AddAccount,omitempty" type:"Repeated"`
-	DryRun     *bool     `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// The ID of the shared custom image.
+	// Specifies whether to only precheck the request. Valid values:
 	//
-	// >  You can share images encrypted by using CMKs but cannot share images encrypted by using service keys. When you share an image encrypted by using a service key, an error is reported.
+	// - true: sends a precheck request without modifying the image sharing permissions. If the check passes, the DryRunOperation error code is returned.
+	//
+	// - false: sends a regular request and modifies the image sharing permissions if the check passes.
+	//
+	// Default value: false.
+	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
+	// The ID of the custom image to be shared.
+	//
+	// 	Notice: Images with service key encryption can no longer be shared. Only images encrypted by using a customer master key (CMK) can be shared. An error is reported if you attempt to share an image with service key encryption.
 	//
 	// This parameter is required.
 	//
@@ -51,11 +58,11 @@ type ModifyImageSharePermissionRequest struct {
 	//
 	// m-bp18ygjuqnwhechc****
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// Specifies whether to publish or unpublish a community image. Valid values:
+	// Specifies whether to publish or unpublish the community image. Valid values:
 	//
-	// 	- true: publishes the custom image as a community image.
+	// - true: publishes the image as a community image.
 	//
-	// 	- false: unpublishes a community image. The unpublish operation takes effect only on community images.
+	// - false: unpublishes the image and changes it to a regular image. If the image is already a regular image, no changes are made.
 	//
 	// Default value: false.
 	//
@@ -63,7 +70,7 @@ type ModifyImageSharePermissionRequest struct {
 	//
 	// false
 	IsPublic *bool `json:"IsPublic,omitempty" xml:"IsPublic,omitempty"`
-	// > This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
@@ -79,7 +86,7 @@ type ModifyImageSharePermissionRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The IDs of Alibaba Cloud accounts from which you want to unshare the custom image. Valid values of N: 1 to 10. If you specify more than 10 Alibaba Cloud account IDs, the system processes only the first 10 account IDs. The excess account IDs are ignored.
+	// The Alibaba Cloud account ID to delete from image sharing. Valid values of N: 1 to 10. If you commit more than 10 Alibaba Cloud account IDs at a time, the system processes only the first 10 account IDs and ignores the rest.
 	//
 	// example:
 	//

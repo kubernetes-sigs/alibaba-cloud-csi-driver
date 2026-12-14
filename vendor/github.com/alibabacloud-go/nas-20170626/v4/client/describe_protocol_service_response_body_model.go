@@ -18,15 +18,15 @@ type iDescribeProtocolServiceResponseBody interface {
 }
 
 type DescribeProtocolServiceResponseBody struct {
-	// A pagination token. It can be used in the next request to retrieve a new page of results.
+	// The pagination token that is used to query the remaining protocol services.
 	//
 	// example:
 	//
 	// aBcdeg==
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The information about protocol service list.
+	// The list of protocol services.
 	ProtocolServices []*DescribeProtocolServiceResponseBodyProtocolServices `json:"ProtocolServices,omitempty" xml:"ProtocolServices,omitempty" type:"Repeated"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -93,15 +93,15 @@ type DescribeProtocolServiceResponseBodyProtocolServices struct {
 	//
 	// Limits:
 	//
-	// 	- The description must be 2 to 128 characters in length.
+	// - The description must be 2 to 128 characters in length.
 	//
-	// 	- The description must start with a letter and cannot start with `http://` or `https://`.
+	// - The description must start with a letter and cannot start with `http://` or `https://`.
 	//
-	// 	- The description can contain letters, digits, colons (:), underscores (_), and hyphens (-).
+	// - The description can contain digits, colons (:), underscores (_), and hyphens (-).
 	//
 	// example:
 	//
-	// 此协议服务的描述
+	// The description of this protocol service
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	// The ID of the file system.
 	//
@@ -109,19 +109,19 @@ type DescribeProtocolServiceResponseBodyProtocolServices struct {
 	//
 	// cpfs-099394bd928c****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The base throughput of the protocol service. Unit: MB/s.
+	// The base throughput of the protocol node. Unit: MB/s.
 	//
 	// example:
 	//
 	// 100
 	InstanceBaseThroughput *int32 `json:"InstanceBaseThroughput,omitempty" xml:"InstanceBaseThroughput,omitempty"`
-	// The burst throughput of the protocol service. Unit: MB/s.
+	// The burst throughput of the protocol node. Unit: MB/s.
 	//
 	// example:
 	//
 	// 100
 	InstanceBurstThroughput *int32 `json:"InstanceBurstThroughput,omitempty" xml:"InstanceBurstThroughput,omitempty"`
-	// The memory cache size of the protocol service. Unit: GiB.
+	// The memory cache size of the protocol node. Unit: GiB.
 	//
 	// example:
 	//
@@ -133,7 +133,7 @@ type DescribeProtocolServiceResponseBodyProtocolServices struct {
 	//
 	// 2018-12-12T07:28:38Z
 	ModifyTime *string `json:"ModifyTime,omitempty" xml:"ModifyTime,omitempty"`
-	// The total number of CPFS directories and filesets exported in the protocol service.
+	// The total number of exported CPFS directories and filesets in the protocol service.
 	//
 	// example:
 	//
@@ -145,11 +145,11 @@ type DescribeProtocolServiceResponseBodyProtocolServices struct {
 	//
 	// ptc-197ed6a00f2b****
 	ProtocolServiceId *string `json:"ProtocolServiceId,omitempty" xml:"ProtocolServiceId,omitempty"`
-	// The specification of the protocol service.
+	// The specifications of the protocol cluster.
 	//
-	// 	- Valid value: General.
+	// - Valid values: General.
 	//
-	// 	- Default value: General.
+	// - Default value: General.
 	//
 	// example:
 	//
@@ -165,7 +165,7 @@ type DescribeProtocolServiceResponseBodyProtocolServices struct {
 	//
 	// Valid values:
 	//
-	// 	- NFS: The protocol service supports access over the Network File System (NFS) protocol.
+	//  - NFS: The protocol service supports access over the NFS protocol.
 	//
 	// example:
 	//
@@ -175,31 +175,31 @@ type DescribeProtocolServiceResponseBodyProtocolServices struct {
 	//
 	// Valid values:
 	//
-	// 	- Creating: The protocol service is being created.
+	// - Creating: The protocol service is being created.
 	//
-	// 	- Starting: The protocol service is being started.
+	// - Starting: The protocol service is starting.
 	//
-	// 	- Running: The protocol service is running.
+	// - Running: The protocol service is available.
 	//
-	// 	- Updating: The protocol service is being updated.
+	// - Updating: The protocol service is being updated.
 	//
-	// 	- Deleting: The protocol service is being deleted.
+	// - Deleting: The protocol service is being deleted.
 	//
-	// 	- Stopping: The protocol service is being stopped.
+	// - Stopping: The protocol service is stopping.
 	//
-	// 	- Stopped: The protocol service is stopped.
+	// - Stopped: The protocol service is stopped.
 	//
 	// example:
 	//
 	// Running
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The VSW ID associated with the protocol service.
+	// The ID of the vSwitch associated with the protocol service.
 	//
 	// example:
 	//
 	// vsw-123xxx
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The VPC ID associated with the protocol service.
+	// The ID of the VPC associated with the protocol service.
 	//
 	// example:
 	//

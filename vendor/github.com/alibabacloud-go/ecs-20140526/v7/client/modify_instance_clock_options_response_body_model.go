@@ -16,7 +16,7 @@ type iModifyInstanceClockOptionsResponseBody interface {
 }
 
 type ModifyInstanceClockOptionsResponseBody struct {
-	// The ID of the request.
+	// The request ID.
 	//
 	// example:
 	//
@@ -24,7 +24,7 @@ type ModifyInstanceClockOptionsResponseBody struct {
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
 	// The ID of the modification task.
 	//
-	// You can call the [DescribeTasks](https://help.aliyun.com/document_detail/25622.html) operation to query the modification results.
+	// You can call the [DescribeTasks](https://help.aliyun.com/document_detail/25622.html) operation to query the modification result.
 	//
 	// example:
 	//

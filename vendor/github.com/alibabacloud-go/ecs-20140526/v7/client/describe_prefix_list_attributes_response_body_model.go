@@ -28,17 +28,17 @@ type iDescribePrefixListAttributesResponseBody interface {
 }
 
 type DescribePrefixListAttributesResponseBody struct {
-	// The IP address family of the prefix list. Valid values:
+	// The address family of the prefix list. Valid values:
 	//
-	// 	- IPv4
+	// - IPv4.
 	//
-	// 	- IPv6
+	// - IPv6.
 	//
 	// example:
 	//
 	// IPv4
 	AddressFamily *string `json:"AddressFamily,omitempty" xml:"AddressFamily,omitempty"`
-	// The time when the prefix list was created.
+	// The time when the prefix list was created. The time is displayed in ISO 8601 format in UTC.
 	//
 	// example:
 	//
@@ -51,13 +51,13 @@ type DescribePrefixListAttributesResponseBody struct {
 	// This is description.
 	Description *string                                          `json:"Description,omitempty" xml:"Description,omitempty"`
 	Entries     *DescribePrefixListAttributesResponseBodyEntries `json:"Entries,omitempty" xml:"Entries,omitempty" type:"Struct"`
-	// The maximum number of entries in the prefix list.
+	// The maximum number of entries that the prefix list supports.
 	//
 	// example:
 	//
 	// 10
 	MaxEntries *int32 `json:"MaxEntries,omitempty" xml:"MaxEntries,omitempty"`
-	// The ID of the prefix list.
+	// The prefix list ID.
 	//
 	// example:
 	//

@@ -16,11 +16,11 @@ type iDescribeFilesystemsAssociatedHpnZonesShrinkRequest interface {
 }
 
 type DescribeFilesystemsAssociatedHpnZonesShrinkRequest struct {
-	// The collection of file system IDs.
+	// The IDs of the file systems.
 	//
-	// >  The maximum number of elements in the set must be less than or equal to 20.
+	// > The maximum number of elements in the collection must be less than or equal to 20.
 	FilesystemsShrink *string `json:"Filesystems,omitempty" xml:"Filesystems,omitempty"`
-	// The ID of the region where the file system resides.
+	// The ID of the region to which the file system belongs.
 	//
 	// This parameter is required.
 	//

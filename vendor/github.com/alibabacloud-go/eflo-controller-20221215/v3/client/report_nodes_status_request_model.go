@@ -30,33 +30,33 @@ type ReportNodesStatusRequest struct {
 	//
 	// dwd_mysql_lingwan_faxing_login_di
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The end time of the node issue. The time is in the ISO 8601 format \\`yyyy-MM-ddTHH:mm:ss+0800\\` and includes the time zone.
+	// The end time of the node exception. Specify the time in the ISO 8601 standard with the time zone. The format is yyyy-MM-ddTHH:mm:ss+0800.
 	//
 	// example:
 	//
 	// 2024-07-10T10:17:06
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
-	// The category of the issue. This parameter is required when \\`Reason\\` is set to \\`HardwareError\\`. Valid values:<br>
+	// The category of the exception. This parameter is required when Reason is set to HardwareError. Valid values:</br>
 	//
-	// ● hardware-cpu-error: CPU failure<br>
+	// - hardware-cpu-error: CPU failure.</br>
 	//
-	// ● hardware-gpu-error: GPU failure<br>
+	// - hardware-gpu-error: GPU failure.</br>
 	//
-	// ● hardware-motherboard-error: Motherboard failure<br>
+	// - hardware-motherboard-error: Motherboard failure.</br>
 	//
-	// ● hardware-mem-error: Memory failure<br>
+	// - hardware-mem-error: Memory failure.</br>
 	//
-	// ● hardware-power-error: Power supply failure<br>
+	// - hardware-power-error: Power supply failure.</br>
 	//
-	// ● hardware-disk-error: Disk failure
+	// - hardware-disk-error: Disk failure.
 	//
-	// ● hardware-networkcard-error: Network interface card failure<br>
+	// - hardware-networkcard-error: NIC failure.</br>
 	//
-	// ● hardware-fan-error: Fan failure<br>
+	// - hardware-fan-error: Fan failure.</br>
 	//
-	// ● hardware-cable-error: Network cable failure<br>
+	// - hardware-cable-error: Network cable failure.</br>
 	//
-	// ● others: Other<br><br><br><br><br><br><br><br><br>
+	// - others: Others.
 	//
 	// example:
 	//
@@ -64,23 +64,21 @@ type ReportNodesStatusRequest struct {
 	IssueCategory *string `json:"IssueCategory,omitempty" xml:"IssueCategory,omitempty"`
 	// The list of nodes.
 	Nodes []*string `json:"Nodes,omitempty" xml:"Nodes,omitempty" type:"Repeated"`
-	// The impact of the issue on the Lingjun node.
+	// The impact of the exception on the Lingjun node. Valid values:
 	//
-	// Valid values:
+	// - HardwareError: A hardware exception occurs.
 	//
-	// ● HardwareError: A hardware error occurred.
+	// - SoftwareError: A software exception occurs.
 	//
-	// ● SoftwareError: A software error occurred.
+	// - NetworkError: A network exception occurs.
 	//
-	// ● NetworkError: A network error occurred.
-	//
-	// ● Others: Other issues. If none of the preceding values apply, set this parameter to \\`Others\\` and provide details in the \\`Description\\` parameter.
+	// - Others: Other exceptions. If none of the preceding impact types apply, set Reason to Others and provide more information in Description.
 	//
 	// example:
 	//
 	// SoftwareError
 	Reason *string `json:"Reason,omitempty" xml:"Reason,omitempty"`
-	// The start time of the node issue. The time is in the ISO 8601 format \\`yyyy-MM-ddTHH:mm:ss+0800\\` and includes the time zone.
+	// The start time of the node exception. Specify the time in the ISO 8601 standard with the time zone. The format is yyyy-MM-ddTHH:mm:ss+0800. Note: This parameter is actually required. If it is not provided, the API returns a 400 InvalidParameter (field required) error.
 	//
 	// example:
 	//

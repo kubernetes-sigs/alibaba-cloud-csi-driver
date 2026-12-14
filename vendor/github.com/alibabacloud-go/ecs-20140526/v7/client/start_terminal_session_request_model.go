@@ -40,42 +40,55 @@ type iStartTerminalSessionRequest interface {
 }
 
 type StartTerminalSessionRequest struct {
-	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The command to run after the session is initiated. The command length cannot exceed 512 characters.
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must ensure that it is unique among different requests. The **ClientToken*	- value can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
-	// >  If you specify the `CommandLine` parameter, you cannot specify the `PortNumber` or `TargetServer` parameter.
+	// example:
+	//
+	// 123e4567-e89b-12d3-a456-426655440000
+	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
+	// The command to be executed after the session is initiated. The command cannot exceed 512 characters in length.
+	//
+	// > After CommandLine is specified, you cannot specify PortNumber or TargetServer.
 	//
 	// example:
 	//
 	// ssh root@192.168.0.246
 	CommandLine *string `json:"CommandLine,omitempty" xml:"CommandLine,omitempty"`
-	// The network type of the WebSocket URL required to connect to the instance. Valid values:
+	// The network type of the WebSocket URL required for a remote connection to the instance. Valid values:
 	//
-	// 	- Internet (default)
+	// - Internet: the Internet. This is the default value.
 	//
-	// 	- Intranet
+	// - Intranet: the internal network.
 	//
 	// example:
 	//
 	// Intranet
-	ConnectionType    *string                                       `json:"ConnectionType,omitempty" xml:"ConnectionType,omitempty"`
+	ConnectionType *string `json:"ConnectionType,omitempty" xml:"ConnectionType,omitempty"`
+	// The session encryption configurations.
 	EncryptionOptions *StartTerminalSessionRequestEncryptionOptions `json:"EncryptionOptions,omitempty" xml:"EncryptionOptions,omitempty" type:"Struct"`
-	// The instance IDs.
+	// The list of instance IDs.
 	//
 	// This parameter is required.
 	InstanceId   []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
 	OwnerAccount *string   `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64    `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	PasswordName *string   `json:"PasswordName,omitempty" xml:"PasswordName,omitempty"`
-	// The port number of the ECS instance. The port is used to forward data. After this parameter is configured, Cloud Assistant Agent forwards data to the specified port. For example, you can set this parameter to 22 for data forwarding over SSH.
+	// The name of the user password used when Session Manager is used on a Windows instance. The name cannot exceed 255 characters in length.
 	//
-	// This parameter is empty by default, which indicates that no port is configured to forward data.
+	// If you want to use Session Manager on a Windows instance as a non-default user (System), you must specify both the Username parameter and this parameter. To reduce the risk of password leakage, the plaintext password must be hosted in the operations management parameter repository, and only the password name is passed here. For more information, see [Encrypted parameters](https://help.aliyun.com/document_detail/186828.html).
+	//
+	// example:
+	//
+	// axtSecretPassword
+	PasswordName *string `json:"PasswordName,omitempty" xml:"PasswordName,omitempty"`
+	// The port number of the ECS instance, which is used for data forwarding. After this parameter is specified, data forwarding of Cloud Assistant Agent is directed to the specified port number for port forwarding. For example, SSH uses port 22.
+	//
+	// Default value: null, which indicates that the port number for data forwarding is not specified.
 	//
 	// example:
 	//
 	// 22
 	PortNumber *int32 `json:"PortNumber,omitempty" xml:"PortNumber,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to view the latest list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -85,15 +98,15 @@ type StartTerminalSessionRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The IP address of the instance. You can use the IP address to access the destination service in a virtual private cloud (VPC).
+	// The destination service address in the VPC that is accessed through the instance.
 	//
-	// >  If this parameter is not empty, `PortNumber` specifies the port number that is used by the managed instance to access the destination service in the VPC.
+	// > When this parameter is not empty, PortNumber specifies the port number of the destination service in the VPC that is accessed through the managed instance.
 	//
 	// example:
 	//
 	// 192.168.0.246
 	TargetServer *string `json:"TargetServer,omitempty" xml:"TargetServer,omitempty"`
-	// The username used for connection establishment.
+	// The username used for the connection.
 	//
 	// example:
 	//
@@ -245,9 +258,40 @@ func (s *StartTerminalSessionRequest) Validate() error {
 }
 
 type StartTerminalSessionRequestEncryptionOptions struct {
-	Enabled  *bool   `json:"Enabled,omitempty" xml:"Enabled,omitempty"`
+	// Specifies whether to enable end-to-end encryption for the session connection.
+	//
+	// example:
+	//
+	// true
+	Enabled *bool `json:"Enabled,omitempty" xml:"Enabled,omitempty"`
+	// The ID of the KMS key.
+	//
+	// Precautions:
+	//
+	// - Only KMS symmetric keys are supported.
+	//
+	// - This parameter is supported only when the encryption mode is set to Kms.
+	//
+	// example:
+	//
+	// xxx
 	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
-	Mode     *string `json:"Mode,omitempty" xml:"Mode,omitempty"`
+	// The encryption pattern. Valid values:
+	//
+	// - Auto: uses an automatically negotiated key to perform secret key encryption on the session.
+	//
+	// - Kms: uses a KMS key to perform secret key encryption on the session.
+	//
+	// - Default value: Auto.
+	//
+	// Precautions:
+	//
+	// - This parameter is supported only when session encryption is enabled.
+	//
+	// example:
+	//
+	// Auto
+	Mode *string `json:"Mode,omitempty" xml:"Mode,omitempty"`
 }
 
 func (s StartTerminalSessionRequestEncryptionOptions) String() string {

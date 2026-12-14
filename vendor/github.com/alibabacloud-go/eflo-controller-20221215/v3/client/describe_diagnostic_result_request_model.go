@@ -14,7 +14,7 @@ type iDescribeDiagnosticResultRequest interface {
 }
 
 type DescribeDiagnosticResultRequest struct {
-	// The diagnostic ID.
+	// The diagnostic ID. This parameter is required. If you do not specify this parameter, the API returns an error. You can obtain the ID from the response of the CreateDiagnosticTask operation when you create a diagnostic task, or by calling the ListDiagnosticResults operation to query existing diagnostic tasks.
 	//
 	// example:
 	//

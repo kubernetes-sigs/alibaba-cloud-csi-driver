@@ -29,7 +29,7 @@ type DescribeMountTargetsResponseBody struct {
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of mount targets on each page when paging is used.
+	// The number of mount targets per paging in a paged query.
 	//
 	// example:
 	//

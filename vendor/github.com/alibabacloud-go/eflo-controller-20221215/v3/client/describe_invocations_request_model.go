@@ -20,27 +20,27 @@ type iDescribeInvocationsRequest interface {
 }
 
 type DescribeInvocationsRequest struct {
-	// The encoding method for the CommandContent and Output fields in the response. Valid values:
+	// Specifies the encoding method for the CommandContent and Output fields in the returned data. Valid values:
 	//
 	// - PlainText: Returns the original command content and output.
 	//
-	// - Base64 (default): Returns the Base64-encoded command content and output.
+	// - Base64: Returns the Base64-encoded command content and output. This is the default value.
 	//
 	// example:
 	//
 	// PlainText
 	ContentEncoding *string `json:"ContentEncoding,omitempty" xml:"ContentEncoding,omitempty"`
-	// Specifies whether to return the command output in the results.
+	// Specifies whether to return the output of the command execution in the result. Valid values:
 	//
-	// - true: Returns the output. In this case, specify at least the InvokeId or InstanceId parameter.
+	// - true: Returns the output. In this case, you must specify at least the InvokeId or InstanceId parameter.
 	//
-	// - false (default): Does not return the output.
+	// - false: Does not return the output. This is the default value.
 	//
 	// example:
 	//
 	// true
 	IncludeOutput *bool `json:"IncludeOutput,omitempty" xml:"IncludeOutput,omitempty"`
-	// The command execution ID.
+	// The invocation ID.
 	//
 	// This parameter is required.
 	//

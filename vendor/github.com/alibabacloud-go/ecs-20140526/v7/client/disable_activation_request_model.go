@@ -24,7 +24,7 @@ type iDisableActivationRequest interface {
 }
 
 type DisableActivationRequest struct {
-	// The request ID.
+	// The activation code ID.
 	//
 	// This parameter is required.
 	//
@@ -36,7 +36,7 @@ type DisableActivationRequest struct {
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	// The region ID. Supported regions: China (Qingdao), China (Beijing), China (Zhangjiakou), China (Hohhot), China (Ulanqab), China (Hangzhou), China (Shanghai), China (Shenzhen), China (Heyuan), China (Guangzhou), China (Chengdu), China (Hong Kong), Singapore, Japan (Tokyo), US (Silicon Valley), and US (Virginia).
 	//
-	// You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// You can invoke the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query region IDs and other information.
 	//
 	// This parameter is required.
 	//

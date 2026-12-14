@@ -18,17 +18,17 @@ type iListRecycledDirectoriesAndFilesResponseBody interface {
 }
 
 type ListRecycledDirectoriesAndFilesResponseBody struct {
-	// The collection of files or directories in the recycle bin.
+	// The collection of information about files or directories in the recycle bin.
 	Entries []*ListRecycledDirectoriesAndFilesResponseBodyEntries `json:"Entries,omitempty" xml:"Entries,omitempty" type:"Repeated"`
-	// The pagination token for the next page.
+	// The token for the next page.
 	//
-	// If a single query does not return all files and directories, a non-empty NextToken is returned. You can pass the correct NextToken in subsequent queries to continue retrieving results.
+	// If the query does not return all files and directories, a non-empty NextToken is returned. You can use the returned NextToken to continue the query.
 	//
 	// example:
 	//
 	// None
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -85,19 +85,19 @@ func (s *ListRecycledDirectoriesAndFilesResponseBody) Validate() error {
 }
 
 type ListRecycledDirectoriesAndFilesResponseBodyEntries struct {
-	// The most recent access time. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The last access time. The time is displayed in UTC and formatted in accordance with the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2019-10-30T10:08:08Z
 	ATime *string `json:"ATime,omitempty" xml:"ATime,omitempty"`
-	// The most recent metadata modification time. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The last modification time of the metadata. The time is displayed in UTC and formatted in accordance with the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2019-10-30T10:08:08Z
 	CTime *string `json:"CTime,omitempty" xml:"CTime,omitempty"`
-	// The time when the file or directory was deleted. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the file or directory was deleted. The time is displayed in UTC and formatted in accordance with the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
@@ -115,27 +115,27 @@ type ListRecycledDirectoriesAndFilesResponseBodyEntries struct {
 	//
 	// 04***08
 	Inode *string `json:"Inode,omitempty" xml:"Inode,omitempty"`
-	// The most recent modification time. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The last modification time. The time is displayed in UTC and formatted in accordance with the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2019-10-30T10:08:08Z
 	MTime *string `json:"MTime,omitempty" xml:"MTime,omitempty"`
-	// The name of the file or directory before deletion.
+	// The name of the file or directory before it was deleted.
 	//
 	// example:
 	//
 	// test001
 	Name *string `json:"Name,omitempty" xml:"Name,omitempty"`
-	// The file size. Unit: bytes.
+	// The size of the file. Unit: bytes.
 	//
-	// When Type is set to Directory, the value 0 is returned.
+	// If Type is set to Directory, 0 is returned.
 	//
 	// example:
 	//
 	// 1073741824
 	Size *int64 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The object type. Valid values:
+	// The returned object type. Valid values:
 	//
 	// - File: file
 	//

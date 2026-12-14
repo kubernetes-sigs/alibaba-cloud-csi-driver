@@ -36,7 +36,7 @@ type iCreatePortRangeListRequest interface {
 }
 
 type CreatePortRangeListRequest struct {
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The **token*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// Ensures the idempotency of the request. You can generate the value on the client side and ensure that the value is unique across different requests. The **ClientToken*	- parameter supports only ASCII characters and can be up to 64 characters in length. For more information, see [How to ensure idempotency](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
@@ -48,11 +48,11 @@ type CreatePortRangeListRequest struct {
 	//
 	// Description information of PortRangeList
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The port list entries.
+	// The array of port list entries.
 	Entry []*CreatePortRangeListRequestEntry `json:"Entry,omitempty" xml:"Entry,omitempty" type:"Repeated"`
-	// The maximum number of entries in the port list. The value cannot be changed after you create the port list. Valid values: 1 to 2000.
+	// The maximum number of entries supported by the port list. This value cannot be changed after the port list is created. Valid values: 1 to 2000.
 	//
-	// >  When you reference a port list in a resource, such as a security group, the maximum number of entries (instead of the actual number of entries) in the port list counts against the rule quota for the resource. Set a proper value for MaxEntries.
+	// 	Notice: When a port list is associated with a resource such as a security group, the rule quota is calculated based on the maximum number of entries rather than the actual number of entries. Set this parameter properly.
 	//
 	// This parameter is required.
 	//
@@ -62,7 +62,7 @@ type CreatePortRangeListRequest struct {
 	MaxEntries   *int32  `json:"MaxEntries,omitempty" xml:"MaxEntries,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The name of the port list. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with http://, https://, com.aliyun, or com.alibabacloud. The name can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the port list. The name must be 2 to 128 characters in length and must start with a letter or a Chinese character. It cannot start with http://, https://, com.aliyun, or com.alibabacloud. It can contain Chinese characters, letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
 	//
 	// This parameter is required.
 	//
@@ -70,7 +70,7 @@ type CreatePortRangeListRequest struct {
 	//
 	// PortRangeListNameSample
 	PortRangeListName *string `json:"PortRangeListName,omitempty" xml:"PortRangeListName,omitempty"`
-	// The region ID of the port list. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -86,7 +86,7 @@ type CreatePortRangeListRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags to add to the port list. You can add 0 to 20 tags to the port list.
+	// The array of tags bound to the port list. Array length: 0 to 20.
 	Tag []*CreatePortRangeListRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -229,17 +229,17 @@ func (s *CreatePortRangeListRequest) Validate() error {
 }
 
 type CreatePortRangeListRequestEntry struct {
-	// The description of port range N. The description must be 2 to 32 characters in length and cannot start with http:// or https://. Valid values of N: 0 to 200.
+	// The description of the port range. The description must be 2 to 32 characters in length and cannot start with http:// or https://. Valid values of N: 0 to 200.
 	//
 	// example:
 	//
 	// Description information of Entry
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// Port range N. Valid values of N: 0 to 200.
+	// The port range. Valid values of N: 0 to 200.
 	//
-	// 	- The total number of entries cannot exceed the `MaxEntries` value.
+	// - The number of entries cannot exceed the maximum number of entries (`MaxEntries`).
 	//
-	// 	- `PortRange` in multiple entries cannot be duplicated.
+	// - The `PortRange` values in different entries must be unique.
 	//
 	// example:
 	//
@@ -278,17 +278,17 @@ func (s *CreatePortRangeListRequestEntry) Validate() error {
 }
 
 type CreatePortRangeListRequestTag struct {
-	// The key of tag N to add to the port list.
+	// The tag key of the port list.
 	//
-	// The tag key cannot be empty or an empty string. The tag key can be up to 128 characters in length and cannot contain http:// or https://. The tag key cannot start with acs: or aliyun.
+	// This parameter cannot be left empty or set to an empty string. The tag key can be up to 128 characters in length and cannot start with aliyun or acs:. It cannot contain http:// or https://.
 	//
 	// example:
 	//
 	// key for PortRangeList
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the port list.
+	// The tag value of the port list.
 	//
-	// The tag value cannot be empty but can be an empty string. The tag value can be up to 128 characters in length and cannot contain http:// or https://.
+	// This parameter cannot be left empty but can be set to an empty string. The tag value can be up to 128 characters in length and cannot contain http:// or https://.
 	//
 	// example:
 	//

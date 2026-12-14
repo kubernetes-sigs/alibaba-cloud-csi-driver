@@ -40,21 +40,21 @@ type iDescribeSnapshotGroupsRequest interface {
 }
 
 type DescribeSnapshotGroupsRequest struct {
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	//
 	// example:
 	//
 	// hide
 	AdditionalAttributes []*string `json:"AdditionalAttributes,omitempty" xml:"AdditionalAttributes,omitempty" type:"Repeated"`
-	// The ID of the instance.
+	// The instance ID.
 	//
 	// example:
 	//
 	// i-j6ca469urv8ei629****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The maximum number of entries per page.
+	// The number of entries to return per page in a paging query.
 	//
-	// Valid values: 1 to 100.
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -68,7 +68,7 @@ type DescribeSnapshotGroupsRequest struct {
 	//
 	// testName
 	Name *string `json:"Name,omitempty" xml:"Name,omitempty"`
-	// The token that determines the start point of the next query. Set the value to the NextToken value that is returned from the last call.
+	// The query token. The value is the NextToken value returned from the previous API call.
 	//
 	// example:
 	//
@@ -76,7 +76,7 @@ type DescribeSnapshotGroupsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the snapshot-consistent group. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -98,13 +98,13 @@ type DescribeSnapshotGroupsRequest struct {
 	//
 	// ssg-j6ciyh3k52qp7ovm****
 	SnapshotGroupId []*string `json:"SnapshotGroupId,omitempty" xml:"SnapshotGroupId,omitempty" type:"Repeated"`
-	// The state of snapshot-consistent group N. Valid values of the second N: 1, 2, and 3. Valid values:
+	// The status of snapshot-consistent group N. Valid values of N: 1 to 3. Valid values:
 	//
-	// 	- progressing: The snapshot-consistent group is being created.
+	// - progressing: The snapshot-consistent group is being created.
 	//
-	// 	- accomplished: The snapshot-consistent group is created.
+	// - accomplished: The snapshot-consistent group is created.
 	//
-	// 	- failed: The snapshot-consistent group fails to be created.
+	// - failed: The snapshot-consistent group fails to be created.
 	//
 	// example:
 	//

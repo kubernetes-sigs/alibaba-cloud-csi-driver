@@ -20,31 +20,31 @@ type iListNodeGroupsRequest interface {
 }
 
 type ListNodeGroupsRequest struct {
-	// The cluster ID.
+	// The ID of the cluster.
 	//
 	// example:
 	//
 	// i119982311660892626523
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The number of entries per page for a paged query. Maximum value: 100.
+	// The maximum number of entries to return per page in a paged query. This parameter is used for paging. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// 	- If the value is not set or is set to less than 20, the default value is 20.
+	// - If no value is specified in the Settings or the specified value is less than 20, the default value is 20.
 	//
-	// 	- If the value is set to greater than 100, the default value is 100.
+	// - If the specified value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 20
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The NextToken for the next page. Include this return value when requesting the next page.
+	// The pagination token for the next page. Include this value in the request to retrieve the next page.
 	//
 	// example:
 	//
 	// a3f2224a5ec7224116c4f5246120abe4
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The node group ID.
+	// The ID of the node group.
 	//
 	// example:
 	//

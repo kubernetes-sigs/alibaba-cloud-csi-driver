@@ -16,21 +16,21 @@ type iDescribeZonesRequest interface {
 }
 
 type DescribeZonesRequest struct {
-	// The type of the file system.
+	// The file system type.
 	//
-	// Valid value:
+	// Valid values:
 	//
-	// 	- standard: General-purpose Apsara File Storage NAS (NAS) file system
+	// - standard: General-purpose NAS. This is the default value.
 	//
-	// 	- extreme: Extreme NAS file system.
+	// - extreme: Extreme NAS.
 	//
-	// 	- cpfs: CPFS file system.
+	// - cpfs: Cloud Parallel File Storage.
 	//
 	// example:
 	//
 	// standard
 	FileSystemType *string `json:"FileSystemType,omitempty" xml:"FileSystemType,omitempty"`
-	// The ID of the region where you want to query zones.
+	// The region ID of the zone.
 	//
 	// You can call the DescribeRegions operation to query the latest region list.
 	//

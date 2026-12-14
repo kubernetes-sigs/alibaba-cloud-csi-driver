@@ -28,57 +28,13 @@ type iResizeDiskRequest interface {
 }
 
 type ResizeDiskRequest struct {
-	// The new disk capacity. Unit: GiB. Valid values:
-	//
-	// 	- For a system disk:
-	//
-	//     	- Basic disk (cloud): 20 to 500.
-	//
-	//     	- ESSD (cloud_essd): The valid values vary based on the performance level of the ESSD.
-	//
-	//         	- PL0 ESSD: 1 to 2048.
-	//
-	//         	- PL1 ESSD: 20 to 2048.
-	//
-	//         	- PL2 ESSD: 461 to 2048.
-	//
-	//         	- PL3 ESSD: 1261 to 2048.
-	//
-	//     	- ESSD AutoPL disk: 1 to 2048.
-	//
-	//     	- Other disk categories: 20 to 2048.
-	//
-	// 	- For a data disk:
-	//
-	//     	- Ultra disk (cloud_efficiency): 20 to 32768.
-	//
-	//     	- Standard SSD (cloud_ssd): 20 to 32768.
-	//
-	//     	- ESSD (cloud_essd): The valid values vary based on the performance level of the ESSD.`` To query the performance level of an ESSD, call the [DescribeDisks](https://help.aliyun.com/document_detail/25514.html) operation to query disk information and check the `PerformanceLevel` value in the response.
-	//
-	//         	- PL0 ESSD: 1 to 65536.
-	//
-	//         	- PL1 ESSD: 20 to 65536.
-	//
-	//         	- PL2 ESSD: 461 to 65536.
-	//
-	//         	- PL3 ESSD: 1261 to 65536.
-	//
-	//     	- Basic disk (cloud): 5 to 2000.
-	//
-	//     	- ESSD AutoPL disk (cloud_auto): 1 to 65536.
-	//
-	//     	- Standard elastic ephemeral disk (elastic_ephemeral_disk_standard): 64 to 8192.
-	//
-	//     	- Premium elastic ephemeral disk (elastic_ephemeral_disk_premium): 64 to 8192.
-	//
-	// >  The new disk capacity must be larger than the original disk capacity. Otherwise, an error is reported.
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [Ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The ID of the disk. You can call the [DescribeDisks](https://help.aliyun.com/document_detail/25514.html) operation to query available disk IDs.
+	// The disk ID. You can call the [DescribeDisks](https://help.aliyun.com/document_detail/25514.html) operation to query the disk ID.
 	//
 	// This parameter is required.
 	//
@@ -86,51 +42,55 @@ type ResizeDiskRequest struct {
 	//
 	// d-bp67acfmxazb4p****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// The new disk capacity. Unit: GiB. Valid values:
+	// The target capacity for the disk scale-out. Unit: GiB. Valid values:
 	//
-	// 	- System disk:
+	// - System disks:
 	//
-	//     	- Basic disk (cloud): 20 to 500.
+	//   - Basic disks: 20 to 500.
 	//
-	//     	- ESSD (cloud_essd): The valid values vary based on the performance level of the ESSD.
+	//   - Enterprise SSDs:
 	//
-	//         	- Valid values when SystemDisk.PerformanceLevel is set to PL0: 1 to 2048.
+	//     - PL0: 1 to 2048.
 	//
-	//         	- Valid values when SystemDisk.PerformanceLevel is set to PL1: 20 to 2048.
+	//     - PL1: 20 to 2048.
 	//
-	//         	- Valid values when SystemDisk.PerformanceLevel is set to PL2: 461 to 2048.
+	//     - PL2: 461 to 2048.
 	//
-	//         	- Valid values when SystemDisk.PerformanceLevel is set to PL3: 1261 to 2048.
+	//     - PL3: 1261 to 2048.
 	//
-	//     	- ESSD AutoPL disk: 1 to 2048.
+	//   - ESSD AutoPL disks: 1 to 2048.
 	//
-	//     	- Other disk categories: 20 to 2048.
+	//   - Other disk types: 20 to 2048.
 	//
-	// 	- Data disk:
+	// - Data disks:
 	//
-	//     	- Ultra disk (cloud_efficiency): 20 to 32768.
+	//     - Ultra disks (cloud_efficiency): 20 to 32768.
 	//
-	//     	- Standard SSD (cloud_ssd): 20 to 32768.
+	//     - Standard SSDs (cloud_ssd): 20 to 32768.
 	//
-	//     	- ESSD (cloud_essd): The valid values vary based on the performance level of the ESSD.`` To query the performance level of an ESSD, call the [DescribeDisks](https://help.aliyun.com/document_detail/25514.html) operation to query disk information and check the `PerformanceLevel` value in the response.
+	//     - Enterprise SSDs (cloud_essd): The valid values vary based on the `PerformanceLevel` parameter. You can invoke the [DescribeDisks](https://help.aliyun.com/document_detail/25514.html) operation to query disk information and check the valid values based on the `PerformanceLevel` parameter in the response.
 	//
-	//         	- PL0 ESSD: 1 to 65536.
+	//         - PL0: 1 to 65536.
 	//
-	//         	- PL1 ESSD: 20 to 65536.
+	//         - PL1: 20 to 65536.
 	//
-	//         	- PL2 ESSD: 461 to 65536.
+	//         - PL2: 461 to 65536.
 	//
-	//         	- PL3 ESSD: 1261 to 65536.
+	//         - PL3: 1261 to 65536.
 	//
-	//     	- Basic disk (cloud): 5 to 2000.
+	//     - Basic disks (cloud): 5 to 2000.
 	//
-	//     	- ESSD AutoPL disk (cloud_auto): 1 to 65536.
+	//     - ESSD AutoPL disks (cloud_auto): 1 to 65536.
 	//
-	//     	- Standard elastic ephemeral disk (elastic_ephemeral_disk_standard): 64 to 8192.
+	// <props="china">
 	//
-	//     	- Premium elastic ephemeral disk (elastic_ephemeral_disk_premium): 64 to 8192.
+	//     - ESSD Entry disks (cloud_essd_entry): 10 to 32768.
 	//
-	// >  The new disk capacity must be larger than the original disk capacity. Otherwise, an error is reported.
+	//   - Standard Edition elastic ephemeral disks (elastic_ephemeral_disk_standard): 64 to 8192.
+	//
+	//   - Premium Edition elastic ephemeral disks (elastic_ephemeral_disk_premium): 64 to 8192.
+	//
+	// > The specified new capacity must be greater than the original capacity. Otherwise, an error is returned when you invoke the API operation.
 	//
 	// This parameter is required.
 	//
@@ -142,11 +102,13 @@ type ResizeDiskRequest struct {
 	OwnerId              *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The method that you want to use to resize the disk. Valid values:
+	// The method for disk scale-out. Valid values:
 	//
-	// 	- offline (default): resizes the disk offline. After resizing a disk offline, you must [restart the instance](https://help.aliyun.com/document_detail/25440.html) in the console or call an API operation [RebootInstance](https://help.aliyun.com/document_detail/25502.html) make the operation take effect.
+	// - offline (default): offline scale-out. After the scale-out, you must [restart the instance](https://help.aliyun.com/document_detail/25440.html) in the console or invoke the [RebootInstance](https://help.aliyun.com/document_detail/25502.html) API operation for the scale-out to take effect.
 	//
-	// 	- online: resizes the disk online without the need to restart the instance. You can resize ultra disks, standard SSDs, ESSDs, and elastic ephemeral disks online.
+	//
+	//
+	// - online: online scale-out. The scale-out is completed without the need to restart the instance. This value is supported for ultra disks, standard SSDs, enterprise SSDs, and elastic ephemeral disks.
 	//
 	// example:
 	//

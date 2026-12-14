@@ -14,7 +14,7 @@ type iCancelDataFlowAutoRefreshResponseBody interface {
 }
 
 type CancelDataFlowAutoRefreshResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

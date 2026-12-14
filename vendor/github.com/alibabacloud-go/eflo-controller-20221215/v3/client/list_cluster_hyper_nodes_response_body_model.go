@@ -18,9 +18,9 @@ type iListClusterHyperNodesResponseBody interface {
 }
 
 type ListClusterHyperNodesResponseBody struct {
-	// The node list.
+	// The hypernode list.
 	HyperNodes []*ListClusterHyperNodesResponseBodyHyperNodes `json:"HyperNodes,omitempty" xml:"HyperNodes,omitempty" type:"Repeated"`
-	// The pagination token returned in this call.
+	// The query token returned by the current call.
 	//
 	// example:
 	//
@@ -95,13 +95,13 @@ type ListClusterHyperNodesResponseBodyHyperNodes struct {
 	//
 	// 2025-07-07T17:38:35.391
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The machine expiration time. The time is in ISO 8601 format. The Z in the example indicates UTC.
+	// The expiration time of the machine. The time is in ISO 8601 format. The Z in the example indicates UTC.
 	//
 	// example:
 	//
 	// 2025-04-19T02:32:48Z
 	ExpireTime *string `json:"ExpireTime,omitempty" xml:"ExpireTime,omitempty"`
-	// Indicates whether file storage mounting is supported.
+	// Specifies whether file system mounting is supported.
 	//
 	// example:
 	//
@@ -119,7 +119,7 @@ type ListClusterHyperNodesResponseBodyHyperNodes struct {
 	//
 	// B1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// The node ID.
+	// The hypernode ID.
 	//
 	// example:
 	//
@@ -143,7 +143,7 @@ type ListClusterHyperNodesResponseBodyHyperNodes struct {
 	//
 	// g1
 	NodeGroupName *string `json:"NodeGroupName,omitempty" xml:"NodeGroupName,omitempty"`
-	// The hypernode status.
+	// The hypernode operating state.
 	//
 	// example:
 	//

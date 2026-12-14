@@ -32,18 +32,23 @@ type iExportImageRequest interface {
 }
 
 type ExportImageRequest struct {
+  // Specifies whether to only precheck the request. Valid values:
+  // 
+  // - true: The request is checked, but the image is not exported.
+  // 
+  // - false: The image is exported.
   DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-  // The format in which you want to export the custom image. Valid values:
+  // The export format of the image file. Valid values:
   // 
-  // 	- raw
+  // - raw
   // 
-  // 	- vhd
+  // - vhd
   // 
-  // 	- qcow2
+  // - qcow2
   // 
-  // 	- vmdk
+  // - vmdk
   // 
-  // 	- vdi
+  // - vdi
   // 
   // Default value: raw.
   // 
@@ -51,7 +56,7 @@ type ExportImageRequest struct {
   // 
   // raw
   ImageFormat *string `json:"ImageFormat,omitempty" xml:"ImageFormat,omitempty"`
-  // The custom image ID.
+  // The ID of the custom image.
   // 
   // This parameter is required.
   // 
@@ -59,7 +64,7 @@ type ExportImageRequest struct {
   // 
   // m-bp67acfmxazb4p****
   ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-  // The OSS bucket in which you want to store the exported custom image.
+  // The OSS bucket used to store the exported image.
   // 
   // This parameter is required.
   // 
@@ -67,7 +72,7 @@ type ExportImageRequest struct {
   // 
   // testexportImage
   OSSBucket *string `json:"OSSBucket,omitempty" xml:"OSSBucket,omitempty"`
-  // The prefix for the name of the OSS object. The prefix must be 1 to 30 characters in length and can contain digits and letters.
+  // The prefix of the OSS object. The prefix must be 1 to 30 characters in length and can contain digits and letters.
   // 
   // example:
   // 
@@ -84,7 +89,7 @@ type ExportImageRequest struct {
   RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
   ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
   ResourceOwnerId *int64 `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-  // The name of the RAM role that you want to use to export the custom image.
+  // The name of the RAM role used to export the image.
   // 
   // example:
   // 

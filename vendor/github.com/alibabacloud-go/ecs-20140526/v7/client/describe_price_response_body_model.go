@@ -16,7 +16,7 @@ type iDescribePriceResponseBody interface {
 }
 
 type DescribePriceResponseBody struct {
-	// The information about the prices and promotion rules.
+	// The price information, including the price and discount rules.
 	PriceInfo *DescribePriceResponseBodyPriceInfo `json:"PriceInfo,omitempty" xml:"PriceInfo,omitempty" type:"Struct"`
 	// The request ID.
 	//
@@ -126,9 +126,9 @@ func (s *DescribePriceResponseBodyPriceInfo) Validate() error {
 type DescribePriceResponseBodyPriceInfoPrice struct {
 	// The currency unit.
 	//
-	// Alibaba Cloud China site (aliyun.com): CNY.
+	// China site: CNY.
 	//
-	// Alibaba Cloud International site (alibabacloud.com): USD.
+	// International site: USD.
 	//
 	// example:
 	//
@@ -147,13 +147,13 @@ type DescribePriceResponseBodyPriceInfoPrice struct {
 	//
 	// 4368
 	OriginalPrice *float32 `json:"OriginalPrice,omitempty" xml:"OriginalPrice,omitempty"`
-	// The hourly price of the reserved instance for which the No Upfront or Partial Upfront payment option is used.
+	// The hourly price of the reserved instance with no upfront or partial upfront payment.
 	//
 	// example:
 	//
 	// 1
 	ReservedInstanceHourPrice *float32 `json:"ReservedInstanceHourPrice,omitempty" xml:"ReservedInstanceHourPrice,omitempty"`
-	// The transaction price of the order. The transaction price is equal to the original price minus the discount.
+	// The final price, which is the original price minus the discount.
 	//
 	// example:
 	//
@@ -439,9 +439,9 @@ func (s *DescribePriceResponseBodyPriceInfoRelatedPrice) Validate() error {
 type DescribePriceResponseBodyPriceInfoRelatedPriceMarketplaceImagePrice struct {
 	// The currency unit.
 	//
-	// China site (aliyun.com): CNY
+	// China site: CNY.
 	//
-	// International site (alibabacloud.com): USD
+	// International site: USD.
 	//
 	// example:
 	//
@@ -459,7 +459,7 @@ type DescribePriceResponseBodyPriceInfoRelatedPriceMarketplaceImagePrice struct 
 	//
 	// 100
 	OriginalPrice *float32 `json:"OriginalPrice,omitempty" xml:"OriginalPrice,omitempty"`
-	// The transaction price, which is equal to the original price minus the discount.
+	// The final price, which is the original price minus the discount.
 	//
 	// example:
 	//

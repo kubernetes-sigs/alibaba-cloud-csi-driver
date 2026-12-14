@@ -34,9 +34,9 @@ type iModifyCloudAssistantSettingsShrinkRequest interface {
 }
 
 type ModifyCloudAssistantSettingsShrinkRequest struct {
-	// The configurations for upgrading Cloud Assistant Agent.
+	// The Cloud Assistant Agent upgrade configuration.
 	AgentUpgradeConfigShrink *string `json:"AgentUpgradeConfig,omitempty" xml:"AgentUpgradeConfig,omitempty"`
-	// The configurations for delivering records to Object Storage Service (OSS).
+	// The OSS delivery configuration.
 	OssDeliveryConfigShrink *string `json:"OssDeliveryConfig,omitempty" xml:"OssDeliveryConfig,omitempty"`
 	OwnerAccount            *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                 *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
@@ -47,21 +47,26 @@ type ModifyCloudAssistantSettingsShrinkRequest struct {
 	// example:
 	//
 	// cn-hangzhou
-	RegionId                  *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	ResourceOwnerAccount      *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
-	ResourceOwnerId           *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
+	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
+	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
+	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
+	// The Cloud Assistant resource usage configuration. This parameter takes effect only when the Cloud Assistant Agent version is not earlier than the following versions:
+	//
+	// - Windows: 2.1.4.1065
+	//
+	// - Linux: 2.2.4.1065
 	ResourceUsageConfigShrink *string `json:"ResourceUsageConfig,omitempty" xml:"ResourceUsageConfig,omitempty"`
-	// Cloud Assistant Session Manager configuration.
+	// The Cloud Assistant session feature configuration.
 	SessionManagerConfigShrink *string `json:"SessionManagerConfig,omitempty" xml:"SessionManagerConfig,omitempty"`
-	// The Cloud Assistant feature. Set SettingType to one of the following valid values:
+	// The service configuration type. Valid values:
 	//
-	// 	- SessionManagerDelivery: the Session Record Delivery configurations.
+	// - SessionManagerDelivery: session operation record delivery
 	//
-	// 	- InvocationDelivery: the Operation Content and Result Delivery configurations.
+	// - InvocationDelivery: task execution record delivery
 	//
-	// 	- AgentUpgradeConfig: the Cloud Assistant Agent Upgrade configurations.
+	// - AgentUpgradeConfig: Cloud Assistant Agent upgrade configuration
 	//
-	// 	- SessionManagerConfig: Cloud Assistant the SessionManager configuration.
+	// - SessionManagerConfig: Cloud Assistant SessionManager configuration
 	//
 	// This parameter is required.
 	//
@@ -69,7 +74,7 @@ type ModifyCloudAssistantSettingsShrinkRequest struct {
 	//
 	// SessionManagerDelivery
 	SettingType *string `json:"SettingType,omitempty" xml:"SettingType,omitempty"`
-	// The configurations for delivering records to Simple Log Service.
+	// The SLS delivery configuration.
 	SlsDeliveryConfigShrink *string `json:"SlsDeliveryConfig,omitempty" xml:"SlsDeliveryConfig,omitempty"`
 }
 

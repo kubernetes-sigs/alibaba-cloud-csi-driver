@@ -30,21 +30,23 @@ type iDescribeZonesRequest interface {
 }
 
 type DescribeZonesRequest struct {
-	// The natural language that is used to filter responses. For more information, see [RFC 7231](https://tools.ietf.org/html/rfc7231). Valid values:
+	// The language used to filter the returned results, such as Chinese, English, or Japanese. For more information, see [RFC 7231](https://tools.ietf.org/html/rfc7231). Valid values:
 	//
-	// 	- zh-CN: Simplified Chinese
 	//
-	// 	- zh_TW: Traditional Chinese
 	//
-	// 	- en-US: English
+	// - zh-CN: Simplified Chinese.
 	//
-	// 	- ja: Japanese
+	// - zh-TW: Traditional Chinese.
 	//
-	// 	- fr: French
+	// - en-US: English.
 	//
-	// 	- de: German
+	// - ja: Japanese.
 	//
-	// 	- ko: Korean
+	// - fr: French.
+	//
+	// - de: German.
+	//
+	// - ko: Korean.
 	//
 	// Default value: zh-CN.
 	//
@@ -52,11 +54,11 @@ type DescribeZonesRequest struct {
 	//
 	// zh-CN
 	AcceptLanguage *string `json:"AcceptLanguage,omitempty" xml:"AcceptLanguage,omitempty"`
-	// The billing method of resources. For more information, see [Billing overview](https://help.aliyun.com/document_detail/25398.html). Valid values:
+	// The billing method of the resources supported in the zone. For more information, see [Billing overview](https://help.aliyun.com/document_detail/25398.html). Valid values:
 	//
-	// 	- Prepaid: subscription
+	// - PrePaid: subscription.
 	//
-	// 	- PostPaid: pay-as-you-go
+	// - PostPaid: pay-as-you-go.
 	//
 	// Default value: PostPaid.
 	//
@@ -66,7 +68,7 @@ type DescribeZonesRequest struct {
 	InstanceChargeType *string `json:"InstanceChargeType,omitempty" xml:"InstanceChargeType,omitempty"`
 	OwnerAccount       *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId            *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The ID of the region. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the zone. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the latest list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -76,13 +78,15 @@ type DescribeZonesRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The bidding policy for the pay-as-you-go instance. You can specify this parameter when you set `InstanceChargeType` to PostPaid. For more information, see [Spot instances](https://help.aliyun.com/document_detail/52088.html). Valid values:
+	// The bidding policy for pay-as-you-go instances. You can specify this parameter when `InstanceChargeType` is set to `PostPaid`. For more information, see [Spot instances](https://help.aliyun.com/document_detail/52088.html). Valid values:
 	//
-	// 	- NoSpot: The instances are regular pay-as-you-go instances.
 	//
-	// 	- SpotWithPriceLimit: The instance is a spot instance that has a user-defined maximum hourly price.
 	//
-	// 	- SpotAsPriceGo: The instance is a spot instance for which the market price is automatically used as the bid price. The market price can be up to the pay-as-you-go price.
+	// - NoSpot: regular pay-as-you-go instance.
+	//
+	// - SpotWithPriceLimit: spot instance with a maximum price.
+	//
+	// - SpotAsPriceGo: spot instance whose price is automatically offered by the system, up to the pay-as-you-go price.
 	//
 	// Default value: NoSpot.
 	//
@@ -90,11 +94,11 @@ type DescribeZonesRequest struct {
 	//
 	// NoSpot
 	SpotStrategy *string `json:"SpotStrategy,omitempty" xml:"SpotStrategy,omitempty"`
-	// Specifies whether to display detailed information.
+	// Specifies whether to display detailed information. Valid values:
 	//
-	// 	- true: displays detailed information.
+	// - true: Displays detailed information.
 	//
-	// 	- false: does not display detailed information.
+	// - false: Does not display detailed information.
 	//
 	// Default value: true.
 	//
