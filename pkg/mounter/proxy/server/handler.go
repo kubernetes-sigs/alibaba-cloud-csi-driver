@@ -20,7 +20,6 @@ import (
 
 func Handle(conn *net.UnixConn, timeout time.Duration, seq int64) error {
 	logger := klog.Background().WithValues("seq", seq)
-	ctx := klog.NewContext(context.Background(), logger)
 	deadline := time.Now().Add(timeout)
 
 	if err := conn.SetDeadline(deadline); err != nil {
@@ -29,6 +28,7 @@ func Handle(conn *net.UnixConn, timeout time.Duration, seq int64) error {
 	logger.V(4).Info("Start to recvmsg")
 	var req rawRequest
 	fuseFd, err := recvMsgWithFd(conn, &req)
+	logger = logger.WithValues("op", string(req.Header.Method))
 	logger.V(4).Info("finished recvmsg", "fuseFd", fuseFd)
 
 	// The connection keeps the timeout it was given so the answer still has a
@@ -40,9 +40,10 @@ func Handle(conn *net.UnixConn, timeout time.Duration, seq int64) error {
 	workDeadline := proxy.ResolveWorkDeadline(time.Now(), stated, deadline)
 	logger.V(4).Info("resolved work deadline", "workDeadline", workDeadline, "stated", stated)
 
-	ctx, cancel := context.WithDeadline(ctx, workDeadline)
+	ctx, cancel := context.WithDeadline(context.Background(), workDeadline)
 	defer cancel()
 	ctx, cancelCause := context.WithCancelCause(ctx)
+	ctx = klog.NewContext(ctx, logger)
 
 	if err := conn.SetDeadline(deadline.Add(proxy.ResponseWriteWindow)); err != nil {
 		logger.Error(err, "set write deadline")
