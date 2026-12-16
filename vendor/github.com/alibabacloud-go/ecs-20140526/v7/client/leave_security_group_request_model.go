@@ -30,15 +30,15 @@ type iLeaveSecurityGroupRequest interface {
 type LeaveSecurityGroupRequest struct {
 	// The instance ID.
 	//
-	// > If you configure this parameter, you cannot configure `NetworkInterfaceId`.
+	// > If you specify this parameter, you must leave NetworkInterfaceId empty.
 	//
 	// example:
 	//
 	// i-bp67acfmxazb4p****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The ENI ID.
+	// The ID of the network interface controller (NIC).
 	//
-	// > If you configure this parameter, you cannot configure `InstanceId`.
+	// > If you specify this parameter, you must leave InstanceId empty.
 	//
 	// example:
 	//
@@ -48,9 +48,9 @@ type LeaveSecurityGroupRequest struct {
 	OwnerId            *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
-	// 	- If you want to remove an instance from a security group, you do not need to specify a region ID.
+	// - You do not need to specify the region ID when you remove an instance from a security group.
 	//
-	// 	- If you want to remove an ENI from a security group, you must specify the ID of the region in which the ENI resides.
+	// - You must specify the region ID of the network interface controller (NIC) when you remove a network interface controller (NIC) from a security group.
 	//
 	// example:
 	//
@@ -58,7 +58,7 @@ type LeaveSecurityGroupRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The security group ID.
+	// The ID of the security group.
 	//
 	// This parameter is required.
 	//

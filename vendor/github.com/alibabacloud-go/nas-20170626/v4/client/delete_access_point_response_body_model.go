@@ -14,7 +14,7 @@ type iDeleteAccessPointResponseBody interface {
 }
 
 type DeleteAccessPointResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

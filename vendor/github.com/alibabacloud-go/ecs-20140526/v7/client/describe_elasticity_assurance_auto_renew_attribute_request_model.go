@@ -111,9 +111,9 @@ func (s *DescribeElasticityAssuranceAutoRenewAttributeRequest) Validate() error 
 }
 
 type DescribeElasticityAssuranceAutoRenewAttributeRequestPrivatePoolOptions struct {
-	// The IDs of elasticity assurances.
+	// The list of elasticity assurance IDs. This parameter is required. If this parameter is not specified, the API returns MissingParameter.PrivatePoolOptionsId.
 	//
-	// **Limits**: You can specify up to 50 elasticity assurance IDs in a single request.
+	// **Limits**: You can query up to 50 elasticity assurances at a time.
 	Id []*string `json:"Id,omitempty" xml:"Id,omitempty" type:"Repeated"`
 }
 

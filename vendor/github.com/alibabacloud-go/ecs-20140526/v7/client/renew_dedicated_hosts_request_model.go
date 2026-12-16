@@ -30,13 +30,13 @@ type iRenewDedicatedHostsRequest interface {
 }
 
 type RenewDedicatedHostsRequest struct {
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate a client token. Make sure that a unique client token is used for each request. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence?](https://help.aliyun.com/document_detail/25693.html)
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must ensure that it is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The IDs of dedicated hosts. You can specify the IDs of up to 100 subscription dedicated hosts. Specify the dedicated host IDs in a JSON array. Example: `["dh-xxxxxxxxx", "dh-yyyyyyyyy", … "dh-zzzzzzzzz"]`. Separate the IDs with commas (,).
+	// The list of dedicated host IDs. You can enter up to 100 subscription dedicated host IDs. Specify multiple IDs in a JSON array formatted as `["dh-xxxxxxxxx", "dh-yyyyyyyyy", … "dh-zzzzzzzzz"]`. Separate multiple IDs with commas (,).
 	//
 	// This parameter is required.
 	//
@@ -46,11 +46,23 @@ type RenewDedicatedHostsRequest struct {
 	DedicatedHostIds *string `json:"DedicatedHostIds,omitempty" xml:"DedicatedHostIds,omitempty"`
 	OwnerAccount     *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId          *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The renewal duration. Valid values:
+	// The renewal period. Valid values:
 	//
-	// 	- Valid values when the PeriodUnit parameter is set to Month: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 24, 36, 48, and 60.
+	// <props="china">
 	//
-	// 	- Valid values when the PeriodUnit parameter is set to Year: 1, 2, 3, 4, and 5.
+	// - When PeriodUnit is set to Week: 1, 2, 3, and 4.
+	//
+	// - When PeriodUnit is set to Month: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 24, 36, 48, and 60.
+	//
+	// - When PeriodUnit is set to Year: 1, 2, 3, 4, and 5.
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - When PeriodUnit is set to Month: 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 24, 36, 48, and 60.
+	//
+	// - When PeriodUnit is set to Year: 1, 2, 3, 4, and 5.
 	//
 	// This parameter is required.
 	//
@@ -60,9 +72,23 @@ type RenewDedicatedHostsRequest struct {
 	Period *int32 `json:"Period,omitempty" xml:"Period,omitempty"`
 	// The unit of the renewal period. Valid values:
 	//
-	// 	- Month
+	// <props="china">
 	//
-	// 	- Year
+	// - Week
+	//
+	// - Month
+	//
+	// - Year
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - Month
+	//
+	// - Year
+	//
+	//
 	//
 	// Default value: Month.
 	//

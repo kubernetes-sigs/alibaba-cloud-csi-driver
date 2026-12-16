@@ -23,13 +23,13 @@ type iDescribeCapacityReservationsResponseBody interface {
 
 type DescribeCapacityReservationsResponseBody struct {
 	CapacityReservationSet *DescribeCapacityReservationsResponseBodyCapacityReservationSet `json:"CapacityReservationSet,omitempty" xml:"CapacityReservationSet,omitempty" type:"Struct"`
-	// The maximum number of entries returned per page.
+	// The number of entries returned per page.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// A pagination token. It can be used in the next request to retrieve a new page of results.If NextToken is empty, no next page exists.
+	// The pagination token for the next capacity reservation query.
 	//
 	// example:
 	//
@@ -41,7 +41,7 @@ type DescribeCapacityReservationsResponseBody struct {
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The total number of entries returned.
+	// The total number of entries that meet the query conditions.
 	//
 	// example:
 	//
@@ -148,6 +148,7 @@ func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSet) Validat
 type DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem struct {
 	AllocatedResources              *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItemAllocatedResources `json:"AllocatedResources,omitempty" xml:"AllocatedResources,omitempty" type:"Struct"`
 	CapacityReservationOwnerId      *string                                                                                                  `json:"CapacityReservationOwnerId,omitempty" xml:"CapacityReservationOwnerId,omitempty"`
+	DeliveryTime                    *string                                                                                                  `json:"DeliveryTime,omitempty" xml:"DeliveryTime,omitempty"`
 	Description                     *string                                                                                                  `json:"Description,omitempty" xml:"Description,omitempty"`
 	EndTime                         *string                                                                                                  `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
 	EndTimeType                     *string                                                                                                  `json:"EndTimeType,omitempty" xml:"EndTimeType,omitempty"`
@@ -165,6 +166,7 @@ type DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReser
 	Status                          *string                                                                                                  `json:"Status,omitempty" xml:"Status,omitempty"`
 	Tags                            *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItemTags               `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Struct"`
 	TimeSlot                        *string                                                                                                  `json:"TimeSlot,omitempty" xml:"TimeSlot,omitempty"`
+	UnlockedTime                    *string                                                                                                  `json:"UnlockedTime,omitempty" xml:"UnlockedTime,omitempty"`
 }
 
 func (s DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) String() string {
@@ -181,6 +183,10 @@ func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityR
 
 func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) GetCapacityReservationOwnerId() *string {
 	return s.CapacityReservationOwnerId
+}
+
+func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) GetDeliveryTime() *string {
+	return s.DeliveryTime
 }
 
 func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) GetDescription() *string {
@@ -251,6 +257,10 @@ func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityR
 	return s.TimeSlot
 }
 
+func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) GetUnlockedTime() *string {
+	return s.UnlockedTime
+}
+
 func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) SetAllocatedResources(v *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItemAllocatedResources) *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem {
 	s.AllocatedResources = v
 	return s
@@ -258,6 +268,11 @@ func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityR
 
 func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) SetCapacityReservationOwnerId(v string) *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem {
 	s.CapacityReservationOwnerId = &v
+	return s
+}
+
+func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) SetDeliveryTime(v string) *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem {
+	s.DeliveryTime = &v
 	return s
 }
 
@@ -343,6 +358,11 @@ func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityR
 
 func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) SetTimeSlot(v string) *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem {
 	s.TimeSlot = &v
+	return s
+}
+
+func (s *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem) SetUnlockedTime(v string) *DescribeCapacityReservationsResponseBodyCapacityReservationSetCapacityReservationItem {
+	s.UnlockedTime = &v
 	return s
 }
 

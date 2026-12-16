@@ -34,7 +34,7 @@ type CreateNodeGroupRequest struct {
 	//
 	// example:
 	//
-	// {\\"NodeUnitId\\":\\"3c2999a8-2b95-4409-93c5-ad3985fc5c9f\\",\\"ResourceGroupId\\":\\"\\",\\"MaxNodes\\":0,\\"NodeUnitName\\":\\"asi_cn-serverless-sale_e01-lingjun-psale\\"}
+	// {"NodeUnitId":"3c2999a8-2b95-4409-93c5-ad3985fc5c9f","ResourceGroupId":"","MaxNodes":0,"NodeUnitName":"asi_cn-serverless-sale_e01-lingjun-psale"}
 	NodeUnit map[string]interface{} `json:"NodeUnit,omitempty" xml:"NodeUnit,omitempty"`
 }
 
@@ -105,19 +105,19 @@ type CreateNodeGroupRequestNodeGroup struct {
 	//
 	// i191887641687336652616
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The key pair name.
+	// The name of the key pair. You must specify at least one of LoginPassword and KeyPairName. If neither is specified, the API returns InvalidParameter.
 	//
 	// example:
 	//
 	// test-keypair
 	KeyPairName *string `json:"KeyPairName,omitempty" xml:"KeyPairName,omitempty"`
-	// The logon password.
+	// The logon password. You must specify at least one of LoginPassword and KeyPairName. If neither is specified, the API returns InvalidParameter.
 	//
 	// example:
 	//
 	// test-LoginPassword
 	LoginPassword *string `json:"LoginPassword,omitempty" xml:"LoginPassword,omitempty"`
-	// The machine type.
+	// The instance type.
 	//
 	// This parameter is required.
 	//
@@ -125,13 +125,13 @@ type CreateNodeGroupRequestNodeGroup struct {
 	//
 	// mock-machine-type3
 	MachineType *string `json:"MachineType,omitempty" xml:"MachineType,omitempty"`
-	// The node group description.
+	// The description of the node group.
 	//
 	// example:
 	//
-	// 节点分组描述
+	// Node group description
 	NodeGroupDescription *string `json:"NodeGroupDescription,omitempty" xml:"NodeGroupDescription,omitempty"`
-	// The node group name.
+	// The name of the node group.
 	//
 	// This parameter is required.
 	//
@@ -139,23 +139,21 @@ type CreateNodeGroupRequestNodeGroup struct {
 	//
 	// PAI-LINGJUN
 	NodeGroupName *string `json:"NodeGroupName,omitempty" xml:"NodeGroupName,omitempty"`
-	// The RAM role name of the node. You can call the RAM API ListRoles to query the RAM roles you have created. The trusted entity of the role must be set to Lingjun AI Computing Service.
-	//
-	// > Note: Clearing an existing role is not currently supported.
+	// The name of the RAM role for the node. You can call the ListRoles operation of RAM to query the RAM roles that you have created. The trusted entity of the specified role must be Lingjun AI Computing Service. Note: You cannot clear an existing role.
 	//
 	// example:
 	//
 	// xianwen-test-ram-role
 	RamRoleName *string `json:"RamRoleName,omitempty" xml:"RamRoleName,omitempty"`
-	// The system disk configuration of the node.
+	// The system cloud disk configuration of the node.
 	SystemDisk *CreateNodeGroupRequestNodeGroupSystemDisk `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
-	// A custom executable shell script that must be Base64-encoded. The maximum size of the raw data is 16 KB.
+	// The custom executable shell script. The script must be Base64-encoded. The maximum size of the raw data is 16 KB.
 	//
 	// example:
 	//
 	// ZWNobyBoZWxsbyBlY3Mh
 	UserData *string `json:"UserData,omitempty" xml:"UserData,omitempty"`
-	// Specifies whether GPU virtualization splitting is enabled.
+	// Specifies whether to enable vGPU splitting.
 	//
 	// example:
 	//
@@ -291,23 +289,56 @@ func (s *CreateNodeGroupRequestNodeGroup) Validate() error {
 type CreateNodeGroupRequestNodeGroupSystemDisk struct {
 	// The cloud disk type. Valid values:
 	//
-	//  - cloud_essd: Enterprise SSD (ESSD) cloud disk.
+	//  - cloud_essd: ESSD.
 	//
 	// example:
 	//
 	// clou_essd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The performance level (PL) of the ESSD cloud disk used as the system disk. Valid values:
+	// Specifies whether to encrypt the system cloud disk. Valid values:
 	//
-	// - PL0: a maximum of 10,000 random read/write IOPS per cloud disk.
+	// - true: Encrypts the system cloud disk.
 	//
-	// - PL1: a maximum of 50,000 random read/write IOPS per cloud disk.
+	// - false: Does not encrypt the system cloud disk.
+	//
+	// Default value: false.
+	//
+	//
+	// 	Notice: When you use a shared encrypted image to create a cloud disk based on an encrypted snapshot, you must set the Encrypted request parameter to true for the cloud disk to ensure that the created cloud disk uses the key of the account that receives the shared image.
+	//
+	// > System cloud disk encryption during instance creation is not supported in Hong Kong (China) Zone D and Singapore Zone A.
+	//
+	// example:
+	//
+	// false
+	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
+	// The KMS key ID corresponding to the system cloud disk.
+	//
+	// If Encrypted is set to true and KMSKeyId is not specified, the default key is used for encryption, and the KMSKeyId value is returned after the instance is created.
+	//
+	// - If the cloud disk is created from a non-shared encrypted snapshot, the encryption key used for the snapshot is used by default.
+	//
+	// - If the cloud disk is created from a shared encrypted snapshot, the service key is used by default.
+	//
+	// - If the cloud disk is created in a region where account-level default encryption for Block Storage is enabled, the specified account-level key is used by default.
+	//
+	// - In other cases, the service key is used by default.
+	//
+	// example:
+	//
+	// 2ae0a815-a877-4bce-b5ec-4becb8ab4d89
+	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
+	// The performance level of the ESSD when used as the system cloud disk. Valid values:
+	//
+	// - PL0: Up to 10,000 random read/write IOPS per disk.
+	//
+	// - PL1: Up to 50,000 random read/write IOPS per disk.
 	//
 	// example:
 	//
 	// PL1
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
-	// The disk size. Unit: GB.
+	// The size of the system cloud disk. Unit: GB.
 	//
 	// example:
 	//
@@ -327,6 +358,14 @@ func (s *CreateNodeGroupRequestNodeGroupSystemDisk) GetCategory() *string {
 	return s.Category
 }
 
+func (s *CreateNodeGroupRequestNodeGroupSystemDisk) GetEncrypted() *bool {
+	return s.Encrypted
+}
+
+func (s *CreateNodeGroupRequestNodeGroupSystemDisk) GetKMSKeyId() *string {
+	return s.KMSKeyId
+}
+
 func (s *CreateNodeGroupRequestNodeGroupSystemDisk) GetPerformanceLevel() *string {
 	return s.PerformanceLevel
 }
@@ -337,6 +376,16 @@ func (s *CreateNodeGroupRequestNodeGroupSystemDisk) GetSize() *int32 {
 
 func (s *CreateNodeGroupRequestNodeGroupSystemDisk) SetCategory(v string) *CreateNodeGroupRequestNodeGroupSystemDisk {
 	s.Category = &v
+	return s
+}
+
+func (s *CreateNodeGroupRequestNodeGroupSystemDisk) SetEncrypted(v bool) *CreateNodeGroupRequestNodeGroupSystemDisk {
+	s.Encrypted = &v
+	return s
+}
+
+func (s *CreateNodeGroupRequestNodeGroupSystemDisk) SetKMSKeyId(v string) *CreateNodeGroupRequestNodeGroupSystemDisk {
+	s.KMSKeyId = &v
 	return s
 }
 

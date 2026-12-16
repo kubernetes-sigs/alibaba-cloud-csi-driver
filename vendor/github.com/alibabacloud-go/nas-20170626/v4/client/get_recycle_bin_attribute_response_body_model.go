@@ -16,9 +16,9 @@ type iGetRecycleBinAttributeResponseBody interface {
 }
 
 type GetRecycleBinAttributeResponseBody struct {
-	// The recycle bin description.
+	// The attributes of the recycle bin.
 	RecycleBinAttribute *GetRecycleBinAttributeResponseBodyRecycleBinAttribute `json:"RecycleBinAttribute,omitempty" xml:"RecycleBinAttribute,omitempty" type:"Struct"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -62,27 +62,25 @@ func (s *GetRecycleBinAttributeResponseBody) Validate() error {
 }
 
 type GetRecycleBinAttributeResponseBodyRecycleBinAttribute struct {
-	// The storage usage of archived data in the recycle bin. Unit: bytes.
+	// The storage usage of archive data in the recycle bin. Unit: bytes.
 	//
 	// example:
 	//
 	// 1611661312
 	ArchiveSize *int64 `json:"ArchiveSize,omitempty" xml:"ArchiveSize,omitempty"`
-	// The time when the recycle bin was enabled. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the recycle bin was enabled. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2021-05-30T10:08:08Z
 	EnableTime *string `json:"EnableTime,omitempty" xml:"EnableTime,omitempty"`
-	// The retention period of files in the recycle bin. Unit: days.
-	//
-	// If the recycle bin is disabled, this parameter returns 0.
+	// The retention period of files in the recycle bin. Unit: days. If the recycle bin is disabled, this parameter returns 0.
 	//
 	// example:
 	//
 	// 0
 	ReservedDays *int64 `json:"ReservedDays,omitempty" xml:"ReservedDays,omitempty"`
-	// The storage usage of Infrequent Access (IA) data in the recycle bin. Unit: bytes.
+	// The storage usage of IA data in the recycle bin. Unit: bytes.
 	//
 	// example:
 	//
@@ -94,9 +92,7 @@ type GetRecycleBinAttributeResponseBodyRecycleBinAttribute struct {
 	//
 	// 100
 	Size *int64 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The recycle bin status.
-	//
-	// Valid values:
+	// The status of the recycle bin. Valid values:
 	//
 	// - Enable: The recycle bin is enabled.
 	//

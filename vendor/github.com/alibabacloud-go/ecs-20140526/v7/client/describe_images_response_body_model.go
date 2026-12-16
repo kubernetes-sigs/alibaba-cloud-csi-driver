@@ -25,7 +25,7 @@ type iDescribeImagesResponseBody interface {
 
 type DescribeImagesResponseBody struct {
 	Images *DescribeImagesResponseBodyImages `json:"Images,omitempty" xml:"Images,omitempty" type:"Struct"`
-	// The page number returned.
+	// The page number.
 	//
 	// example:
 	//
@@ -191,10 +191,12 @@ type DescribeImagesResponseBodyImagesImage struct {
 	ProductCode             *string                                                  `json:"ProductCode,omitempty" xml:"ProductCode,omitempty"`
 	Progress                *string                                                  `json:"Progress,omitempty" xml:"Progress,omitempty"`
 	ResourceGroupId         *string                                                  `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
+	SecureBootOptions       *DescribeImagesResponseBodyImagesImageSecureBootOptions  `json:"SecureBootOptions,omitempty" xml:"SecureBootOptions,omitempty" type:"Struct"`
 	Size                    *int32                                                   `json:"Size,omitempty" xml:"Size,omitempty"`
 	Status                  *string                                                  `json:"Status,omitempty" xml:"Status,omitempty"`
 	SupplierName            *string                                                  `json:"SupplierName,omitempty" xml:"SupplierName,omitempty"`
 	Tags                    *DescribeImagesResponseBodyImagesImageTags               `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Struct"`
+	Usable                  *bool                                                    `json:"Usable,omitempty" xml:"Usable,omitempty"`
 	Usage                   *string                                                  `json:"Usage,omitempty" xml:"Usage,omitempty"`
 }
 
@@ -318,6 +320,10 @@ func (s *DescribeImagesResponseBodyImagesImage) GetResourceGroupId() *string {
 	return s.ResourceGroupId
 }
 
+func (s *DescribeImagesResponseBodyImagesImage) GetSecureBootOptions() *DescribeImagesResponseBodyImagesImageSecureBootOptions {
+	return s.SecureBootOptions
+}
+
 func (s *DescribeImagesResponseBodyImagesImage) GetSize() *int32 {
 	return s.Size
 }
@@ -332,6 +338,10 @@ func (s *DescribeImagesResponseBodyImagesImage) GetSupplierName() *string {
 
 func (s *DescribeImagesResponseBodyImagesImage) GetTags() *DescribeImagesResponseBodyImagesImageTags {
 	return s.Tags
+}
+
+func (s *DescribeImagesResponseBodyImagesImage) GetUsable() *bool {
+	return s.Usable
 }
 
 func (s *DescribeImagesResponseBodyImagesImage) GetUsage() *string {
@@ -478,6 +488,11 @@ func (s *DescribeImagesResponseBodyImagesImage) SetResourceGroupId(v string) *De
 	return s
 }
 
+func (s *DescribeImagesResponseBodyImagesImage) SetSecureBootOptions(v *DescribeImagesResponseBodyImagesImageSecureBootOptions) *DescribeImagesResponseBodyImagesImage {
+	s.SecureBootOptions = v
+	return s
+}
+
 func (s *DescribeImagesResponseBodyImagesImage) SetSize(v int32) *DescribeImagesResponseBodyImagesImage {
 	s.Size = &v
 	return s
@@ -495,6 +510,11 @@ func (s *DescribeImagesResponseBodyImagesImage) SetSupplierName(v string) *Descr
 
 func (s *DescribeImagesResponseBodyImagesImage) SetTags(v *DescribeImagesResponseBodyImagesImageTags) *DescribeImagesResponseBodyImagesImage {
 	s.Tags = v
+	return s
+}
+
+func (s *DescribeImagesResponseBodyImagesImage) SetUsable(v bool) *DescribeImagesResponseBodyImagesImage {
+	s.Usable = &v
 	return s
 }
 
@@ -516,6 +536,11 @@ func (s *DescribeImagesResponseBodyImagesImage) Validate() error {
 	}
 	if s.Features != nil {
 		if err := s.Features.Validate(); err != nil {
+			return err
+		}
+	}
+	if s.SecureBootOptions != nil {
+		if err := s.SecureBootOptions.Validate(); err != nil {
 			return err
 		}
 	}
@@ -877,6 +902,31 @@ func (s *DescribeImagesResponseBodyImagesImageFeatures) SetNvmeSupport(v string)
 }
 
 func (s *DescribeImagesResponseBodyImagesImageFeatures) Validate() error {
+	return dara.Validate(s)
+}
+
+type DescribeImagesResponseBodyImagesImageSecureBootOptions struct {
+	SecureBootSupport *string `json:"SecureBootSupport,omitempty" xml:"SecureBootSupport,omitempty"`
+}
+
+func (s DescribeImagesResponseBodyImagesImageSecureBootOptions) String() string {
+	return dara.Prettify(s)
+}
+
+func (s DescribeImagesResponseBodyImagesImageSecureBootOptions) GoString() string {
+	return s.String()
+}
+
+func (s *DescribeImagesResponseBodyImagesImageSecureBootOptions) GetSecureBootSupport() *string {
+	return s.SecureBootSupport
+}
+
+func (s *DescribeImagesResponseBodyImagesImageSecureBootOptions) SetSecureBootSupport(v string) *DescribeImagesResponseBodyImagesImageSecureBootOptions {
+	s.SecureBootSupport = &v
+	return s
+}
+
+func (s *DescribeImagesResponseBodyImagesImageSecureBootOptions) Validate() error {
 	return dara.Validate(s)
 }
 

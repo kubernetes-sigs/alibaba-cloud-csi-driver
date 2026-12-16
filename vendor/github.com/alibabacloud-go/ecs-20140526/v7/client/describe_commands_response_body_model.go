@@ -25,13 +25,13 @@ type iDescribeCommandsResponseBody interface {
 
 type DescribeCommandsResponseBody struct {
 	Commands *DescribeCommandsResponseBodyCommands `json:"Commands,omitempty" xml:"Commands,omitempty" type:"Struct"`
-	// A pagination token. It can be used in the next request to retrieve a new page of results.
+	// The pagination token returned by the current call.
 	//
 	// example:
 	//
 	// AAAAAdDWBF2
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The page number.
+	// The page number of the command list.
 	//
 	// example:
 	//
@@ -43,13 +43,15 @@ type DescribeCommandsResponseBody struct {
 	//
 	// 10
 	PageSize *int64 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The ID of the request.
+	// The request ID.
 	//
 	// example:
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
 	// The total number of commands.
+	//
+	// > When you use the MaxResults and NextToken parameters for paging, the returned TotalCount parameter value is meaningless.
 	//
 	// example:
 	//

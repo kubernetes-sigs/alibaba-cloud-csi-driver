@@ -16,7 +16,7 @@ type iCreateRecycleBinRestoreJobResponseBody interface {
 }
 
 type CreateRecycleBinRestoreJobResponseBody struct {
-	// The task ID.
+	// The job ID.
 	//
 	// example:
 	//

@@ -2,6 +2,7 @@
 package client
 
 import (
+	gatewayclient "github.com/alibabacloud-go/alibabacloud-gateway-pop/client"
 	openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
 	openapiutil "github.com/alibabacloud-go/darabonba-openapi/v2/utils"
 	"github.com/alibabacloud-go/tea/dara"
@@ -24,6 +25,13 @@ func (client *Client) Init(config *openapiutil.Config) (_err error) {
 	if _err != nil {
 		return _err
 	}
+	client.ProductId = dara.String("eflo-controller")
+	gatewayClient, _err := gatewayclient.NewClient()
+	if _err != nil {
+		return _err
+	}
+
+	client.Spi = gatewayClient
 	client.EndpointRule = dara.String("regional")
 	_err = client.CheckConfig(config)
 	if _err != nil {
@@ -58,7 +66,7 @@ func (client *Client) GetEndpoint(productId *string, regionId *string, endpointR
 
 // Summary:
 //
-// Approves an O\\\\\\&M operation.
+// Approves an O&M operation.
 //
 // @param request - ApproveOperationRequest
 //
@@ -106,7 +114,7 @@ func (client *Client) ApproveOperationWithOptions(request *ApproveOperationReque
 
 // Summary:
 //
-// Approves an O\\\\\\&M operation.
+// Approves an O&M operation.
 //
 // @param request - ApproveOperationRequest
 //
@@ -128,7 +136,7 @@ func (client *Client) ApproveOperation(request *ApproveOperationRequest) (_resul
 //
 // Description:
 //
-// Creates a session, returns the frontend endpoint, and starts an epoch task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param tmpReq - ChangeNodeGroupRequest
 //
@@ -192,7 +200,7 @@ func (client *Client) ChangeNodeGroupWithOptions(tmpReq *ChangeNodeGroupRequest,
 //
 // Description:
 //
-// Creates a session, returns the frontend endpoint, and starts an epoch task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param request - ChangeNodeGroupRequest
 //
@@ -430,7 +438,7 @@ func (client *Client) CloseSession(request *CloseSessionRequest) (_result *Close
 
 // Summary:
 //
-// Creates a Lingjun AI Computing Service cluster.
+// Creates a Lingjun cluster.
 //
 // Description:
 //
@@ -542,7 +550,7 @@ func (client *Client) CreateClusterWithOptions(tmpReq *CreateClusterRequest, run
 
 // Summary:
 //
-// Creates a Lingjun AI Computing Service cluster.
+// Creates a Lingjun cluster.
 //
 // Description:
 //
@@ -844,7 +852,7 @@ func (client *Client) CreateNodeGroup(request *CreateNodeGroupRequest) (_result 
 //
 // Description:
 //
-// The API creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param request - CreateSessionRequest
 //
@@ -900,7 +908,7 @@ func (client *Client) CreateSessionWithOptions(request *CreateSessionRequest, ru
 //
 // Description:
 //
-// The API creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param request - CreateSessionRequest
 //
@@ -1392,7 +1400,7 @@ func (client *Client) DescribeCluster(request *DescribeClusterRequest) (_result 
 
 // Summary:
 //
-// Queries the results of a diagnostic task.
+// Queries diagnostic task results.
 //
 // @param request - DescribeDiagnosticResultRequest
 //
@@ -1436,7 +1444,7 @@ func (client *Client) DescribeDiagnosticResultWithOptions(request *DescribeDiagn
 
 // Summary:
 //
-// Queries the results of a diagnostic task.
+// Queries diagnostic task results.
 //
 // @param request - DescribeDiagnosticResultRequest
 //
@@ -1454,11 +1462,11 @@ func (client *Client) DescribeDiagnosticResult(request *DescribeDiagnosticResult
 
 // Summary:
 //
-// Queries the details of a fault report after a user submits one.
+// Queries the details of a fault report.
 //
 // Description:
 //
-// Queries the details of a fault report. After you call ReportNodeStatus to submit a fault report, you can obtain the report ID from the ReportId response parameter. You can also call ListFaultReports to query existing fault reports and obtain the ReportId.
+// Queries the details of a fault report. After you call ReportNodeStatus to report a fault, you can obtain the fault report ID from the ReportId response parameter. You can also call ListFaultReports to query existing fault reports and obtain the ReportId.
 //
 // @param request - DescribeFaultReportRequest
 //
@@ -1502,11 +1510,11 @@ func (client *Client) DescribeFaultReportWithOptions(request *DescribeFaultRepor
 
 // Summary:
 //
-// Queries the details of a fault report after a user submits one.
+// Queries the details of a fault report.
 //
 // Description:
 //
-// Queries the details of a fault report. After you call ReportNodeStatus to submit a fault report, you can obtain the report ID from the ReportId response parameter. You can also call ListFaultReports to query existing fault reports and obtain the ReportId.
+// Queries the details of a fault report. After you call ReportNodeStatus to report a fault, you can obtain the fault report ID from the ReportId response parameter. You can also call ListFaultReports to query existing fault reports and obtain the ReportId.
 //
 // @param request - DescribeFaultReportRequest
 //
@@ -1524,11 +1532,11 @@ func (client *Client) DescribeFaultReport(request *DescribeFaultReportRequest) (
 
 // Summary:
 //
-// Queries the details of a hypernode.
+// Queries the details of a supernode.
 //
 // Description:
 //
-// Queries the details of a hypernode.
+// Queries the details of a supernode.
 //
 // @param request - DescribeHyperNodeRequest
 //
@@ -1572,11 +1580,11 @@ func (client *Client) DescribeHyperNodeWithOptions(request *DescribeHyperNodeReq
 
 // Summary:
 //
-// Queries the details of a hypernode.
+// Queries the details of a supernode.
 //
 // Description:
 //
-// Queries the details of a hypernode.
+// Queries the details of a supernode.
 //
 // @param request - DescribeHyperNodeRequest
 //
@@ -1730,11 +1738,11 @@ func (client *Client) DescribeNetTestResult(request *DescribeNetTestResultReques
 
 // Summary:
 //
-// Queries a list of nodes.
+// Queries the list of nodes.
 //
 // Description:
 //
-// Queries the details of a supernode.
+// Queries the details of a super node.
 //
 // @param request - DescribeNodeRequest
 //
@@ -1778,11 +1786,11 @@ func (client *Client) DescribeNodeWithOptions(request *DescribeNodeRequest, runt
 
 // Summary:
 //
-// Queries a list of nodes.
+// Queries the list of nodes.
 //
 // Description:
 //
-// Queries the details of a supernode.
+// Queries the details of a super node.
 //
 // @param request - DescribeNodeRequest
 //
@@ -2032,7 +2040,7 @@ func (client *Client) DescribeNodeType(request *DescribeNodeTypeRequest) (_resul
 
 // Summary:
 //
-// Queries a list of regions.
+// Queries the list of region information.
 //
 // @param request - DescribeRegionsRequest
 //
@@ -2076,7 +2084,7 @@ func (client *Client) DescribeRegionsWithOptions(request *DescribeRegionsRequest
 
 // Summary:
 //
-// Queries a list of regions.
+// Queries the list of region information.
 //
 // @param request - DescribeRegionsRequest
 //
@@ -2284,7 +2292,7 @@ func (client *Client) DescribeVsc(request *DescribeVscRequest) (_result *Describ
 
 // Summary:
 //
-// Queries a list of zones.
+// Queries the list of zones.
 //
 // @param request - DescribeZonesRequest
 //
@@ -2328,7 +2336,7 @@ func (client *Client) DescribeZonesWithOptions(request *DescribeZonesRequest, ru
 
 // Summary:
 //
-// Queries a list of zones.
+// Queries the list of zones.
 //
 // @param request - DescribeZonesRequest
 //
@@ -2450,7 +2458,7 @@ func (client *Client) ExtendCluster(request *ExtendClusterRequest) (_result *Ext
 
 // Summary:
 //
-// Queries the host group list under a cluster and the host list under each group.
+// Queries the node groups in a cluster and the hypernodes in each group.
 //
 // @param request - ListClusterHyperNodesRequest
 //
@@ -2516,7 +2524,7 @@ func (client *Client) ListClusterHyperNodesWithOptions(request *ListClusterHyper
 
 // Summary:
 //
-// Queries the host group list under a cluster and the host list under each group.
+// Queries the node groups in a cluster and the hypernodes in each group.
 //
 // @param request - ListClusterHyperNodesRequest
 //
@@ -2698,7 +2706,7 @@ func (client *Client) ListClusters(request *ListClustersRequest) (_result *ListC
 
 // Summary:
 //
-// Queries a list of diagnostic tasks.
+// Lists diagnostic tasks.
 //
 // @param request - ListDiagnosticResultsRequest
 //
@@ -2754,7 +2762,7 @@ func (client *Client) ListDiagnosticResultsWithOptions(request *ListDiagnosticRe
 
 // Summary:
 //
-// Queries a list of diagnostic tasks.
+// Lists diagnostic tasks.
 //
 // @param request - ListDiagnosticResultsRequest
 //
@@ -2772,7 +2780,7 @@ func (client *Client) ListDiagnosticResults(request *ListDiagnosticResultsReques
 
 // Summary:
 //
-// Queries the list of historical fault reports.
+// Queries historical fault reports.
 //
 // Description:
 //
@@ -2838,7 +2846,7 @@ func (client *Client) ListFaultReportsWithOptions(tmpReq *ListFaultReportsReques
 
 // Summary:
 //
-// Queries the list of historical fault reports.
+// Queries historical fault reports.
 //
 // Description:
 //
@@ -3034,11 +3042,11 @@ func (client *Client) ListFreeNodes(request *ListFreeNodesRequest) (_result *Lis
 
 // Summary:
 //
-// Queries a list of machines.
+// Queries a list of hypernodes.
 //
 // Description:
 //
-// Queries the details of hyper nodes.
+// Queries the details of hypernodes.
 //
 // @param tmpReq - ListHyperNodesRequest
 //
@@ -3142,11 +3150,11 @@ func (client *Client) ListHyperNodesWithOptions(tmpReq *ListHyperNodesRequest, r
 
 // Summary:
 //
-// Queries a list of machines.
+// Queries a list of hypernodes.
 //
 // Description:
 //
-// Queries the details of hyper nodes.
+// Queries the details of hypernodes.
 //
 // @param request - ListHyperNodesRequest
 //
@@ -3364,7 +3372,7 @@ func (client *Client) ListMachineTypes(request *ListMachineTypesRequest) (_resul
 
 // Summary:
 //
-// Queries the list of network tests.
+// Lists network tests.
 //
 // @param request - ListNetTestResultsRequest
 //
@@ -3420,7 +3428,7 @@ func (client *Client) ListNetTestResultsWithOptions(request *ListNetTestResultsR
 
 // Summary:
 //
-// Queries the list of network tests.
+// Lists network tests.
 //
 // @param request - ListNetTestResultsRequest
 //
@@ -3618,7 +3626,7 @@ func (client *Client) ListNodeGroupRefreshTasks(request *ListNodeGroupRefreshTas
 
 // Summary:
 //
-// Queries node group information in a cluster.
+// Queries the node group information in a cluster.
 //
 // @param request - ListNodeGroupsRequest
 //
@@ -3674,7 +3682,7 @@ func (client *Client) ListNodeGroupsWithOptions(request *ListNodeGroupsRequest, 
 
 // Summary:
 //
-// Queries node group information in a cluster.
+// Queries the node group information in a cluster.
 //
 // @param request - ListNodeGroupsRequest
 //
@@ -3995,7 +4003,7 @@ func (client *Client) ListVscs(request *ListVscsRequest) (_result *ListVscsRespo
 
 // Summary:
 //
-// Restarts nodes.
+// Restarts or starts a machine.
 //
 // @param tmpReq - RebootNodesRequest
 //
@@ -4053,7 +4061,7 @@ func (client *Client) RebootNodesWithOptions(tmpReq *RebootNodesRequest, runtime
 
 // Summary:
 //
-// Restarts nodes.
+// Restarts or starts a machine.
 //
 // @param request - RebootNodesRequest
 //
@@ -4251,11 +4259,13 @@ func (client *Client) ReimageNodes(request *ReimageNodesRequest) (_result *Reima
 
 // Summary:
 //
-// Reports a fault for an abnormal node.
+// Reports faults for abnormal nodes.
 //
 // Description:
 //
-// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+// 1. Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+//
+// 2. When multiple nodes are reported at a time, the entire batch is processed within the same transaction. If any node fails the validation, the entire batch fails. Partial acceptance or partial failure does not occur.
 //
 // @param request - ReportNodeStatusRequest
 //
@@ -4307,11 +4317,13 @@ func (client *Client) ReportNodeStatusWithOptions(request *ReportNodeStatusReque
 
 // Summary:
 //
-// Reports a fault for an abnormal node.
+// Reports faults for abnormal nodes.
 //
 // Description:
 //
-// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+// 1. Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+//
+// 2. When multiple nodes are reported at a time, the entire batch is processed within the same transaction. If any node fails the validation, the entire batch fails. Partial acceptance or partial failure does not occur.
 //
 // @param request - ReportNodeStatusRequest
 //
@@ -4329,11 +4341,11 @@ func (client *Client) ReportNodeStatus(request *ReportNodeStatusRequest) (_resul
 
 // Summary:
 //
-// Reports issues with abnormal nodes.
+// Reports node exceptions.
 //
 // Description:
 //
-// Creates a session, returns a frontend endpoint, and starts a periodic task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param tmpReq - ReportNodesStatusRequest
 //
@@ -4403,11 +4415,11 @@ func (client *Client) ReportNodesStatusWithOptions(tmpReq *ReportNodesStatusRequ
 
 // Summary:
 //
-// Reports issues with abnormal nodes.
+// Reports node exceptions.
 //
 // Description:
 //
-// Creates a session, returns a frontend endpoint, and starts a periodic task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param request - ReportNodesStatusRequest
 //
@@ -4425,7 +4437,7 @@ func (client *Client) ReportNodesStatus(request *ReportNodesStatusRequest) (_res
 
 // Summary:
 //
-// Runs a Shell script on one or more Lingjun nodes.
+// Executes a shell script on one or more Lingjun nodes.
 //
 // @param tmpReq - RunCommandRequest
 //
@@ -4539,7 +4551,7 @@ func (client *Client) RunCommandWithOptions(tmpReq *RunCommandRequest, runtime *
 
 // Summary:
 //
-// Runs a Shell script on one or more Lingjun nodes.
+// Executes a shell script on one or more Lingjun nodes.
 //
 // @param request - RunCommandRequest
 //
@@ -4557,7 +4569,7 @@ func (client *Client) RunCommand(request *RunCommandRequest) (_result *RunComman
 
 // Summary:
 //
-// Sends a file to one or more Lingjun nodes.
+// Delivers a remote file to one or more Lingjun nodes.
 //
 // @param tmpReq - SendFileRequest
 //
@@ -4647,7 +4659,7 @@ func (client *Client) SendFileWithOptions(tmpReq *SendFileRequest, runtime *dara
 
 // Summary:
 //
-// Sends a file to one or more Lingjun nodes.
+// Delivers a remote file to one or more Lingjun nodes.
 //
 // @param request - SendFileRequest
 //
@@ -4665,7 +4677,7 @@ func (client *Client) SendFile(request *SendFileRequest) (_result *SendFileRespo
 
 // Summary:
 //
-// Scales in a CC cluster.
+// Scales in a Lingjun cluster.
 //
 // @param tmpReq - ShrinkClusterRequest
 //
@@ -4723,7 +4735,7 @@ func (client *Client) ShrinkClusterWithOptions(tmpReq *ShrinkClusterRequest, run
 
 // Summary:
 //
-// Scales in a CC cluster.
+// Scales in a Lingjun cluster.
 //
 // @param request - ShrinkClusterRequest
 //

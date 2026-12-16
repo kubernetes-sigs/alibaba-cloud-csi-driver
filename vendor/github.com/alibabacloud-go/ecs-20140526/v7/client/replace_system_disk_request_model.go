@@ -53,27 +53,27 @@ type iReplaceSystemDiskRequest interface {
 
 type ReplaceSystemDiskRequest struct {
 	SystemDisk *ReplaceSystemDiskRequestSystemDisk `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
-	// >  This parameter is deprecated.
+	// > **[Deprecated]**
 	//
 	// example:
 	//
 	// i386
 	Architecture *string `json:"Architecture,omitempty" xml:"Architecture,omitempty"`
-	// This parameter is not available for public use.
+	// This parameter is not available.
 	Arn []*ReplaceSystemDiskRequestArn `json:"Arn,omitempty" xml:"Arn,omitempty" type:"Repeated"`
-	// The client token that is used to ensure the idempotency of the request. You can use the client to generate the token, but make sure that the token is unique across requests. The **token*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that it is unique among different requests. The **ClientToken*	- value can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [Ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// >  This parameter is deprecated. To improve compatibility, we recommend that you use `ImageId`.
+	// > **[Deprecated]*	- This parameter is deprecated. To improve compatibility, use ImageId.
 	//
 	// example:
 	//
 	// d-bp67acfmxazb4ph****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// > This parameter is not available for public use.
+	// > This parameter is not available.
 	//
 	// example:
 	//
@@ -81,13 +81,13 @@ type ReplaceSystemDiskRequest struct {
 	EncryptAlgorithm *string `json:"EncryptAlgorithm,omitempty" xml:"EncryptAlgorithm,omitempty"`
 	// Specifies whether to encrypt the disk. Valid values:
 	//
-	// 	- true
+	// - true: yes.
 	//
-	// 	- false
+	// - false: no.
 	//
 	// Default value: false.
 	//
-	// >  When you use a shared encrypted image to create the disk based on an encrypted snapshot, you must set Encrypted to true to ensure that the disk uses an encryption key of your own.
+	// 	Notice: When you use a shared encrypted image to create a disk based on an encrypted snapshot, you must specify the request parameter Encrypted=true to ensure that the created disk uses the key of the image sharer.
 	//
 	// example:
 	//
@@ -99,9 +99,9 @@ type ReplaceSystemDiskRequest struct {
 	//
 	// m-bp67acfmxazb4ph****
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The ID of the instance whose operating system you want to replace.
+	// The ID of the instance.
 	//
-	// >  Make sure that the instance is in the `Stopped` (`Stopped`) state.
+	// > Before you initiate the request, make sure that the target instance status is `Stopped`.
 	//
 	// This parameter is required.
 	//
@@ -109,7 +109,7 @@ type ReplaceSystemDiskRequest struct {
 	//
 	// i-bp67acfmxazb4ph****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The ID of the KMS key to use for the system disk.
+	// The KMS key ID of the system disk.
 	//
 	// example:
 	//
@@ -117,7 +117,7 @@ type ReplaceSystemDiskRequest struct {
 	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
 	// The name of the key pair.
 	//
-	// > This parameter is applicable only to Linux instances. You can bind an SSH key pair to the instance as a logon credential. After you bind the SSH key pair, the username and password logon method is disabled for the instance.
+	// > This parameter takes effect only on Linux ECS instances. You can bind an SSH key pair to the ECS instance as the logon credential. After an SSH key pair is used, the username and password logon method is disabled.
 	//
 	// example:
 	//
@@ -125,15 +125,19 @@ type ReplaceSystemDiskRequest struct {
 	KeyPairName  *string `json:"KeyPairName,omitempty" xml:"KeyPairName,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// Specifies whether to reset the password for the instance. The password must be 8 to 30 characters in length and contain at least three of the following items: uppercase letters, lowercase letters, digits, and special characters. Special characters include:
+	// The password used to reset the logon password of the ECS instance. The password must be 8 to 30 characters in length and must contain at least three of the following character types: uppercase letters, lowercase letters, digits, and special characters. The special characters can be:
 	//
-	//     ()`~!@#$%^&*-_+=|{}[]:;\\"<>,.?/
+	// ```
 	//
-	// The passwords of Windows instances cannot start with a forward slash (/).
+	// ()`~!@#$%^&*-_+=|{}[]:;\\"<>,.?/
 	//
-	// This parameter is empty by default, which indicates that the current password remains unchanged.
+	// ```
 	//
-	// > If you specify `Password`, we recommend that you send requests over HTTPS to prevent password leaks.
+	// For Windows instances, the password cannot start with a forward slash (/).
+	//
+	// Default value: The original password is retained.
+	//
+	// > If you specify the Password parameter, send the request over HTTPS to prevent password leaks.
 	//
 	// example:
 	//
@@ -141,15 +145,15 @@ type ReplaceSystemDiskRequest struct {
 	Password *string `json:"Password,omitempty" xml:"Password,omitempty"`
 	// Specifies whether to use the preset password of the image.
 	//
-	// Default value: false
+	// Default value: false.
 	//
-	// > If the PasswordInherit parameter is specified, you must leave the Password parameter empty. Before you use this parameter, make sure that a password is preset for the image.
+	// > If you specify this parameter, you must leave the Password parameter empty and make sure that a password is preset for the image.
 	//
 	// example:
 	//
 	// false
 	PasswordInherit *bool `json:"PasswordInherit,omitempty" xml:"PasswordInherit,omitempty"`
-	// >  This parameter is deprecated.
+	// > **[Deprecated]**
 	//
 	// example:
 	//
@@ -157,11 +161,11 @@ type ReplaceSystemDiskRequest struct {
 	Platform             *string `json:"Platform,omitempty" xml:"Platform,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// Specifies whether to use Security Center Basic after the system disk is replaced. Valid values:
+	// Specifies whether to use Security Center for free after the system disk is replaced. Valid values:
 	//
-	// 	- Active: uses Security Center Basic after the system disk is re-initialized. This value is applicable only to public images.
+	// - Active: uses Security Center. This value is supported only for public images.
 	//
-	// 	- Deactive: does not use Security Center Basic after the system disk is re-initialized. This value is applicable to all images.
+	// - Deactive: does not use Security Center. This value is supported for all images.
 	//
 	// Default value: Deactive.
 	//
@@ -169,9 +173,9 @@ type ReplaceSystemDiskRequest struct {
 	//
 	// Active
 	SecurityEnhancementStrategy *string `json:"SecurityEnhancementStrategy,omitempty" xml:"SecurityEnhancementStrategy,omitempty"`
-	// Specifies whether to use the system configurations for virtual machines provided by Alibaba Cloud. System configurations for Windows: NTP and KMS. System configurations for Linux: NTP and YUM.
+	// Specifies whether to use the virtual machine system configurations provided by Alibaba Cloud (Windows: NTP and KMS; Linux: NTP and YUM).
 	//
-	// > This parameter takes effect only when you attach a system disk whose device name is /dev/xvda.
+	// > This parameter takes effect only when the system disk is attached (that is, the device name is /dev/xvda).
 	//
 	// example:
 	//
@@ -386,27 +390,27 @@ func (s *ReplaceSystemDiskRequest) Validate() error {
 }
 
 type ReplaceSystemDiskRequestSystemDisk struct {
-	// The capacity of the new system disk. Unit: GiB. Valid values:
+	// The new capacity of the system disk. Unit: GiB. Valid values:
 	//
-	// 	- Basic disk: Max{20, Size of the image specified by ImageId} to 500.
+	// - Basic disk: Max{20, Image size specified by the ImageId parameter} to 500.
 	//
-	// 	- Enterprise SSD (ESSD):
+	// - standard SSD:
 	//
-	//     	- PL0 ESSD: Max{1, Size of the image specified by ImageId} to 2048.
+	//   - PL0: Max{1, Image size specified by the ImageId parameter} to 2048.
 	//
-	//     	- PL1 ESSD: Max{20, Size of the image specified by ImageId} to 2048.
+	//   - PL1: Max{20, Image size specified by the ImageId parameter} to 2048.
 	//
-	//     	- PL2 ESSD: Max{461, Size of the image specified by ImageId} to 2048.
+	//   - PL2: Max{461, Image size specified by the ImageId parameter} to 2048.
 	//
-	//     	- PL3 ESSD: Max{1261, Size of the image specified by ImageId} to 2048.
+	//   - PL3: Max{1261, Image size specified by the ImageId parameter} to 2048.
 	//
-	// 	- ESSD AutoPL disk: Max{1, Size of the image specified by ImageId} to 2048.
+	// - ESSD AutoPL disk: Max{1, Image size specified by the ImageId parameter} to 2048.
 	//
-	// 	- Other disk categories: Max{20, Size of the image specified by ImageId} to 2048.
+	// - Other disks: Max{20, Image size specified by the ImageId parameter} to 2048.
 	//
-	// Default value: Max{40, Size of the image specified by ImageId}.
+	// Default value: Max{40, Image size specified by the ImageId parameter}.
 	//
-	// >  If the capacity of the new system disk exceeds `Max{20, Capacity of the original system disk}`, you are charged for the excess capacity.
+	// > You are charged extra for the disk capacity that exceeds `Max{20, Capacity of the system disk before replacement}`.
 	//
 	// example:
 	//
@@ -436,19 +440,19 @@ func (s *ReplaceSystemDiskRequestSystemDisk) Validate() error {
 }
 
 type ReplaceSystemDiskRequestArn struct {
-	// > This parameter is unavailable.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// 0
 	AssumeRoleFor *int64 `json:"AssumeRoleFor,omitempty" xml:"AssumeRoleFor,omitempty"`
-	// > This parameter is not available for public use.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// null
 	RoleType *string `json:"RoleType,omitempty" xml:"RoleType,omitempty"`
-	// > This parameter is not available for public use.
+	// > This parameter is not available.
 	//
 	// example:
 	//

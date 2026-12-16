@@ -18,9 +18,9 @@ type iListNodeGroupsResponseBody interface {
 }
 
 type ListNodeGroupsResponseBody struct {
-	// The cluster group information.
+	// The node group information of the cluster.
 	Groups []*ListNodeGroupsResponseBodyGroups `json:"Groups,omitempty" xml:"Groups,omitempty" type:"Repeated"`
-	// The NextToken for the next page. Include this return value when requesting the next page.
+	// The pagination token for the next page. Include this value in the request to retrieve the next page.
 	//
 	// example:
 	//
@@ -83,19 +83,19 @@ func (s *ListNodeGroupsResponseBody) Validate() error {
 }
 
 type ListNodeGroupsResponseBodyGroups struct {
-	// The cluster ID.
+	// The ID of the cluster.
 	//
 	// example:
 	//
 	// i113952461729854708648
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
 	// wzq-exclusivelite-71
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The creation time. The time is in ISO 8601 format.
+	// The creation time in ISO 8601 format.
 	//
 	// example:
 	//
@@ -113,31 +113,31 @@ type ListNodeGroupsResponseBodyGroups struct {
 	//
 	// true
 	FileSystemMountEnabled *bool `json:"FileSystemMountEnabled,omitempty" xml:"FileSystemMountEnabled,omitempty"`
-	// The group ID.
+	// The ID of the group.
 	//
 	// example:
 	//
 	// 238276221
 	GroupId *string `json:"GroupId,omitempty" xml:"GroupId,omitempty"`
-	// The group name.
+	// The name of the group.
 	//
 	// example:
 	//
 	// backend-group
 	GroupName *string `json:"GroupName,omitempty" xml:"GroupName,omitempty"`
-	// The image ID.
+	// The ID of the image.
 	//
 	// example:
 	//
 	// i194015071707321240258
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The image name.
+	// The name of the image.
 	//
 	// example:
 	//
 	// CentOS_7.9_x86_64_FULL_20221110
 	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
-	// The machine type.
+	// The instance type.
 	//
 	// example:
 	//
@@ -149,13 +149,13 @@ type ListNodeGroupsResponseBodyGroups struct {
 	//
 	// 2
 	NodeCount *int64 `json:"NodeCount,omitempty" xml:"NodeCount,omitempty"`
-	// The update time. The time is in ISO 8601 format.
+	// The update time in ISO 8601 format.
 	//
 	// example:
 	//
 	// 2023-09-22T00:03:05.114
 	UpdateTime *string `json:"UpdateTime,omitempty" xml:"UpdateTime,omitempty"`
-	// Indicates whether GPU virtualization splitting is supported.
+	// Indicates whether vGPU splitting is supported.
 	//
 	// example:
 	//

@@ -32,11 +32,11 @@ type iDescribeRenewalPriceRequest interface {
 }
 
 type DescribeRenewalPriceRequest struct {
-	// The synchronized expiration date. If you specify this parameter, the price for renewing a specified instance to the specified synchronized expiration date is queried. Valid values: 1 to 28.
+	// The unified expiration date. If you specify this parameter, the price for renewing the instance to the unified expiration date is queried. Valid values: 1 to 28.
 	//
-	// For information about how to synchronize the expiration dates of instances, see [Synchronize the expiration dates of instances](https://help.aliyun.com/document_detail/108486.html).
+	// For more information about the unified expiration date feature, see [Unified instance expiration date](https://help.aliyun.com/document_detail/108486.html).
 	//
-	// > The renewal period-related parameter pair (`Period` and `PeriodUnit`) and the `ExpectedRenewDay` parameter are mutually exclusive.
+	// > The renewal duration parameters (`Period` and `PeriodUnit`) and the unified expiration date parameter (`ExpectedRenewDay`) cannot be set at the same time.
 	//
 	// example:
 	//
@@ -44,25 +44,25 @@ type DescribeRenewalPriceRequest struct {
 	ExpectedRenewDay *int32  `json:"ExpectedRenewDay,omitempty" xml:"ExpectedRenewDay,omitempty"`
 	OwnerAccount     *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId          *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The renewal period. Valid values:
+	// The renewal duration. Valid values:
 	//
-	// 	- Valid values when the `PriceUnit` parameter is set to `Month`: 1, 2, 3, 4, 5, 6, 7, 8, and 9.
+	// - When `PriceUnit` is set to `Month`: 1 to 9.
 	//
-	// 	- Valid values when the `PriceUnit` parameter is set to `Year`: 1, 2, 3.
+	// - When `PriceUnit` is set to `Year`: 1 to 3.
 	//
 	// Default value: 1.
 	//
-	// > The renewal period-related parameter pair (`Period` and `PeriodUnit`) and the `ExpectedRenewDay` parameter are mutually exclusive.
+	// > The renewal duration parameters (`Period` and `PeriodUnit`) and the unified expiration date parameter (`ExpectedRenewDay`) cannot be set at the same time.
 	//
 	// example:
 	//
 	// 1
 	Period *int32 `json:"Period,omitempty" xml:"Period,omitempty"`
-	// The unit of the renewal period. Valid values:
+	// The unit of the renewal duration. Valid values:
 	//
-	// 	- Month
+	// - Month: The renewal duration is measured in months.
 	//
-	// 	- Year
+	// - Year: The renewal duration is measured in years.
 	//
 	// Default value: Month.
 	//
@@ -70,7 +70,7 @@ type DescribeRenewalPriceRequest struct {
 	//
 	// Month
 	PriceUnit *string `json:"PriceUnit,omitempty" xml:"PriceUnit,omitempty"`
-	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent list of regions.
+	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -78,7 +78,7 @@ type DescribeRenewalPriceRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource. If the `ResourceType` parameter is set to`  instance `, the value of the `ResourceId` parameter is the ID of the specified instance.``
+	// The ID of the resource for which to query the renewal price. When `ResourceType` is set to `instance`, `ResourceId` is equivalent to `InstanceId`.
 	//
 	// This parameter is required.
 	//
@@ -88,7 +88,7 @@ type DescribeRenewalPriceRequest struct {
 	ResourceId           *string `json:"ResourceId,omitempty" xml:"ResourceId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The type of the resource. Set the value to instance.
+	// The type of the resource for which to query the renewal price. Valid values: instance.
 	//
 	// Default value: instance.
 	//

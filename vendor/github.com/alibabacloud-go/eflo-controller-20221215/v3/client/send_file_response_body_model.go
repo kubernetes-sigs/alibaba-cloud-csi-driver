@@ -16,7 +16,7 @@ type iSendFileResponseBody interface {
 }
 
 type SendFileResponseBody struct {
-	// The ID of the execution.
+	// The command execution ID.
 	//
 	// example:
 	//

@@ -38,7 +38,7 @@ type iListHyperNodesShrinkRequest interface {
 }
 
 type ListHyperNodesShrinkRequest struct {
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
@@ -56,13 +56,13 @@ type ListHyperNodesShrinkRequest struct {
 	//
 	// A1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// The node ID.
+	// The ID of the hypernode.
 	//
 	// example:
 	//
 	// e01-cn-zvp2tgykr08
 	HyperNodeId *string `json:"HyperNodeId,omitempty" xml:"HyperNodeId,omitempty"`
-	// The list of node IDs.
+	// The list of hypernode IDs.
 	HyperNodeIdsShrink *string `json:"HyperNodeIds,omitempty" xml:"HyperNodeIds,omitempty"`
 	// The machine type.
 	//
@@ -70,19 +70,19 @@ type ListHyperNodesShrinkRequest struct {
 	//
 	// efg1.nvga1
 	MachineType *string `json:"MachineType,omitempty" xml:"MachineType,omitempty"`
-	// The number of entries per page in a paged query. Maximum value: 100.
+	// The maximum number of entries to return per page for paging in a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// - If this parameter is not specified or is set to a value less than 20, the default value is 20.
+	// - If no Settings are specified or the Settings value is less than 20, the default value is 20.
 	//
-	// - If this parameter is set to a value greater than 100, the default value is 100.
+	// - If the Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 100
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token. Set this parameter to the NextToken value returned in the previous API call.
+	// The query token. Set the value to the NextToken value returned from the last API call.
 	//
 	// example:
 	//
@@ -94,9 +94,9 @@ type ListHyperNodesShrinkRequest struct {
 	//
 	// emr-default
 	NodeGroupName *string `json:"NodeGroupName,omitempty" xml:"NodeGroupName,omitempty"`
-	// The node status. If this parameter is not specified, all statuses are returned. Valid values: Extending, UnusedNodeStopped, UnusedNodeStopping, Unused, Using, ReleaseLocking, Operating, Cutting, ClusterNodeStopped, UnusedNodeRecovering, ClusterNodeStopping, ClusterNodeRecovering, and Replacing.
+	// The operating states of the nodes. If you do not specify this parameter, all states are queried. Valid values: Extending, UnusedNodeStopped, UnusedNodeStopping, Unused, Using, ReleaseLocking, Operating, Cutting, ClusterNodeStopped, UnusedNodeRecovering, ClusterNodeStopping, ClusterNodeRecovering, and Replacing.
 	OperatingStatesShrink *string `json:"OperatingStates,omitempty" xml:"OperatingStates,omitempty"`
-	// The resource group ID.
+	// The ID of the resource group.
 	//
 	// example:
 	//

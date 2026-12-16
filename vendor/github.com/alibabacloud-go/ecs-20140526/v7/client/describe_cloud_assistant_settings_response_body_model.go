@@ -24,7 +24,7 @@ type iDescribeCloudAssistantSettingsResponseBody interface {
 }
 
 type DescribeCloudAssistantSettingsResponseBody struct {
-	// The configurations for upgrading Cloud Assistant Agent.
+	// The Cloud Assistant Agent upgrade configuration.
 	AgentUpgradeConfig *DescribeCloudAssistantSettingsResponseBodyAgentUpgradeConfig `json:"AgentUpgradeConfig,omitempty" xml:"AgentUpgradeConfig,omitempty" type:"Struct"`
 	OssDeliveryConfigs *DescribeCloudAssistantSettingsResponseBodyOssDeliveryConfigs `json:"OssDeliveryConfigs,omitempty" xml:"OssDeliveryConfigs,omitempty" type:"Struct"`
 	// The request ID.
@@ -32,9 +32,10 @@ type DescribeCloudAssistantSettingsResponseBody struct {
 	// example:
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3****
-	RequestId           *string                                                        `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
+	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
+	// The Cloud Assistant resource usage configuration.
 	ResourceUsageConfig *DescribeCloudAssistantSettingsResponseBodyResourceUsageConfig `json:"ResourceUsageConfig,omitempty" xml:"ResourceUsageConfig,omitempty" type:"Struct"`
-	// Cloud Assistant Session Manager configuration.
+	// The Cloud Assistant session feature configuration.
 	SessionManagerConfig *DescribeCloudAssistantSettingsResponseBodySessionManagerConfig `json:"SessionManagerConfig,omitempty" xml:"SessionManagerConfig,omitempty" type:"Struct"`
 	SlsDeliveryConfigs   *DescribeCloudAssistantSettingsResponseBodySlsDeliveryConfigs   `json:"SlsDeliveryConfigs,omitempty" xml:"SlsDeliveryConfigs,omitempty" type:"Struct"`
 }
@@ -132,15 +133,25 @@ func (s *DescribeCloudAssistantSettingsResponseBody) Validate() error {
 
 type DescribeCloudAssistantSettingsResponseBodyAgentUpgradeConfig struct {
 	AllowedUpgradeWindows *DescribeCloudAssistantSettingsResponseBodyAgentUpgradeConfigAllowedUpgradeWindows `json:"AllowedUpgradeWindows,omitempty" xml:"AllowedUpgradeWindows,omitempty" type:"Struct"`
-	BootstrapUpgrade      *bool                                                                              `json:"BootstrapUpgrade,omitempty" xml:"BootstrapUpgrade,omitempty"`
-	DisableUpgrade        *bool                                                                              `json:"DisableUpgrade,omitempty" xml:"DisableUpgrade,omitempty"`
-	// Indicates whether custom upgrade is enabled for Cloud Assistant Agent. If the value is false or empty, an upgrade attempt is performed for Cloud Assistant Agent every 30 minutes.
+	// Specifies whether to immediately check for and perform updates when the Cloud Assistant Agent starts.
+	//
+	// example:
+	//
+	// true
+	BootstrapUpgrade *bool `json:"BootstrapUpgrade,omitempty" xml:"BootstrapUpgrade,omitempty"`
+	// Specifies whether to prohibit the Cloud Assistant Agent from checking for and performing updates.
+	//
+	// example:
+	//
+	// true
+	DisableUpgrade *bool `json:"DisableUpgrade,omitempty" xml:"DisableUpgrade,omitempty"`
+	// Specifies whether custom Agent upgrade configurations are enabled. If the query result is false or empty, the system attempts to upgrade the agent every 30 minutes by default.
 	//
 	// example:
 	//
 	// true
 	Enabled *bool `json:"Enabled,omitempty" xml:"Enabled,omitempty"`
-	// The time zone of the time windows.
+	// The time zone for the allowed upgrade time windows.
 	//
 	// example:
 	//
@@ -355,12 +366,42 @@ func (s *DescribeCloudAssistantSettingsResponseBodyOssDeliveryConfigsOssDelivery
 }
 
 type DescribeCloudAssistantSettingsResponseBodyResourceUsageConfig struct {
-	CpuLimit          *int32  `json:"CpuLimit,omitempty" xml:"CpuLimit,omitempty"`
-	KeepScriptFile    *bool   `json:"KeepScriptFile,omitempty" xml:"KeepScriptFile,omitempty"`
-	LogFileCountLimit *int32  `json:"LogFileCountLimit,omitempty" xml:"LogFileCountLimit,omitempty"`
-	LogSizeLimit      *string `json:"LogSizeLimit,omitempty" xml:"LogSizeLimit,omitempty"`
-	MemoryLimit       *string `json:"MemoryLimit,omitempty" xml:"MemoryLimit,omitempty"`
-	OverloadLimit     *int32  `json:"OverloadLimit,omitempty" xml:"OverloadLimit,omitempty"`
+	// The maximum allowed CPU usage limit for the main process of the Cloud Assistant Agent.
+	//
+	// example:
+	//
+	// 20
+	CpuLimit *int32 `json:"CpuLimit,omitempty" xml:"CpuLimit,omitempty"`
+	// Specifies whether to retain script files in the Cloud Assistant directory after command execution is complete.
+	//
+	// example:
+	//
+	// false
+	KeepScriptFile *bool `json:"KeepScriptFile,omitempty" xml:"KeepScriptFile,omitempty"`
+	// The maximum number of Cloud Assistant log files to retain.
+	//
+	// example:
+	//
+	// 30
+	LogFileCountLimit *int32 `json:"LogFileCountLimit,omitempty" xml:"LogFileCountLimit,omitempty"`
+	// The size limit for Cloud Assistant log files.
+	//
+	// example:
+	//
+	// 100MB
+	LogSizeLimit *string `json:"LogSizeLimit,omitempty" xml:"LogSizeLimit,omitempty"`
+	// The maximum allowed memory usage limit for the main process of the Cloud Assistant Agent.
+	//
+	// example:
+	//
+	// 35MB
+	MemoryLimit *string `json:"MemoryLimit,omitempty" xml:"MemoryLimit,omitempty"`
+	// The maximum number of consecutive times that CPU or memory resources exceed the limit. After reaching this limit, the Cloud Assistant Agent automatically stops.
+	//
+	// example:
+	//
+	// 3
+	OverloadLimit *int32 `json:"OverloadLimit,omitempty" xml:"OverloadLimit,omitempty"`
 }
 
 func (s DescribeCloudAssistantSettingsResponseBodyResourceUsageConfig) String() string {
@@ -430,15 +471,15 @@ func (s *DescribeCloudAssistantSettingsResponseBodyResourceUsageConfig) Validate
 }
 
 type DescribeCloudAssistantSettingsResponseBodySessionManagerConfig struct {
-	// Specify whether to enable Cloud Assistant Session Manager. Valid values:
+	// The switch for the Cloud Assistant session feature. Valid values:
 	//
-	// 	- true: Enables the feature.
+	// 	- true: Enabled.
 	//
-	// 	- false: Disables the feature.
+	// 	- false: Disabled.
 	//
-	// Note:
+	// Precautions:
 	//
-	// 	- The feature applies to all regions.
+	// 	- Enabling or disabling the session feature takes effect in all regions.
 	//
 	// example:
 	//

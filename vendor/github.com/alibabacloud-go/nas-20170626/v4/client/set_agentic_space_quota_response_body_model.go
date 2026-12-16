@@ -14,7 +14,7 @@ type iSetAgenticSpaceQuotaResponseBody interface {
 }
 
 type SetAgenticSpaceQuotaResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

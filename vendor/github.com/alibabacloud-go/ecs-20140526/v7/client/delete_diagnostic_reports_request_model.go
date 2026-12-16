@@ -16,7 +16,7 @@ type iDeleteDiagnosticReportsRequest interface {
 }
 
 type DeleteDiagnosticReportsRequest struct {
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the latest Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -24,7 +24,7 @@ type DeleteDiagnosticReportsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The IDs of the diagnostic reports. You can specify up to 100 resource IDs.
+	// The IDs of the diagnostic reports. A maximum of 100 IDs are supported.
 	//
 	// This parameter is required.
 	ReportIds []*string `json:"ReportIds,omitempty" xml:"ReportIds,omitempty" type:"Repeated"`

@@ -16,7 +16,7 @@ type iDescribePortRangeListEntriesResponseBody interface {
 }
 
 type DescribePortRangeListEntriesResponseBody struct {
-	// Port list entries.
+	// The array of port list entries.
 	Entries []*DescribePortRangeListEntriesResponseBodyEntries `json:"Entries,omitempty" xml:"Entries,omitempty" type:"Repeated"`
 	// The request ID.
 	//

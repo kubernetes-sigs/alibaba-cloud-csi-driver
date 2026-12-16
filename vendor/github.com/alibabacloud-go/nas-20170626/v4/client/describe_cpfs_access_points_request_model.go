@@ -32,9 +32,9 @@ type DescribeCpfsAccessPointsRequest struct {
 	AccessPointId *string `json:"AccessPointId,omitempty" xml:"AccessPointId,omitempty"`
 	// The file system ID.
 	//
-	// - CPFS: The ID must start with `cpfs-`, such as cpfs-099394bd928c****.
+	// - CPFS: The ID must start with `cpfs-`. Example: cpfs-099394bd928c****.
 	//
-	// - CPFS for Lingjun: The ID must start with `bmcpfs-`, such as bmcpfs-290w65p03ok64ya****.
+	// - CPFS for Lingjun: The ID must start with `bmcpfs-`. Example: bmcpfs-290w65p03ok64ya****.
 	//
 	// This parameter is required.
 	//
@@ -42,13 +42,13 @@ type DescribeCpfsAccessPointsRequest struct {
 	//
 	// bmcpfs-290rg9crq96m362ups2
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The page number of the list.
+	// The page number.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of results per query.
+	// The number of entries to return on each page.
 	//
 	// Valid values: 1 to 100.
 	//
@@ -66,7 +66,7 @@ type DescribeCpfsAccessPointsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The list of CPFS access point tags.
+	// The tags of the CPFS access point.
 	Tag []*DescribeCpfsAccessPointsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 

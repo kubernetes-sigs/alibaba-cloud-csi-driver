@@ -46,11 +46,11 @@ type ReleaseDedicatedHostRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The expiration time of the subscription dedicated host.
+	// Specifies whether to release an expired subscription dedicated host. Valid values:
 	//
-	// 	- true
+	// - true: Releases the expired subscription dedicated host.
 	//
-	// 	- false
+	// - false: Does not release the expired subscription dedicated host.
 	//
 	// Default value: false.
 	//

@@ -26,9 +26,7 @@ type iModifySnapshotCategoryRequest interface {
 }
 
 type ModifySnapshotCategoryRequest struct {
-	// The type of the snapshot.
-	//
-	// 	- Archive: archive snapshot
+	// The snapshot type.
 	//
 	// example:
 	//
@@ -38,19 +36,19 @@ type ModifySnapshotCategoryRequest struct {
 	OwnerId              *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The retention period of the snapshot. Unit: days. The retention period started at the point in time when the snapshot was created. You can archive only standard snapshots that have been retained for at least 14 days.
+	// The retention period of the snapshot in days. The retention period starts from the time when the snapshot is created, which is specified by CreationTime. A standard snapshot must be retained for at least 14 days after it is created before it can be archived.
 	//
-	// After the snapshot is archived, the minimum retention period (also called minimum archive period) is 60 days. When you calculate the retention period of archived snapshots, you must deduct the retention period of standard snapshots. If you delete the snapshot within 60 days after the snapshot is archived, you are charged archive tier storage fees for the snapshot for 60 days. For more information about the billing of snapshots, see [Snapshots](https://help.aliyun.com/document_detail/56159.html).
+	// Archived snapshots have a minimum retention period of 60 days. When you calculate the retention period of an archived snapshot, the period during which the snapshot was retained as a standard snapshot is deducted. If you delete an archived snapshot before it is retained for 60 days, you are still charged for 60 days of archive storage. For more information, see [Snapshot billing](https://help.aliyun.com/document_detail/56159.html).
 	//
-	// Value range [74,65536]
+	// Valid values: 74 to 65536.
 	//
 	// > If you do not specify this parameter, the snapshot is permanently retained.
 	//
 	// example:
 	//
-	// 60
+	// 100
 	RetentionDays *int32 `json:"RetentionDays,omitempty" xml:"RetentionDays,omitempty"`
-	// The ID of the snapshot.
+	// The snapshot ID.
 	//
 	// This parameter is required.
 	//

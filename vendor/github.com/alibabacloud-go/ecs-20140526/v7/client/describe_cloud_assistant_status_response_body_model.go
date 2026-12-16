@@ -25,13 +25,13 @@ type iDescribeCloudAssistantStatusResponseBody interface {
 
 type DescribeCloudAssistantStatusResponseBody struct {
 	InstanceCloudAssistantStatusSet *DescribeCloudAssistantStatusResponseBodyInstanceCloudAssistantStatusSet `json:"InstanceCloudAssistantStatusSet,omitempty" xml:"InstanceCloudAssistantStatusSet,omitempty" type:"Struct"`
-	// A pagination token. It can be used in the next request to retrieve a new page of results.
+	// The pagination token returned by the current call.
 	//
 	// example:
 	//
 	// AAAAAdDWBF2
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The page number.
+	// The current page number.
 	//
 	// example:
 	//
@@ -50,6 +50,8 @@ type DescribeCloudAssistantStatusResponseBody struct {
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
 	// The total number of instances.
+	//
+	// > The TotalCount value is meaningless when you use the MaxResults and NextToken parameters for paging in a paged query.
 	//
 	// example:
 	//

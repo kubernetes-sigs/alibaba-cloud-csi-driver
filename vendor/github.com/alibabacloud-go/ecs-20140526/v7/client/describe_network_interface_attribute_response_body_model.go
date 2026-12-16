@@ -86,45 +86,46 @@ type iDescribeNetworkInterfaceAttributeResponseBody interface {
 }
 
 type DescribeNetworkInterfaceAttributeResponseBody struct {
-	// Details about the elastic IP address (EIP) that is associated with the secondary private IP address of the ENI.
+	// The Elastic IP Address (EIP) associated with the secondary private IP address of the Elastic Network Interface (ENI).
 	AssociatedPublicIp *DescribeNetworkInterfaceAttributeResponseBodyAssociatedPublicIp `json:"AssociatedPublicIp,omitempty" xml:"AssociatedPublicIp,omitempty" type:"Struct"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	Attachment *DescribeNetworkInterfaceAttributeResponseBodyAttachment `json:"Attachment,omitempty" xml:"Attachment,omitempty" type:"Struct"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	BondInterfaceSpecification *DescribeNetworkInterfaceAttributeResponseBodyBondInterfaceSpecification `json:"BondInterfaceSpecification,omitempty" xml:"BondInterfaceSpecification,omitempty" type:"Struct"`
-	// The connection tracking configurations of the ENI.
+	// The network connection tracking configuration information set.
 	//
-	// Before you use the parameter, familiarize yourself with how to manage the timeout periods of connections. For more information, see [Mange connection timeout periods](https://help.aliyun.com/document_detail/2865958.html).
+	// Read [Connection timeout management](https://help.aliyun.com/document_detail/2865958.html) before using this parameter.
 	//
-	// >  This parameter is returned only when the value of the input parameter `Attribute` is: `connectionTrackingConfiguration`.
+	//
+	// > This parameter is returned only when the input parameter `Attribute` is set to `connectionTrackingConfiguration`.
 	ConnectionTrackingConfiguration *DescribeNetworkInterfaceAttributeResponseBodyConnectionTrackingConfiguration `json:"ConnectionTrackingConfiguration,omitempty" xml:"ConnectionTrackingConfiguration,omitempty" type:"Struct"`
-	// The time when the ENI was created.
+	// The creation time of the elastic network interface (ENI). The time is displayed in ISO 8601 format in UTC.
 	//
 	// example:
 	//
 	// 2019-12-25T12:31:31Z
 	CreationTime *string `json:"CreationTime,omitempty" xml:"CreationTime,omitempty"`
-	// Indicates whether to retain the ENI when the associated instance is released. Valid values:
+	// Indicates whether the ENI is retained when the instance is released. Valid values:
 	//
-	// 	- true
+	// - true: not retained
 	//
-	// 	- false
+	// - false: retained
 	//
 	// example:
 	//
 	// true
 	DeleteOnRelease *bool `json:"DeleteOnRelease,omitempty" xml:"DeleteOnRelease,omitempty"`
-	// The description of the ENI.
+	// The description of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// This parameter is not publicly available.
+	// This parameter is not available for public use.
 	EnhancedNetwork *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork `json:"EnhancedNetwork,omitempty" xml:"EnhancedNetwork,omitempty" type:"Struct"`
-	// The ID of the instance to which the ENI is attached.
+	// The ID of the instance to which the Elastic Network Interface (ENI) is attached.
 	//
-	// >  If the ENI is managed and controlled by other Alibaba Cloud services, no instance ID is returned.
+	// > The instance ID is not returned for Elastic Network Interfaces (ENIs) that are managed and controlled by other Alibaba Cloud services.
 	//
 	// example:
 	//
@@ -133,164 +134,164 @@ type DescribeNetworkInterfaceAttributeResponseBody struct {
 	Ipv4PrefixSets *DescribeNetworkInterfaceAttributeResponseBodyIpv4PrefixSets `json:"Ipv4PrefixSets,omitempty" xml:"Ipv4PrefixSets,omitempty" type:"Struct"`
 	Ipv6PrefixSets *DescribeNetworkInterfaceAttributeResponseBodyIpv6PrefixSets `json:"Ipv6PrefixSets,omitempty" xml:"Ipv6PrefixSets,omitempty" type:"Struct"`
 	Ipv6Sets       *DescribeNetworkInterfaceAttributeResponseBodyIpv6Sets       `json:"Ipv6Sets,omitempty" xml:"Ipv6Sets,omitempty" type:"Struct"`
-	// The media access control (MAC) address of the ENI.
+	// The MAC address of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// 00:16:3e:12:**:**
 	MacAddress *string `json:"MacAddress,omitempty" xml:"MacAddress,omitempty"`
-	// The ID of the ENI.
+	// The ID of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// eni-bp125p95hhdhn3ot****
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
-	// The name of the ENI.
+	// The name of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// my-eni-name
 	NetworkInterfaceName *string `json:"NetworkInterfaceName,omitempty" xml:"NetworkInterfaceName,omitempty"`
-	// The communication settings of the ENI.
+	// The communication parameters of the Elastic Network Interface (ENI).
 	NetworkInterfaceTrafficConfig *DescribeNetworkInterfaceAttributeResponseBodyNetworkInterfaceTrafficConfig `json:"NetworkInterfaceTrafficConfig,omitempty" xml:"NetworkInterfaceTrafficConfig,omitempty" type:"Struct"`
-	// The communication mode of the ENI. Valid values:
+	// The communication mode of the Elastic Network Interface (ENI). Valid values:
 	//
-	// 	- Standard: The TCP communication mode is used.
+	// - Standard: TCP communication mode.
 	//
-	// 	- HighPerformance: The Elastic RDMA Interface (ERI) feature is enabled and the remote direct memory access (RDMA) communication mode is used.
+	// - HighPerformance: Remote Direct Memory Access (RDMA) communication mode with Elastic RDMA Interface (ERI) enabled.
 	//
-	// >  This parameter can have a value of HighPerformance only when the ENI is attached to a c7re RDMA-enhanced instance.
+	// > The HighPerformance parameter value is supported only by the c7re RDMA-enhanced instance family.
 	//
 	// example:
 	//
 	// Standard
 	NetworkInterfaceTrafficMode *string `json:"NetworkInterfaceTrafficMode,omitempty" xml:"NetworkInterfaceTrafficMode,omitempty"`
-	// The ID of the account to which the ENI belongs.
+	// The ID of the account to which the Elastic Network Interface (ENI) belongs.
 	//
 	// example:
 	//
 	// 123456****
 	OwnerId *string `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The private IP address of the ENI.
+	// The private IP address of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// ``10.1.**.**``
 	PrivateIpAddress *string                                                     `json:"PrivateIpAddress,omitempty" xml:"PrivateIpAddress,omitempty"`
 	PrivateIpSets    *DescribeNetworkInterfaceAttributeResponseBodyPrivateIpSets `json:"PrivateIpSets,omitempty" xml:"PrivateIpSets,omitempty" type:"Struct"`
-	// QoS Speed Limit Settings
+	// The QoS throttling settings.
 	QoSConfig *DescribeNetworkInterfaceAttributeResponseBodyQoSConfig `json:"QoSConfig,omitempty" xml:"QoSConfig,omitempty" type:"Struct"`
-	// The number of queues supported by the ENI.
+	// The number of queues of the Elastic Network Interface (ENI).
 	//
-	// 	- For a primary ENI: The default number of queues that the instance type supports for the ENI is returned.
+	// 	- If the Elastic Network Interface (ENI) is a primary ENI: returns the default number of queues for the primary ENI of the instance type.
 	//
-	// 	- For a secondary ENI:
+	// 	- If the Elastic Network Interface (ENI) is a secondary ENI:
 	//
-	//     	- When the ENI is in the InUse state, the following situations occur for the QueueNumber parameter:
+	//     	- If the secondary ENI is in the InUse state:
 	//
-	//         	- If the number of queues supported by the ENI has not been modified, the default number of queues that the instance type supports for the ENI is returned.
+	//         	- If the number of queues of the secondary ENI has not been modified, the default number of queues for the secondary ENI of the instance type is returned.
 	//
-	//         	- If the number of queues supported by the ENI has been modified, the new number of queues is returned.
+	//         	- If the number of queues of the secondary ENI has been modified, the modified number of queues is returned.
 	//
-	//     	- When the ENI is in the Available state, the following situations occur for the QueueNumber parameter:
+	//     	- If the secondary ENI is in the Available state:
 	//
-	//         	- If the number of queues supported by the ENI has not been modified, the return value is empty.
+	//         	- If the number of queues of the secondary ENI has not been modified, an empty value is returned.
 	//
-	//         	- If the number of queues supported by the ENI has been modified, the new number of queues is returned.
+	//         	- If the number of queues of the secondary ENI has been modified, the modified number of queues is returned.
 	//
 	// example:
 	//
 	// 8
 	QueueNumber *int32 `json:"QueueNumber,omitempty" xml:"QueueNumber,omitempty"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
 	// 22
 	QueuePairNumber *int32 `json:"QueuePairNumber,omitempty" xml:"QueuePairNumber,omitempty"`
-	// The ID of the request.
+	// The request ID.
 	//
 	// example:
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The ID of the resource group to which the instance belongs. If this parameter is specified to query ENIs, up to 1,000 ENIs that belong to the specified resource group can be displayed in the response.
+	// The ID of the resource group to which the instance belongs. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// >  ENIs in the default resource group are displayed in the response regardless of how this parameter is set.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
 	// rg-bp67acfmxazb4p****
 	ResourceGroupId  *string                                                        `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	SecurityGroupIds *DescribeNetworkInterfaceAttributeResponseBodySecurityGroupIds `json:"SecurityGroupIds,omitempty" xml:"SecurityGroupIds,omitempty" type:"Struct"`
-	// The ID of the distributor to which the ENI belongs.
+	// The ID of the Virtual Network Operator (VNO) corresponding to the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// 12345678910
 	ServiceID *int64 `json:"ServiceID,omitempty" xml:"ServiceID,omitempty"`
-	// Indicates whether the user of the ENI is an Alibaba Cloud service or a distributor.
+	// Indicates whether the user of the Elastic Network Interface (ENI) is a cloud service or a VNO.
 	//
 	// example:
 	//
 	// true
 	ServiceManaged *bool `json:"ServiceManaged,omitempty" xml:"ServiceManaged,omitempty"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	SlaveInterfaceSpecification *DescribeNetworkInterfaceAttributeResponseBodySlaveInterfaceSpecification `json:"SlaveInterfaceSpecification,omitempty" xml:"SlaveInterfaceSpecification,omitempty" type:"Struct"`
-	// This parameter is not publicly available.
+	// This parameter is not available for public use.
 	//
 	// example:
 	//
 	// false
 	SourceDestCheck *bool `json:"SourceDestCheck,omitempty" xml:"SourceDestCheck,omitempty"`
-	// The state of the ENI. Valid values:
+	// The status of the Elastic Network Interface (ENI). Valid values:
 	//
-	// 	- Available: The ENI is not attached to an instance.
+	// 	- Available: active.
 	//
-	// 	- Attaching: The ENI is being attached to an instance.
+	// 	- Attaching: attaching.
 	//
-	// 	- InUse: The ENI is attached to an instance.
+	// 	- InUse: in use.
 	//
-	// 	- Detaching: The ENI is being detached from an instance.
+	// 	- Detaching: detaching.
 	//
-	// 	- Deleting: The ENI is being deleted.
+	// 	- Deleting: deleting.
 	//
-	// This parameter is empty by default, which indicates that all states are queried.
+	// Default value: null, which indicates that all states are queried.
 	//
 	// example:
 	//
 	// Available
 	Status *string                                            `json:"Status,omitempty" xml:"Status,omitempty"`
 	Tags   *DescribeNetworkInterfaceAttributeResponseBodyTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Struct"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
 	// null
 	TcpOptionAddressEnabled *string `json:"TcpOptionAddressEnabled,omitempty" xml:"TcpOptionAddressEnabled,omitempty"`
-	// The type of the ENI. Valid values:
+	// The Elastic Network Interface (ENI) type. Valid values:
 	//
-	// 	- Primary
+	// 	- Primary: primary ENI.
 	//
-	// 	- Secondary
+	// 	- Secondary: secondary ENI.
 	//
 	// example:
 	//
 	// Secondary
 	Type *string `json:"Type,omitempty" xml:"Type,omitempty"`
-	// The ID of the vSwitch to which the ENI is connected.
+	// The ID of the vSwitch to which the Elastic Network Interface (ENI) belongs.
 	//
 	// example:
 	//
 	// vsw-bp1s5fnvk4gn2tws0****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The ID of the virtual private cloud (VPC) to which the ENI belongs.
+	// The ID of the virtual private cloud (VPC) to which the Elastic Network Interface (ENI) belongs.
 	//
 	// example:
 	//
 	// vpc-bp67acfmxazb4p****
 	VpcId *string `json:"VpcId,omitempty" xml:"VpcId,omitempty"`
-	// The zone ID of the ENI.
+	// The zone ID.
 	//
 	// example:
 	//
@@ -759,30 +760,30 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyAssociatedPublicIp) Valida
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyAttachment struct {
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
-	// hide
+	// 0
 	DeviceIndex *int32 `json:"DeviceIndex,omitempty" xml:"DeviceIndex,omitempty"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
 	// hide
 	InstanceId                *string                                                                           `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
 	MemberNetworkInterfaceIds *DescribeNetworkInterfaceAttributeResponseBodyAttachmentMemberNetworkInterfaceIds `json:"MemberNetworkInterfaceIds,omitempty" xml:"MemberNetworkInterfaceIds,omitempty" type:"Struct"`
-	// The index of the network interface controller (NIC).
+	// The index of the physical network card to which the ENI is attached.
 	//
-	// 	- If the ENI is in the Available state or if no NIC index was specified when the ENI was attached, this parameter has no value.
+	// - If the ENI is in the Available state or no index was specified during attachment, this value is not returned.
 	//
-	// 	- If the ENI is in the InUse state and an NIC index was specified when the ENI was attached, the specified NIC index is returned as the value of this parameter.
+	// - If the ENI is in the InUse state and an index was specified during attachment, this value indicates the index of the physical network card to which the ENI is attached.
 	//
 	// example:
 	//
 	// 0
 	NetworkCardIndex *int32 `json:"NetworkCardIndex,omitempty" xml:"NetworkCardIndex,omitempty"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
@@ -878,7 +879,7 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyAttachmentMemberNetworkInt
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyBondInterfaceSpecification struct {
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
@@ -1002,15 +1003,17 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyBondInterfaceSpecification
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyConnectionTrackingConfiguration struct {
-	// The timeout period for TCP connections in the TIME_WAIT or CLOSE_WAIT state. Unit: seconds. Valid values: integers from 3 to 15.
+	// The timeout period for closed and TIME_WAIT TCP connections. Unit: seconds. Valid values: integers from 3 to 15.
 	//
-	// >  If the associated Elastic Compute Service (ECS) instance is used with a Network Load Balancer (NLB) or Classic Load Balancer (CLB) instance, the default timeout period for TCP connections in the `TIME_WAIT` state is 15 seconds.
+	//
+	//
+	// > If your ECS instance is used together with NLB or CLB, the default timeout period for connections in the `TIME_WAIT` state is 15 seconds.
 	//
 	// example:
 	//
 	// 3
 	TcpClosedAndTimeWaitTimeout *int32 `json:"TcpClosedAndTimeWaitTimeout,omitempty" xml:"TcpClosedAndTimeWaitTimeout,omitempty"`
-	// The timeout period for TCP connections in the ESTABLISHED state. Unit: seconds. Valid values: 30, 60, 80, 100, 200, 300, 500, 700, and 910.
+	// The timeout period for established TCP connections. Unit: seconds. Valid values: 30, 60, 80, 100, 200, 300, 500, 700, and 910.
 	//
 	// example:
 	//
@@ -1018,7 +1021,9 @@ type DescribeNetworkInterfaceAttributeResponseBodyConnectionTrackingConfiguratio
 	TcpEstablishedTimeout *int32 `json:"TcpEstablishedTimeout,omitempty" xml:"TcpEstablishedTimeout,omitempty"`
 	// The timeout period for UDP flows. Unit: seconds. Valid values: 10, 20, 30, 60, 80, and 100.
 	//
-	// >  If the associated ECS instance is used with an NLB or CLB instance, the default timeout period for UDP flows is 100 seconds.
+	//
+	//
+	// > If your ECS instance is used together with NLB or CLB, the default value is 100 seconds.
 	//
 	// example:
 	//
@@ -1066,19 +1071,31 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyConnectionTrackingConfigur
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork struct {
-	// >  This parameter is not publicly available.
+	// Indicates whether the network enhancement feature for the elastic network interface controller (NIC) is enabled.
+	EnableExpress *bool `json:"EnableExpress,omitempty" xml:"EnableExpress,omitempty"`
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// true
 	EnableRss *bool `json:"EnableRss,omitempty" xml:"EnableRss,omitempty"`
-	// This parameter is not publicly available.
+	// This parameter is not available for public use.
 	//
 	// example:
 	//
 	// false
-	EnableSriov                     *bool  `json:"EnableSriov,omitempty" xml:"EnableSriov,omitempty"`
-	VirtualFunctionQuantity         *int32 `json:"VirtualFunctionQuantity,omitempty" xml:"VirtualFunctionQuantity,omitempty"`
+	EnableSriov *bool `json:"EnableSriov,omitempty" xml:"EnableSriov,omitempty"`
+	// The number of virtual function features of the Elastic Network Interface (ENI).
+	//
+	// example:
+	//
+	// 1
+	VirtualFunctionQuantity *int32 `json:"VirtualFunctionQuantity,omitempty" xml:"VirtualFunctionQuantity,omitempty"`
+	// The total number of queues for the virtual function feature of the Elastic Network Interface (ENI).
+	//
+	// example:
+	//
+	// 4
 	VirtualFunctionTotalQueueNumber *int32 `json:"VirtualFunctionTotalQueueNumber,omitempty" xml:"VirtualFunctionTotalQueueNumber,omitempty"`
 }
 
@@ -1088,6 +1105,10 @@ func (s DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) String() s
 
 func (s DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) GoString() string {
 	return s.String()
+}
+
+func (s *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) GetEnableExpress() *bool {
+	return s.EnableExpress
 }
 
 func (s *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) GetEnableRss() *bool {
@@ -1104,6 +1125,11 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) GetVirtua
 
 func (s *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) GetVirtualFunctionTotalQueueNumber() *int32 {
 	return s.VirtualFunctionTotalQueueNumber
+}
+
+func (s *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) SetEnableExpress(v bool) *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork {
+	s.EnableExpress = &v
+	return s
 }
 
 func (s *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork) SetEnableRss(v bool) *DescribeNetworkInterfaceAttributeResponseBodyEnhancedNetwork {
@@ -1284,6 +1310,7 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyIpv6Sets) Validate() error
 
 type DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set struct {
 	Ipv6Address *string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty"`
+	Primary     *bool   `json:"Primary,omitempty" xml:"Primary,omitempty"`
 }
 
 func (s DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set) String() string {
@@ -1298,8 +1325,17 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set) GetIpv6Ad
 	return s.Ipv6Address
 }
 
+func (s *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set) GetPrimary() *bool {
+	return s.Primary
+}
+
 func (s *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set) SetIpv6Address(v string) *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set {
 	s.Ipv6Address = &v
+	return s
+}
+
+func (s *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set) SetPrimary(v bool) *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set {
+	s.Primary = &v
 	return s
 }
 
@@ -1308,19 +1344,19 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyIpv6SetsIpv6Set) Validate(
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyNetworkInterfaceTrafficConfig struct {
-	// The communication mode of the ENI.
+	// The communication mode of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// HighPerformance
 	NetworkInterfaceTrafficMode *string `json:"NetworkInterfaceTrafficMode,omitempty" xml:"NetworkInterfaceTrafficMode,omitempty"`
-	// The number of queues supported by the ENI.
+	// The number of queues of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// 8
 	QueueNumber *int32 `json:"QueueNumber,omitempty" xml:"QueueNumber,omitempty"`
-	// The number of queues supported by the ERI.
+	// The number of queues of the RDMA network interface.
 	//
 	// example:
 	//
@@ -1487,9 +1523,9 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyPrivateIpSetsPrivateIpSetA
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyQoSConfig struct {
-	// Whether to enable QoS speed limit settings
+	// Indicates whether QoS throttling is enabled.
 	EnableQoS *bool `json:"EnableQoS,omitempty" xml:"EnableQoS,omitempty"`
-	// QoS Speed Limit Settings
+	// The QoS throttling settings.
 	QoS *DescribeNetworkInterfaceAttributeResponseBodyQoSConfigQoS `json:"QoS,omitempty" xml:"QoS,omitempty" type:"Struct"`
 }
 
@@ -1529,31 +1565,31 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodyQoSConfig) Validate() erro
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodyQoSConfigQoS struct {
-	// maximum inbound internal bandwidth
+	// The maximum inbound internal bandwidth limit.
 	//
 	// example:
 	//
 	// 50000
 	BandwidthRx *int64 `json:"BandwidthRx,omitempty" xml:"BandwidthRx,omitempty"`
-	// Maximum outbound internal bandwidth
+	// The maximum outbound internal bandwidth limit.
 	//
 	// example:
 	//
 	// 50000
 	BandwidthTx *int64 `json:"BandwidthTx,omitempty" xml:"BandwidthTx,omitempty"`
-	// Maximum number of sessions
+	// The maximum number of sessions.
 	//
 	// example:
 	//
 	// 50000
 	ConcurrentConnections *int64 `json:"ConcurrentConnections,omitempty" xml:"ConcurrentConnections,omitempty"`
-	// Inbound packet forwarding rate over the internal network
+	// The inbound internal packet forwarding rate.
 	//
 	// example:
 	//
 	// 50000
 	PpsRx *int64 `json:"PpsRx,omitempty" xml:"PpsRx,omitempty"`
-	// Outbound packet forwarding rate over the internal network
+	// The outbound internal packet forwarding rate.
 	//
 	// example:
 	//
@@ -1644,19 +1680,19 @@ func (s *DescribeNetworkInterfaceAttributeResponseBodySecurityGroupIds) Validate
 }
 
 type DescribeNetworkInterfaceAttributeResponseBodySlaveInterfaceSpecification struct {
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
 	// null
 	BondNetworkInterfaceId *string `json:"BondNetworkInterfaceId,omitempty" xml:"BondNetworkInterfaceId,omitempty"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
 	// null
 	SlaveNetworkInterfaceId *string `json:"SlaveNetworkInterfaceId,omitempty" xml:"SlaveNetworkInterfaceId,omitempty"`
-	// >  This parameter is in invitational preview and unavailable for general users.
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//

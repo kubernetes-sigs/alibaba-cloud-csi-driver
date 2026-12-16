@@ -22,19 +22,28 @@ type iDescribePlanMaintenanceWindowsResponseBody interface {
 }
 
 type DescribePlanMaintenanceWindowsResponseBody struct {
+	// The number of entries per page in a paging query. Maximum value: 100. Default value: 10. If no value is specified or the specified value is less than 10, the default value 10 is used. If the specified value is greater than 100, the default value 100 is used.
+	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
+	// The query token returned by this call.
+	//
 	// example:
 	//
 	// AAAAAdDWBF2
-	NextToken                 *string                                                                `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
+	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
+	// The creation time.
 	PlanMaintenanceWindowList []*DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList `json:"PlanMaintenanceWindowList,omitempty" xml:"PlanMaintenanceWindowList,omitempty" type:"Repeated"`
+	// The ID of the request.
+	//
 	// example:
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
+	// The total number of entries returned for the current request. This parameter is optional and is not returned by default.
+	//
 	// example:
 	//
 	// 1
@@ -108,29 +117,52 @@ func (s *DescribePlanMaintenanceWindowsResponseBody) Validate() error {
 }
 
 type DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList struct {
+	// The time when the O&M window was created. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
+	//
 	// example:
 	//
 	// 2025-04-11T02:20:41Z
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
+	// Indicates whether the O&M window is enabled.
+	//
 	// example:
 	//
 	// true
 	Enable *bool `json:"Enable,omitempty" xml:"Enable,omitempty"`
+	// The minimum interval for scheduled O&M.
+	//
+	// example:
+	//
+	// 0
+	MinMaintenanceInterval *int32 `json:"MinMaintenanceInterval,omitempty" xml:"MinMaintenanceInterval,omitempty"`
+	// The time when the O&M window was modified. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
+	//
 	// example:
 	//
 	// 2025-02-22 10:14:28 +0800
 	ModifiedTime *string `json:"ModifiedTime,omitempty" xml:"ModifiedTime,omitempty"`
+	// The ID of the O&M window.
+	//
 	// example:
 	//
 	// pw-bp1bqkbjb7h4j8zqzwvp
-	PlanWindowId   *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	PlanWindowId *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	// The name of the O&M window.
+	//
+	// example:
+	//
+	// WindowName
 	PlanWindowName *string `json:"PlanWindowName,omitempty" xml:"PlanWindowName,omitempty"`
+	// The supported O&M actions.
+	//
 	// example:
 	//
 	// Reboot
-	SupportMaintenanceAction *string                                                                            `json:"SupportMaintenanceAction,omitempty" xml:"SupportMaintenanceAction,omitempty"`
-	TargetResource           *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResource `json:"TargetResource,omitempty" xml:"TargetResource,omitempty" type:"Struct"`
-	TimePeriod               *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriod     `json:"TimePeriod,omitempty" xml:"TimePeriod,omitempty" type:"Struct"`
+	SupportMaintenanceAction *string `json:"SupportMaintenanceAction,omitempty" xml:"SupportMaintenanceAction,omitempty"`
+	// The resources to which the O&M window applies.
+	TargetResource *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResource `json:"TargetResource,omitempty" xml:"TargetResource,omitempty" type:"Struct"`
+	// The recurrence period of the window.
+	TimePeriod *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriod `json:"TimePeriod,omitempty" xml:"TimePeriod,omitempty" type:"Struct"`
 }
 
 func (s DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) String() string {
@@ -147,6 +179,10 @@ func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) Ge
 
 func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) GetEnable() *bool {
 	return s.Enable
+}
+
+func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) GetMinMaintenanceInterval() *int32 {
+	return s.MinMaintenanceInterval
 }
 
 func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) GetModifiedTime() *string {
@@ -180,6 +216,11 @@ func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) Se
 
 func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) SetEnable(v bool) *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList {
 	s.Enable = &v
+	return s
+}
+
+func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) SetMinMaintenanceInterval(v int32) *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList {
+	s.MinMaintenanceInterval = &v
 	return s
 }
 
@@ -228,15 +269,20 @@ func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowList) Va
 }
 
 type DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResource struct {
+	// The ID of the resource group to which the O&M window applies.
+	//
 	// example:
 	//
 	// rg-aek2qxeteo7fr6y
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
+	// The type of the resource for which the O&M window is configured.
+	//
 	// example:
 	//
 	// Tag
-	Scope *string                                                                                  `json:"Scope,omitempty" xml:"Scope,omitempty"`
-	Tags  []*DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResourceTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
+	Scope *string `json:"Scope,omitempty" xml:"Scope,omitempty"`
+	// The tags to which the O&M window applies.
+	Tags []*DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResourceTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
 }
 
 func (s DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResource) String() string {
@@ -288,7 +334,17 @@ func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTarg
 }
 
 type DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTargetResourceTags struct {
-	Key   *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The tag key.
+	//
+	// example:
+	//
+	// tagKey
+	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The tag value.
+	//
+	// example:
+	//
+	// tagValue
 	Value *string `json:"Value,omitempty" xml:"Value,omitempty"`
 }
 
@@ -323,11 +379,14 @@ func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTarg
 }
 
 type DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriod struct {
+	// The type of the recurrence period. Valid values: Daily and Weekly.
+	//
 	// example:
 	//
 	// Year
-	PeriodUnit *string                                                                                   `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
-	RangeList  []*DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriodRangeList `json:"RangeList,omitempty" xml:"RangeList,omitempty" type:"Repeated"`
+	PeriodUnit *string `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
+	// The time ranges of the recurrence period of the O&M window in UTC.
+	RangeList []*DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriodRangeList `json:"RangeList,omitempty" xml:"RangeList,omitempty" type:"Repeated"`
 }
 
 func (s DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriod) String() string {
@@ -370,10 +429,14 @@ func (s *DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTime
 }
 
 type DescribePlanMaintenanceWindowsResponseBodyPlanMaintenanceWindowListTimePeriodRangeList struct {
+	// The end time of the maintenance time window. The format is DayOfWeek,HH:mm, such as Monday,22:00.
+	//
 	// example:
 	//
 	// Monday,22:00
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
+	// The start time of the maintenance time window. The format is DayOfWeek,HH:mm, such as Monday,22:00.
+	//
 	// example:
 	//
 	// Monday,22:00

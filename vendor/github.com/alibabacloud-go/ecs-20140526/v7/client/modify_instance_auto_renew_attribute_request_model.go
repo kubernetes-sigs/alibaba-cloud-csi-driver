@@ -32,11 +32,11 @@ type iModifyInstanceAutoRenewAttributeRequest interface {
 }
 
 type ModifyInstanceAutoRenewAttributeRequest struct {
-	// Specifies whether to enable auto-renewal.
+	// Specifies whether to enable auto-renewal before the instance expires.
 	//
-	// 	- true
+	// - true: enables auto-renewal.
 	//
-	// 	- false
+	// - false: disables auto-renewal.
 	//
 	// Default value: false.
 	//
@@ -44,17 +44,37 @@ type ModifyInstanceAutoRenewAttributeRequest struct {
 	//
 	// true
 	AutoRenew *bool `json:"AutoRenew,omitempty" xml:"AutoRenew,omitempty"`
-	// The auto-renewal period of the instance.
+	// The auto-renewal duration of the instance.
 	//
-	// 	- Valid values of `Duration` when `PeriodUnit` is set to `Year`: 1, 2, 3, 4, and 5.
+	// <props="china">
 	//
-	// 	- Valid values of `Duration` when `PeriodUnit` is set to `Month`: 1, 2, 3, 6, 12, 24, 36, 48, and 60.
+	// - If `PeriodUnit` is set to `Year`, valid values of `Duration` are: {"1", "2", "3", "4", "5"}.
+	//
+	// - If `PeriodUnit` is set to `Month`, valid values of `Duration` are: {"1", "2", "3", "6", "12", "24", "36", "48", "60"}.
+	//
+	// - If `PeriodUnit` is set to `Week`, valid values of `Duration` are: {"1", "2", "3", "4"}.
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - If `PeriodUnit` is set to `Year`, valid values of `Duration` are: {"1", "2", "3", "4", "5"}.
+	//
+	// - If `PeriodUnit` is set to `Month`, valid values of `Duration` are: {"1", "2", "3", "6", "12", "24", "36", "48", "60"}.
+	//
+	//
+	//
+	// <props="partner">
+	//
+	// - If `PeriodUnit` is set to `Year`, valid values of `Duration` are: {"1", "2", "3", "4", "5"}.
+	//
+	// - If `PeriodUnit` is set to `Month`, valid values of `Duration` are: {"1", "2", "3", "6", "12", "24", "36", "48", "60"}.
 	//
 	// example:
 	//
 	// 1
 	Duration *int32 `json:"Duration,omitempty" xml:"Duration,omitempty"`
-	// The ID of the instance. You can specify up to 100 subscription instance IDs. Separate the instance IDs with commas (,).
+	// The instance IDs. You can specify up to 100 subscription instance IDs at a time. Separate multiple instance IDs with commas (,).
 	//
 	// This parameter is required.
 	//
@@ -64,17 +84,37 @@ type ModifyInstanceAutoRenewAttributeRequest struct {
 	InstanceId   *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The unit of the renewal period (`Duration`). Valid values:
+	// The unit of the renewal duration specified by the `Duration` parameter. Valid values:
 	//
-	// 	- Month (default)
+	// <props="china">
 	//
-	// 	- Year
+	// - Week
+	//
+	// - Month (default)
+	//
+	// - Year
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - Month (default)
+	//
+	// - Year
+	//
+	//
+	//
+	// <props="partner">
+	//
+	// - Month (default)
+	//
+	// - Year
 	//
 	// example:
 	//
 	// Month
 	PeriodUnit *string `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
-	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instances. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -82,15 +122,15 @@ type ModifyInstanceAutoRenewAttributeRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The auto-renewal status of the instance. Valid values:
+	// The auto-renewal status of ECS instance. Valid values:
 	//
-	// 	- AutoRenewal: Auto-renewal is enabled for the instance.
+	// - AutoRenewal: enables auto-renewal.
 	//
-	// 	- Normal: Auto-renewal is disabled for the instance.
+	// - Normal: disables auto-renewal.
 	//
-	// 	- NotRenewal: The instance is not renewed. The system no longer sends an expiration notification but sends only a renewal notification three days before the instance expires. You can change the value of this parameter from NotRenewal to `Normal` for an instance, and then manually renew the instance. Alternatively, you can set the RenewalStatus parameter to AutoRenewal.
+	// - NotRenewal: does not renew ECS instance. After this value is specified, the system no longer sends expiration notifications. Only a non-renewal reminder is sent three days before ECS instance expires. You can change the value for an instance from NotRenewal to `Normal` and then manually renew ECS instance or configure auto-renewal.
 	//
-	// > `RenewalStatus` takes precedence over `AutoRenew`. If you do not specify `RenewalStatus`, `AutoRenew` is used by default.
+	// > The `RenewalStatus` parameter takes precedence over the `AutoRenew` parameter. If `RenewalStatus` is not specified, the `AutoRenew` parameter is used by default.
 	//
 	// example:
 	//

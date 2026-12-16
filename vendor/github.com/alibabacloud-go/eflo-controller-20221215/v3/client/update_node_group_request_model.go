@@ -36,7 +36,7 @@ type UpdateNodeGroupRequest struct {
 	//
 	// True
 	FileSystemMountEnabled *bool `json:"FileSystemMountEnabled,omitempty" xml:"FileSystemMountEnabled,omitempty"`
-	// The default image ID of the node group. If you do not specify this parameter, the image ID remains unchanged.
+	// The ID of the default image for the node group. If you do not specify this parameter, the image remains unchanged.
 	//
 	// example:
 	//
@@ -66,15 +66,17 @@ type UpdateNodeGroupRequest struct {
 	//
 	// i120021051733814190732
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The name of the RAM role for the node. You can call the ListRoles API operation of RAM to query the RAM roles that you have created. The trusted entity of the role must be Lingjun AI Computing Service. <warning>Submitting an empty string "" clears the RAM role of the node group.</warning>
+	// The name of the RAM role for the node. You can call the ListRoles operation of Resource Access Management (RAM) to query the RAM roles that you have created. The trusted entity of the specified role must be Lingjun AI Computing Service.
+	//
+	// <warning>Submitting an empty string "" clears the RAM role of the node group.</warning>
 	//
 	// example:
 	//
 	// xianwen-test-ram-role
 	RamRoleName *string `json:"RamRoleName,omitempty" xml:"RamRoleName,omitempty"`
-	// The system cloud disk configuration.
+	// The configuration of the system cloud disk.
 	SystemDisk *UpdateNodeGroupRequestSystemDisk `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
-	// The custom executable shell script. It must be Base64-encoded, and the maximum size of the raw data is 16 KB.
+	// The custom executable shell script. The script must be Base64-encoded. The maximum size of the raw data is 16 KB.
 	//
 	// example:
 	//
@@ -181,12 +183,57 @@ func (s *UpdateNodeGroupRequest) Validate() error {
 }
 
 type UpdateNodeGroupRequestSystemDisk struct {
-	// The performance level.
+	// The type of the system cloud disk.
+	//
+	// example:
+	//
+	// cloud_essd
+	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
+	// Specifies whether the system cloud disk is encrypted. Valid values:
+	//
+	// - true: Encrypted.
+	//
+	// - false: Not encrypted.
+	//
+	// Default value: false.
+	//
+	//
+	// 	Notice: When you use a shared encrypted image to create a cloud disk based on an encrypted snapshot, you must set the Encrypted request parameter to true for the cloud disk to ensure that the created cloud disk uses the recipient\"s own key.
+	//
+	// > Encrypting the system cloud disk during instance creation is not supported in Hong Kong (China) Zone D or Singapore Zone A.
+	//
+	// example:
+	//
+	// false
+	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
+	// The KMS key ID for the system cloud disk.
+	//
+	// If the Encrypted Settings is true and KMSKeyId is not specified, the default key is used for encryption, and the KMSKeyId value is returned after the instance is created.
+	//
+	// - If the cloud disk is created from an unshared encrypted snapshot, the encryption key used for the snapshot is used by default.
+	//
+	// - If the cloud disk is created from a shared encrypted snapshot, the service key is used by default.
+	//
+	// - If the cloud disk is created in a region where account-level default encryption for Elastic Block Storage (EBS) is enabled, the specified account-level key is used by default.
+	//
+	// - In other cases, the service key is used by default.
+	//
+	// example:
+	//
+	// de1a73c4-9590-45da-8859-d39b5ec4751e
+	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
+	// The performance level of the cloud disk.
 	//
 	// example:
 	//
 	// PL1
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
+	// The size of the cloud disk.
+	//
+	// example:
+	//
+	// 100
+	Size *int64 `json:"Size,omitempty" xml:"Size,omitempty"`
 }
 
 func (s UpdateNodeGroupRequestSystemDisk) String() string {
@@ -197,12 +244,48 @@ func (s UpdateNodeGroupRequestSystemDisk) GoString() string {
 	return s.String()
 }
 
+func (s *UpdateNodeGroupRequestSystemDisk) GetCategory() *string {
+	return s.Category
+}
+
+func (s *UpdateNodeGroupRequestSystemDisk) GetEncrypted() *bool {
+	return s.Encrypted
+}
+
+func (s *UpdateNodeGroupRequestSystemDisk) GetKMSKeyId() *string {
+	return s.KMSKeyId
+}
+
 func (s *UpdateNodeGroupRequestSystemDisk) GetPerformanceLevel() *string {
 	return s.PerformanceLevel
 }
 
+func (s *UpdateNodeGroupRequestSystemDisk) GetSize() *int64 {
+	return s.Size
+}
+
+func (s *UpdateNodeGroupRequestSystemDisk) SetCategory(v string) *UpdateNodeGroupRequestSystemDisk {
+	s.Category = &v
+	return s
+}
+
+func (s *UpdateNodeGroupRequestSystemDisk) SetEncrypted(v bool) *UpdateNodeGroupRequestSystemDisk {
+	s.Encrypted = &v
+	return s
+}
+
+func (s *UpdateNodeGroupRequestSystemDisk) SetKMSKeyId(v string) *UpdateNodeGroupRequestSystemDisk {
+	s.KMSKeyId = &v
+	return s
+}
+
 func (s *UpdateNodeGroupRequestSystemDisk) SetPerformanceLevel(v string) *UpdateNodeGroupRequestSystemDisk {
 	s.PerformanceLevel = &v
+	return s
+}
+
+func (s *UpdateNodeGroupRequestSystemDisk) SetSize(v int64) *UpdateNodeGroupRequestSystemDisk {
+	s.Size = &v
 	return s
 }
 

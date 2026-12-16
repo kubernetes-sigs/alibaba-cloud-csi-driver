@@ -26,15 +26,15 @@ type iResetDisksRequest interface {
 }
 
 type ResetDisksRequest struct {
-	// The disks that you want to roll back.
+	// The list of disks.
 	//
 	// This parameter is required.
 	Disk []*ResetDisksRequestDisk `json:"Disk,omitempty" xml:"Disk,omitempty" type:"Repeated"`
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform a dry run on the request. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, and resource state limits. If the request fails the dry run, an error code is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	// - true: sends a dry run request and does not roll back the disk. The system checks whether required parameters are specified, the request format, and resource status limits. If the request fails the check, the corresponding error message is returned. If the request passes the check, the `DryRunOperation` error code is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, the rollback operation is performed.
+	// - false: sends a normal request and directly rolls back the disk after the request passes the check.
 	//
 	// Default value: false.
 	//
@@ -141,13 +141,13 @@ func (s *ResetDisksRequest) Validate() error {
 }
 
 type ResetDisksRequestDisk struct {
-	// The ID of the disk that you want to roll back. You can specify up to 10 disk IDs.
+	// The ID of the disk to be rolled back. Valid values of N: 1 to 10.
 	//
 	// example:
 	//
 	// d-j6cf7l0ewidb78lq****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// The ID of the disk snapshot that is contained in the instance snapshot. You can specify up to 10 disk snapshot IDs.
+	// The ID of the snapshot that corresponds to the disk in the instance snapshot. Valid values of N: 1 to 10.
 	//
 	// example:
 	//

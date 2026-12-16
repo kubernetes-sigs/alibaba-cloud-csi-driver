@@ -23,13 +23,13 @@ type iDescribeLaunchTemplatesResponseBody interface {
 
 type DescribeLaunchTemplatesResponseBody struct {
 	LaunchTemplateSets *DescribeLaunchTemplatesResponseBodyLaunchTemplateSets `json:"LaunchTemplateSets,omitempty" xml:"LaunchTemplateSets,omitempty" type:"Struct"`
-	// The page number.
+	// The current page number.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of entries per page.
+	// The number of entries per page set for the paged query. This is the paging settings value.
 	//
 	// example:
 	//

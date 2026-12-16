@@ -16,7 +16,7 @@ type iDeregisterManagedInstanceResponseBody interface {
 }
 
 type DeregisterManagedInstanceResponseBody struct {
-	// Details of the managed instances.
+	// The details of the managed instances.
 	Instance *DeregisterManagedInstanceResponseBodyInstance `json:"Instance,omitempty" xml:"Instance,omitempty" type:"Struct"`
 	// The request ID.
 	//
@@ -62,13 +62,13 @@ func (s *DeregisterManagedInstanceResponseBody) Validate() error {
 }
 
 type DeregisterManagedInstanceResponseBodyInstance struct {
-	// The activation code ID.
+	// The ID of the activation code.
 	//
 	// example:
 	//
 	// 4ECEEE12-56F1-4FBC-9AB1-890F7494****
 	ActivationId *string `json:"ActivationId,omitempty" xml:"ActivationId,omitempty"`
-	// The version number of Cloud Assistant Agent.
+	// The version number of the Cloud Assistant agent.
 	//
 	// example:
 	//
@@ -104,37 +104,37 @@ type DeregisterManagedInstanceResponseBodyInstance struct {
 	//
 	// ``10.0.**.**``
 	IntranetIp *string `json:"IntranetIp,omitempty" xml:"IntranetIp,omitempty"`
-	// The number of times that Cloud Assistant tasks were executed on the managed instance.
+	// The number of Cloud Assistant tasks executed on the managed instance.
 	//
 	// example:
 	//
 	// 2
 	InvocationCount *int64 `json:"InvocationCount,omitempty" xml:"InvocationCount,omitempty"`
-	// The time when the Cloud Assistant task was last executed.
+	// The time when the last Cloud Assistant task was executed. The time follows the ISO 8601 standard and is displayed in UTC.
 	//
 	// example:
 	//
 	// 2021-01-20T09:00:40Z
 	LastInvokedTime *string `json:"LastInvokedTime,omitempty" xml:"LastInvokedTime,omitempty"`
-	// The machine code of the managed instance.
+	// The machine ID of the managed instance.
 	//
 	// example:
 	//
 	// e03231b37ab14e53b5795ad625fc****
 	MachineId *string `json:"MachineId,omitempty" xml:"MachineId,omitempty"`
-	// The operating system type of the managed instance.
+	// The operating system of the managed instance.
 	//
 	// example:
 	//
 	// linux
 	OsType *string `json:"OsType,omitempty" xml:"OsType,omitempty"`
-	// The version information about the operating system.
+	// The version of the operating system.
 	//
 	// example:
 	//
 	// Linux_#38~18.04.1-Ubuntu SMP Wed Jan 6 18:26:30 UTC 2021_x86_64
 	OsVersion *string `json:"OsVersion,omitempty" xml:"OsVersion,omitempty"`
-	// The time when the managed instance was registered.
+	// The time when the managed instance was registered. The time follows the ISO 8601 standard and is displayed in UTC.
 	//
 	// example:
 	//

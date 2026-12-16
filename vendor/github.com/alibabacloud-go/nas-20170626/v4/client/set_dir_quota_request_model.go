@@ -9,6 +9,8 @@ type iSetDirQuotaRequest interface {
 	dara.Model
 	String() string
 	GoString() string
+	SetDryRun(v bool) *SetDirQuotaRequest
+	GetDryRun() *bool
 	SetFileCountLimit(v int64) *SetDirQuotaRequest
 	GetFileCountLimit() *int64
 	SetFileSystemId(v string) *SetDirQuotaRequest
@@ -26,6 +28,8 @@ type iSetDirQuotaRequest interface {
 }
 
 type SetDirQuotaRequest struct {
+	// Specifies whether to perform a precheck on the request.
+	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
 	// The maximum number of files in the directory.
 	//
 	// This includes files, directories, and special files.
@@ -37,7 +41,7 @@ type SetDirQuotaRequest struct {
 	//
 	// 10000
 	FileCountLimit *int64 `json:"FileCountLimit,omitempty" xml:"FileCountLimit,omitempty"`
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//
@@ -47,7 +51,7 @@ type SetDirQuotaRequest struct {
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
 	// The absolute path of the directory in the file system.
 	//
-	//  > - You can set a quota only for a directory that has been created in the NAS file system. The directory path for the quota is the absolute path in the NAS file system, not the local path on a compute node (for example, an ECS instance or container).
+	//  > - Quotas can only be set for directories that have been created in a NAS file system. The quota path is the absolute path of the directory in the NAS file system, not a local path on a compute node (such as an ECS instance or container).
 	//
 	//  > - Directories whose path names contain Chinese characters are not supported.
 	//
@@ -61,9 +65,9 @@ type SetDirQuotaRequest struct {
 	//
 	// Valid values:
 	//
-	// - Accounting: statistical quota. Only tracks usage.
+	// - Accounting: accounting quota, which only tracks usage.
 	//
-	// - Enforcement: restrictive quota. When usage exceeds the limit, operations such as creating files or directories and appending data fail.
+	// - Enforcement: enforcement quota. If usage exceeds the limit, operations such as creating files or directories and appending data will fail.
 	//
 	// This parameter is required.
 	//
@@ -71,9 +75,9 @@ type SetDirQuotaRequest struct {
 	//
 	// Accounting
 	QuotaType *string `json:"QuotaType,omitempty" xml:"QuotaType,omitempty"`
-	// The total capacity limit for files in the directory.
+	// The maximum total size of files in the directory.
 	//
-	// Unit: GiB.
+	// Unit: GiB
 	//
 	//
 	// When QuotaType is set to Enforcement, you must specify at least one of SizeLimit and FileCountLimit.
@@ -82,15 +86,15 @@ type SetDirQuotaRequest struct {
 	//
 	// 1024
 	SizeLimit *int64 `json:"SizeLimit,omitempty" xml:"SizeLimit,omitempty"`
-	// The UID or GID to restrict.
+	// The Uid or Gid to be restricted.
 	//
-	// This parameter is required and valid only when UserType is set to Uid or Gid.
+	// Required and meaningful only when UserType is Uid or Gid.
 	//
 	// Examples:
 	//
-	// - To restrict the user whose UID is 500, set UserType to Uid and UserId to 500.
+	// - To restrict the user with Uid=500, set UserType to Uid and UserId to 500.
 	//
-	// - To restrict the user group whose GID is 100, set UserType to Gid and UserId to 100.
+	// - To restrict the user group with Gid=100, set UserType to Gid and UserId to 100.
 	//
 	// example:
 	//
@@ -102,7 +106,7 @@ type SetDirQuotaRequest struct {
 	//
 	// - Uid: user ID
 	//
-	// - Gid: user group ID
+	// - Gid: group ID of the user
 	//
 	// - AllUsers: all users
 	//
@@ -120,6 +124,10 @@ func (s SetDirQuotaRequest) String() string {
 
 func (s SetDirQuotaRequest) GoString() string {
 	return s.String()
+}
+
+func (s *SetDirQuotaRequest) GetDryRun() *bool {
+	return s.DryRun
 }
 
 func (s *SetDirQuotaRequest) GetFileCountLimit() *int64 {
@@ -148,6 +156,11 @@ func (s *SetDirQuotaRequest) GetUserId() *string {
 
 func (s *SetDirQuotaRequest) GetUserType() *string {
 	return s.UserType
+}
+
+func (s *SetDirQuotaRequest) SetDryRun(v bool) *SetDirQuotaRequest {
+	s.DryRun = &v
+	return s
 }
 
 func (s *SetDirQuotaRequest) SetFileCountLimit(v int64) *SetDirQuotaRequest {

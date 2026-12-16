@@ -18,13 +18,13 @@ type iDescribePortRangeListsResponseBody interface {
 }
 
 type DescribePortRangeListsResponseBody struct {
-	// A pagination token. If the return value is empty, no more data is returned.
+	// The pagination token returned for the current call. If the value is empty, no more data is available.
 	//
 	// example:
 	//
 	// AAAAAdDWBF2
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// Details of the port lists.
+	// The port lists.
 	PortRangeLists []*DescribePortRangeListsResponseBodyPortRangeLists `json:"PortRangeLists,omitempty" xml:"PortRangeLists,omitempty" type:"Repeated"`
 	// The request ID.
 	//
@@ -89,7 +89,7 @@ type DescribePortRangeListsResponseBodyPortRangeLists struct {
 	//
 	// 1
 	AssociationCount *int32 `json:"AssociationCount,omitempty" xml:"AssociationCount,omitempty"`
-	// The time when the port list was created.
+	// The creation time of the port list. The time follows the ISO 8601 standard in the UTC time zone.
 	//
 	// example:
 	//
@@ -101,7 +101,7 @@ type DescribePortRangeListsResponseBodyPortRangeLists struct {
 	//
 	// This is description.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The maximum number of entries in the port list.
+	// The maximum number of entries that the port list supports.
 	//
 	// example:
 	//
@@ -119,7 +119,7 @@ type DescribePortRangeListsResponseBodyPortRangeLists struct {
 	//
 	// PortRangeListNameSample
 	PortRangeListName *string `json:"PortRangeListName,omitempty" xml:"PortRangeListName,omitempty"`
-	// The ID of the resource group to which to assign the port list.
+	// The ID of the resource group to which the port list belongs.
 	//
 	// example:
 	//
@@ -223,13 +223,13 @@ func (s *DescribePortRangeListsResponseBodyPortRangeLists) Validate() error {
 }
 
 type DescribePortRangeListsResponseBodyPortRangeListsTags struct {
-	// The key of tag N.
+	// The key of the tag.
 	//
 	// example:
 	//
 	// TestKey
 	TagKey *string `json:"TagKey,omitempty" xml:"TagKey,omitempty"`
-	// The value of tag N.
+	// The value of the tag.
 	//
 	// example:
 	//

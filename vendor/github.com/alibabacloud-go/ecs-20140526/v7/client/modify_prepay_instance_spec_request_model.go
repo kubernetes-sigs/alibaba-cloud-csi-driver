@@ -49,33 +49,33 @@ type ModifyPrepayInstanceSpecRequest struct {
 	SystemDisk *ModifyPrepayInstanceSpecRequestSystemDisk `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
 	// Specifies whether to enable automatic payment when you upgrade the instance type. Valid values:
 	//
-	// 	- true: The payment is automatically completed.
+	// - true: enables automatic payment.
 	//
-	// 	- false: An order is generated but no payment is made.
+	// - false: generates the order without deducting fees.
 	//
 	// Default value: true.
 	//
-	// >
+	// > - When automatic payment is enabled, you must ensure that your payment method balance is sufficient. Otherwise, an abnormal order is generated and can only be canceled.
 	//
-	// 	- Make sure that your account balance is sufficient. Otherwise, your order becomes invalid and must be canceled.
+	// > - If your payment method balance is insufficient, you can set `AutoPay` to `false` to generate an unpaid order. Then, you can log on to the ECS console to complete the payment.
 	//
-	// 	- If your account balance is insufficient, you can set `AutoPay` to `false` to generate an unpaid order. Then, you can log on to the ECS console to pay for the order.
-	//
-	// 	- If you set `OperatorType` to `downgrade`, `AutoPay` is ignored.
+	// > - If the `OperatorType` parameter is set to `downgrade`, the `AutoPay` parameter is ignored.
 	//
 	// example:
 	//
 	// true
 	AutoPay *bool `json:"AutoPay,omitempty" xml:"AutoPay,omitempty"`
-	// The client token that you want to use to ensure the idempotency of the request. You can use the client to generate the value, but make sure that the value is unique among different requests. This value allows only ASCII characters and is up to 64 characters in length. For more information, see [How do I ensure the idempotence of a request?](https://help.aliyun.com/document_detail/25693.html)
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that the value is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// >  This parameter is not publicly available.
+	// >This parameter is not available.
 	Disk []*ModifyPrepayInstanceSpecRequestDisk `json:"Disk,omitempty" xml:"Disk,omitempty" type:"Repeated"`
-	// The end time of the temporary change. The time follows the [ISO 8601](https://help.aliyun.com/document_detail/25696.html) standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
+	// The end time of the temporary change. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mmZ format. The time must be in UTC.
+	//
+	// [ISO 8601](https://help.aliyun.com/document_detail/25696.html)
 	//
 	// example:
 	//
@@ -89,7 +89,7 @@ type ModifyPrepayInstanceSpecRequest struct {
 	//
 	// i-bp67acfmxazb4ph****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The new instance type. For information about available instance types, see [Instance families](https://help.aliyun.com/document_detail/25378.html) or call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation.
+	// The target instance type for the upgrade or downgrade. For valid values, see [Instance families](https://help.aliyun.com/document_detail/25378.html) or call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation.
 	//
 	// This parameter is required.
 	//
@@ -99,41 +99,35 @@ type ModifyPrepayInstanceSpecRequest struct {
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
 	// Specifies whether to allow cross-cluster instance type upgrade. Valid values:
 	//
-	// 	- true
+	// - true: yes.
 	//
-	// 	- false
+	// - false: no.
 	//
 	// Default value: false.
 	//
-	// When you set `MigrateAcrossZone` to `true` and you upgrade the instance type of an instance based on the returned information, take note of the following items:
+	// If the `MigrateAcrossZone` parameter is set to `true` and you upgrade the ECS instance based on the returned information, take note of the following items:
 	//
-	// Instance that resides in the classic network:
-	//
-	// 	- For [retired instance types](https://help.aliyun.com/document_detail/55263.html), when a non-I/O optimized instance is upgraded to an I/O optimized instance, the private IP address, disk device names, and software authorization codes of the instance change. For a Linux instance, basic disks (cloud) are identified as xvd\\	- such as xvda and xvdb, and ultra disks (cloud_efficiency) and standard SSDs (cloud_ssd) are identified as vd\\	- such as vda and vdb.
-	//
-	// 	- For [instance families available for purchase](https://help.aliyun.com/document_detail/25378.html), when the instance type of an instance is changed, the private IP address of the instance changes.
-	//
-	// Instance that resides in a virtual private cloud (VPC): For [retired instance types](https://help.aliyun.com/document_detail/55263.html), when a non-I/O optimized instance is upgraded to an I/O optimized instance, the disk device names and software authorization codes of the instance change. For a Linux instance, basic disks (cloud) are identified as xvd\\	- such as xvda and xvdb, and ultra disks (cloud_efficiency) and standard SSDs (cloud_ssd) are identified as vd\\	- such as vda and vdb.
+	// VPC-connected instances: For [retired instance types](https://help.aliyun.com/document_detail/55263.html), when you upgrade a non-I/O optimized instance to an I/O optimized instance, the disk device names and software authorization codes of the ECS instance change. For Linux instances, basic disks (cloud) are identified as xvda or xvdb, and ultra disks (cloud_efficiency) and standard SSDs (cloud_ssd) are identified as vda or vdb.
 	//
 	// example:
 	//
 	// false
 	MigrateAcrossZone *bool `json:"MigrateAcrossZone,omitempty" xml:"MigrateAcrossZone,omitempty"`
-	// >  This parameter is not publicly available.
+	// >This parameter is not available.
 	//
 	// example:
 	//
 	// null
 	ModifyMode *string `json:"ModifyMode,omitempty" xml:"ModifyMode,omitempty"`
-	// The type of the change to the instance. Valid values:
+	// The operation type. Valid values:
 	//
-	// >  This parameter is optional. The system can automatically determine whether the instance change is an upgrade or a downgrade. If you want to specify this parameter, refer to the following valid values of the parameter.
+	// >You do not need to specify this parameter. The system automatically determines whether to upgrade or downgrade the instance type. If you specify this parameter, follow these rules:
 	//
-	// 	- upgrade: upgrades the instance type. Make sure that the balance in your account is sufficient.
+	// - upgrade: upgrades the instance type. Make sure that your payment method balance is sufficient.
 	//
-	// 	- downgrade: downgrades the instance type. When the new instance type specified by the `InstanceType` parameter has lower specifications than the current instance type, set `OperatorType` to downgrade.
+	// - downgrade: downgrades the instance type. If the instance type specified by `InstanceType` is lower than the current instance type, set `OperatorType` to `downgrade`.
 	//
-	// >  You can refer to the preceding usage notes on how to upgrade or downgrade the instance type.
+	// >For precautions about upgrading or downgrading instance types, see the preceding operation description section.
 	//
 	// example:
 	//
@@ -141,27 +135,29 @@ type ModifyPrepayInstanceSpecRequest struct {
 	OperatorType *string `json:"OperatorType,omitempty" xml:"OperatorType,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The restart time of the instance. The time follows the [ISO 8601](https://help.aliyun.com/document_detail/25696.html) standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
+	// The time to restart the instance. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mmZ format. The time must be in UTC.
+	//
+	// [ISO 8601](https://help.aliyun.com/document_detail/25696.html)
 	//
 	// example:
 	//
 	// 2018-01-01T12:05Z
 	RebootTime *string `json:"RebootTime,omitempty" xml:"RebootTime,omitempty"`
-	// Specifies whether to restart the instance immediately after the instance type is changed. Valid values:
+	// Specifies whether to immediately restart the instance after the instance type change is complete. Valid values:
 	//
-	// 	- true
+	// - true: yes.
 	//
-	// 	- false
+	// - false: no.
 	//
 	// Default value: false.
 	//
-	// >  If the instance is in the **Stopped*	- state, the instance remains in the Stopped state and no operations are performed, regardless of whether `RebootWhenFinished` is set to true.
+	// > If the instance is in the **Stopped*	- state, it remains in the Stopped state and no action is performed even if you set `RebootWhenFinished` to `true`.
 	//
 	// example:
 	//
 	// false
 	RebootWhenFinished *bool `json:"RebootWhenFinished,omitempty" xml:"RebootWhenFinished,omitempty"`
-	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -353,13 +349,13 @@ func (s *ModifyPrepayInstanceSpecRequest) Validate() error {
 }
 
 type ModifyPrepayInstanceSpecRequestSystemDisk struct {
-	// The new category of the system disk. Valid values:
+	// The new system disk category. Valid values:
 	//
-	// 	- cloud_efficiency: utra disk
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_ssd: standard SSD
+	// - cloud_ssd: standard SSD.
 	//
-	// >  This parameter takes effect on an instance only when you change from a [retired instance type](https://help.aliyun.com/document_detail/55263.html) to an instance type in an [instance family available for purchase](https://help.aliyun.com/document_detail/25378.html) and upgrade the instance from a non-I/O optimized instance type to an I/O optimized instance type.
+	// >This parameter is valid only when you upgrade from a [retired instance type](https://help.aliyun.com/document_detail/55263.html) to a [normally sold instance family](https://help.aliyun.com/document_detail/25378.html) and upgrade a non-I/O optimized instance type to an I/O optimized instance type.
 	//
 	// example:
 	//
@@ -389,19 +385,19 @@ func (s *ModifyPrepayInstanceSpecRequestSystemDisk) Validate() error {
 }
 
 type ModifyPrepayInstanceSpecRequestDisk struct {
-	// >  This parameter is not publicly available.
+	// >This parameter is not available.
 	//
 	// example:
 	//
 	// null
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// >  This parameter is not publicly available.
+	// >This parameter is not available.
 	//
 	// example:
 	//
 	// null
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// >  This parameter is not publicly available.
+	// >This parameter is not available.
 	//
 	// example:
 	//

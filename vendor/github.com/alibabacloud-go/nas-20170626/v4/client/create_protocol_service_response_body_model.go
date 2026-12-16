@@ -16,13 +16,13 @@ type iCreateProtocolServiceResponseBody interface {
 }
 
 type CreateProtocolServiceResponseBody struct {
-	// The protocol service cluster ID.
+	// The ID of the protocol service cluster.
 	//
 	// example:
 	//
 	// ptc-197ed6a00f2b****
 	ProtocolServiceId *string `json:"ProtocolServiceId,omitempty" xml:"ProtocolServiceId,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

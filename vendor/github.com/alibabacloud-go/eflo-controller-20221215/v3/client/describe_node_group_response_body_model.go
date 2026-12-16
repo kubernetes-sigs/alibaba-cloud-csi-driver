@@ -58,31 +58,31 @@ type DescribeNodeGroupResponseBody struct {
 	//
 	// cn-wulanchabu-a
 	Az *string `json:"Az,omitempty" xml:"Az,omitempty"`
-	// The cluster ID.
+	// The ID of the cluster.
 	//
 	// example:
 	//
 	// i111987311754895199538
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
 	// aliyun-basic-cluster
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The creation time. The time is in ISO 8601 format.
+	// The creation time in ISO 8601 format.
 	//
 	// example:
 	//
 	// 2025-07-07T17:19:42.980000
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// Indicates whether file storage mounting is supported.
+	// Specifies whether file storage mounting is supported.
 	//
 	// example:
 	//
 	// True
 	FileSystemMountEnabled *bool `json:"FileSystemMountEnabled,omitempty" xml:"FileSystemMountEnabled,omitempty"`
-	// The image ID.
+	// The ID of the image.
 	//
 	// example:
 	//
@@ -102,13 +102,13 @@ type DescribeNodeGroupResponseBody struct {
 	KeyPairName *string `json:"KeyPairName,omitempty" xml:"KeyPairName,omitempty"`
 	// Valid values:
 	//
-	// • password: The group supports only password-based logon.
+	// - password: The current group supports only password logon.
 	//
-	// • keypair: The group supports only key pair-based logon.
+	// - keypair: The current group supports only key pair logon.
 	//
-	// • both: The group supports both password-based and key pair-based logon.
+	// - both: The current group supports both password and key pair logon.
 	//
-	// If the value is empty, no logon method is configured for the group.
+	// If this parameter is empty, no logon method is configured for the group.
 	//
 	// example:
 	//
@@ -126,25 +126,25 @@ type DescribeNodeGroupResponseBody struct {
 	//
 	// 1
 	NodeCount *string `json:"NodeCount,omitempty" xml:"NodeCount,omitempty"`
-	// The node group description.
+	// The description of the node group.
 	//
 	// example:
 	//
 	// lingjun alinux node group
 	NodeGroupDescription *string `json:"NodeGroupDescription,omitempty" xml:"NodeGroupDescription,omitempty"`
-	// The node group ID.
+	// The ID of the node group.
 	//
 	// example:
 	//
 	// i120982301752461697971
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The node group name.
+	// The name of the node group.
 	//
 	// example:
 	//
 	// test-ack
 	NodeGroupName *string `json:"NodeGroupName,omitempty" xml:"NodeGroupName,omitempty"`
-	// The name of the RAM role for the node. You can call the RAM API ListRoles to query the RAM roles that you have created.
+	// The name of the RAM role for the node. You can call the ListRoles operation of RAM to query the RAM roles that you have created.
 	//
 	// example:
 	//
@@ -158,7 +158,7 @@ type DescribeNodeGroupResponseBody struct {
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
 	// The system cloud disk information.
 	SystemDisk *DescribeNodeGroupResponseBodySystemDisk `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
-	// The update time. The time is in ISO 8601 format.
+	// The update time in ISO 8601 format.
 	//
 	// example:
 	//
@@ -174,7 +174,7 @@ type DescribeNodeGroupResponseBody struct {
 	//
 	// echo "aaaaaaa" >> /tmp/tttest.sh
 	UserData *string `json:"UserData,omitempty" xml:"UserData,omitempty"`
-	// Indicates whether GPU virtualization slicing is supported.
+	// Specifies whether GPU virtualization and partitioning are supported.
 	//
 	// example:
 	//
@@ -386,11 +386,44 @@ type DescribeNodeGroupResponseBodySystemDisk struct {
 	//
 	// system
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The performance level (PL) of the ESSD used as the system cloud disk. Valid values:
+	// Specifies whether the system cloud disk is encrypted. Valid values:
 	//
-	// - PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
+	// - true: The system cloud disk is encrypted.
 	//
-	// - PL1: A single ESSD can deliver up to 50,000 random read/write IOPS.
+	// - false: The system cloud disk is not encrypted.
+	//
+	// Default value: false.
+	//
+	//
+	// 	Notice: When you use a shared encrypted image to create a cloud disk based on an encrypted snapshot, you must set the Encrypted request parameter to true for the cloud disk. This ensures that the created cloud disk uses the key of the account that the image is shared with.</notice>
+	//
+	// > You cannot encrypt the system cloud disk when you create an instance in Hong Kong (China) Zone D or Singapore Zone A.
+	//
+	// example:
+	//
+	// false
+	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
+	// The KMS key ID for the system cloud disk.
+	//
+	// If the Encrypted parameter is set to true but KMSKeyId is not specified, the default key is used for encryption, and the KMSKeyId value is returned after the instance is created.
+	//
+	// - If the cloud disk is created from a non-shared encrypted snapshot, the encryption key used for the snapshot is used by default.
+	//
+	// - If the cloud disk is created from a shared encrypted snapshot, the service key is used by default.
+	//
+	// - If the cloud disk is created in a region where account-level default encryption for Block Storage is enabled, the specified account-level key is used by default.
+	//
+	// - In other cases, the service key is used by default.
+	//
+	// example:
+	//
+	// 2d504554-333a-47c8-8d98-de36a23a1a4f
+	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
+	// The performance level of the ESSD used as the system cloud disk. Valid values:
+	//
+	// - PL0: A single disk can deliver up to 10,000 random read/write IOPS.
+	//
+	// - PL1: A single disk can deliver up to 50,000 random read/write IOPS.
 	//
 	// example:
 	//
@@ -398,7 +431,7 @@ type DescribeNodeGroupResponseBodySystemDisk struct {
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
 	// The size of the system cloud disk. Unit: GiB. Valid values:
 	//
-	// - Premium performance disk: 20 to 500.
+	// - Basic cloud disk: 20 to 500.
 	//
 	// - ESSD:
 	//
@@ -410,11 +443,11 @@ type DescribeNodeGroupResponseBodySystemDisk struct {
 	//
 	//   - PL3: 1261 to 2048.
 	//
-	// - ESSD AutoPL: 1 to 2048.
+	// - ESSD AutoPL cloud disk: 1 to 2048.
 	//
 	// - Other cloud disk types: 20 to 2048.
 	//
-	// Default value: max{20, size of the image specified by the parameter ImageId}.
+	// Default value: max{20, the size of the image specified by the ImageId parameter}.
 	//
 	// example:
 	//
@@ -434,6 +467,14 @@ func (s *DescribeNodeGroupResponseBodySystemDisk) GetCategory() *string {
 	return s.Category
 }
 
+func (s *DescribeNodeGroupResponseBodySystemDisk) GetEncrypted() *bool {
+	return s.Encrypted
+}
+
+func (s *DescribeNodeGroupResponseBodySystemDisk) GetKMSKeyId() *string {
+	return s.KMSKeyId
+}
+
 func (s *DescribeNodeGroupResponseBodySystemDisk) GetPerformanceLevel() *string {
 	return s.PerformanceLevel
 }
@@ -444,6 +485,16 @@ func (s *DescribeNodeGroupResponseBodySystemDisk) GetSize() *int32 {
 
 func (s *DescribeNodeGroupResponseBodySystemDisk) SetCategory(v string) *DescribeNodeGroupResponseBodySystemDisk {
 	s.Category = &v
+	return s
+}
+
+func (s *DescribeNodeGroupResponseBodySystemDisk) SetEncrypted(v bool) *DescribeNodeGroupResponseBodySystemDisk {
+	s.Encrypted = &v
+	return s
+}
+
+func (s *DescribeNodeGroupResponseBodySystemDisk) SetKMSKeyId(v string) *DescribeNodeGroupResponseBodySystemDisk {
+	s.KMSKeyId = &v
 	return s
 }
 

@@ -72,21 +72,21 @@ type DescribeNodeResponseBody struct {
 	//
 	// Standard_Cluster
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The creation time. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The creation time. The time is displayed in ISO 8601 format. Z in the example indicates UTC.
 	//
 	// example:
 	//
 	// 2022-09-30T03:35:53Z
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The list of disk information.
+	// The disk information.
 	Disks []*DescribeNodeResponseBodyDisks `json:"Disks,omitempty" xml:"Disks,omitempty" type:"Repeated"`
-	// The expiration time. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The expiration time. The time is displayed in ISO 8601 format. Z in the example indicates UTC.
 	//
 	// example:
 	//
 	// 2022-06-23T16:00:00Z
 	ExpiredTime *string `json:"ExpiredTime,omitempty" xml:"ExpiredTime,omitempty"`
-	// Indicates whether file storage mounting is supported.
+	// Specifies whether file storage mounting is supported.
 	//
 	// example:
 	//
@@ -104,7 +104,7 @@ type DescribeNodeResponseBody struct {
 	//
 	// A1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// The HyperNode ID.
+	// The hypernode ID.
 	//
 	// example:
 	//
@@ -150,23 +150,49 @@ type DescribeNodeResponseBody struct {
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
 	// The type of the current node. Valid values:
 	//
-	// ● cpfs-enhanced
+	// - cpfs-enhanced
 	//
-	// ● ebs-enhanced
+	// - ebs-enhanced
 	//
-	// ● standard
+	// - standard
 	//
-	// ● standby
+	// - standby
 	//
-	// ● standard-v2
+	// - standard-v2
 	//
-	// ● standby-v2
+	// - standby-v2
 	//
 	// example:
 	//
 	// standard
 	NodeType *string `json:"NodeType,omitempty" xml:"NodeType,omitempty"`
-	// The node status.
+	// The operating state of the node. Valid values:
+	//
+	// - Extending: scaling out
+	//
+	// - UnusedNodeStopped: unused node stopped
+	//
+	// - UnusedNodeStopping: stopping unused node
+	//
+	// - Unused: unused
+	//
+	// - Using: in use
+	//
+	// - ReleaseLocking: pending release
+	//
+	// - Operating: operating
+	//
+	// - ClusterNodeStopped: cluster node stopped
+	//
+	// - Cutting: scaling in
+	//
+	// - UnusedNodeRecovering: recovering unused node
+	//
+	// - ClusterNodeStopping: stopping cluster node
+	//
+	// - ClusterNodeRecovering: recovering cluster node
+	//
+	// - Replacing: replacing
 	//
 	// example:
 	//
@@ -463,7 +489,7 @@ func (s *DescribeNodeResponseBody) Validate() error {
 type DescribeNodeResponseBodyDisks struct {
 	// The disk category. Valid values:
 	//
-	//  - cloud_essd: ESSD cloud disk.
+	// - cloud_essd: ESSD.
 	//
 	// example:
 	//
@@ -475,11 +501,44 @@ type DescribeNodeResponseBodyDisks struct {
 	//
 	// d-2zeap7wkns2tdmbr11se
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// The performance level (PL) of the ESSD cloud disk when it is used as the system cloud disk. Valid values:
+	// Specifies whether the system cloud disk is encrypted. Valid values:
 	//
-	// - PL0: a maximum of 10,000 random read/write IOPS per disk.
+	// - true: The disk is encrypted.
 	//
-	// - PL1: a maximum of 50,000 random read/write IOPS per disk.
+	// - false: The disk is not encrypted.
+	//
+	// Default value: false.
+	//
+	//
+	// 	Notice: When you use a shared encrypted image to create a cloud disk from an encrypted snapshot, you must set the request parameter Encrypted to true for the cloud disk to ensure that the created cloud disk uses the key of the sharer.</notice>
+	//
+	// > System cloud disk encryption during instance creation is not supported in Hong Kong (China) Zone D or Singapore Zone A.
+	//
+	// example:
+	//
+	// false
+	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
+	// The KMS key ID of the system cloud disk.
+	//
+	// If Encrypted is specified as true and KMSKeyId is not specified, the default key is used for encryption, and the KMSKeyId value is returned after the instance is created.
+	//
+	// - If the cloud disk is created from an unshared encrypted snapshot, the encryption key used for the snapshot is used by default.
+	//
+	// - If the cloud disk is created from a shared encrypted snapshot, the service key is used by default.
+	//
+	// - If the cloud disk is created in a region where account-level default encryption for Elastic Block Storage (EBS) is enabled, the specified account-level key is used by default.
+	//
+	// - In other cases, the service key is used by default.
+	//
+	// example:
+	//
+	// d76693f2-32db-483c-ad4a-d3139f42ced4
+	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
+	// The performance level of the ESSD when it is used as the system cloud disk. Valid values:
+	//
+	// - PL0: A single disk can deliver up to 10,000 random read/write IOPS.
+	//
+	// - PL1: A single disk can deliver up to 50,000 random read/write IOPS.
 	//
 	// example:
 	//
@@ -519,6 +578,14 @@ func (s *DescribeNodeResponseBodyDisks) GetDiskId() *string {
 	return s.DiskId
 }
 
+func (s *DescribeNodeResponseBodyDisks) GetEncrypted() *bool {
+	return s.Encrypted
+}
+
+func (s *DescribeNodeResponseBodyDisks) GetKMSKeyId() *string {
+	return s.KMSKeyId
+}
+
 func (s *DescribeNodeResponseBodyDisks) GetPerformanceLevel() *string {
 	return s.PerformanceLevel
 }
@@ -538,6 +605,16 @@ func (s *DescribeNodeResponseBodyDisks) SetCategory(v string) *DescribeNodeRespo
 
 func (s *DescribeNodeResponseBodyDisks) SetDiskId(v string) *DescribeNodeResponseBodyDisks {
 	s.DiskId = &v
+	return s
+}
+
+func (s *DescribeNodeResponseBodyDisks) SetEncrypted(v bool) *DescribeNodeResponseBodyDisks {
+	s.Encrypted = &v
+	return s
+}
+
+func (s *DescribeNodeResponseBodyDisks) SetKMSKeyId(v string) *DescribeNodeResponseBodyDisks {
+	s.KMSKeyId = &v
 	return s
 }
 
@@ -567,7 +644,7 @@ type DescribeNodeResponseBodyNetworks struct {
 	//
 	// Bond0
 	BondName *string `json:"BondName,omitempty" xml:"BondName,omitempty"`
-	// The IP address of the machine.
+	// The machine IP address.
 	//
 	// example:
 	//

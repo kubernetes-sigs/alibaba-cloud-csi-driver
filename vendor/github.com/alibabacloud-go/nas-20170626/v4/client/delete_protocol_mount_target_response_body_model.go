@@ -14,7 +14,7 @@ type iDeleteProtocolMountTargetResponseBody interface {
 }
 
 type DeleteProtocolMountTargetResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

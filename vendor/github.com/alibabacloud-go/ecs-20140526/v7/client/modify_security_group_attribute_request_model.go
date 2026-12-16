@@ -28,9 +28,9 @@ type iModifySecurityGroupAttributeRequest interface {
 }
 
 type ModifySecurityGroupAttributeRequest struct {
-	// The new description of the security group. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The description of the security group. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
 	//
-	// By default, the parameter is empty, which indicates that the description remains unchanged.
+	// Default value: null. The description is not modified.
 	//
 	// example:
 	//
@@ -38,7 +38,7 @@ type ModifySecurityGroupAttributeRequest struct {
 	Description  *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the security group. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -56,9 +56,9 @@ type ModifySecurityGroupAttributeRequest struct {
 	//
 	// sg-bp67acfmxazb4p****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The new name of the security group. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with `http://` or `https://`. The name can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the security group. The name must be 2 to 128 characters in length and must start with a letter or a Chinese character. It cannot start with `http://` or `https://`. The name can contain characters that are categorized as letter in Unicode, digits, colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// By default, the parameter is empty, which indicates that the name remains unchanged.
+	// Default value: null. The name is not modified.
 	//
 	// example:
 	//

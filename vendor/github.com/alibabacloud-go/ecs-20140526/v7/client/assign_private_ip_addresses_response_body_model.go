@@ -16,7 +16,7 @@ type iAssignPrivateIpAddressesResponseBody interface {
 }
 
 type AssignPrivateIpAddressesResponseBody struct {
-	// Details about the ENI and the secondary private IP addresses that are assigned to the ENI.
+	// The set of information about the Elastic Network Interfaces (ENIs) to which secondary private IP addresses (private IP addresses or private IPs) are allocated.
 	AssignedPrivateIpAddressesSet *AssignPrivateIpAddressesResponseBodyAssignedPrivateIpAddressesSet `json:"AssignedPrivateIpAddressesSet,omitempty" xml:"AssignedPrivateIpAddressesSet,omitempty" type:"Struct"`
 	// The request ID.
 	//
@@ -63,7 +63,7 @@ func (s *AssignPrivateIpAddressesResponseBody) Validate() error {
 
 type AssignPrivateIpAddressesResponseBodyAssignedPrivateIpAddressesSet struct {
 	Ipv4PrefixSet *AssignPrivateIpAddressesResponseBodyAssignedPrivateIpAddressesSetIpv4PrefixSet `json:"Ipv4PrefixSet,omitempty" xml:"Ipv4PrefixSet,omitempty" type:"Struct"`
-	// The ENI ID.
+	// The ID of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//

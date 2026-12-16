@@ -26,15 +26,15 @@ type ListFaultReportsResponseBody struct {
 	//
 	// None
 	AccessDeniedDetail *string `json:"AccessDeniedDetail,omitempty" xml:"AccessDeniedDetail,omitempty"`
-	// The pagination token.
+	// The NextToken pagination parameter.
 	//
 	// example:
 	//
 	// DA4F08D
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The fault report details.
+	// The report details.
 	Reports []*ListFaultReportsResponseBodyReports `json:"Reports,omitempty" xml:"Reports,omitempty" type:"Repeated"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -100,7 +100,7 @@ func (s *ListFaultReportsResponseBody) Validate() error {
 }
 
 type ListFaultReportsResponseBodyReports struct {
-	// The time when the fault report was created. The time is in the YYYY-MM-DD HH:mm:ss format.
+	// The time when the fault report was created. The format is YYYY-MM-DD HH:mm:ss.
 	//
 	// example:
 	//
@@ -112,25 +112,31 @@ type ListFaultReportsResponseBodyReports struct {
 	//
 	// GPU 0 reporting XID 79 (fallen off bus)
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The diagnosis type.
+	// The fault type in the diagnosis result. The value is in Chinese for the China site and in English for the international site.
+	//
+	// example:
+	//
+	// 主板故障
+	DiagnosisResult *string `json:"DiagnosisResult,omitempty" xml:"DiagnosisResult,omitempty"`
+	// The type of diagnosis.
 	//
 	// example:
 	//
 	// QUICK
 	DiagnosisType *string `json:"DiagnosisType,omitempty" xml:"DiagnosisType,omitempty"`
-	// The time when the fault report was resolved. The time is in the YYYY-MM-DD HH:mm:ss format.
+	// The time when the processing of the fault report was completed. The format is YYYY-MM-DD HH:mm:ss.
 	//
 	// example:
 	//
 	// 2025-11-07 17:41:33
 	FinishTime *string `json:"FinishTime,omitempty" xml:"FinishTime,omitempty"`
-	// The node ID.
+	// The ID of the node.
 	//
 	// example:
 	//
 	// e01-3A244BE3
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The fault report ID.
+	// The ID of the fault report.
 	//
 	// example:
 	//
@@ -160,6 +166,10 @@ func (s *ListFaultReportsResponseBodyReports) GetDescription() *string {
 	return s.Description
 }
 
+func (s *ListFaultReportsResponseBodyReports) GetDiagnosisResult() *string {
+	return s.DiagnosisResult
+}
+
 func (s *ListFaultReportsResponseBodyReports) GetDiagnosisType() *string {
 	return s.DiagnosisType
 }
@@ -187,6 +197,11 @@ func (s *ListFaultReportsResponseBodyReports) SetCreateTime(v string) *ListFault
 
 func (s *ListFaultReportsResponseBodyReports) SetDescription(v string) *ListFaultReportsResponseBodyReports {
 	s.Description = &v
+	return s
+}
+
+func (s *ListFaultReportsResponseBodyReports) SetDiagnosisResult(v string) *ListFaultReportsResponseBodyReports {
+	s.DiagnosisResult = &v
 	return s
 }
 

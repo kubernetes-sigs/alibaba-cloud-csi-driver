@@ -30,7 +30,7 @@ type iCreateMountTargetRequest interface {
 type CreateMountTargetRequest struct {
 	// The name of the permission group.
 	//
-	// This parameter is required if the file system is a General-purpose NAS or Extreme NAS file system.
+	// This parameter is required when the target file system is a General-purpose NAS file system or an Extreme NAS file system.
 	//
 	// Default permission group: DEFAULT_VPC_GROUP_NAME (the default permission group for VPCs).
 	//
@@ -38,13 +38,13 @@ type CreateMountTargetRequest struct {
 	//
 	// vpc-test
 	AccessGroupName *string `json:"AccessGroupName,omitempty" xml:"AccessGroupName,omitempty"`
-	// Specifies whether to check for existing mount targets. Only CPFS file systems are supported.
+	// Specifies whether to perform a dry run to check for existing mount targets. Only CPFS file systems are supported.
 	//
-	// A dry run checks parameter validity and inventory without actually creating a mount target or incurring fees.
+	// A dry run checks the validity of parameters and inventory without actually creating a mount target or incurring fees.
 	//
-	// - true: sends a dry run request without creating a mount target. The check items include required parameters, request format, business limits, and CPFS inventory. If the check fails, the corresponding error is returned. If the check passes, `200 HttpCode` is returned, but `MountTargetDomain` is empty.
+	// - true: Perform a dry run. No mount target is created. The system checks whether required parameters are specified, the request format, service limits, and CPFS inventory. If the dry run fails, the corresponding error is returned. If the dry run succeeds, the HTTP status code `200` is returned, but `MountTargetDomain` is empty.
 	//
-	// - false (default): sends a normal request. After the check passes, a mount target is created.
+	// - false: Perform a standard request. If the check succeeds, a mount target is directly created. This is the default value.
 	//
 	// example:
 	//
@@ -54,23 +54,23 @@ type CreateMountTargetRequest struct {
 	//
 	// Valid values:
 	//
-	// - true: creates an IPv6 mount target.
+	// - true: Create an IPv6 mount target.
 	//
-	// - false (default): does not create an IPv6 mount target.
+	// - false: Do not create an IPv6 mount target. This is the default value.
 	//
-	// > IPv6 is supported only by Extreme NAS file systems in all regions in the Chinese mainland. The file system must have IPv6 enabled.
+	// > Currently, IPv6 is supported only for Extreme NAS file systems in regions in the Chinese mainland, and the IPv6 feature must be enabled for the file system.
 	//
 	// example:
 	//
 	// true
 	EnableIpv6 *bool `json:"EnableIpv6,omitempty" xml:"EnableIpv6,omitempty"`
-	// The file system ID.
+	// The ID of the file system.
 	//
-	// - General-purpose NAS: 31a8e4\\*\\*\\*\\*.
+	// - General-purpose NAS file system: 31a8e4\*\*\*\*.
 	//
-	// - Extreme NAS: The ID must start with `extreme-`, such as extreme-0015\\*\\*\\*\\*.
+	// - Extreme NAS file system: The ID must start with `extreme-`, for example, extreme-0015\*\*\*\*.
 	//
-	// - Cloud Parallel File Storage (CPFS): The ID must start with `cpfs-`, such as cpfs-125487\\*\\*\\*\\*.
+	// - Cloud Parallel File Storage (CPFS): The ID must start with `cpfs-`, for example, cpfs-125487\*\*\*\*.
 	//
 	// This parameter is required.
 	//
@@ -86,31 +86,31 @@ type CreateMountTargetRequest struct {
 	//
 	// Vpc
 	NetworkType *string `json:"NetworkType,omitempty" xml:"NetworkType,omitempty"`
-	// The security group ID.
+	// The ID of the security group.
 	//
 	// example:
 	//
 	// sg-bp1fg655nh68xyz9****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The vSwitch ID.
+	// The ID of the vSwitch.
 	//
 	// This parameter is required and valid only when the network type is VPC.
 	//
-	// For example:
+	// Example:
 	//
-	// If NetworkType is set to VPC, VSwitchId is required.
+	// When NetworkType is set to VPC, VSwitchId is required.
 	//
 	// example:
 	//
 	// vsw-2zevmwkwyztjuoffg****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The VPC ID.
+	// The ID of the VPC.
 	//
 	// This parameter is required and valid only when the network type is VPC.
 	//
-	// For example:
+	// Example:
 	//
-	// If NetworkType is set to VPC, VpcId is required.
+	// When NetworkType is set to VPC, VpcId is required.
 	//
 	// example:
 	//

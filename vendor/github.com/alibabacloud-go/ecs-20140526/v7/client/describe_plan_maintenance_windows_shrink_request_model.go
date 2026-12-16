@@ -28,33 +28,51 @@ type iDescribePlanMaintenanceWindowsShrinkRequest interface {
 }
 
 type DescribePlanMaintenanceWindowsShrinkRequest struct {
+	// Specifies whether the window is enabled or disabled.
+	//
 	// example:
 	//
 	// true
 	Enable *bool `json:"Enable,omitempty" xml:"Enable,omitempty"`
+	// The number of entries per page in a paging query. Maximum value: 100. Default value: 10. If no value is specified or the specified value is less than 10, the default value 10 is used. If the specified value is greater than 100, the default value 100 is used.
+	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
+	// The pagination token. Set the value to the NextToken value returned in the last API call.
+	//
 	// example:
 	//
 	// AAAAAdDWBF2
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
+	// The ID of the O&M window.
+	//
 	// example:
 	//
 	// pw-bp1jarob1aup7yvlrdt6
-	PlanWindowId   *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	PlanWindowId *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	// The name of the O&M window.
+	//
+	// example:
+	//
+	// WIndowName
 	PlanWindowName *string `json:"PlanWindowName,omitempty" xml:"PlanWindowName,omitempty"`
+	// The region ID. This parameter is required for Alibaba Cloud SDK routing. However, setting any region ID for this operation makes no difference, and the operation returns O&M windows that meet the conditions across the entire network.
+	//
 	// This parameter is required.
 	//
 	// example:
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
+	// The ID of the resource group to which the O&M window applies.
+	//
 	// example:
 	//
 	// rg-d85g5yocioezmdrll
-	TargetResourceGroupId    *string `json:"TargetResourceGroupId,omitempty" xml:"TargetResourceGroupId,omitempty"`
+	TargetResourceGroupId *string `json:"TargetResourceGroupId,omitempty" xml:"TargetResourceGroupId,omitempty"`
+	// The tags to which the O&M window applies.
 	TargetResourceTagsShrink *string `json:"TargetResourceTags,omitempty" xml:"TargetResourceTags,omitempty"`
 }
 

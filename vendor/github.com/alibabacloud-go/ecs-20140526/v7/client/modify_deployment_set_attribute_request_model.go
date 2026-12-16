@@ -9,6 +9,8 @@ type iModifyDeploymentSetAttributeRequest interface {
 	dara.Model
 	String() string
 	GoString() string
+	SetAffinity(v int64) *ModifyDeploymentSetAttributeRequest
+	GetAffinity() *int64
 	SetDeploymentSetId(v string) *ModifyDeploymentSetAttributeRequest
 	GetDeploymentSetId() *string
 	SetDeploymentSetName(v string) *ModifyDeploymentSetAttributeRequest
@@ -28,6 +30,14 @@ type iModifyDeploymentSetAttributeRequest interface {
 }
 
 type ModifyDeploymentSetAttributeRequest struct {
+	// The affinity level of the deployment set. Instances in the deployment set are distributed based on this affinity level. Valid values: 1 to 10. Default value: 1.
+	//
+	// 	Notice: The affinity setting is available only when the deployment strategy is set to high availability (`Strategy = Availability`).
+	//
+	// example:
+	//
+	// 3
+	Affinity *int64 `json:"Affinity,omitempty" xml:"Affinity,omitempty"`
 	// The ID of the deployment set.
 	//
 	// This parameter is required.
@@ -36,7 +46,7 @@ type ModifyDeploymentSetAttributeRequest struct {
 	//
 	// ds-bp1frxuzdg87zh4p****
 	DeploymentSetId *string `json:"DeploymentSetId,omitempty" xml:"DeploymentSetId,omitempty"`
-	// The new name of the deployment set. The name must be 2 to 128 characters in length and can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The new name of the deployment set. The name must be 2 to 128 characters in length and can contain characters that are categorized as letter in Unicode, including Chinese characters, English letters, and digits. The name can also contain colons (:), underscores (_), periods (.), or hyphens (-).
 	//
 	// example:
 	//
@@ -50,7 +60,7 @@ type ModifyDeploymentSetAttributeRequest struct {
 	Description  *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the deployment set. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the deployment set. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -68,6 +78,10 @@ func (s ModifyDeploymentSetAttributeRequest) String() string {
 
 func (s ModifyDeploymentSetAttributeRequest) GoString() string {
 	return s.String()
+}
+
+func (s *ModifyDeploymentSetAttributeRequest) GetAffinity() *int64 {
+	return s.Affinity
 }
 
 func (s *ModifyDeploymentSetAttributeRequest) GetDeploymentSetId() *string {
@@ -100,6 +114,11 @@ func (s *ModifyDeploymentSetAttributeRequest) GetResourceOwnerAccount() *string 
 
 func (s *ModifyDeploymentSetAttributeRequest) GetResourceOwnerId() *int64 {
 	return s.ResourceOwnerId
+}
+
+func (s *ModifyDeploymentSetAttributeRequest) SetAffinity(v int64) *ModifyDeploymentSetAttributeRequest {
+	s.Affinity = &v
+	return s
 }
 
 func (s *ModifyDeploymentSetAttributeRequest) SetDeploymentSetId(v string) *ModifyDeploymentSetAttributeRequest {

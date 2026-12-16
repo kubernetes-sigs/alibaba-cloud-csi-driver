@@ -36,7 +36,7 @@ type DeleteAutoProvisioningGroupRequest struct {
 	AutoProvisioningGroupId *string `json:"AutoProvisioningGroupId,omitempty" xml:"AutoProvisioningGroupId,omitempty"`
 	OwnerAccount            *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                 *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the auto provisioning group.
+	// The ID of the region where the auto provisioning group resides.
 	//
 	// This parameter is required.
 	//
@@ -46,13 +46,13 @@ type DeleteAutoProvisioningGroupRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// Specifies whether to release instances in the auto provisioning group. Valid values:
+	// Specifies whether to release the instances in the auto-provisioning group when the group is deleted. Valid values:
 	//
-	// 	- true
+	// - true: Releases the instances auto provisioning group.
 	//
-	// 	- false
+	// - false: The instances auto provisioning group continue to run.
 	//
-	// >  By default, this parameter inherits the value of `TerminateInstances` that you specified when you call the `CreateAutoProvisioningGroup` operation to create an auto provisioning group. You can also change the value of `TerminateInstances` when you call the DeleteAutoProvisioningGroup operation to delete the auto provisioning group.
+	// >The default value of this parameter is inherited from the TerminateInstances parameter that you specified when you called the CreateAutoProvisioningGroup operation to create the auto-provisioning group. You can also set the TerminateInstances parameter to a new value when you call this operation to delete the auto-provisioning group.
 	//
 	// example:
 	//

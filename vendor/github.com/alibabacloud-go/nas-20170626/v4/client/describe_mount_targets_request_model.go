@@ -24,7 +24,7 @@ type iDescribeMountTargetsRequest interface {
 type DescribeMountTargetsRequest struct {
 	// The IPv4 and IPv6 dual-stack mount target.
 	//
-	// > Currently, only Extreme NAS in regions in the Chinese mainland supports IPv6.
+	// > Currently, only Extreme NAS file systems in regions in the Chinese mainland support IPv6.
 	//
 	// example:
 	//
@@ -32,11 +32,11 @@ type DescribeMountTargetsRequest struct {
 	DualStackMountTargetDomain *string `json:"DualStackMountTargetDomain,omitempty" xml:"DualStackMountTargetDomain,omitempty"`
 	// The file system ID.
 	//
-	// - General-purpose NAS: 31a8e4\\*\\*\\*\\*.
+	// - General-purpose NAS: 31a8e4\*\*\*\*.
 	//
-	// - Extreme NAS: must start with `extreme-`, for example, extreme-0015\\*\\*\\*\\*.
+	// - Extreme NAS: must start with `extreme-`, such as extreme-0015\*\*\*\*.
 	//
-	// - CPFS: must start with `cpfs-`, for example, cpfs-125487\\*\\*\\*\\*.
+	// - CPFS: must start with `cpfs-`, such as cpfs-125487\*\*\*\*.
 	//
 	// This parameter is required.
 	//
@@ -52,7 +52,7 @@ type DescribeMountTargetsRequest struct {
 	MountTargetDomain *string `json:"MountTargetDomain,omitempty" xml:"MountTargetDomain,omitempty"`
 	// The page number of the list.
 	//
-	// Start value (default value): 1.
+	// Starting value (default value): 1.
 	//
 	// example:
 	//

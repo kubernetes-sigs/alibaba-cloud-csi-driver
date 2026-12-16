@@ -36,7 +36,7 @@ type iDescribeSnapshotLinksRequest interface {
 }
 
 type DescribeSnapshotLinksRequest struct {
-	// The disk IDs. You can specify a JSON array that contains a maximum of 100 disk IDs. Separate the disk IDs with commas (,).
+	// The disk IDs. You can specify up to 100 disk IDs at a time. Set the DiskIds parameter to a JSON array. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//
@@ -48,17 +48,19 @@ type DescribeSnapshotLinksRequest struct {
 	//
 	// i-bp1h6jmbefj2cyqs****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The maximum number of entries per page. Maximum value: 100. Default value:
+	// The number of entries per page in a paged query. Maximum value: 100.
 	//
-	// 	- If you do not specify this parameter or if you set a value smaller than 10, the default value is 10.
+	// Default value:
 	//
-	// 	- If you set a value greater than 100, the default value is 100.
+	// - If you do not specify this parameter or the specified value is less than 10, the default value is 10.
+	//
+	// - If the specified value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token. Set the value to the NextToken value returned in the last API call.
 	//
 	// example:
 	//
@@ -66,7 +68,7 @@ type DescribeSnapshotLinksRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The page number. Pages start from page 1.
+	// The page number of the list. Pages start from page 1.
 	//
 	// Default value: 1.
 	//
@@ -74,7 +76,7 @@ type DescribeSnapshotLinksRequest struct {
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of entries per page. Valid values: 1 to 100.
+	// The number of entries per page in a paged query. Valid values: 1 to 100.
 	//
 	// Default value: 10.
 	//
@@ -92,7 +94,7 @@ type DescribeSnapshotLinksRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The snapshot chain IDs. You can specify a JSON array that contains a maximum of 100 snapshot chain IDs. Separate the snapshot chain IDs with commas (,).
+	// The snapshot chain IDs. You can specify up to 100 snapshot chain IDs at a time. Set the SnapshotLinkIds parameter to a JSON array. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//

@@ -38,47 +38,49 @@ type iModifyDiskAttributeRequest interface {
 }
 
 type ModifyDiskAttributeRequest struct {
-	// Specifies whether to enable performance burst for the disk if the disk supports performance burst. Valid values:
+	// Specifies whether to enable the performance burst feature for a disk that supports this feature. Valid values:
 	//
-	// 	- true
+	// - true: Yes.
 	//
-	// 	- false
+	// - false: No.
 	//
-	// >  An error is reported if you specify this parameter for a disk that does not support performance burst.
+	// > An error is returned if you specify this parameter for a disk that does not support the performance burst feature.
 	//
 	// example:
 	//
 	// false
 	BurstingEnabled *bool `json:"BurstingEnabled,omitempty" xml:"BurstingEnabled,omitempty"`
-	// Specifies whether to delete the automatic snapshots of the disk when the disk is released. Valid values:
+	// Specifies whether to delete the automatic snapshots of the disk when the disk is deleted. Valid values:
 	//
-	// 	- true
+	// - true: Yes.
 	//
-	// 	- false
+	// - false: No.
 	//
-	// This parameter is empty by default, which indicates that the current value remains unchanged.
+	// Default value: null. A null value indicates that the current value is not changed.
 	//
 	// example:
 	//
 	// false
 	DeleteAutoSnapshot *bool `json:"DeleteAutoSnapshot,omitempty" xml:"DeleteAutoSnapshot,omitempty"`
-	// Specifies whether to release the disk together with the associated instance. This parameter is empty by default, which indicates that the current value remains unchanged.
+	// Specifies whether the disk is released along with the instance. Default value: null. A value of null indicates that the current value remains unchanged.
 	//
-	// An error is returned if you set `DeleteWithInstance` to `false` in one of the following cases:
+	// <props="china">This parameter is not supported for disks that have the multi-attach feature enabled.
 	//
-	// 	- The disk is a local disk.
+	// An error is returned if you set the `DeleteWithInstance` parameter to `false` in either of the following scenarios:
 	//
-	// 	- The disk is a basic disk and is not removable. If the Portable attribute of a disk is set to false, the disk is not removable.
 	//
-	// **
 	//
-	// **Warning*	- If you set DeleteWithInstance to false and the instance to which the disk is attached is locked for security reasons, the DeleteWithInstance attribute of the disk is ignored and the disk is released together with the instance. If "LockReason" : "security" is displayed in the response when you query information about an instance, the instance is locked for security reasons.
+	// - The disk category is local disk (ephemeral).
+	//
+	// - The disk category is basic disk (cloud) and the disk is not detachable (Portable=false).
+	//
+	// 	Warning: If you configure the disk not to be released with the instance (DeleteWithInstance=false), the disk is still released along with the instance if the ECS instance to which the disk is attached is locked for security reasons and the OperationLocks parameter indicates a lock status of "LockReason":"security". In this case, the DeleteWithInstance attribute of the disk is ignored.
 	//
 	// example:
 	//
 	// false
 	DeleteWithInstance *bool `json:"DeleteWithInstance,omitempty" xml:"DeleteWithInstance,omitempty"`
-	// The description of the disk. The description must be 2 to 256 characters in length. It cannot start with `http://` or `https://`.
+	// The description of the disk. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
 	//
 	// example:
 	//
@@ -86,7 +88,7 @@ type ModifyDiskAttributeRequest struct {
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	// The ID of the disk whose attributes you want to modify.
 	//
-	// >  You can specify `DiskId` or `DiskIds.N`, but not both.
+	// > You cannot specify both the DiskId and DiskIds.N parameters. Specify one of them based on your requirements.
 	//
 	// example:
 	//
@@ -94,27 +96,27 @@ type ModifyDiskAttributeRequest struct {
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
 	// The IDs of the disks whose attributes you want to modify. Valid values of N: 0 to 100.
 	//
-	// >  You can specify `DiskId` or `DiskIds.N`, but not both.
+	// > You cannot specify both the DiskId and DiskIds.N parameters. Specify one of them based on your requirements.
 	//
 	// example:
 	//
 	// d-bp1famypsnar20bv****
 	DiskIds []*string `json:"DiskIds,omitempty" xml:"DiskIds,omitempty" type:"Repeated"`
-	// The name of the disk. The name must be 2 to 128 characters in length and can contain Unicode characters under the Decimal Number category and the categories whose names contain Letter. The name can also contain colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the disk. The name must be 2 to 128 characters in length and can contain letters and digits in Unicode. It can also contain colons (:), underscores (_), periods (.), and hyphens (-).
 	//
 	// example:
 	//
 	// MyDiskName
 	DiskName *string `json:"DiskName,omitempty" xml:"DiskName,omitempty"`
-	// Specifies whether to enable the automatic snapshot policy feature. Valid values:
+	// Specifies whether to enable the automatic snapshot policy feature for the disk. Valid values:
 	//
-	// 	- true: enables the automatic snapshot policy feature for the cloud disk.
+	// - true: Yes.
 	//
-	// 	- false: disables the automatic snapshot policy feature for the cloud disk.
+	// - false: No.
 	//
-	// This parameter is empty by default, which indicates that the current value remains unchanged.
+	// Default value: null. A null value indicates that the current value is not changed.
 	//
-	// >  This parameter is deprecated. By default, the automatic snapshot policy feature is enabled for cloud disks. You only need to apply an automatic snapshot policy to a cloud disk before you can use the automatic snapshot policy.
+	// > **[Deprecated]*	- This parameter is deprecated. The automatic snapshot policy feature is enabled by default for newly created disks. You only need to apply an automatic snapshot policy to the disk.
 	//
 	// example:
 	//
@@ -122,7 +124,7 @@ type ModifyDiskAttributeRequest struct {
 	EnableAutoSnapshot *bool   `json:"EnableAutoSnapshot,omitempty" xml:"EnableAutoSnapshot,omitempty"`
 	OwnerAccount       *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId            *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the command. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent list of regions.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// example:
 	//

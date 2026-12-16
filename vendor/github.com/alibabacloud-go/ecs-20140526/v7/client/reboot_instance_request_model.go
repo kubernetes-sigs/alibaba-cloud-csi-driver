@@ -26,11 +26,11 @@ type iRebootInstanceRequest interface {
 }
 
 type RebootInstanceRequest struct {
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform only a dry run. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, service limits, and available ECS resources. If the request fails the dry run, an error message is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	// - true: performs only a dry run. The instance is not restarted. The system checks whether required parameters are specified, whether the request format is valid, whether business restrictions are met, and whether ECS resources are available. If the check fails, the corresponding error is returned. If the check succeeds, the `DryRunOperation` error code is returned.
 	//
-	// 	- false: performs a dry run and sends the request. If the request passes the dry run, the ECS instance is restarted.
+	// - false: performs a dry run and sends the request. The instance is restarted after the check succeeds.
 	//
 	// Default value: false.
 	//
@@ -38,11 +38,11 @@ type RebootInstanceRequest struct {
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether to forcefully stop the ECS instance before the instance is restarted. Valid values:
+	// Specifies whether to forcefully stop ECS instance before restarting it. Valid values:
 	//
-	// 	- true: forcefully stops the ECS instance. If you set this parameter to true, this operation is equivalent to a power-off operation. Cache data that is not written to storage devices on the instance is lost.
+	// -   true: Forcefully stops ECS instance. This is equivalent to a typical power-off operation. All cached data that has not been written to storage devices is lost.
 	//
-	// 	- false: normally stops the ECS instance.
+	// -   false: Normally stops ECS instance.
 	//
 	// Default value: false.
 	//
@@ -50,7 +50,7 @@ type RebootInstanceRequest struct {
 	//
 	// false
 	ForceStop *bool `json:"ForceStop,omitempty" xml:"ForceStop,omitempty"`
-	// The instance ID.
+	// The ID of the instance.
 	//
 	// This parameter is required.
 	//

@@ -24,7 +24,7 @@ type CreateNodeGroupResponseBody struct {
 	//
 	// ng-ec3c96ff0aa4c60d
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The node group name.
+	// The name of the node group.
 	//
 	// example:
 	//

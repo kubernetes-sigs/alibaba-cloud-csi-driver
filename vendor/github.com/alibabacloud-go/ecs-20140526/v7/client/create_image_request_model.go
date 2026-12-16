@@ -47,6 +47,8 @@ type iCreateImageRequest interface {
 	GetResourceOwnerAccount() *string
 	SetResourceOwnerId(v int64) *CreateImageRequest
 	GetResourceOwnerId() *int64
+	SetSecureBootOptions(v *CreateImageRequestSecureBootOptions) *CreateImageRequest
+	GetSecureBootOptions() *CreateImageRequestSecureBootOptions
 	SetSnapshotId(v string) *CreateImageRequest
 	GetSnapshotId() *string
 	SetTag(v []*CreateImageRequestTag) *CreateImageRequest
@@ -54,13 +56,13 @@ type iCreateImageRequest interface {
 }
 
 type CreateImageRequest struct {
-	// The system architecture of the system disk. If you specify a data disk snapshot to create the system disk of the custom image, use Architecture to specify the system architecture of the system disk. Valid values:
+	// The system architecture. After you specify a data disk snapshot as the system disk of the image, you must use Architecture to determine the system architecture of the system disk. Valid values:
 	//
-	// 	- i386
+	// - i386.
 	//
-	// 	- x86_64
+	// - x86_64.
 	//
-	// 	- arm64
+	// - arm64.
 	//
 	// Default value: x86_64.
 	//
@@ -70,50 +72,54 @@ type CreateImageRequest struct {
 	Architecture *string `json:"Architecture,omitempty" xml:"Architecture,omitempty"`
 	// The boot mode of the image. Valid values:
 	//
-	// 	- BIOS: BIOS mode
+	// - BIOS: BIOS boot mode.
 	//
-	// 	- UEFI: Unified Extensible Firmware Interface (UEFI) mode
+	// - UEFI: UEFI boot mode.
 	//
-	// 	- UEFI-Preferred (default): BIOS mode and UEFI mode
+	// - UEFI-Preferred: Dual boot mode.
 	//
-	// >  Before you specify this parameter, make sure that you are familiar with the boot modes supported by the image. If you specify a boot mode that is not supported by the image, ECS instances created from the image cannot start as expected. For information about the boot modes of images, see the [Boot modes of images](~~2244655#b9caa9b8bb1wf~~) section of the "Best practices for ECS instance boot modes" topic.
+	// <notice>
+	//
+	// To prevent the instance from failing to start due to an unsupported boot mode, make sure that you understand the boot modes supported by the destination image before you select this parameter. For more information about image boot modes, see [Image boot modes](~~2244655#b9caa9b8bb1wf~~).
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// BIOS
 	BootMode *string `json:"BootMode,omitempty" xml:"BootMode,omitempty"`
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The value of **ClientToken*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that the value is unique among different requests. **ClientToken*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [Ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The image description. The description must be 2 to 256 characters in length and cannot start with [http:// or https://.](http://https://。)
+	// The image description. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
 	// example:
 	//
 	// ImageTestDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The mode in which to check the custom image. If you do not specify this parameter, the image is not checked. Only the standard check mode is supported.
+	// The image detection strategy. If you do not configure this parameter, detection is not triggered. Only the standard (Standard) detection mode is supported.
 	//
-	// >  This parameter is supported for most Linux and Windows operating system versions. For information about image check items and operating system limits for image check, see [Overview of image check](https://help.aliyun.com/document_detail/439819.html) and [Operating system limits for image check](https://help.aliyun.com/document_detail/475800.html).
+	// > Most Linux and Windows versions are supported. For more information about image detection items and operating system limits, see [Image detection overview](https://help.aliyun.com/document_detail/439819.html) and [Operating system limits for image detection](https://help.aliyun.com/document_detail/475800.html).
 	//
 	// example:
 	//
 	// Standard
 	DetectionStrategy *string `json:"DetectionStrategy,omitempty" xml:"DetectionStrategy,omitempty"`
-	// Details of the disks and snapshots from which the custom image is created. If you want to create a custom image based on a system disk snapshot and data disk snapshots, use this parameter to specify the snapshots.
+	// The disks and snapshots that are used to create the custom image. If you want to create a custom image from a system disk snapshot and data disk snapshots, use this parameter to specify the snapshots.
 	DiskDeviceMapping []*CreateImageRequestDiskDeviceMapping `json:"DiskDeviceMapping,omitempty" xml:"DiskDeviceMapping,omitempty" type:"Repeated"`
 	DryRun            *bool                                  `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// The attributes of the custom image.
+	// The image feature attributes.
 	Features *CreateImageRequestFeatures `json:"Features,omitempty" xml:"Features,omitempty" type:"Struct"`
-	// The name of the image family. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with acs: or aliyun. The name cannot contain http:// or https://. The name can contain letters, digits, colons (:), underscores (_), and hyphens (-).
+	// The image family name. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character, cannot start with aliyun or acs:, and cannot contain http:// or https://. It can contain digits, colons (:), underscores (_), and hyphens (-).
 	//
 	// example:
 	//
 	// hangzhou-daily-update
 	ImageFamily *string `json:"ImageFamily,omitempty" xml:"ImageFamily,omitempty"`
-	// The name of the custom image. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with http:// or https://. The name can contain letters, digits, colons (:), underscores (_), and hyphens (-).
+	// The image name. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with http:// or https://. It can contain digits, colons (:), underscores (_), and hyphens (-).
 	//
 	// example:
 	//
@@ -121,13 +127,13 @@ type CreateImageRequest struct {
 	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
 	// The image version.
 	//
-	// >  If you specify an ECS instance that runs an Alibaba Cloud Marketplace image or a custom image derived from an Alibaba Cloud Marketplace image by using `InstanceId`, you must leave this parameter empty or set this parameter to the `ImageVersion` value of the image run by the specified ECS instance.
+	// > If you specify an instance ID (InstanceId) and the image of the instance is an Alibaba Cloud Marketplace image or a custom image created from an Alibaba Cloud Marketplace image, this parameter must be the same as the ImageVersion of the current instance image or left empty.
 	//
 	// example:
 	//
 	// 2017011017
 	ImageVersion *string `json:"ImageVersion,omitempty" xml:"ImageVersion,omitempty"`
-	// The ID of the ECS instance from which to create the custom image. To create a custom image from an ECS instance, you must specify this parameter.
+	// The instance ID. This parameter is required when you create a custom image from an instance.
 	//
 	// example:
 	//
@@ -135,59 +141,59 @@ type CreateImageRequest struct {
 	InstanceId   *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The operating system distribution for the system disk in the custom image. If you specify a data disk snapshot to create the system disk of the custom image, use Platform to specify the operating system distribution for the system disk. Valid values:
+	// The operating system. After you specify a data disk snapshot as the system disk of the image, you must use Platform to determine the operating system distribution of the system disk. Valid values:
 	//
-	// 	- Aliyun
+	// - Aliyun
 	//
-	// 	- Anolis
+	// - Anolis
 	//
-	// 	- CentOS
+	// - CentOS
 	//
-	// 	- Ubuntu
+	// - Ubuntu
 	//
-	// 	- CoreOS
+	// - CoreOS
 	//
-	// 	- SUSE
+	// - SUSE
 	//
-	// 	- Debian
+	// - Debian
 	//
-	// 	- OpenSUSE
+	// - OpenSUSE
 	//
-	// 	- FreeBSD
+	// - FreeBSD
 	//
-	// 	- RedHat
+	// - RedHat
 	//
-	// 	- Kylin
+	// - Kylin
 	//
-	// 	- UOS
+	// - UOS
 	//
-	// 	- Fedora
+	// - Fedora
 	//
-	// 	- Fedora CoreOS
+	// - Fedora CoreOS
 	//
-	// 	- CentOS Stream
+	// - CentOS Stream
 	//
-	// 	- AlmaLinux
+	// - AlmaLinux
 	//
-	// 	- Rocky Linux
+	// - Rocky Linux
 	//
-	// 	- Gentoo
+	// - Gentoo
 	//
-	// 	- Customized Linux
+	// - Customized Linux
 	//
-	// 	- Others Linux
+	// - Others Linux
 	//
-	// 	- Windows Server 2022
+	// - Windows Server 2022
 	//
-	// 	- Windows Server 2019
+	// - Windows Server 2019
 	//
-	// 	- Windows Server 2016
+	// - Windows Server 2016
 	//
-	// 	- Windows Server 2012
+	// - Windows Server 2012
 	//
-	// 	- Windows Server 2008
+	// - Windows Server 2008
 	//
-	// 	- Windows Server 2003
+	// - Windows Server 2003
 	//
 	// Default value: Others Linux.
 	//
@@ -195,7 +201,7 @@ type CreateImageRequest struct {
 	//
 	// CentOS
 	Platform *string `json:"Platform,omitempty" xml:"Platform,omitempty"`
-	// The region ID of the custom image that you want to create. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent list of regions.
+	// The region ID of the image. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -203,9 +209,9 @@ type CreateImageRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which to assign the custom image. If you leave this parameter empty, the image is assigned to the default resource group.
+	// The ID of the resource group to which the custom image belongs. If you do not specify the Settings for this parameter, the created image belongs to the default resource group.
 	//
-	// >  If you call the CreateImage operation as a Resource Access Management (RAM) user who does not have permissions on the default resource group and leave `ResourceGroupId` empty, the `Forbidden: User not authorized to operate on the specified resource` error message is returned. You must specify the ID of a resource group on which the RAM user has permissions or grant the RAM user permissions on the default resource group, and then call the CreateImage operation again.
+	// > If you use a Resource Access Management (RAM) user to invoke this operation and `ResourceGroupId` is left empty, note that if the Resource Access Management (RAM) user does not have permissions on the default resource group, the operation returns the error message `Forbidden: User not authorized to operate on the specified resource`. Configure the Settings for a resource group ID supported by the Resource Access Management (RAM) user, or use the corresponding Alibaba Cloud account to grant the Resource Access Management (RAM) user permissions on the default resource group before you invoke this operation again.
 	//
 	// example:
 	//
@@ -213,9 +219,11 @@ type CreateImageRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The ID of the snapshot from which to create the custom image.
+	// The secure boot parameters.
+	SecureBootOptions *CreateImageRequestSecureBootOptions `json:"SecureBootOptions,omitempty" xml:"SecureBootOptions,omitempty" type:"Struct"`
+	// The ID of the snapshot used to create the custom image.
 	//
-	// >  To create a custom image from only a system disk snapshot of an ECS instance, you can specify this parameter or `DiskDeviceMapping.N.SnapshotId` to specify the snapshot ID. If you add data disk snapshots, you can use only `DiskDeviceMapping.N.SnapshotId` to specify snapshots.
+	// > If you create a custom image by using only the system disk snapshot of an instance, you can use this parameter or the DiskDeviceMapping.N.SnapshotId parameter. If you add data disk snapshots, you can only use the DiskDeviceMapping.N.SnapshotId parameter to specify the snapshots.
 	//
 	// example:
 	//
@@ -307,6 +315,10 @@ func (s *CreateImageRequest) GetResourceOwnerAccount() *string {
 
 func (s *CreateImageRequest) GetResourceOwnerId() *int64 {
 	return s.ResourceOwnerId
+}
+
+func (s *CreateImageRequest) GetSecureBootOptions() *CreateImageRequestSecureBootOptions {
+	return s.SecureBootOptions
 }
 
 func (s *CreateImageRequest) GetSnapshotId() *string {
@@ -412,6 +424,11 @@ func (s *CreateImageRequest) SetResourceOwnerId(v int64) *CreateImageRequest {
 	return s
 }
 
+func (s *CreateImageRequest) SetSecureBootOptions(v *CreateImageRequestSecureBootOptions) *CreateImageRequest {
+	s.SecureBootOptions = v
+	return s
+}
+
 func (s *CreateImageRequest) SetSnapshotId(v string) *CreateImageRequest {
 	s.SnapshotId = &v
 	return s
@@ -437,6 +454,11 @@ func (s *CreateImageRequest) Validate() error {
 			return err
 		}
 	}
+	if s.SecureBootOptions != nil {
+		if err := s.SecureBootOptions.Validate(); err != nil {
+			return err
+		}
+	}
 	if s.Tag != nil {
 		for _, item := range s.Tag {
 			if item != nil {
@@ -450,41 +472,41 @@ func (s *CreateImageRequest) Validate() error {
 }
 
 type CreateImageRequestDiskDeviceMapping struct {
-	// The device name of disk N in the custom image. Valid values:
+	// The device name of the disk in the custom image. Valid values:
 	//
-	// 	- The device name of the system disk must be /dev/xvda.
+	// - The device name of the system disk must be /dev/xvda.
 	//
-	// 	- The device names of the data disks are unique and range from /dev/xvdb to /dev/xvdz in alphabetical order.
+	// - The device names of data disks range from /dev/xvdb to /dev/xvdz and cannot be duplicate.
 	//
 	// example:
 	//
-	// /dev/vdb
+	// /dev/xvdb
 	Device *string `json:"Device,omitempty" xml:"Device,omitempty"`
-	// The type of disk N in the custom image. You can specify this parameter to create the system disk of the custom image from a data disk snapshot. If you do not specify this parameter, the disk type is determined by the corresponding snapshot. Valid values:
+	// The disk type in the new image. You can use this parameter to use a data disk snapshot as the system disk of the image. If you do not specify this parameter, the default value is the disk type corresponding to the snapshot. Valid values:
 	//
-	// 	- system: system disk. You can specify only one snapshot to use to create the system disk in the custom image.
+	// - system: system disk. You can specify only one system disk snapshot.
 	//
-	// 	- data: data disk. You can specify up to 16 snapshots to use to create data disks in the custom image.
+	// - data: data disk. You can specify up to 16 data disk snapshots.
 	//
 	// example:
 	//
 	// system
 	DiskType *string `json:"DiskType,omitempty" xml:"DiskType,omitempty"`
-	// The size of disk N in the custom image. Unit: GiB. The valid values and default value of DiskDeviceMapping.N.Size vary based on the value of DiskDeviceMapping.N.SnapshotId.
+	// The size of the disk. Unit: GiB. The valid values and default value of DiskDeviceMapping.N.Size depend on DiskDeviceMapping.N.SnapshotId:
 	//
-	// 	- If you leave DiskDeviceMapping.N.SnapshotId empty, DiskDeviceMapping.N.Size has the following valid values and default values:
+	// - If SnapshotId is not specified, the valid values and default value of Size are as follows:
 	//
-	//     	- For basic disks, the valid values range from 5 to 2000, and the default value is 5.
+	//     - Basic disks: 5 to 2000 GiB. Default value: 5.
 	//
-	//     	- For other disks, the valid values range from 20 to 32768, and the default value is 20.
+	//     - Other disks: 20 to 32768 GiB. Default value: 20.
 	//
-	// 	- If you specify DiskDeviceMapping.N.SnapshotId, the value of DiskDeviceMapping.N.Size must be greater than or equal to the size of the specified snapshot. The default value of DiskDeviceMapping.N.Size is the size of the specified snapshot.
+	// - If SnapshotId is specified, the value of Size must be greater than or equal to the size of the snapshot specified by SnapshotId. Default value: the size of the snapshot specified by SnapshotId.
 	//
 	// example:
 	//
 	// 2000
 	Size *int32 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The ID of the snapshot.
+	// The snapshot ID.
 	//
 	// example:
 	//
@@ -541,13 +563,13 @@ func (s *CreateImageRequestDiskDeviceMapping) Validate() error {
 }
 
 type CreateImageRequestFeatures struct {
-	// The image metadata access mode. Valid values:
+	// The metadata access mode of the image. Valid values:
 	//
-	// 	- v1: You cannot set the image metadata access mode to security hardening when you create instances from the image.
+	// - v1: When you create an ECS instance from this image, you cannot set the metadata access mode to enforced.
 	//
-	// 	- v2: You can set the image metadata access mode to security hardening when you create instances from the image.
+	// - v2: When you create an ECS instance from this image, you can set the metadata access mode to enforced.
 	//
-	// When you use a snapshot to create instances, the default value is set to 1. If you use an instance to create an image, the value of the ImdsSupport parameter is used by default.
+	// Default value: If you create an image from a snapshot, the default value is v1. If you create an image from an instance, the default value is the ImdsSupport attribute value of the image used when the instance was created.
 	//
 	// example:
 	//
@@ -576,14 +598,46 @@ func (s *CreateImageRequestFeatures) Validate() error {
 	return dara.Validate(s)
 }
 
+type CreateImageRequestSecureBootOptions struct {
+	// Specifies whether the image supports secure boot. Valid values:
+	//
+	// - supported: The image supports secure boot.
+	//
+	// - unsupported: The image does not support secure boot.
+	//
+	// > Secure Boot is supported only in UEFI or UEFI-Preferred boot mode.
+	SecureBootSupport *string `json:"SecureBootSupport,omitempty" xml:"SecureBootSupport,omitempty"`
+}
+
+func (s CreateImageRequestSecureBootOptions) String() string {
+	return dara.Prettify(s)
+}
+
+func (s CreateImageRequestSecureBootOptions) GoString() string {
+	return s.String()
+}
+
+func (s *CreateImageRequestSecureBootOptions) GetSecureBootSupport() *string {
+	return s.SecureBootSupport
+}
+
+func (s *CreateImageRequestSecureBootOptions) SetSecureBootSupport(v string) *CreateImageRequestSecureBootOptions {
+	s.SecureBootSupport = &v
+	return s
+}
+
+func (s *CreateImageRequestSecureBootOptions) Validate() error {
+	return dara.Validate(s)
+}
+
 type CreateImageRequestTag struct {
-	// The key of tag N of the custom image. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with `aliyun` or `acs:`. The tag key cannot contain `http://` or `https://`.
+	// The tag key of the image. Valid values of N: 1 to 20. If you specify this parameter, it cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with `aliyun` or `acs:` or contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// KeyTest
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the custom image. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot start with `acs:`. The tag value cannot contain `http://` or `https://`.
+	// The tag value of the image. Valid values of N: 1 to 20. If you specify this parameter, it can be an empty string. The tag value can be up to 128 characters in length and cannot start with `acs:` or contain `http://` or `https://`.
 	//
 	// example:
 	//

@@ -20,21 +20,21 @@ type iListNetTestResultsResponseBody interface {
 }
 
 type ListNetTestResultsResponseBody struct {
-	// The number of entries per page in a paged query. Maximum value: 100.
+	// The maximum number of entries per page for paging in a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// - If this parameter is not specified or is set to a value less than 20, the default value is 20.
+	// - If you do not specify the Settings or the specified Settings value is less than 20, the default value is 20.
 	//
-	// - If this parameter is set to a value greater than 100, the default value is 100.
+	// - If the specified Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 20
 	MaxResults *int64 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The node list.
+	// The list of nodes.
 	NetTestResults []*ListNetTestResultsResponseBodyNetTestResults `json:"NetTestResults,omitempty" xml:"NetTestResults,omitempty" type:"Repeated"`
-	// The NextToken for the next page. Include this value when requesting the next page.
+	// The next token. Include this value in the request to query the next page of results.
 	//
 	// example:
 	//
@@ -118,17 +118,17 @@ type ListNetTestResultsResponseBodyNetTestResults struct {
 	//
 	// test
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The communication library test information. This parameter is required when the test type is communication library test.
+	// The communication library test information. This field is populated when the traffic test type is communication library test.
 	CommTest *ListNetTestResultsResponseBodyNetTestResultsCommTest `json:"CommTest,omitempty" xml:"CommTest,omitempty" type:"Struct"`
-	// The creation time. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The creation time. The time is displayed in ISO 8601 format. Z in the example indicates UTC.
 	//
 	// example:
 	//
 	// 2024-01-19T02:18:12Z
 	CreationTime *string `json:"CreationTime,omitempty" xml:"CreationTime,omitempty"`
-	// The latency test information. This parameter is returned when the network test type is latency test.
+	// The delay test information. This field is populated when the network test type is delay test.
 	DelayTest *ListNetTestResultsResponseBodyNetTestResultsDelayTest `json:"DelayTest,omitempty" xml:"DelayTest,omitempty" type:"Struct"`
-	// The completion time. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The completion time. The time is displayed in ISO 8601 format. Z in the example indicates UTC.
 	//
 	// example:
 	//
@@ -152,13 +152,13 @@ type ListNetTestResultsResponseBodyNetTestResults struct {
 	//
 	// 80
 	Port *string `json:"Port,omitempty" xml:"Port,omitempty"`
-	// The network test task status. Valid values:</br>
+	// The status of the network test task. Valid values:</br>
 	//
-	// ● InProgress: The test is in progress.</br>
+	// - InProgress: The test is in progress.</br>
 	//
-	// ● Finished: The test is complete.</br>
+	// - Finished: The test is completed.</br>
 	//
-	// ● Failed: The test failed.
+	// - Failed: The test failed.
 	//
 	// example:
 	//
@@ -170,7 +170,7 @@ type ListNetTestResultsResponseBodyNetTestResults struct {
 	//
 	// String	i-uf6i0tv2refv8wz*****
 	TestId *string `json:"TestId,omitempty" xml:"TestId,omitempty"`
-	// The traffic test information. This parameter is returned when the network test type is traffic test.
+	// The traffic test information. This field is populated when the network test type is traffic test.
 	TrafficTest *ListNetTestResultsResponseBodyNetTestResultsTrafficTest `json:"TrafficTest,omitempty" xml:"TrafficTest,omitempty" type:"Struct"`
 }
 
@@ -324,7 +324,7 @@ type ListNetTestResultsResponseBodyNetTestResultsCommTest struct {
 	//
 	// AllToAll
 	Model *string `json:"Model,omitempty" xml:"Model,omitempty"`
-	// The communication library test category. Valid values: ACCL or NCCL.
+	// The communication library test type. Valid values: ACCL and NCCL.
 	//
 	// example:
 	//
@@ -450,7 +450,7 @@ func (s *ListNetTestResultsResponseBodyNetTestResultsCommTestHosts) Validate() e
 }
 
 type ListNetTestResultsResponseBodyNetTestResultsDelayTest struct {
-	// The resources.
+	// The list of resources.
 	Hosts []*ListNetTestResultsResponseBodyNetTestResultsDelayTestHosts `json:"Hosts,omitempty" xml:"Hosts,omitempty" type:"Repeated"`
 }
 
@@ -562,33 +562,33 @@ func (s *ListNetTestResultsResponseBodyNetTestResultsDelayTestHosts) Validate() 
 type ListNetTestResultsResponseBodyNetTestResultsTrafficTest struct {
 	// The clients.
 	Clients []*ListNetTestResultsResponseBodyNetTestResultsTrafficTestClients `json:"Clients,omitempty" xml:"Clients,omitempty" type:"Repeated"`
-	// The duration of the workflow task. Unit: seconds.
+	// The duration of the workflow task, in seconds.
 	//
 	// example:
 	//
 	// 1
 	Duration *int64 `json:"Duration,omitempty" xml:"Duration,omitempty"`
-	// Specifies whether GPUDirect RDMA is enabled. Valid values: True and False. This parameter is returned only when the protocol is RDMA. This field is empty when the protocol is TCP.
+	// Indicates whether GDR is enabled when the protocol is RDMA. Valid values: True and False. This field is empty when the protocol is TCP.
 	//
 	// example:
 	//
 	// True
 	GDR *string `json:"GDR,omitempty" xml:"GDR,omitempty"`
-	// The network protocol. Valid values: RDMA or TCP.
+	// The network protocol. Valid values: RDMA and TCP.
 	//
 	// example:
 	//
 	// TCP
 	Protocol *string `json:"Protocol,omitempty" xml:"Protocol,omitempty"`
-	// The number of concurrent connections for TCP tests, or the QP value for RDMA tests.
+	// The number of concurrent connections for the test when the protocol is TCP, or the configured QP value when the protocol is RDMA.
 	//
 	// example:
 	//
-	// RDMA
+	// 3
 	QP *int64 `json:"QP,omitempty" xml:"QP,omitempty"`
-	// The servers. This field is empty when the traffic model (TrafficModel) is Fullmesh.
+	// The servers. This field is empty if the traffic model is Fullmesh.
 	Servers []*ListNetTestResultsResponseBodyNetTestResultsTrafficTestServers `json:"Servers,omitempty" xml:"Servers,omitempty" type:"Repeated"`
-	// The traffic model. Valid values: MTON or Fullmesh.
+	// The traffic model. Valid values: MTON and Fullmesh.
 	//
 	// example:
 	//

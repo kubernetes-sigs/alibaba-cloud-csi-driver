@@ -34,35 +34,35 @@ type iModifyDedicatedHostAutoRenewAttributeRequest interface {
 }
 
 type ModifyDedicatedHostAutoRenewAttributeRequest struct {
-	// Specifies whether to automatically renew the subscription. Valid values:
+	// Specifies whether to enable auto-renewal for the subscription dedicated host. Valid values:
 	//
-	// 	- true
+	// - true: Enables auto-renewal for the subscription dedicated host.
 	//
-	// 	- false
+	// - false: Disables auto-renewal for the subscription dedicated host.
 	//
-	// Default value: false
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	AutoRenew *bool `json:"AutoRenew,omitempty" xml:"AutoRenew,omitempty"`
-	// Specifies whether to automatically renew the subscription dedicated hosts along with the subscription ECS instances hosted on the dedicated hosts.
+	// Specifies whether to enable auto-renewal for the dedicated host to follow the subscription ECS instances on the host.
 	//
-	// If auto-renewal is enabled for the subscription ECS instances hosted on the subscription dedicated hosts, you can specify this parameter to automatically renew the dedicated hosts along with the subscription ECS instances. When the subscription ECS instances hosted on your dedicated hosts are automatically renewed, the subscription dedicated hosts are also automatically renewed if the expiration time of the dedicated hosts is earlier than the expiration time of the renewed instances. Take note of the following items:
+	// If your dedicated host (DDH) uses the subscription billing method and the subscription ECS instances on the DDH have auto-renewal enabled, you can use this parameter to configure the DDH to automatically renew along with the ECS instances. When an ECS instance on the DDH is automatically renewed, if the DDH expires earlier than the new expiration time of the ECS instance, the DDH is also automatically renewed. The principle of DDH auto-renewal following ECS instances is as follows:
 	//
-	// When the subscription dedicated hosts are configured to be automatically renewed along with the subscription ECS instances hosted on the dedicated hosts, the system checks the expiration time of the renewed instances and selects a minimum renewal duration for the dedicated hosts so that the dedicated hosts are renewed by a duration that ends later than the expiration time of the renewed instances. For more information about supported renewal durations, see the descriptions of the `PeriodUnit` and `Duration` parameters.
+	// The DDH automatically determines the new expiration time of the corresponding ECS instance, and then selects the minimum renewal period that is greater than the ECS instance expiration time and meets the DDH renewal cycle. For details about the supported renewal cycles of DDHs, see the metric descriptions of the PeriodUnit and Duration parameters.
 	//
-	// For example, assume that a dedicated host expires on January 15 of the current year. Subscription ECS instances hosted on the dedicated host are configured to be automatically renewed to November 15 of the same year. The expiration time of the dedicated host is earlier than the expiration time of the ECS instances by 10 months. In this case, the system selects a renewal duration of 12 months (a minimum duration calculated based on a `Duration` value of 12 and a `PeriodUnit` value of Month) for the dedicated host. This ensures that the dedicated host expires later than the ECS instances.
+	// Example: A subscription DDH expires on January 15 of the current year. After a subscription ECS instance on the DDH is automatically renewed, the ECS instance expiration is extended to November 15 of the current year. The DDH lifecycle is 10 months shorter than the ECS instance lifecycle. In this case, the DDH selects the minimum renewal period that is greater than 10 months and meets the DDH renewal cycle, which is 12 months (PeriodUnit=Month and Duration=12).
 	//
 	// Valid values:
 	//
-	// 	- AutoRenewWithEcs: automatically renews the subscription dedicated hosts along with the subscription ECS instances hosted on the dedicated hosts.
+	// - AutoRenewWithEcs: Enables auto-renewal following the subscription ECS instances on the dedicated host.
 	//
-	// 	- StopRenewWithEcs: does not automatically renew the subscription dedicated hosts along with the subscription ECS instances hosted on the dedicated hosts.
+	// - StopRenewWithEcs: Disables auto-renewal following the subscription ECS instances on the dedicated host.
 	//
-	// 	- NoOperation: does not change the current settings for the dedicated hosts.
+	// - NoOperation: Does not change the current settings of the dedicated host.
 	//
-	// > If you set this parameter to AutoRenewWithEcs, make sure that `AutoRenew` is set to true to enable auto-renewal for the dedicated hosts. Otherwise, the subscription dedicated hosts are not automatically renewed along with the subscription ECS instances hosted on the dedicated hosts.
+	// > If you set this parameter to AutoRenewWithEcs, make sure that auto-renewal is enabled for the dedicated host (AutoRenew=true). Otherwise, this parameter only changes the parameter value, and the actual auto-renewal feature following ECS instances does not take effect.
 	//
 	// Default value: NoOperation.
 	//
@@ -70,7 +70,7 @@ type ModifyDedicatedHostAutoRenewAttributeRequest struct {
 	//
 	// StopRenewWithEcs
 	AutoRenewWithEcs *string `json:"AutoRenewWithEcs,omitempty" xml:"AutoRenewWithEcs,omitempty"`
-	// The IDs of dedicated hosts. You can specify up to 100 subscription dedicated host IDs. Separate the IDs with commas (,).
+	// The IDs of dedicated hosts. You can specify up to 100 subscription dedicated host IDs. Separate multiple IDs with commas (,).
 	//
 	// This parameter is required.
 	//
@@ -78,11 +78,23 @@ type ModifyDedicatedHostAutoRenewAttributeRequest struct {
 	//
 	// dh-bp165p6xk2tlw61e****
 	DedicatedHostIds *string `json:"DedicatedHostIds,omitempty" xml:"DedicatedHostIds,omitempty"`
-	// The renewal duration.
+	// The renewal period. Valid values:
 	//
-	// 	- Valid values when PeriodUnit is set to Month: 1 and 12
+	// <props="china">
 	//
-	// 	- Valid values when PeriodUnit is set to Year: 1 and 12
+	// - If PeriodUnit is set to Week: 1, 2, 3, and 4.
+	//
+	// - If PeriodUnit is set to Month: 1, 2, 3, 6, 12, 24, 36, 48, and 60.
+	//
+	// - If PeriodUnit is set to Year: 1, 2, 3, 4, and 5.
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - If PeriodUnit is set to Month: 1 and 12.
+	//
+	// - If PeriodUnit is set to Year: 1 and 12.
 	//
 	// example:
 	//
@@ -92,11 +104,25 @@ type ModifyDedicatedHostAutoRenewAttributeRequest struct {
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	// The unit of the renewal period. Valid values:
 	//
-	// 	- Month
+	// <props="china">
 	//
-	// 	- Year
+	// - Week
 	//
-	// Default value: Month
+	// - Month
+	//
+	// - Year
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - Month
+	//
+	// - Year
+	//
+	//
+	//
+	// Default value: Month.
 	//
 	// example:
 	//
@@ -110,13 +136,13 @@ type ModifyDedicatedHostAutoRenewAttributeRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// Specifies whether to automatically renew the subscription dedicated host. The `RenewalStatus` parameter takes precedence over the `AutoRenew` parameter. Valid values:
+	// Specifies whether to enable auto-renewal for the subscription dedicated host. The RenewalStatus parameter takes precedence over the AutoRenew parameter. Valid values:
 	//
-	// 	- AutoRenewal: The dedicated hosts are automatically renewed.
+	// - AutoRenewal: Enables auto-renewal.
 	//
-	// 	- Normal: The dedicated hosts are not automatically renewed, and renewal notifications are sent.
+	// - Normal: Disables auto-renewal but the system still sends expiration notifications.
 	//
-	// 	- NotRenewal: The dedicated hosts are not automatically renewed, and no expiration notification is sent. A notification of no renewal is automatically sent three days before the end of the current subscription cycle. You can change the value of this parameter from NotRenewal to Normal and manually renew the dedicated hosts by calling the [RenewDedicatedHosts](https://help.aliyun.com/document_detail/134250.html) operation. Alternatively, you can renew the dedicated hosts by setting this parameter to AutoRenewal.
+	// - NotRenewal: Disables auto-renewal and the system does not send expiration notifications. Three days before expiration, the system automatically sends a non-renewal notification. You can change the value of this parameter to Normal for a dedicated host, and then manually renew the host by calling [RenewDedicatedHosts](https://help.aliyun.com/document_detail/134250.html) or set the value to AutoRenewal to enable auto-renewal.
 	//
 	// example:
 	//

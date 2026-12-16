@@ -22,7 +22,7 @@ type RebootNodesResponseBody struct {
 	//
 	// 4FD06DF0-9167-5C6F-A145-F30CA4A15D54
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The job ID.
+	// The task ID.
 	//
 	// example:
 	//

@@ -36,13 +36,13 @@ type JoinResourceGroupRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which you want to add the instance.
+	// The ID of the destination resource group.
 	//
 	// example:
 	//
 	// rg-bp67acfmxazb4p****
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
-	// The ID of the resource. For example, if you set ResourceType to instance, set this parameter to the ID of the instance.
+	// The ID of the resource. For example, if ResourceType is set to instance, ResourceId specifies the instance ID.
 	//
 	// example:
 	//
@@ -52,31 +52,31 @@ type JoinResourceGroupRequest struct {
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// The type of the ECS resource. Valid values:
 	//
-	// 	- instance: instance
+	// - instance: instance
 	//
-	// 	- disk: Elastic Block Storage (EBS) device
+	// - disk: block storage
 	//
-	// 	- snapshot: snapshot
+	// - snapshot: snapshot
 	//
-	// 	- image: image
+	// - image: image
 	//
-	// 	- securitygroup: security group
+	// - securitygroup: security group
 	//
-	// 	- ddh: dedicated host
+	// - ddh: dedicated host
 	//
-	// 	- ddhcluster: dedicated host cluster
+	// - ddhcluster: dedicated host cluster
 	//
-	// 	- eni: ENI
+	// - eni: Elastic Network Interface (ENI)
 	//
-	// 	- keypair: SSH key pair
+	// - keypair: key pair
 	//
-	// 	- launchtemplate: launch template
+	// - launchtemplate: launch template
 	//
-	// 	- command: Cloud Assistant command
+	// - command: Cloud Assistant command
 	//
-	// 	- activation: activation code for a Cloud Assistant managed instance
+	// - activation: activation code for managed instances
 	//
-	// 	- managedinstance: Cloud Assistant managed instance
+	// - managedinstance: managed instance
 	//
 	// The values are case-sensitive.
 	//

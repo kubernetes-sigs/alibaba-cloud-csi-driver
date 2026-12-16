@@ -81,7 +81,7 @@ type DescribePriceRequest struct {
 	DataDisk         []*DescribePriceRequestDataDisk       `json:"DataDisk,omitempty" xml:"DataDisk,omitempty" type:"Repeated"`
 	SchedulerOptions *DescribePriceRequestSchedulerOptions `json:"SchedulerOptions,omitempty" xml:"SchedulerOptions,omitempty" type:"Struct"`
 	SystemDisk       *DescribePriceRequestSystemDisk       `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
-	// The number of ECS instances. You can specify this parameter when you want to query the prices of multiple instances that have specific specifications. Valid values: 1 to 1000.
+	// The number of Elastic Compute Service (ECS) servers that you want to purchase. You can use this parameter to query the price of purchasing servers in a specific configuration in batches. Valid values: 1 to 1000.
 	//
 	// Default value: 1.
 	//
@@ -89,7 +89,7 @@ type DescribePriceRequest struct {
 	//
 	// 1
 	Amount *int32 `json:"Amount,omitempty" xml:"Amount,omitempty"`
-	// The total number of times that the elasticity assurance can be applied. Set the value to Unlimited. This value indicates that the elasticity assurance can be applied an unlimited number of times within its effective period.
+	// The total number of times that the elasticity assurance can be applied. Set the value to Unlimited. Only the unlimited mode within the service effective period is supported.
 	//
 	// Default value: Unlimited.
 	//
@@ -97,13 +97,13 @@ type DescribePriceRequest struct {
 	//
 	// Unlimited
 	AssuranceTimes *string `json:"AssuranceTimes,omitempty" xml:"AssuranceTimes,omitempty"`
-	// The storage capacity. Unit: GiB.
+	// The capacity. Unit: GiB.
 	//
 	// example:
 	//
 	// 1024
 	Capacity *int32 `json:"Capacity,omitempty" xml:"Capacity,omitempty"`
-	// The type of the dedicated host. You can call the [DescribeDedicatedHostTypes](https://help.aliyun.com/document_detail/134240.html) operation to query the most recent list of dedicated host types.
+	// The dedicated host type. You can call [DescribeDedicatedHostTypes](https://help.aliyun.com/document_detail/134240.html) to query the most recent list of dedicated host types.
 	//
 	// example:
 	//
@@ -111,13 +111,13 @@ type DescribePriceRequest struct {
 	DedicatedHostType *string `json:"DedicatedHostType,omitempty" xml:"DedicatedHostType,omitempty"`
 	// This parameter takes effect only when ResourceType is set to instance.
 	//
-	// The image ID. Images contain the runtime environments to load when instances start. You can call the [DescribeImages](https://help.aliyun.com/document_detail/25534.html) operation to query available images. If you do not specify this parameter, the system queries the prices of Linux images.
+	// The image ID, which specifies the runtime environment to load when the instance starts. You can call [DescribeImages](https://help.aliyun.com/document_detail/25534.html) to query available image resources. If you do not specify this parameter, the price of a Linux image is queried by default.
 	//
 	// example:
 	//
 	// centos_7_05_64_20G_alibase_20181212.vhd
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The total number of reserved instances for an instance type.
+	// The total number of instances that you want to reserve within an instance type.
 	//
 	// Valid values: 1 to 1000.
 	//
@@ -125,9 +125,9 @@ type DescribePriceRequest struct {
 	//
 	// 100
 	InstanceAmount *int32 `json:"InstanceAmount,omitempty" xml:"InstanceAmount,omitempty"`
-	// The total number of vCPUs supported by the elasticity assurance. When you call this API operation, the system calculates the number of instances that an elasticity assurance must support based on the specified value of InstanceType. The calculated value is rounded up to the nearest integer.
+	// The total number of vCPUs supported by the elasticity assurance. When you call this operation, the system calculates the number of instances that the elasticity assurance needs to support based on the specified InstanceType (rounded up).
 	//
-	// > When you call this API operation to query the price of an elasticity assurance, you can only specify either InstanceCoreCpuCount or InstanceAmount.
+	// > When you call this operation to query the price of an elasticity assurance, you can specify only one of the InstanceCoreCpuCount and InstanceAmount parameters.
 	//
 	// example:
 	//
@@ -135,9 +135,9 @@ type DescribePriceRequest struct {
 	InstanceCpuCoreCount *int32 `json:"InstanceCpuCoreCount,omitempty" xml:"InstanceCpuCoreCount,omitempty"`
 	// The network type of the instance. Valid values:
 	//
-	// 	- classic: classic network
+	// - vpc: Virtual Private Cloud (VPC).
 	//
-	// 	- vpc: Virtual Private Cloud (VPC)
+	// - classic: classic network. The classic network is no longer available. For more information, see [Discontinuation notice](https://help.aliyun.com/document_detail/2833134.html).
 	//
 	// Default value: vpc.
 	//
@@ -145,25 +145,25 @@ type DescribePriceRequest struct {
 	//
 	// vpc
 	InstanceNetworkType *string `json:"InstanceNetworkType,omitempty" xml:"InstanceNetworkType,omitempty"`
-	// The instance type. When `ResourceType` is set to `instance`, you must specify this parameter. For more information, see [Instance families](https://help.aliyun.com/document_detail/25378.html) or call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation to query the most recent list of instance types.
+	// The instance type. You must specify this parameter when the `ResourceType` parameter is set to `instance`. For more details, see [Instance family](https://help.aliyun.com/document_detail/25378.html). You can also invoke [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) to query the most recent instance type list.
 	//
 	// example:
 	//
 	// ecs.g6.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// The instance types. You can select only a single instance type when you configure an elasticity assurance in unlimited mode.
+	// The instance type. Only a single instance type can be specified for the unlimited elasticity assurance.
 	//
 	// example:
 	//
 	// ecs.g6.xlarge
 	InstanceTypeList []*string `json:"InstanceTypeList,omitempty" xml:"InstanceTypeList,omitempty" type:"Repeated"`
-	// The billing method for network usage. Valid values:
+	// The billing method for network bandwidth. Valid values:
 	//
-	// 	- PayByBandwidth: pay-by-bandwidth
+	// - PayByBandwidth: pay-by-bandwidth.
 	//
-	// 	- PayByTraffic: pay-by-traffic
+	// - PayByTraffic: pay-by-traffic.
 	//
-	// Default value: PayByTraffic
+	// Default value: PayByTraffic.
 	//
 	// example:
 	//
@@ -177,29 +177,29 @@ type DescribePriceRequest struct {
 	//
 	// 5
 	InternetMaxBandwidthOut *int32 `json:"InternetMaxBandwidthOut,omitempty" xml:"InternetMaxBandwidthOut,omitempty"`
-	// Specifies whether the instance is I/O optimized. Valid values:
+	// Specifies whether the queried instance is an I/O optimized instance. Valid values:
 	//
-	// 	- none: The instance is not I/O optimized.
+	// - none: non-I/O optimization.
 	//
-	// 	- optimized: The instance is I/O optimized.
+	// - optimized: I/O optimized.
 	//
-	// When the instance type specified by the InstanceType parameter belongs to [Generation I instance families](https://help.aliyun.com/document_detail/55263.html), the default value of this parameter is none.
+	// If InstanceType is set to a [Series I](https://help.aliyun.com/document_detail/55263.html) instance type, the default value is none.
 	//
-	// When the instance type specified by the InstanceType parameter does not belong to [Generation I instance families](https://help.aliyun.com/document_detail/55263.html), the default value of this parameter is optimized.
+	// If InstanceType is set to an instance type that is not in [Series I](https://help.aliyun.com/document_detail/55263.html), the default value is optimized.
 	//
 	// example:
 	//
 	// optimized
 	IoOptimized *string `json:"IoOptimized,omitempty" xml:"IoOptimized,omitempty"`
-	// The Internet service provider (ISP). Valid values:
+	// The Internet Service Provider. Valid values:
 	//
-	// 	- cmcc: China Mobile
+	// - cmcc: China Mobile.
 	//
-	// 	- telecom: China Telecom
+	// - telecom: China Telecom.
 	//
-	// 	- unicom: China Unicom
+	// - unicom: China Unicom.
 	//
-	// 	- multiCarrier: multi-line ISP
+	// - multiCarrier: multi-ISP.
 	//
 	// example:
 	//
@@ -207,11 +207,11 @@ type DescribePriceRequest struct {
 	Isp *string `json:"Isp,omitempty" xml:"Isp,omitempty"`
 	// The payment option of the reserved instance. Valid values:
 	//
-	// 	- No Upfront
+	// - No Upfront: no upfront.
 	//
-	// 	- Partial Upfront
+	// - Partial Upfront: partial upfront.
 	//
-	// 	- All Upfront
+	// - All Upfront: all upfront.
 	//
 	// example:
 	//
@@ -219,13 +219,29 @@ type DescribePriceRequest struct {
 	OfferingType *string `json:"OfferingType,omitempty" xml:"OfferingType,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The billing cycle of the ECS instance. Valid values:
+	// The billing duration of Elastic Compute Service (ECS) servers. Valid values:
 	//
-	// 	- Valid values when PriceUnit is set to Month: 1, 2, 3, 4, 5, 6, 7, 8, and 9.
+	// <props="china">
 	//
-	// 	- Valid values when PriceUnit is set to Year: 1, 2, 3, 4, and 5.
+	// - If the PriceUnit parameter is set to Month: 1 to 9.
 	//
-	// 	- Set the value to 1 when PriceUnit is set to Hour.
+	// - If the PriceUnit parameter is set to Year: 1 to 5.
+	//
+	// - If the PriceUnit parameter is set to Hour: 1.
+	//
+	// - If the PriceUnit parameter is set to Week: 1 to 4.
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - If the PriceUnit parameter is set to Month: 1 to 9.
+	//
+	// - If the PriceUnit parameter is set to Year: 1 to 5.
+	//
+	// - If the PriceUnit parameter is set to Hour: 1.
+	//
+	//
 	//
 	// Default value: 1.
 	//
@@ -233,33 +249,55 @@ type DescribePriceRequest struct {
 	//
 	// 1
 	Period *int32 `json:"Period,omitempty" xml:"Period,omitempty"`
-	// The operating system of the image that is used by the instance. Valid values:
+	// The operating system type of the image used by the instance. Valid values:
 	//
-	// 	- Windows: Windows Server operating system
+	// - Windows: Windows Server operating system.
 	//
-	// 	- Linux: Linux and UNIX-like operating system
+	// - Linux: Linux and Unix-like operating systems.
 	//
 	// example:
 	//
 	// Linux
 	Platform *string `json:"Platform,omitempty" xml:"Platform,omitempty"`
-	// The pricing unit of the ECS resource. Valid values:
+	// The pricing unit for querying Elastic Compute Service (ECS) server prices across different billing cycles. Valid values:
 	//
-	// 	- Month
+	// <props="china">
 	//
-	// 	- Year
+	// - Month: monthly pricing unit.
 	//
-	// 	- Hour (default)
+	// - Year: yearly pricing unit.
+	//
+	// - Hour (default): hourly pricing unit.
+	//
+	// - Week: weekly pricing unit.
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// - Month: monthly pricing unit.
+	//
+	// - Year: yearly pricing unit.
+	//
+	// - Hour (default): hourly pricing unit.
 	//
 	// example:
 	//
 	// Year
 	PriceUnit *string `json:"PriceUnit,omitempty" xml:"PriceUnit,omitempty"`
-	// The assurance schedules of the time-segmented elasticity assurance.
+	// The list of recurrence rules for the time-sharing elasticity assurance.
 	//
-	// >  Time-segmented elasticity assurances are available only in specific regions and to specific users. To use time-segmented elasticity assurances, [submit a ticket](https://smartservice.console.aliyun.com/service/create-ticket-intl).
+	// <props="china">
+	//
+	// > The time-sharing elasticity assurance feature is available only in specific regions and to specific users. To use this feature, [submit a ticket](https://selfservice.console.aliyun.com/ticket/createIndex).
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// > The time-sharing elasticity assurance feature is available only in specific regions and to specific users. To use this feature, [submit a ticket](https://smartservice.console.aliyun.com/service/create-ticket-intl).
 	RecurrenceRules []*DescribePriceRequestRecurrenceRules `json:"RecurrenceRules,omitempty" xml:"RecurrenceRules,omitempty" type:"Repeated"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent list of regions.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -271,19 +309,19 @@ type DescribePriceRequest struct {
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// The type of the resource. Valid values:
 	//
-	// 	- instance: queries the most recent prices of ECS instances. If you set this parameter to `instance`, specify `InstanceType`.
+	// - instance: queries the most recent price list of ECS instances. If you set this parameter to `instance`, you must also specify the `InstanceType` parameter.
 	//
-	// 	- disk: queries the most recent prices of cloud disks. If you set this parameter to `disk`, specify `DataDisk.1.Category` and `DataDisk.1.Size`.
+	// - disk: queries the most recent price list of disks. If you set this parameter to `disk`, you must also specify the `DataDisk.1.Category` and `DataDisk.1.Size` parameters.
 	//
-	// 	- diskperformance: Queries the most recent prices of the provioned performance of the Enterprise SSD (ESSD) AutoPL disk. You must also specify `DataDisk.1.Category` and `DataDisk.1.ProvisionedIops`.
+	// - diskperformance: queries the most recent price list of provisioned performance for ESSD AutoPL disks. You must also specify the `DataDisk.1.Category` and `DataDisk.1.ProvisionedIops` parameters.
 	//
-	// 	- bandwidth: queries the most recent prices for network usage.
+	// - bandwidth: queries the most recent price list of bandwidth.
 	//
-	// 	- ddh: queries the most recent prices of dedicated hosts.
+	// - ddh: queries the most recent price list of dedicated hosts.
 	//
-	// 	- ElasticityAssurance: queries the most recent prices of elasticity assurances. If you set this parameter to `ElasticityAssurance`, specify `InstanceType`.
+	// - ElasticityAssurance: queries the price of elasticity assurance services. If you set this parameter to `ElasticityAssurance`, you must also specify the `InstanceType` parameter.
 	//
-	// 	- CapacityReservation: queries the most recent prices of capacity reservations. If you set this parameter to `CapacityReservation`, specify `InstanceType`.
+	// - CapacityReservation: queries the price of capacity reservation services. If you set this parameter to `CapacityReservation`, you must also specify the `InstanceType` parameter.
 	//
 	// Default value: instance.
 	//
@@ -293,9 +331,11 @@ type DescribePriceRequest struct {
 	ResourceType *string `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
 	// The scope of the reserved instance. Valid values:
 	//
-	// 	- Region: regional
 	//
-	// 	- Zone: zonal
+	//
+	// - Region: regional.
+	//
+	// - Zone: zonal.
 	//
 	// Default value: Region.
 	//
@@ -305,13 +345,13 @@ type DescribePriceRequest struct {
 	Scope *string `json:"Scope,omitempty" xml:"Scope,omitempty"`
 	// The protection period of the spot instance. Unit: hours. Default value: 1. Valid values:
 	//
-	// 	- 1: After a spot instance is created, Alibaba Cloud ensures that the instance is not automatically released within 1 hour. After the 1-hour protection period ends, the system compares the bid price with the market price and checks the resource inventory to determine whether to retain or release the instance.
+	// - 1: After a spot instance is created, Alibaba Cloud ensures that the instance is not automatically released within 1 hour. After 1 hour, the system automatically compares the bid price with the market price and checks the resource inventory to determine whether to retain automatic release the instance.
 	//
-	// 	- 0: After a spot instance is created, Alibaba Cloud does not ensure that the instance runs for 1 hour. The system compares the bid price with the market price and checks the resource inventory to determine whether to retain or release the instance.
+	// - 0: After a spot instance is created, Alibaba Cloud does not ensure that the instance runs for 1 hour. The system automatically compares the bid price with the market price and checks the resource inventory to determine whether to retain automatic release the instance.
 	//
-	// Alibaba Cloud sends an ECS system event to notify you 5 minutes before the instance is released. Spot instances are billed by second. We recommend that you specify a protection period based on your business requirements.
+	// Alibaba Cloud sends an ECS system event notification 5 minutes before the instance is released. Spot instances are billed by second. Select an appropriate protection period based on the expected task execution duration.
 	//
-	// >  This parameter takes effect only when SpotStrategy is set to SpotWithPriceLimit or SpotAsPriceGo.
+	// > This parameter takes effect only when SpotStrategy is set to SpotWithPriceLimit or SpotAsPriceGo.
 	//
 	// example:
 	//
@@ -319,21 +359,21 @@ type DescribePriceRequest struct {
 	SpotDuration *int32 `json:"SpotDuration,omitempty" xml:"SpotDuration,omitempty"`
 	// The bidding policy for the pay-as-you-go instance. Valid values:
 	//
-	// 	- NoSpot: The instance is a regular pay-as-you-go instance.
+	// - NoSpot: a regular pay-as-you-go instance.
 	//
-	// 	- SpotWithPriceLimit: The instance is created as a spot instance that has a user-defined maximum hourly price.
+	// - SpotWithPriceLimit: a spot instance with a maximum price limit.
 	//
-	// 	- SpotAsPriceGo: The instance is created as a spot instance whose bid price is based on the market price at the time of purchase. The market price can be up to the pay-as-you-go price.
+	// - SpotAsPriceGo: a spot instance for which the system automatically bids at up to the pay-as-you-go price.
 	//
 	// Default value: NoSpot.
 	//
-	// >  This parameter takes effect only when `PriceUnit` is set to Hour and `Period` is set to 1. The default value of `PriceUnit` is `Hour` and the default value of `Period` is `1`. Therefore, you do not need to set `PriceUnit` or `Period` when you set SpotStrategy.
+	// > This parameter takes effect only when `PriceUnit=Hour` and `Period=1`. Because the default value of `PriceUnit` is `Hour` and the default value of `Period` is `1`, you do not need to set the `PriceUnit` and `Period` parameters when you set this parameter.
 	//
 	// example:
 	//
 	// NoSpot
 	SpotStrategy *string `json:"SpotStrategy,omitempty" xml:"SpotStrategy,omitempty"`
-	// The time when the time-segmented assurance of the elasticity assurance takes effect. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC. For more information, see [ISO 8601](https://help.aliyun.com/document_detail/25696.html).
+	// The effective period of the time-sharing elasticity assurance. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC+0. For more information, see [ISO 8601](https://help.aliyun.com/document_detail/25696.html).
 	//
 	// example:
 	//
@@ -341,7 +381,7 @@ type DescribePriceRequest struct {
 	StartTime *string `json:"StartTime,omitempty" xml:"StartTime,omitempty"`
 	// The zone ID.
 	//
-	// > Prices of spot instances vary based on zones. When you query the price of a spot instance, specify ZoneId.
+	// > Spot instance prices may vary across zones. When you query spot instance prices, we recommend that you specify ZoneId to query the spot instance price in a specific zone.
 	//
 	// example:
 	//
@@ -689,17 +729,22 @@ func (s *DescribePriceRequest) Validate() error {
 type DescribePriceRequestDataDisk struct {
 	// The category of data disk N. Valid values:
 	//
-	// 	- cloud: basic disk.
+	// - cloud: basic disk.
 	//
-	// 	- cloud_efficiency: ultra disk.
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_ssd: standard SSD.
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- ephemeral_ssd: local SSD.
+	// - ephemeral_ssd: local SSD.
 	//
-	// 	- cloud_essd: ESSD.
+	// - cloud_essd: enterprise SSD (ESSD).
 	//
-	// 	- cloud_auto: ESSD AutoPL disk.
+	// - cloud_auto: ESSD AutoPL disk.
+	//
+	// <props="china">
+	//
+	// - cloud_essd_entry: ESSD Entry disk.
+	//
 	//
 	// Valid values of N: 1 to 16.
 	//
@@ -707,15 +752,15 @@ type DescribePriceRequestDataDisk struct {
 	//
 	// cloud_ssd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The performance level of data disk N when the disk is an ESSD. This parameter takes effect only when `DataDisk.N.Category` is set to cloud_essd. Valid values:
+	// The performance level of data disk N when the disk is an enterprise SSD (ESSD). This parameter is valid only when `DataDisk.N.Category=cloud_essd`. Valid values:
 	//
-	// 	- PL0
+	// - PL0.
 	//
-	// 	- PL1 (default)
+	// - PL1 (default).
 	//
-	// 	- PL2
+	// - PL2.
 	//
-	// 	- PL3
+	// - PL3.
 	//
 	// Valid values of N: 1 to 16.
 	//
@@ -725,25 +770,29 @@ type DescribePriceRequestDataDisk struct {
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
 	// The size of data disk N. Unit: GiB. Valid values:
 	//
-	// 	- Valid values if DataDisk.N.Category is set to cloud: 5 to 2000.
+	// - cloud: 5 to 2000.
 	//
-	// 	- Valid values if DataDisk.N.Category is set to cloud_efficiency: 20 to 32768.
+	// - cloud_efficiency: 20 to 32768.
 	//
-	// 	- Valid values if DataDisk.N.Category is set to cloud_ssd: 20 to 32768.
+	// - cloud_ssd: 20 to 32768.
 	//
-	// 	- Valid values if DataDisk.N.Category is set to cloud_auto: 1 to 32768.
+	// - cloud_auto: 1 to 32768.
 	//
-	// 	- Valid values if DataDisk.N.Category is set to cloud_essd: vary based on the `DataDisk.N.PerformanceLevel` value.
+	// <props="china">
 	//
-	//     	- Valid values if DataDisk.N.PerformanceLevel is set to PL0: 1 to 32768.
+	// - cloud_essd_entry: 10 to 32768.
 	//
-	//     	- Valid values if DataDisk.N.PerformanceLevel is set to PL1: 20 to 32768.
+	// - cloud_essd: The valid values vary based on the value of `DataDisk.N.PerformanceLevel`.
 	//
-	//     	- Valid values if DataDisk.N.PerformanceLevel is set to PL2: 461 to 32768.
+	//     - PL0: 1 to 32768.
 	//
-	//     	- Valid values if DataDisk.N.PerformanceLevel is set to PL3: 1261 to 32768.
+	//     - PL1: 20 to 32768.
 	//
-	// 	- Valid values if DataDisk.N.Category is set to ephemeral_ssd: 5 to 800.
+	//     - PL2: 461 to 32768.
+	//
+	//     - PL3: 1261 to 32768.
+	//
+	// - ephemeral_ssd: 5 to 800.
 	//
 	// Valid values of N: 1 to 16.
 	//
@@ -751,16 +800,22 @@ type DescribePriceRequestDataDisk struct {
 	//
 	// 2000
 	Size *int64 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The provisioned read/write IOPS of the ESSD AutoPL disk to use as data disk N. Valid values: 0 to min{50,000, 1,000 × Capacity - Baseline IOPS}.
+	// The provisioned read/write IOPS of the ESSD AutoPL disk. Valid values: 0 to min{50,000, 1000 × Capacity - Baseline performance}.
 	//
-	// Baseline IOPS = min{1,800 + 50 × Capacity, 50,000}.
+	// Baseline performance = min{1,800 + 50 × Capacity, 50,000}.
 	//
-	// >  This parameter is available only if you set `DataDisk.N.Category` to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html).
+	// >This parameter is supported only when `DiskCategory` is set to `cloud_auto`. For more information, see [ESSD AutoPL disk](https://help.aliyun.com/document_detail/368372.html).
 	//
 	// example:
 	//
 	// 40000
 	ProvisionedIops *int64 `json:"ProvisionedIops,omitempty" xml:"ProvisionedIops,omitempty"`
+	// The ID of the dedicated block storage cluster. If you want to use disks in a dedicated block storage cluster as data disks, specify this parameter.
+	//
+	// example:
+	//
+	// dbsc-j5e1sf2vaf5he8m2****
+	StorageClusterId *string `json:"StorageClusterId,omitempty" xml:"StorageClusterId,omitempty"`
 }
 
 func (s DescribePriceRequestDataDisk) String() string {
@@ -787,6 +842,10 @@ func (s *DescribePriceRequestDataDisk) GetProvisionedIops() *int64 {
 	return s.ProvisionedIops
 }
 
+func (s *DescribePriceRequestDataDisk) GetStorageClusterId() *string {
+	return s.StorageClusterId
+}
+
 func (s *DescribePriceRequestDataDisk) SetCategory(v string) *DescribePriceRequestDataDisk {
 	s.Category = &v
 	return s
@@ -807,6 +866,11 @@ func (s *DescribePriceRequestDataDisk) SetProvisionedIops(v int64) *DescribePric
 	return s
 }
 
+func (s *DescribePriceRequestDataDisk) SetStorageClusterId(v string) *DescribePriceRequestDataDisk {
+	s.StorageClusterId = &v
+	return s
+}
+
 func (s *DescribePriceRequestDataDisk) Validate() error {
 	return dara.Validate(s)
 }
@@ -814,12 +878,27 @@ func (s *DescribePriceRequestDataDisk) Validate() error {
 type DescribePriceRequestSchedulerOptions struct {
 	// This parameter takes effect only when ResourceType is set to instance.
 	//
-	// The ID of the dedicated host. You can call the [DescribeDedicatedHosts](https://help.aliyun.com/document_detail/134242.html) operation to query the dedicated host list.
+	// The ID of the dedicated host. You can call [DescribeDedicatedHosts](https://help.aliyun.com/document_detail/134242.html) to query the list of dedicated host IDs.
 	//
 	// example:
 	//
 	// dh-bp67acfmxazb4p****
-	DedicatedHostId       *string `json:"DedicatedHostId,omitempty" xml:"DedicatedHostId,omitempty"`
+	DedicatedHostId *string `json:"DedicatedHostId,omitempty" xml:"DedicatedHostId,omitempty"`
+	// The deployment set strategy. Valid values:
+	//
+	// - Availability: high availability strategy.
+	//
+	// - AvailabilityGroup: deployment set group high availability strategy.
+	//
+	// - LowLatency: low network latency strategy.
+	//
+	// - ProximityLooseDispersion: proximity loose dispersion strategy.
+	//
+	// >Only when the strategy is set to ProximityLooseDispersion, the API response includes the price details for "Resource": "deploymentSet". Other deployment set strategies are free of charge, so the API response does not include price information for "Resource": "deploymentSet".
+	//
+	// example:
+	//
+	// ProximityLooseDispersion
 	DeploymentSetStrategy *string `json:"DeploymentSetStrategy,omitempty" xml:"DeploymentSetStrategy,omitempty"`
 }
 
@@ -854,35 +933,44 @@ func (s *DescribePriceRequestSchedulerOptions) Validate() error {
 }
 
 type DescribePriceRequestSystemDisk struct {
-	// The category of the system disk. Valid values:
+	// The category of the system disk. When you query the price of a system disk, you must also specify `ImageId`. Valid values:
 	//
-	// 	- cloud: basic disk
+	// - cloud: basic disk.
 	//
-	// 	- cloud_efficiency: ultra disk
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_ssd: standard SSD
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- ephemeral_ssd: local SSD
+	// - ephemeral_ssd: local SSD.
 	//
-	// 	- cloud_essd: Enterprise SSD (ESSD)
+	// - cloud_essd: enterprise SSD (ESSD).
 	//
-	// 	- cloud_auto: ESSD AutoPL disk
+	// - cloud_auto: ESSD AutoPL disk.
 	//
-	// Default value:
+	// <props="china">
 	//
-	// 	- When InstanceType is set to a retired instance type and `IoOptimized` is set to `none`, the default value is `cloud`.
+	// - cloud_essd_entry: ESSD Entry disk.
 	//
-	// 	- In other cases, the default value is `cloud_efficiency`.
 	//
-	// >  If you want to query the price of a system disk, you must also specify `ImageId`.
+	// Description of default values:
+	//
+	// - If InstanceType is set to a retired instance type and the `IoOptimized` parameter is set to `none`, the default value is `cloud`.
+	//
+	// - In other cases, the default value is `cloud_efficiency`.<props="china"> After January 30, 2026, for instance types that support only cloud_essd, the default value is changed from cloud_efficiency to cloud_essd PL0. For more information, see [Change notice](https://www.aliyun.com/notice/117844).
 	//
 	// example:
 	//
 	// cloud_ssd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The performance level of the system disk when the disk is an ESSD. This parameter is valid only when `SystemDiskCategory` is set to cloud_essd. Valid values:
+	// The performance level of the system disk when the system disk is an enterprise SSD (ESSD). This parameter is valid only when `SystemDiskCategory=cloud_essd`. Valid values:
 	//
-	// PL0, PL1 (default), PL2, PL3.
+	// PL0.
+	//
+	// PL1 (default).
+	//
+	// PL2.
+	//
+	// PL3.
 	//
 	// example:
 	//
@@ -890,28 +978,34 @@ type DescribePriceRequestSystemDisk struct {
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
 	// The size of the system disk. Unit: GiB. Valid values:
 	//
-	// 	- Basic disk (cloud): 20 to 500.
+	// - Basic disk: 20 to 500.
 	//
-	// 	- ESSD (cloud_essd): Valid values vary based on the SystemDisk.PerformanceLevel value.
+	// - Enterprise SSD (ESSD):
 	//
-	//     	- Valid values when SystemDisk.PerformanceLevel is set to PL0: 1 to 2048.
+	//   - PL0: 1 to 2048.
 	//
-	//     	- Valid values when SystemDisk.PerformanceLevel is set to PL1: 20 to 2048.
+	//   - PL1: 20 to 2048.
 	//
-	//     	- Valid values when SystemDisk.PerformanceLevel is set to PL2: 461 to 2048.
+	//   - PL2: 461 to 2048.
 	//
-	//     	- Valid values when SystemDisk.PerformanceLevel is set to PL3: 1261 to 2048.
+	//   - PL3: 1261 to 2048.
 	//
-	// 	- ESSD AutoPL disk (cloud_auto): 1 to 2048.
+	// - ESSD AutoPL disk: 1 to 2048.
 	//
-	// 	- Other disk categories: 20 to 2048.
+	// - Other disk categories: 20 to 2048.
 	//
-	// Default value: 20 or the size of the image specified by ImageId, whichever is greater.
+	// Default value: max{20, size of the image specified by the ImageId parameter}.
 	//
 	// example:
 	//
 	// 80
 	Size *int32 `json:"Size,omitempty" xml:"Size,omitempty"`
+	// The ID of the dedicated block storage cluster. To use a disk in a dedicated block storage cluster as the system disk, specify this parameter.
+	//
+	// example:
+	//
+	// dbsc-j5e1sf2vaf5he8m2****
+	StorageClusterId *string `json:"StorageClusterId,omitempty" xml:"StorageClusterId,omitempty"`
 }
 
 func (s DescribePriceRequestSystemDisk) String() string {
@@ -934,6 +1028,10 @@ func (s *DescribePriceRequestSystemDisk) GetSize() *int32 {
 	return s.Size
 }
 
+func (s *DescribePriceRequestSystemDisk) GetStorageClusterId() *string {
+	return s.StorageClusterId
+}
+
 func (s *DescribePriceRequestSystemDisk) SetCategory(v string) *DescribePriceRequestSystemDisk {
 	s.Category = &v
 	return s
@@ -949,48 +1047,53 @@ func (s *DescribePriceRequestSystemDisk) SetSize(v int32) *DescribePriceRequestS
 	return s
 }
 
+func (s *DescribePriceRequestSystemDisk) SetStorageClusterId(v string) *DescribePriceRequestSystemDisk {
+	s.StorageClusterId = &v
+	return s
+}
+
 func (s *DescribePriceRequestSystemDisk) Validate() error {
 	return dara.Validate(s)
 }
 
 type DescribePriceRequestRecurrenceRules struct {
-	// The end time of the assurance period for the capacity reservation of the time-segmented elasticity assurance. Specify an on-the-hour point in time.
+	// The end time of the time-sharing assurance. The value must be on the hour.
 	//
 	// example:
 	//
 	// 10
 	EndHour *int32 `json:"EndHour,omitempty" xml:"EndHour,omitempty"`
-	// The type of the assurance schedule. Valid values:
+	// The policy type of the recurrence rule. Valid values:
 	//
-	// 	- Daily
+	// - Daily: repeats daily.
 	//
-	// 	- Weekly
+	// - Weekly: repeats weekly.
 	//
-	// 	- Monthly
+	// - Monthly: repeats monthly.
 	//
-	// >  If you specify this parameter, you must specify `RecurrenceType` and `RecurrenceValue`.
+	// > You must specify both `RecurrenceType` and `RecurrenceValue`.
 	//
 	// example:
 	//
 	// Daily
 	RecurrenceType *string `json:"RecurrenceType,omitempty" xml:"RecurrenceType,omitempty"`
-	// The days of the week or month on which the capacity reservation of the time-segmented elasticity assurance takes effect or the interval, in number of days, at which the capacity reservation takes effect.
+	// The value of the recurrence rule.
 	//
-	// 	- If you set `RecurrenceType` to `Daily`, you can specify only one value. Valid values: 1 to 31. The value specifies that the capacity reservation takes effect every few days.
+	// - If `RecurrenceType` is set to `Daily`, you can specify only one value. Valid values: 1 to 31. The value specifies the interval in days between recurrences.
 	//
-	// 	- If you set `RecurrenceType` to `Weekly`, you can specify multiple values. Separate the values with commas (,). Valid values: 0, 1, 2, 3, 4, 5, and 6, which specify Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, and Saturday, respectively. Example: `1,2`, which specifies that the capacity reservation takes effect on Monday and Tuesday.
+	// - If `RecurrenceType` is set to `Weekly`, you can specify multiple values separated by commas (,). The values for Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, and Saturday are 0, 1, 2, 3, 4, 5, and 6. For example, `1,2` specifies Monday and Tuesday.
 	//
-	// 	- If you set `RecurrenceType` to `Monthly`, you can specify two values in the `A-B` format. Valid values of A and B: 1 to 31. B must be greater than or equal to A. Example: `1-5`, which specifies that the capacity reservation takes effect every day from the first day up to the fifth day of each month.
+	// - If `RecurrenceType` is set to `Monthly`, the format is `A-B`. Valid values of A and B: 1 to 31. B must be greater than or equal to A. For example, `1-5` specifies the 1st to 5th day of each month.
 	//
-	// >  If you specify this parameter, you must specify `RecurrenceType` and `RecurrenceValue`.
+	// > You must specify both `RecurrenceType` and `RecurrenceValue`.
 	//
 	// example:
 	//
 	// 5
 	RecurrenceValue *string `json:"RecurrenceValue,omitempty" xml:"RecurrenceValue,omitempty"`
-	// The start time of the assurance period for the capacity reservation of the time-segmented elasticity assurance. Specify an on-the-hour point in time.
+	// The effective period of the time-sharing assurance. The value must be on the hour.
 	//
-	// >  You must specify both StartHour and EndHour. The EndHour value must be at least 4 hours later than the StartHour value.
+	// > Specify both StartHour and EndHour. The difference between the two values must be at least 4 hours.
 	//
 	// example:
 	//

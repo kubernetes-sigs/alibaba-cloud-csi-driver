@@ -16,7 +16,7 @@ type iReportNodesStatusResponseBody interface {
 }
 
 type ReportNodesStatusResponseBody struct {
-	// The error message.
+	// Error Message
 	//
 	// example:
 	//

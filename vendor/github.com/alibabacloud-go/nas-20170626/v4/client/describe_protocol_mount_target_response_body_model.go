@@ -99,7 +99,7 @@ type DescribeProtocolMountTargetResponseBodyProtocolMountTargets struct {
 	//
 	// example:
 	//
-	// 此协议服务导出目录的描述。
+	// The description of the protocol service export directory.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	// The ID of the protocol service export directory.
 	//

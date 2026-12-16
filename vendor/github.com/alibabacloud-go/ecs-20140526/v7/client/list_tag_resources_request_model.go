@@ -32,7 +32,7 @@ type iListTagResourcesRequest interface {
 }
 
 type ListTagResourcesRequest struct {
-	// The pagination token that is used in the next request to retrieve a new page of results.
+	// The token for the next query.
 	//
 	// example:
 	//
@@ -48,7 +48,7 @@ type ListTagResourcesRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The resource IDs. Valid values of N: 1 to 50.
+	// The ID of the ECS resource. Valid values of N: 1 to 50.
 	//
 	// example:
 	//
@@ -58,43 +58,43 @@ type ListTagResourcesRequest struct {
 	ResourceOwnerId      *int64    `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// The resource type. Valid values:
 	//
-	// 	- instance: ECS instance
+	// - instance: ECS instance
 	//
-	// 	- disk: disk
+	// - disk: cloud disk
 	//
-	// 	- snapshot: snapshot
+	// - snapshot: snapshot
 	//
-	// 	- image: image
+	// - image: image
 	//
-	// 	- securitygroup: security group
+	// - securitygroup: security group
 	//
-	// 	- volume: storage volume
+	// - volume: storage volume
 	//
-	// 	- eni: elastic network interface (ENI)
+	// - eni: Elastic Network Interface (ENI)
 	//
-	// 	- ddh: dedicated host
+	// - ddh: dedicated host
 	//
-	// 	- ddhcluster: dedicated host cluster
+	// - ddhcluster: dedicated host cluster
 	//
-	// 	- keypair: SSH key pair
+	// - keypair: SSH key pair
 	//
-	// 	- launchtemplate: launch template
+	// - launchtemplate: launch template
 	//
-	// 	- reservedinstance: reserved instance
+	// - reservedinstance: reserved instance
 	//
-	// 	- snapshotpolicy: automatic snapshot policy
+	// - snapshotpolicy: automatic snapshot policy
 	//
-	// 	- elasticityassurance: elasticity assurance
+	// - elasticityassurance: elasticity assurance
 	//
-	// 	- capacityreservation: capacity reservation
+	// - capacityreservation: capacity reservation
 	//
-	// 	- command: Cloud Assistant command
+	// - command: Cloud Assistant command
 	//
-	// 	- invocation: Cloud Assistant command execution result or file delivery result
+	// - invocation: Cloud Assistant command execution or file delivery result
 	//
-	// 	- activation: activation code for a Cloud Assistant managed instance
+	// - activation: Cloud Assistant managed instance activation code
 	//
-	// 	- managedinstance: Cloud Assistant managed instance
+	// - managedinstance: Cloud Assistant managed instance
 	//
 	// This parameter is required.
 	//
@@ -102,9 +102,12 @@ type ListTagResourcesRequest struct {
 	//
 	// instance
 	ResourceType *string `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
-	// The tags.
+	// The list of tags.
 	Tag []*ListTagResourcesRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The regular expressions used to filter tags.
+	// The tag filtering rules.
+	//
+	//
+	// > This parameter is in invitational preview and is not publicly available.
 	TagFilter []*ListTagResourcesRequestTagFilter `json:"TagFilter,omitempty" xml:"TagFilter,omitempty" type:"Repeated"`
 }
 
@@ -229,31 +232,31 @@ func (s *ListTagResourcesRequest) Validate() error {
 }
 
 type ListTagResourcesRequestTag struct {
-	// The key of tag N used for exact search of ECS resources. The tag key must be 1 to 128 characters in length. Valid values of N: 1 to 20.
+	// The tag key used for exact match when querying ECS resources. The tag key must be 1 to 128 characters in length. Valid values of N: 1 to 20.
 	//
-	// Methods of using the `Tag.N` parameter pair (Tag.N.Key and Tag.N.Value):
+	// Usage notes for the Tag.N parameter:
 	//
-	// 	- Method 1: Use this parameter pair for exact search of ECS resources that have specified tags added. Each tag is a key-value pair.
+	// - Method 1: Used to exactly query ECS resources bound to specific tags. It consists of a key-value pair.
 	//
-	//     	- If you specify only `Tag.N.Key`, all ECS resources whose tags contain the specified tag key are returned.
+	//     - If only Tag.N.Key is specified, all resources associated with the tag key are returned.
 	//
-	//     	- If you specify only `Tag.N.Value`, the `InvalidParameter.TagValue` error is returned.
+	//     - If only Tag.N.Value is specified, the InvalidParameter.TagValue error is returned.
 	//
-	//     	- If you specify multiple tag key-value pairs, only the ECS resources that have all these tag key-value pairs added are returned.
+	//     - If multiple tag key-value pairs are specified, only ECS resources that meet all the tag key-value pairs are returned.
 	//
-	// 	- Method 2: Use this parameter pair to query resource information of a non-default resource group. Set `Key` to `acs:rm:rgId` and `Value` to the ID of a resource group.
+	// - Method 2: Used to query resources in non-default resource groups. The Key is fixed as acs:rm:rgId, and the corresponding Value is the resource group ID.
 	//
-	//     	- If you set `Key` to `acs:rm:rgId`, you must set `Value` to the ID of a non-default resource group. If you set Value to the ID of the default resource group, an error message is returned.
+	//     - If Key is set to acs:rm:rgId, Value can only be a non-default resource group ID. If the specified resource group ID is the default resource group, an error message is returned.
 	//
-	//     	- If you set `Key` to `acs:rm:rgId`, you cannot specify other Tag.N parameter pairs. If you specify multiple `Tag.N` parameter pairs to query resource groups and resources at the same time, an error message is returned.
+	//     - If Key is set to acs:rm:rgId, you cannot specify other tag key-value pairs. If you query resources corresponding to both resource groups and tags by using multiple Tag.N parameters at the same time, an error message is returned.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N used for exact search of ECS resources. The tag value must be 1 to 128 characters in length. Valid values of N: 1 to 20.
+	// The tag value used for exact match when querying ECS resources. The tag value must be 1 to 128 characters in length. Valid values of N: 1 to 20.
 	//
-	// > When Key is set to `acs:rm:rgId`, you can set Value only to the ID of a non-default resource group.
+	// > When Key is set to acs:rm:rgId, this parameter can only be set to a resource group ID, and the resource group ID cannot be the default resource group.
 	//
 	// example:
 	//
@@ -292,25 +295,25 @@ func (s *ListTagResourcesRequestTag) Validate() error {
 }
 
 type ListTagResourcesRequestTagFilter struct {
-	// The key of tag N used for fuzzy search of ECS resources. The tag key must be 1 to 128 characters in length. Valid values of N: 1 to 5.
+	// The tag key used for fuzzy match when querying ECS resources. The tag key must be 1 to 128 characters in length. Valid values of N: 1 to 5.
 	//
-	// The `TagFilter.N` parameter pair (TagFilter.N.TagKey and TagFilter.N.TagValues.N) is used for fuzzy search of ECS resources that have specified tags added. In the specified tags, a single tag key may correspond to one or more tag values. Fuzzy search may have a latency of 2 seconds. A fuzzy search can return a result set of entries about a maximum of 5,000 resources.
+	// TagFilter.N is used to fuzzy query ECS resources bound to specific tags. It consists of a key and one or more values. Fuzzy queries may have a delay of 2 seconds and only support scenarios where the number of resources after fuzzy filtering is less than or equal to 5,000.
 	//
-	// 	- When you use `TagFilter.N.TagKey` for fuzzy search of ECS resources, you must leave `TagFilter.N.TagValues.N` empty. For example, to query ECS resources whose tags contain the `environment` tag key, you can set `TagFilter.1.TagKey` to `env*` for prefix search, `*env*` for infix search, or `env` for exact search, but you must leave `TagFilter.1.TagValues` empty.
+	// - When you fuzzy query ECS resources by tag key (TagFilter.N.TagKey), the tag value (TagFilter.N.TagValues.N) must be empty. For example, to fuzzy search for ECS resources with the tag key environment, you can set TagFilter.1.TagKey to env	- (prefix match), *env	- (infix match), or env (exact match), and TagFilter.1.TagValues must be empty.
 	//
-	// 	- When you use `TagFilter.N.TagValues.N` for fuzzy search of ECS resources, you must set `TagFilter.N.TagKey` to an exact value. For example, to query ECS resources that have a tag composed of the `env` tag key and the `product` tag value, you must set `TagFilter.1.TagKey` to `env` and can set `TagFilter.1.TagValues.1` to `proc*` for prefix search, to `*proc*` for infix search, or to `proc` for exact search. Only one of the preceding search methods can be used for each tag key (`TagFilter.N.TagKey`). If multiple search methods are configured for a tag key, the first search method prevails.
+	// - When you fuzzy query ECS resources by tag value (TagFilter.N.TagValues.N), the tag key (TagFilter.N.TagKey) must be set to an exact value. For example, to fuzzy search for ECS resources with the tag key env and the tag value product, you must set TagFilter.1.TagKey exactly to env, and you can set TagFilter.1.TagValues.1 to proc	- (prefix match), *proc	- (infix match), or proc (exact match). You can use only one search method under the same TagKey. If multiple different search methods are set, the first method prevails.
 	//
-	// 	- If you specify multiple tag keys, only the ECS resources that have all the specified tag keys added are returned.
+	// - Tag keys have an intersection relationship. Only ECS resources that meet all the specified tag keys are returned.
 	//
-	// 	- If you specify a tag key that corresponds to multiple tag values, all the ECS resources that have one or more of these tag key-value pairs added are returned.
+	// - Tag values under the same tag key have a union relationship. ECS resources that meet any of the specified tag values for the tag key are returned.
 	//
-	// > The `TagFilter.N` parameter pair (TagFilter.N.TagKey and TagFilter.N.TagValues.N) cannot be used together with the `Tag.N` parameter pair (Tag.N.Key and Tag.N.Value). Otherwise, an error message is returned.
+	// > You cannot use TagFilter.N and Tag.N at the same time. Otherwise, an error message is returned.
 	//
 	// example:
 	//
 	// env
 	TagKey *string `json:"TagKey,omitempty" xml:"TagKey,omitempty"`
-	// The values of tag N used for fuzzy search of ECS resources. The tag values must be 1 to 128 characters in length. Valid values of N: 1 to 5. For more information, see the description of `TagFilter.N.TagKey`.
+	// The tag value used for fuzzy match when querying ECS resources. The tag value must be 1 to 128 characters in length. Valid values of N: 1 to 5. For the specific metric description, see the description of the TagFilter.N.TagKey parameter.
 	//
 	// example:
 	//

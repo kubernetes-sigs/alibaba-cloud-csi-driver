@@ -14,7 +14,7 @@ type iModifyProtocolMountTargetResponseBody interface {
 }
 
 type ModifyProtocolMountTargetResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

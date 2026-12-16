@@ -34,9 +34,9 @@ type iModifyCloudAssistantSettingsRequest interface {
 }
 
 type ModifyCloudAssistantSettingsRequest struct {
-	// The configurations for upgrading Cloud Assistant Agent.
+	// The Cloud Assistant Agent upgrade configuration.
 	AgentUpgradeConfig *ModifyCloudAssistantSettingsRequestAgentUpgradeConfig `json:"AgentUpgradeConfig,omitempty" xml:"AgentUpgradeConfig,omitempty" type:"Struct"`
-	// The configurations for delivering records to Object Storage Service (OSS).
+	// The OSS delivery configuration.
 	OssDeliveryConfig *ModifyCloudAssistantSettingsRequestOssDeliveryConfig `json:"OssDeliveryConfig,omitempty" xml:"OssDeliveryConfig,omitempty" type:"Struct"`
 	OwnerAccount      *string                                               `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId           *int64                                                `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
@@ -47,21 +47,26 @@ type ModifyCloudAssistantSettingsRequest struct {
 	// example:
 	//
 	// cn-hangzhou
-	RegionId             *string                                                 `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	ResourceOwnerAccount *string                                                 `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
-	ResourceOwnerId      *int64                                                  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	ResourceUsageConfig  *ModifyCloudAssistantSettingsRequestResourceUsageConfig `json:"ResourceUsageConfig,omitempty" xml:"ResourceUsageConfig,omitempty" type:"Struct"`
-	// Cloud Assistant Session Manager configuration.
+	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
+	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
+	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
+	// The Cloud Assistant resource usage configuration. This parameter takes effect only when the Cloud Assistant Agent version is not earlier than the following versions:
+	//
+	// - Windows: 2.1.4.1065
+	//
+	// - Linux: 2.2.4.1065
+	ResourceUsageConfig *ModifyCloudAssistantSettingsRequestResourceUsageConfig `json:"ResourceUsageConfig,omitempty" xml:"ResourceUsageConfig,omitempty" type:"Struct"`
+	// The Cloud Assistant session feature configuration.
 	SessionManagerConfig *ModifyCloudAssistantSettingsRequestSessionManagerConfig `json:"SessionManagerConfig,omitempty" xml:"SessionManagerConfig,omitempty" type:"Struct"`
-	// The Cloud Assistant feature. Set SettingType to one of the following valid values:
+	// The service configuration type. Valid values:
 	//
-	// 	- SessionManagerDelivery: the Session Record Delivery configurations.
+	// - SessionManagerDelivery: session operation record delivery
 	//
-	// 	- InvocationDelivery: the Operation Content and Result Delivery configurations.
+	// - InvocationDelivery: task execution record delivery
 	//
-	// 	- AgentUpgradeConfig: the Cloud Assistant Agent Upgrade configurations.
+	// - AgentUpgradeConfig: Cloud Assistant Agent upgrade configuration
 	//
-	// 	- SessionManagerConfig: Cloud Assistant the SessionManager configuration.
+	// - SessionManagerConfig: Cloud Assistant SessionManager configuration
 	//
 	// This parameter is required.
 	//
@@ -69,7 +74,7 @@ type ModifyCloudAssistantSettingsRequest struct {
 	//
 	// SessionManagerDelivery
 	SettingType *string `json:"SettingType,omitempty" xml:"SettingType,omitempty"`
-	// The configurations for delivering records to Simple Log Service.
+	// The SLS delivery configuration.
 	SlsDeliveryConfig *ModifyCloudAssistantSettingsRequestSlsDeliveryConfig `json:"SlsDeliveryConfig,omitempty" xml:"SlsDeliveryConfig,omitempty" type:"Struct"`
 }
 
@@ -210,29 +215,45 @@ func (s *ModifyCloudAssistantSettingsRequest) Validate() error {
 }
 
 type ModifyCloudAssistantSettingsRequestAgentUpgradeConfig struct {
-	// The time windows during which Cloud Assistant Agent can be upgraded. The time windows can be accurate to minutes. The Coordinated Universal Time (UTC) time zone is used by default.
-	//
-	// Make sure that the upgrade windows specified by this parameter are not shorter than 1 hour.
-	//
-	// Specify each upgrade window in the following format: \\<Start time in the HH:mm format>-\\<End time in the HH:mm format>.
-	//
-	// For example, [ "02:00-03:00", "05:00-06:00" ] specifies that Cloud Assistant Agent can be upgraded from 2:00:00 to 3:00:00 and from 5:00:00 to 6:00:00 every day in the UTC time zone.
+	// The list of time windows allowed for upgrades, accurate to the minute. The default time zone is UTC. The interval between time windows cannot be less than 1 hour. Format: start time (HH:mm)-end time (HH:mm). For example, ["02:00-03:00", "05:00-06:00"] indicates that upgrades are allowed every day from 02:00 to 03:00 and from 05:00 to 06:00 in the UTC time zone.
 	AllowedUpgradeWindow []*string `json:"AllowedUpgradeWindow,omitempty" xml:"AllowedUpgradeWindow,omitempty" type:"Repeated"`
-	BootstrapUpgrade     *bool     `json:"BootstrapUpgrade,omitempty" xml:"BootstrapUpgrade,omitempty"`
-	DisableUpgrade       *bool     `json:"DisableUpgrade,omitempty" xml:"DisableUpgrade,omitempty"`
-	// Specifies whether to enable custom upgrade for Cloud Assistant Agent. If you set this parameter to false, an upgrade attempt is performed for Cloud Assistant Agent every 30 minutes.
+	// Specifies whether to check the version and perform updates immediately when the Cloud Assistant Agent starts. Default value: true. This parameter takes effect only when the Cloud Assistant Agent version is not earlier than the following versions:
 	//
-	// Default value: false.
+	// - Windows: 2.1.4.1065
+	//
+	// - Linux: 2.2.4.1065
+	//
+	// example:
+	//
+	// true
+	BootstrapUpgrade *bool `json:"BootstrapUpgrade,omitempty" xml:"BootstrapUpgrade,omitempty"`
+	// Specifies whether to disable the Cloud Assistant Agent from checking and performing updates. Default value: false. Precautions:
+	//
+	// 1. Fully evaluate the security risks and business impacts caused by disabling upgrades or continuing to run an earlier version of the Agent. You are responsible for the resulting risks and impacts.
+	//
+	// 2. The disable upgrade configuration takes effect at the account level. It applies to all ECS instances under the account and does not support individual exemptions by instance. Therefore, the aforementioned risks cover all instances within the account.
+	//
+	// 3. This parameter takes effect only when the Cloud Assistant Agent version is not earlier than the following versions:
+	//
+	//    - Windows: 2.1.4.1065
+	//
+	//    - Linux: 2.2.4.1065
+	//
+	// example:
+	//
+	// false
+	DisableUpgrade *bool `json:"DisableUpgrade,omitempty" xml:"DisableUpgrade,omitempty"`
+	// Specifies whether to enable the custom Agent upgrade configuration. If set to false, the system attempts to upgrade the Agent every 30 minutes by default. Default value: false.
 	//
 	// example:
 	//
 	// true
 	Enabled *bool `json:"Enabled,omitempty" xml:"Enabled,omitempty"`
-	// The time zone of the time windows. Default value: UTC. You can specify a time zone in the following forms:
+	// The time zone for the allowed upgrade time windows. The default time zone is UTC. The time zone supports the following two formats:
 	//
-	// 	- The time zone name. Examples: Asia/Shanghai and America/Los_Angeles.
+	// - Full time zone name: such as Asia/Shanghai (China/Shanghai time) and America/Los_Angeles (US/Los Angeles time).
 	//
-	// 	- The time offset from GMT. Examples: GMT+8:00 (UTC+8) and GMT-7:00 (UTC-7). You cannot add leading zeros to the hour value.
+	// - Time zone offset from Greenwich Mean Time (GMT): such as GMT+8:00 (UTC+8) and GMT-7:00 (UTC-7). Leading zeros are not supported for the hour value.
 	//
 	// example:
 	//
@@ -304,7 +325,7 @@ type ModifyCloudAssistantSettingsRequestOssDeliveryConfig struct {
 	//
 	// example-bucket
 	BucketName *string `json:"BucketName,omitempty" xml:"BucketName,omitempty"`
-	// Specifies whether to deliver records to OSS. Default value: false.
+	// Specifies whether to enable delivery to OSS. Default value: false.
 	//
 	// example:
 	//
@@ -312,15 +333,15 @@ type ModifyCloudAssistantSettingsRequestOssDeliveryConfig struct {
 	Enabled *bool `json:"Enabled,omitempty" xml:"Enabled,omitempty"`
 	// The OSS encryption algorithm. Valid values:
 	//
-	// 	- AES256
+	// - AES256
 	//
-	// 	- SM4
+	// - SM4
 	//
 	// example:
 	//
 	// AES256
 	EncryptionAlgorithm *string `json:"EncryptionAlgorithm,omitempty" xml:"EncryptionAlgorithm,omitempty"`
-	// The ID of the customer master key (CMK) when EncryptionType is set to KMS.
+	// The ID of the customer master key (CMK) when the encryption method is KMS.
 	//
 	// example:
 	//
@@ -328,23 +349,23 @@ type ModifyCloudAssistantSettingsRequestOssDeliveryConfig struct {
 	EncryptionKeyId *string `json:"EncryptionKeyId,omitempty" xml:"EncryptionKeyId,omitempty"`
 	// The OSS encryption method. Valid values:
 	//
-	// 	- Inherit: the encryption method used by the specified bucket.
+	// - Inherit: inherit from the bucket
 	//
-	// 	- OssManaged: server-side encryption by using OSS-managed keys (SSE-OSS).
+	// - OssManaged: fully managed by OSS
 	//
-	// 	- KMS: server-side encryption by using Key Management Service managed keys (SSE-KMS).
+	// - KMS: KMS encryption
 	//
 	// example:
 	//
 	// Inherit
 	EncryptionType *string `json:"EncryptionType,omitempty" xml:"EncryptionType,omitempty"`
-	// The prefix of the OSS bucket directory. The prefix must meet the following requirements:
+	// The directory prefix of the OSS bucket. Constraints:
 	//
-	// 	- The prefix can be up to 254 characters in length.
+	// - The length cannot exceed 254 characters.
 	//
-	// 	- The prefix cannot start with a forward slash (/) or a backslash (\\\\).
+	// - It cannot start with a forward slash (/) or a backslash (\\).
 	//
-	// Note: If you do not need a directory prefix, specify a pair of double quotation marks ("") for this parameter to clear the directory prefix that you specified.
+	// Note: Pass an empty string ("") if no directory prefix is required. If a directory prefix was previously set and is no longer needed, pass an empty string ("") to clear it.
 	//
 	// example:
 	//
@@ -419,12 +440,70 @@ func (s *ModifyCloudAssistantSettingsRequestOssDeliveryConfig) Validate() error 
 }
 
 type ModifyCloudAssistantSettingsRequestResourceUsageConfig struct {
-	CpuLimit          *int32  `json:"CpuLimit,omitempty" xml:"CpuLimit,omitempty"`
-	KeepScriptFile    *bool   `json:"KeepScriptFile,omitempty" xml:"KeepScriptFile,omitempty"`
-	LogFileCountLimit *int32  `json:"LogFileCountLimit,omitempty" xml:"LogFileCountLimit,omitempty"`
-	LogSizeLimit      *string `json:"LogSizeLimit,omitempty" xml:"LogSizeLimit,omitempty"`
-	MemoryLimit       *string `json:"MemoryLimit,omitempty" xml:"MemoryLimit,omitempty"`
-	OverloadLimit     *int32  `json:"OverloadLimit,omitempty" xml:"OverloadLimit,omitempty"`
+	// The maximum allowed CPU usage limit for the main process of the Cloud Assistant Agent.
+	//
+	// - Unit: percentage.
+	//
+	// - Valid values: 10 to 95.
+	//
+	// - Default value: 20.
+	//
+	// example:
+	//
+	// 20
+	CpuLimit *int32 `json:"CpuLimit,omitempty" xml:"CpuLimit,omitempty"`
+	// Specifies whether to retain the script file in the Cloud Assistant directory after the command execution is completed. Default value: false.
+	//
+	// example:
+	//
+	// false
+	KeepScriptFile *bool `json:"KeepScriptFile,omitempty" xml:"KeepScriptFile,omitempty"`
+	// The maximum number of Cloud Assistant log files to retain.
+	//
+	// - Default value: 30.
+	//
+	// - Minimum value: 7.
+	//
+	// - Maximum value: 365.
+	//
+	// example:
+	//
+	// 30
+	LogFileCountLimit *int32 `json:"LogFileCountLimit,omitempty" xml:"LogFileCountLimit,omitempty"`
+	// The size limit for a single Cloud Assistant log file. A unit (B, KB, or MB) must be specified.
+	//
+	// - Default value: 100MB.
+	//
+	// - Minimum value: 10MB.
+	//
+	// - Maximum value: 1024MB.
+	//
+	// example:
+	//
+	// 10MB
+	LogSizeLimit *string `json:"LogSizeLimit,omitempty" xml:"LogSizeLimit,omitempty"`
+	// The maximum allowed memory usage limit for the main process of the Cloud Assistant Agent. A unit (B, KB, or MB) must be specified.
+	//
+	// - Default value: 50MB.
+	//
+	// - Minimum value: 35MB.
+	//
+	// - Maximum value: 1024MB.
+	//
+	// example:
+	//
+	// 50MB
+	MemoryLimit *string `json:"MemoryLimit,omitempty" xml:"MemoryLimit,omitempty"`
+	// The maximum number of consecutive times that the usage of CPU or memory resources exceeds the limit. When this limit is reached, the Cloud Assistant Agent automatically stops.
+	//
+	// - Default value: 3.
+	//
+	// - Minimum value: 3.
+	//
+	// example:
+	//
+	// 3
+	OverloadLimit *int32 `json:"OverloadLimit,omitempty" xml:"OverloadLimit,omitempty"`
 }
 
 func (s ModifyCloudAssistantSettingsRequestResourceUsageConfig) String() string {
@@ -494,15 +573,15 @@ func (s *ModifyCloudAssistantSettingsRequestResourceUsageConfig) Validate() erro
 }
 
 type ModifyCloudAssistantSettingsRequestSessionManagerConfig struct {
-	// Specify whether to enable Cloud Assistant Session Manager. Valid values:
+	// Specifies whether to enable the Cloud Assistant session feature. Valid values:
 	//
-	// 	- true: Enables the feature.
+	// 	- true: enabled
 	//
-	// 	- false: Disables the feature.
+	// 	- false: disabled
 	//
-	// Notes:
+	// Precautions:
 	//
-	// 	- The feature applies to all regions.
+	// 	- Enabling or disabling the session feature takes effect in all regions.
 	//
 	// example:
 	//
@@ -532,19 +611,19 @@ func (s *ModifyCloudAssistantSettingsRequestSessionManagerConfig) Validate() err
 }
 
 type ModifyCloudAssistantSettingsRequestSlsDeliveryConfig struct {
-	// Specifies whether to deliver records to Simple Log Service. Default value: false.
+	// Specifies whether to enable delivery to SLS. Default value: false.
 	//
 	// example:
 	//
 	// false
 	Enabled *bool `json:"Enabled,omitempty" xml:"Enabled,omitempty"`
-	// The name of the Logstore.
+	// The name of the SLS Logstore.
 	//
 	// example:
 	//
 	// example-logstore
 	LogstoreName *string `json:"LogstoreName,omitempty" xml:"LogstoreName,omitempty"`
-	// The name of the Simple Log Service project.
+	// The name of the SLS project.
 	//
 	// example:
 	//

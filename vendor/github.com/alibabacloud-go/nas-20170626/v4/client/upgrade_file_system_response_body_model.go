@@ -14,7 +14,7 @@ type iUpgradeFileSystemResponseBody interface {
 }
 
 type UpgradeFileSystemResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

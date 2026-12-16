@@ -24,25 +24,13 @@ type iModifyInstanceNetworkOptionsRequest interface {
 type ModifyInstanceNetworkOptionsRequest struct {
 	// The bandwidth weight.
 	//
-	// The supported values vary with instance types. You can query the bandwidth weights supported by the current instance type by using the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/2679699.html).
-	//
-	// Valid values:
-	//
-	// 	- Vpc-L1: Vpc-L1.
-	//
-	// 	- Vpc-L2: Vpc-L2.
-	//
-	// 	- Ebs-L1: Ebs-L1.
-	//
-	// 	- Ebs-L2: Ebs-L2.
-	//
-	// 	- Default: the Default.
+	// The supported values vary based on the instance type. You can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/2679699.html) operation to query the bandwidth weight values supported by the instance type.
 	//
 	// example:
 	//
 	// Vpc-L1
 	BandwidthWeighting *string `json:"BandwidthWeighting,omitempty" xml:"BandwidthWeighting,omitempty"`
-	// The ID of the instance whose network bandwidth weight is to be modified.
+	// The instance ID for which you want to modify the network bandwidth weight.
 	//
 	// example:
 	//

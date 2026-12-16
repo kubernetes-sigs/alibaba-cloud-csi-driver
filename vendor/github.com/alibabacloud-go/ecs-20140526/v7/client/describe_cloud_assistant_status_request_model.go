@@ -34,15 +34,15 @@ type iDescribeCloudAssistantStatusRequest interface {
 }
 
 type DescribeCloudAssistantStatusRequest struct {
-	// The instance ID.
+	// The list of instance IDs.
 	//
 	// example:
 	//
-	// i-bp1iudwa5b1tqa****
+	// ["i-bp1iudwa5b1tqa****"]
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
-	// The maximum number of entries per page. If you specify **InstanceId**, this parameter does not take effect.
+	// The maximum number of entries to return on each page during paging in a paged query. This parameter is invalid if the Settings of the **InstanceId*	- parameter are specified.
 	//
-	// Valid values: 1 to 50.
+	// Maximum value: 50.
 	//
 	// Default value: 10.
 	//
@@ -50,7 +50,7 @@ type DescribeCloudAssistantStatusRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token. Set the value to the NextToken value returned from the previous API call.
 	//
 	// example:
 	//
@@ -58,11 +58,11 @@ type DescribeCloudAssistantStatusRequest struct {
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	// The operating system type of the instance. Valid values:
 	//
-	// 	- Windows
+	// - Windows
 	//
-	// 	- Linux
+	// - Linux
 	//
-	// 	- FreeBSD
+	// - FreeBSD
 	//
 	// example:
 	//
@@ -70,19 +70,19 @@ type DescribeCloudAssistantStatusRequest struct {
 	OSType       *string `json:"OSType,omitempty" xml:"OSType,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be taken offline soon. We recommend that you use NextToken and MaxResults to complete paging for paged query operations.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int64 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be taken offline soon. We recommend that you use NextToken and MaxResults to complete paging for paged query operations.
 	//
 	// example:
 	//
 	// 10
 	PageSize *int64 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
+	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//

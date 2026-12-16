@@ -14,7 +14,7 @@ type iDescribeNodeGroupRequest interface {
 }
 
 type DescribeNodeGroupRequest struct {
-	// The node group ID.
+	// The ID of the node group.
 	//
 	// This parameter is required.
 	//

@@ -15,6 +15,8 @@ type iDescribeFaultReportResponseBody interface {
 	GetCreateTime() *string
 	SetDescription(v string) *DescribeFaultReportResponseBody
 	GetDescription() *string
+	SetDiagnosisResult(v string) *DescribeFaultReportResponseBody
+	GetDiagnosisResult() *string
 	SetDiagnosisType(v string) *DescribeFaultReportResponseBody
 	GetDiagnosisType() *string
 	SetErrorMessage(v string) *DescribeFaultReportResponseBody
@@ -30,7 +32,7 @@ type iDescribeFaultReportResponseBody interface {
 }
 
 type DescribeFaultReportResponseBody struct {
-	// The details about the access denial.
+	// The access denial details.
 	//
 	// example:
 	//
@@ -48,6 +50,12 @@ type DescribeFaultReportResponseBody struct {
 	//
 	// GPU 0 reporting XID 79 (fallen off bus)
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
+	// The fault type in the diagnosis result. The value is displayed in Chinese on the China site and in English on the international site.
+	//
+	// example:
+	//
+	// Motherboard failure
+	DiagnosisResult *string `json:"DiagnosisResult,omitempty" xml:"DiagnosisResult,omitempty"`
 	// The diagnosis type.
 	//
 	// example:
@@ -60,19 +68,19 @@ type DescribeFaultReportResponseBody struct {
 	//
 	// Resource Not Found
 	ErrorMessage *string `json:"ErrorMessage,omitempty" xml:"ErrorMessage,omitempty"`
-	// The time when the fault report was processed. The time is in the YYYY-MM-DD HH:mm:ss format.
+	// The time when the fault report was completed. The time is in the YYYY-MM-DD HH:mm:ss format.
 	//
 	// example:
 	//
 	// 2025-11-07 17:41:33
 	FinishTime *string `json:"FinishTime,omitempty" xml:"FinishTime,omitempty"`
-	// The report ID.
+	// The ID of the fault report.
 	//
 	// example:
 	//
 	// 100184932123
 	ReportId *string `json:"ReportId,omitempty" xml:"ReportId,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -104,6 +112,10 @@ func (s *DescribeFaultReportResponseBody) GetCreateTime() *string {
 
 func (s *DescribeFaultReportResponseBody) GetDescription() *string {
 	return s.Description
+}
+
+func (s *DescribeFaultReportResponseBody) GetDiagnosisResult() *string {
+	return s.DiagnosisResult
 }
 
 func (s *DescribeFaultReportResponseBody) GetDiagnosisType() *string {
@@ -142,6 +154,11 @@ func (s *DescribeFaultReportResponseBody) SetCreateTime(v string) *DescribeFault
 
 func (s *DescribeFaultReportResponseBody) SetDescription(v string) *DescribeFaultReportResponseBody {
 	s.Description = &v
+	return s
+}
+
+func (s *DescribeFaultReportResponseBody) SetDiagnosisResult(v string) *DescribeFaultReportResponseBody {
+	s.DiagnosisResult = &v
 	return s
 }
 

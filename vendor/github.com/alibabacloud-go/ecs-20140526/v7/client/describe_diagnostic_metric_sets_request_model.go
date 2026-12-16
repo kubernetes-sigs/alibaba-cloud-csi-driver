@@ -24,27 +24,27 @@ type iDescribeDiagnosticMetricSetsRequest interface {
 }
 
 type DescribeDiagnosticMetricSetsRequest struct {
-	// The number of entries per page. Valid values: 1 to 100.
+	// The maximum number of entries per page for a paging query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// 	- If this parameter is left empty, the default value is 10.
+	// - If no Settings are specified, the default value is 10.
 	//
-	// 	- If you set this parameter to a value that is greater than 100, the default value is 100.
+	// - If the Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The IDs of diagnostic metric sets.
+	// The IDs of the diagnostic metric sets.
 	MetricSetIds []*string `json:"MetricSetIds,omitempty" xml:"MetricSetIds,omitempty" type:"Repeated"`
-	// The pagination token that is used in the request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of `NextToken`.
+	// The pagination token. Set the value to the `NextToken` value returned from the previous call. Leave this parameter empty for the first call.
 	//
 	// example:
 	//
 	// caeba0bbb2be03f84eb48b699f0a4883
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The region ID of the diagnostic metric set. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -52,7 +52,7 @@ type DescribeDiagnosticMetricSetsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The resource type supported by the diagnostic metric set.
+	// The resource type.
 	//
 	// example:
 	//
@@ -60,9 +60,9 @@ type DescribeDiagnosticMetricSetsRequest struct {
 	ResourceType *string `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
 	// The type of the diagnostic metric set. Valid values:
 	//
-	// 	- User: custom diagnostic metric set
+	// - User: user-created.
 	//
-	// 	- Common: public diagnostic metric set
+	// - Common: public.
 	//
 	// Default value: User.
 	//

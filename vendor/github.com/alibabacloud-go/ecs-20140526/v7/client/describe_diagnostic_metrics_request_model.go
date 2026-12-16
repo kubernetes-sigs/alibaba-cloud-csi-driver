@@ -22,27 +22,27 @@ type iDescribeDiagnosticMetricsRequest interface {
 }
 
 type DescribeDiagnosticMetricsRequest struct {
-	// The number of entries per page. Valid values: 1 to 100.
+	// The number of entries per page for a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// 	- If this parameter is left empty, the default value is 10.
+	// - If this parameter is not set, the default value is 10.
 	//
-	// 	- If you set this parameter to a value that is greater than 100, the default value is 100.
+	// - If the value set is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The ID of diagnostic metrics.
+	// The list of diagnostic metrics.
 	MetricIds []*string `json:"MetricIds,omitempty" xml:"MetricIds,omitempty" type:"Repeated"`
-	// The pagination token that is used in the request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of `NextToken`.
+	// The pagination token. Set this parameter to the value of NextToken returned in the previous call. Leave this parameter empty for the first call.
 	//
 	// example:
 	//
 	// caeba0bbb2be03f84eb48b699f0a4883
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The region ID pf the diagnostic metric. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -50,7 +50,7 @@ type DescribeDiagnosticMetricsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The resource type supported by the diagnostic metric.
+	// The supported resource type.
 	//
 	// example:
 	//

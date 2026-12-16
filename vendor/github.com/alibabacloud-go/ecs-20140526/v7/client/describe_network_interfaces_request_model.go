@@ -64,39 +64,39 @@ type DescribeNetworkInterfacesRequest struct {
 	//
 	// i-bp1e2l6djkndyuli****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// An array that consists of the IPv6 address of the ENI. You can specify multiple IPv6 addresses. Valid values of N: 1 to 100.
+	// The IPv6 address of the ENI. N indicates that you can specify multiple IPv6 addresses. Valid values of N: 1 to 100.
 	//
 	// example:
 	//
 	// 2408:4321:180:1701:94c7:bc38:3bfa:****
 	Ipv6Address []*string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty" type:"Repeated"`
-	// The maximum number of entries to return on each page. Valid values: 10 to 500.
+	// The maximum number of entries per page for a paged query. Valid values: 10 to 500.
 	//
-	// Default values:
+	// Default value:
 	//
-	// 	- If this parameter is not specified or if this parameter is set to a value less than 10, the default value is 10.
+	// - If this parameter is not specified or the specified value is less than 10, the default value is 10.
 	//
-	// 	- If this parameter is set to a value greater than 500, the default value is 500.
+	// - If the specified value is greater than 500, the default value is 500.
 	//
 	// example:
 	//
 	// 50
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// An array that consists of the IDs of the ENIs. You specify multiple ENI IDs. Valid values of N: 1 to 100.
+	// The ENI ID. Valid values of N: 1 to 100.
 	//
 	// example:
 	//
 	// eni-bp125p95hhdhn3ot****
 	NetworkInterfaceId []*string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty" type:"Repeated"`
-	// The name of the ENI.
+	// The name of the ENI. The name must be 2 to 128 characters in length and can contain Unicode letters, including English letters, Chinese characters, and digits. It can also contain colons (:), underscores (_), periods (.), and hyphens (-).
 	//
 	// example:
 	//
 	// test-eni-name
 	NetworkInterfaceName *string `json:"NetworkInterfaceName,omitempty" xml:"NetworkInterfaceName,omitempty"`
-	// The query token. Set the value to the `NextToken` value returned in the last call to this operation.
+	// The pagination token. Set the value to the `NextToken` value returned from the previous API call.
 	//
-	// For more information about how to check the responses returned by this operation, see the preceding "Description" section.
+	// For more information about how to configure the pagination parameters for this operation, see the "Operation description" section above.
 	//
 	// example:
 	//
@@ -106,13 +106,7 @@ type DescribeNetworkInterfacesRequest struct {
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	// Deprecated
 	//
-	// The page number.
-	//
-	// Pages start from page 1.
-	//
-	// Default value: 1.
-	//
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > **[Deprecated]*	- Use the `MaxResults` or `NextToken` parameter for paged queries.
 	//
 	// example:
 	//
@@ -120,13 +114,7 @@ type DescribeNetworkInterfacesRequest struct {
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
 	// Deprecated
 	//
-	// The number of entries per page.
-	//
-	// Valid values: 1 to 1000.
-	//
-	// Default value: 10.
-	//
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > **[Deprecated]*	- Use the `MaxResults` or `NextToken` parameter for paged queries.
 	//
 	// example:
 	//
@@ -138,13 +126,13 @@ type DescribeNetworkInterfacesRequest struct {
 	//
 	// ``192.168.**.**``
 	PrimaryIpAddress *string `json:"PrimaryIpAddress,omitempty" xml:"PrimaryIpAddress,omitempty"`
-	// An array that consists of the secondary private IPv4 addresses of the ENI. You can specify multiple secondary private IPv4 addresses. Valid values of N: 1 to 100.
+	// The secondary private IPv4 address of the ENI. Valid values of N: 1 to 100.
 	//
 	// example:
 	//
 	// ``192.168.**.**``
 	PrivateIpAddress []*string `json:"PrivateIpAddress,omitempty" xml:"PrivateIpAddress,omitempty" type:"Repeated"`
-	// The region ID of the ENI. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -152,9 +140,9 @@ type DescribeNetworkInterfacesRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the ENI belongs. If this parameter is specified to query resources, up to 1,000 resources that belong to the specified resource group can be returned.
+	// The resource group ID. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// > Resources in the default resource group are displayed in the response regardless of how this parameter is set.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -162,65 +150,65 @@ type DescribeNetworkInterfacesRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The ID of the security group to which the secondary ENI belongs.
+	// The security group ID of the secondary ENI.
 	//
-	// 	- To query the details of secondary ENIs based on the ID of a security group, specify this parameter.
+	// - To query the information about secondary ENIs by security group ID, specify this parameter.
 	//
-	// 	- To query the details of primary ENIs based on the ID of a security group, call the [DescribeInstances](https://help.aliyun.com/document_detail/25506.html) operation and specify the `SecurityGroupId` parameter.
+	// - To query the information about primary ENIs by security group ID, call the [DescribeInstances](https://help.aliyun.com/document_detail/25506.html) operation and specify the `SecurityGroupId` parameter.
 	//
 	// example:
 	//
 	// sg-bp144yr32sx6ndw****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// Specifies whether the user of the ENI is an Alibaba Cloud service or a distributor.
+	// Specifies whether the ENI is managed by an Alibaba Cloud service or a Virtual Network Operator (VNO).
 	//
 	// example:
 	//
 	// true
 	ServiceManaged *bool `json:"ServiceManaged,omitempty" xml:"ServiceManaged,omitempty"`
-	// The state of the ENI. Valid values:
+	// The status of the ENI. Valid values:
 	//
-	// 	- Available: The ENI is available.
+	// 	- Available: available.
 	//
-	// 	- Attaching: The ENI is being attached to an instance.
+	// 	- Attaching: attaching.
 	//
-	// 	- InUse: The ENI is attached to an instance.
+	// 	- InUse: in use.
 	//
-	// 	- Detaching: The ENI is being detached from an instance.
+	// 	- Detaching: detaching.
 	//
-	// 	- Deleting: The ENI is being deleted.
+	// 	- Deleting: deleting.
 	//
-	// This parameter is empty by default, which indicates that ENIs in all states are queried.
+	// Default value: empty. An empty value indicates that all statuses are queried.
 	//
 	// example:
 	//
 	// Available
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The tags to use for query.
+	// The list of tags.
 	Tag []*DescribeNetworkInterfacesRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The type of the ENI. Valid values:
+	// The ENI type. Valid values:
 	//
-	// 	- Primary
+	// - Primary: primary ENI.
 	//
-	// 	- Secondary
+	// - Secondary: secondary ENI.
 	//
-	// This parameter is empty by default, which indicates that both primary and secondary ENIs are queried.
+	// Default value: empty. An empty value indicates that all types are queried.
 	//
 	// example:
 	//
 	// Secondary
 	Type *string `json:"Type,omitempty" xml:"Type,omitempty"`
-	// The ID of the vSwitch with which the ENI is associated.
+	// The vSwitch ID of the ENI.
 	//
 	// example:
 	//
 	// vsw-bp16usj2p27htro3****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The ID of the virtual private cloud (VPC) to which the elastic network interface (ENI) belongs.
+	// The VPC ID of the ENI.
 	//
 	// example:
 	//
-	// vsw-bp16usj2p27htro3****
+	// vpc-bp1j7w3gc1cexjqd****
 	VpcId *string `json:"VpcId,omitempty" xml:"VpcId,omitempty"`
 }
 
@@ -453,15 +441,15 @@ func (s *DescribeNetworkInterfacesRequest) Validate() error {
 }
 
 type DescribeNetworkInterfacesRequestTag struct {
-	// The key of tag N of the ENI. Valid values of N: 1 to 20.
+	// The tag key of the ENI. Valid values of N: 1 to 20.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the ENI. Valid values of N: 1 to 20.
+	// The tag value of the ENI. Valid values of N: 1 to 20.
 	//
-	// If a single tag is specified to query ENIs, up to 1,000 ENIs that have this tag can be returned. If multiple tags are specified to query ENIs, up to 1,000 ENIs that have all these tags can be returned. To query more than 1,000 resources that have specified tags, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count returned cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources to which you attach multiple tags cannot exceed 1,000. If the resource count exceeds 1,000, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
 	// example:
 	//

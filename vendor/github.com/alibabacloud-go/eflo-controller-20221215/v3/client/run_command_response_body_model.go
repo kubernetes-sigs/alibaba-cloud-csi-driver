@@ -16,7 +16,7 @@ type iRunCommandResponseBody interface {
 }
 
 type RunCommandResponseBody struct {
-	// The ID of the execution.
+	// The invocation ID.
 	//
 	// example:
 	//
