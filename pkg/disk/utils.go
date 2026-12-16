@@ -615,12 +615,6 @@ func getDiskVolumeOptions(
 		diskVolArgs.StorageClusterID = ""
 	}
 
-	if diskVolArgs.StorageClusterID != "" {
-		if len(diskVolArgs.PerformanceLevel) == 0 {
-			return nil, fmt.Errorf("performanceLevel is necessary when storageClusterID: '%s' specified", diskVolArgs.StorageClusterID)
-		}
-	}
-
 	// volumeExpandAutoSnapshot parameter is obsolete and has no effect now
 
 	if value, ok = volOptions[VOLUME_DELETE_AUTO_SNAPSHOT_OP_RETENT_DAYS_KEY]; ok {
