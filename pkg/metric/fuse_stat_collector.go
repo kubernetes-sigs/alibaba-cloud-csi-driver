@@ -376,6 +376,7 @@ type usFsStatCollector struct {
 	tierCounterDescs                      []typedFactorDesc
 	tierCacheIOLatencyDescs               []typedFactorDesc
 	tierReadLatencyDescs                  []typedFactorDesc
+	cachePoolCounterDescs                 []typedFactorDesc
 	backendThroughputBytesCounterDesc     backendThroughputBytesCounterDesc
 	backendTieringBytesCounterDesc        backendThroughputBytesCounterDesc
 	backendIOPSCompletedCounterDesc       backendIOPSCompletedCounterDesc
@@ -442,6 +443,11 @@ func NewFuseStatCollector() (Collector, error) {
 			),
 			valueType: valueType,
 		}
+	}
+	newCachePoolCapacityDesc := func(name, help string) typedFactorDesc {
+		desc := newTierDesc(name, help, prometheus.GaugeValue)
+		desc.factor = 1048576 // The daemon reports capacity in MiB.
+		return desc
 	}
 	return &usFsStatCollector{
 		hotSpotReadFileTop:  hotSpotReadFileTopDesc,
@@ -545,6 +551,21 @@ func NewFuseStatCollector() (Collector, error) {
 			newTierDesc("tier_direct_read_latency_avg_milliseconds", "Average direct tier read latency in milliseconds.", prometheus.GaugeValue),
 			newTierDesc("tier_direct_read_latency_p90_milliseconds", "90th percentile direct tier read latency in milliseconds.", prometheus.GaugeValue),
 			newTierDesc("tier_direct_read_latency_p99_milliseconds", "99th percentile direct tier read latency in milliseconds.", prometheus.GaugeValue),
+		},
+		// Match the 12 cache_pool_counter columns. Read times are already milliseconds.
+		cachePoolCounterDescs: []typedFactorDesc{
+			newTierDesc("cache_pool_enabled", "1 if the cache pool is enabled, 0 otherwise.", prometheus.GaugeValue),
+			newCachePoolCapacityDesc("backend_pool_quota_bytes", "Backend pool quota in bytes."),
+			newCachePoolCapacityDesc("backend_pool_used_bytes", "Backend pool usage in bytes."),
+			newTierDesc("compute_pool_read_completed_total_counter", "Total completed compute pool reads.", prometheus.CounterValue),
+			newTierDesc("compute_pool_read_bytes_total_counter", "Total bytes read from the compute pool.", prometheus.CounterValue),
+			newTierDesc("compute_pool_read_time_milliseconds_total_counter", "Total compute pool read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("backend_pool_read_completed_total_counter", "Total completed backend pool reads.", prometheus.CounterValue),
+			newTierDesc("backend_pool_read_bytes_total_counter", "Total bytes read from the backend pool.", prometheus.CounterValue),
+			newTierDesc("backend_pool_read_time_milliseconds_total_counter", "Total backend pool read time in milliseconds.", prometheus.CounterValue),
+			newTierDesc("backend_direct_read_completed_total_counter", "Total completed direct backend reads.", prometheus.CounterValue),
+			newTierDesc("backend_direct_read_bytes_total_counter", "Total bytes read directly from the backend.", prometheus.CounterValue),
+			newTierDesc("backend_direct_read_time_milliseconds_total_counter", "Total direct backend read time in milliseconds.", prometheus.CounterValue),
 		},
 		backendThroughputBytesCounterDesc: backendThroughputBytesCounterDesc{
 			descs: []typedFactorDesc{
@@ -707,6 +728,36 @@ func (p *usFsStatCollector) postTierCounterMetrics(fsClientInfo *fuseInfo, metri
 		}
 		valueFloat64, err := strconv.ParseFloat(strings.TrimSpace(value), 64)
 		if err != nil || math.IsNaN(valueFloat64) || math.IsInf(valueFloat64, 0) || valueFloat64 < 0 {
+			continue
+		}
+		ch <- desc.mustNewConstMetric(valueFloat64, labels...)
+	}
+}
+
+func (p *usFsStatCollector) postCachePoolCounterMetrics(fsClientInfo *fuseInfo, metricsArray []string, ch chan<- prometheus.Metric) {
+	metricsArray = strings.Fields(strings.Join(metricsArray, " "))
+	if len(metricsArray) < len(p.cachePoolCounterDescs) {
+		return
+	}
+
+	labels := p.getCommonLabels(fsClientInfo, "", "")
+	// Ignore future tail fields without changing the positions of known fields.
+	for i, desc := range p.cachePoolCounterDescs {
+		value := metricsArray[i]
+		if i == 1 && value == strconv.FormatInt(math.MaxInt64, 10) {
+			// Preserve the unlimited quota sentinel as bytes, without MiB conversion.
+			desc.factor = 0
+			ch <- desc.mustNewConstMetric(float64(math.MaxInt64), labels...)
+			continue
+		}
+		valueFloat64, err := strconv.ParseFloat(value, 64)
+		if err != nil || math.IsNaN(valueFloat64) || math.IsInf(valueFloat64, 0) || valueFloat64 < 0 {
+			continue
+		}
+		if i == 0 && valueFloat64 != 0 && valueFloat64 != 1 {
+			continue
+		}
+		if desc.factor != 0 && math.IsInf(valueFloat64*desc.factor, 0) {
 			continue
 		}
 		ch <- desc.mustNewConstMetric(valueFloat64, labels...)
@@ -908,6 +959,9 @@ func (p *usFsStatCollector) postVolMetrics(volPath string, fsClientInfo *fuseInf
 	}
 	if metricsArray, err := readFirstLines(filepath.Join(volPath, "tier_counter")); err == nil {
 		p.postTierCounterMetrics(fsClientInfo, metricsArray, ch)
+	}
+	if metricsArray, err := readFirstLines(filepath.Join(volPath, "cache_pool_counter")); err == nil {
+		p.postCachePoolCounterMetrics(fsClientInfo, metricsArray, ch)
 	}
 	// foreach hot_top_file metrics
 	for _, hotSpotType := range hotSpotArray {

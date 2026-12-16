@@ -3,6 +3,7 @@
 package metric
 
 import (
+	"math"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/container-storage-interface/spec/lib/go/csi"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	dto "github.com/prometheus/client_model/go"
@@ -84,6 +87,14 @@ func gatherFuseVolumeMetrics(t *testing.T, files map[string]string) (map[string]
 	if recorder.Code != 200 {
 		t.Fatalf("metrics HTTP status = %d: %s", recorder.Code, recorder.Body.String())
 	}
+	for _, name := range []string{"compute_pool_quota_bytes", "compute_pool_used_bytes"} {
+		if _, found := result["node_volume_"+name]; found {
+			t.Errorf("removed compute capacity metric was exported: %s", name)
+		}
+		if strings.Contains(recorder.Body.String(), "node_volume_"+name) {
+			t.Errorf("removed compute capacity metric was exported over HTTP: %s", name)
+		}
+	}
 	return result, recorder.Body.String()
 }
 
@@ -105,6 +116,9 @@ func assertFuseMetric(t *testing.T, metrics map[string]*dto.MetricFamily, suffix
 	labels := map[string]string{}
 	for _, label := range metric.Label {
 		labels[label.GetName()] = label.GetValue()
+	}
+	if len(labels) != len(usFsStatLabelNames) {
+		t.Errorf("%s label count = %d, want %d", name, len(labels), len(usFsStatLabelNames))
 	}
 	for key, expected := range map[string]string{
 		"client_name": "efc", "backend_storage": "cpfs", "bucket_name": "cpfs-123",
@@ -244,4 +258,287 @@ func TestFuseTierWhitespace(t *testing.T) {
 	assertFuseMetric(t, metrics, "tier_cache_io_latency_avg_milliseconds", dto.MetricType_GAUGE, 2.75)
 	assertFuseMetric(t, metrics, "backend_tiering_read_bytes_total_counter", dto.MetricType_COUNTER, 1024)
 	assertFuseMetric(t, metrics, "backend_tiering_write_bytes_total_counter", dto.MetricType_COUNTER, 2048)
+}
+
+var cachePoolMetricNames = []string{
+	"cache_pool_enabled",
+	"backend_pool_quota_bytes",
+	"backend_pool_used_bytes",
+	"compute_pool_read_completed_total_counter",
+	"compute_pool_read_bytes_total_counter",
+	"compute_pool_read_time_milliseconds_total_counter",
+	"backend_pool_read_completed_total_counter",
+	"backend_pool_read_bytes_total_counter",
+	"backend_pool_read_time_milliseconds_total_counter",
+	"backend_direct_read_completed_total_counter",
+	"backend_direct_read_bytes_total_counter",
+	"backend_direct_read_time_milliseconds_total_counter",
+}
+
+const cachePoolCounterSample = "1 3 1.5 5 6291456 7.125 8 9437184 10.250 11 12582912 13.375"
+
+func assertFuseCachePoolMetrics(t *testing.T, metrics map[string]*dto.MetricFamily, exposition string, values []string, skipped map[int]bool) {
+	t.Helper()
+	for i, name := range cachePoolMetricNames {
+		if skipped[i] {
+			if _, found := metrics["node_volume_"+name]; found {
+				t.Errorf("invalid field was exported: %s", name)
+			}
+			if strings.Contains(exposition, "node_volume_"+name) {
+				t.Errorf("invalid field was exported over HTTP: %s", name)
+			}
+			continue
+		}
+		value, err := strconv.ParseFloat(values[i], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		metricType := dto.MetricType_COUNTER
+		if i < 3 {
+			metricType = dto.MetricType_GAUGE
+		}
+		if i == 1 && values[i] == strconv.FormatInt(math.MaxInt64, 10) {
+			value = float64(math.MaxInt64)
+		} else if i == 1 || i == 2 {
+			value *= 1048576
+		}
+		assertFuseMetric(t, metrics, name, metricType, value)
+		assertFuseHTTPMetric(t, exposition, name, metricType, value)
+	}
+}
+
+func assertFuseHTTPMetric(t *testing.T, exposition, suffix string, metricType dto.MetricType, value float64) {
+	t.Helper()
+	name := "node_volume_" + suffix
+	if !strings.Contains(exposition, "# TYPE "+name+" "+strings.ToLower(metricType.String())+"\n") {
+		t.Errorf("HTTP metric type missing for %s", name)
+	}
+	prefix := name + `{backend_storage="cpfs",bucket_name="cpfs-123",client_name="efc",exit_reason="",file_name="",mount_point="/mnt/test",namespace="team-a",pod="consumer",pv="pv-123"} `
+	for _, line := range strings.Split(exposition, "\n") {
+		if strings.HasPrefix(line, prefix) {
+			actual, err := strconv.ParseFloat(strings.TrimPrefix(line, prefix), 64)
+			if err != nil || actual != value {
+				t.Errorf("HTTP %s = %q, want %g", name, line, value)
+			}
+			return
+		}
+	}
+	t.Errorf("HTTP sample with common labels missing for %s", name)
+}
+
+func TestFuseCachePoolCounterMetrics(t *testing.T) {
+	metrics, exposition := gatherFuseVolumeMetrics(t, map[string]string{
+		"cache_pool_counter":                 cachePoolCounterSample,
+		"tier_counter":                       tierCounterSample + " 2.75 9.5",
+		"backend_tiering_throughput_counter": "33554432 16777216",
+		"throughput_counter":                 "8388608 4194304",
+		"latency_counter":                    "123000 456000",
+		"capacity_counter":                   "10 20 30",
+	})
+	values := strings.Fields(cachePoolCounterSample)
+	assertFuseCachePoolMetrics(t, metrics, exposition, values, nil)
+	assertFuseMetric(t, metrics, "backend_pool_quota_bytes", dto.MetricType_GAUGE, 3145728)
+	assertFuseMetric(t, metrics, "backend_pool_used_bytes", dto.MetricType_GAUGE, 1572864)
+	assertFuseMetric(t, metrics, "compute_pool_read_completed_total_counter", dto.MetricType_COUNTER, 5)
+	assertFuseMetric(t, metrics, "compute_pool_read_bytes_total_counter", dto.MetricType_COUNTER, 6291456)
+	assertFuseMetric(t, metrics, "compute_pool_read_time_milliseconds_total_counter", dto.MetricType_COUNTER, 7.125)
+	for i, token := range strings.Fields(tierCounterSample) {
+		value, err := strconv.ParseFloat(token, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		assertFuseMetric(t, metrics, tierCounterMetricNames[i], dto.MetricType_COUNTER, value)
+	}
+	assertFuseMetric(t, metrics, "tier_cache_io_latency_avg_milliseconds", dto.MetricType_GAUGE, 2.75)
+	assertFuseMetric(t, metrics, "tier_cache_io_latency_p99_milliseconds", dto.MetricType_GAUGE, 9.5)
+	assertFuseMetric(t, metrics, "backend_tiering_read_bytes_total_counter", dto.MetricType_COUNTER, 33554432)
+	assertFuseMetric(t, metrics, "backend_tiering_write_bytes_total_counter", dto.MetricType_COUNTER, 16777216)
+	assertFuseMetric(t, metrics, "read_bytes_total_counter", dto.MetricType_COUNTER, 8388608)
+	assertFuseMetric(t, metrics, "write_bytes_total_counter", dto.MetricType_COUNTER, 4194304)
+	assertFuseMetric(t, metrics, "read_time_milliseconds_total_counter", dto.MetricType_COUNTER, 123)
+	assertFuseMetric(t, metrics, "write_time_milliseconds_total_counter", dto.MetricType_COUNTER, 456)
+	assertFuseMetric(t, metrics, "capacity_bytes_used_counter", dto.MetricType_COUNTER, 10)
+	assertFuseMetric(t, metrics, "capacity_bytes_available_counter", dto.MetricType_COUNTER, 20)
+	assertFuseMetric(t, metrics, "capacity_bytes_total_counter", dto.MetricType_COUNTER, 30)
+	if len(metrics) != 43 {
+		t.Errorf("metric families = %d, want 43", len(metrics))
+	}
+}
+
+func TestFuseCachePoolQuotaUnlimitedAndZero(t *testing.T) {
+	maxQuota := strconv.FormatInt(math.MaxInt64, 10)
+	for _, test := range []struct {
+		name string
+		row  string
+	}{
+		{name: "backend unlimited usage zero", row: "1 " + maxQuota + " 0 0 0 0 0 0 0 0 0 0"},
+		{name: "backend unlimited usage finite", row: "1 " + maxQuota + " 1.5 5 6291456 7.125 8 9437184 10.250 11 12582912 13.375"},
+		{name: "backend zero usage finite", row: "1 0 1.5 5 6291456 7.125 8 9437184 10.250 11 12582912 13.375"},
+		{name: "backend finite usage zero", row: "1 3 0 0 0 0 0 0 0 0 0 0"},
+		{name: "all zero", row: "0 0 0 0 0 0 0 0 0 0 0 0"},
+		{name: "disabled still exports counters", row: "0" + cachePoolCounterSample[1:]},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			values := strings.Fields(test.row)
+			metrics, exposition := gatherFuseVolumeMetrics(t, map[string]string{"cache_pool_counter": test.row})
+			assertFuseCachePoolMetrics(t, metrics, exposition, values, nil)
+			if values[1] == maxQuota {
+				assertFuseMetric(t, metrics, "backend_pool_quota_bytes", dto.MetricType_GAUGE, float64(math.MaxInt64))
+				assertFuseHTTPMetric(t, exposition, "backend_pool_quota_bytes", dto.MetricType_GAUGE, float64(math.MaxInt64))
+			}
+			if len(metrics) != 12 {
+				t.Errorf("metric families = %d, want 12", len(metrics))
+			}
+		})
+	}
+}
+
+func TestFuseCachePoolMaximumFiniteQuota(t *testing.T) {
+	row := "1 9223372036854775806 0 0 0 0 0 0 0 0 0 0"
+	metrics, exposition := gatherFuseVolumeMetrics(t, map[string]string{"cache_pool_counter": row})
+	assertFuseCachePoolMetrics(t, metrics, exposition, strings.Fields(row), nil)
+	assertFuseMetric(t, metrics, "backend_pool_quota_bytes", dto.MetricType_GAUGE, float64(math.MaxInt64-1)*1048576)
+	assertFuseHTTPMetric(t, exposition, "backend_pool_quota_bytes", dto.MetricType_GAUGE, float64(math.MaxInt64-1)*1048576)
+	if len(metrics) != 12 {
+		t.Errorf("metric families = %d, want 12", len(metrics))
+	}
+}
+
+func TestFuseCachePoolQuotaSentinelTokenAndUsage(t *testing.T) {
+	maxQuota := strconv.FormatInt(math.MaxInt64, 10)
+	for _, token := range []string{maxQuota, "+" + maxQuota, "0" + maxQuota, "9.223372036854775807e18"} {
+		t.Run(token, func(t *testing.T) {
+			values := strings.Fields(cachePoolCounterSample)
+			values[1] = token
+			for i := 2; i < len(values); i++ {
+				values[i] = maxQuota
+			}
+			metrics, exposition := gatherFuseVolumeMetrics(t, map[string]string{"cache_pool_counter": strings.Join(values, " ")})
+			assertFuseCachePoolMetrics(t, metrics, exposition, values, nil)
+			quotaValue := float64(math.MaxInt64) * 1048576
+			if token == maxQuota {
+				quotaValue = float64(math.MaxInt64)
+			}
+			assertFuseMetric(t, metrics, "backend_pool_quota_bytes", dto.MetricType_GAUGE, quotaValue)
+			assertFuseHTTPMetric(t, exposition, "backend_pool_quota_bytes", dto.MetricType_GAUGE, quotaValue)
+			assertFuseMetric(t, metrics, "backend_pool_used_bytes", dto.MetricType_GAUGE, float64(math.MaxInt64)*1048576)
+			assertFuseHTTPMetric(t, exposition, "backend_pool_used_bytes", dto.MetricType_GAUGE, float64(math.MaxInt64)*1048576)
+			if len(metrics) != 12 {
+				t.Errorf("metric families = %d, want 12", len(metrics))
+			}
+		})
+	}
+}
+
+func TestFuseCachePoolMissingAndTruncatedFiles(t *testing.T) {
+	rows := map[string]string{
+		"missing": "", "empty": "", "whitespace": " \t \n",
+		"truncated first line": "1 2 3\n" + cachePoolCounterSample,
+	}
+	values := strings.Fields(cachePoolCounterSample)
+	for count := 1; count < len(values); count++ {
+		rows["columns-"+strconv.Itoa(count)] = strings.Join(values[:count], " ")
+	}
+	for name, row := range rows {
+		t.Run(name, func(t *testing.T) {
+			files := map[string]string{
+				"throughput_counter": "128 256",
+				"tier_counter":       tierCounterSample,
+			}
+			if name != "missing" {
+				files["cache_pool_counter"] = row
+			}
+			metrics, exposition := gatherFuseVolumeMetrics(t, files)
+			if len(metrics) != 22 {
+				t.Fatalf("missing/truncated cache pool affected other metrics: %v", metrics)
+			}
+			assertFuseMetric(t, metrics, "read_bytes_total_counter", dto.MetricType_COUNTER, 128)
+			assertFuseMetric(t, metrics, "write_bytes_total_counter", dto.MetricType_COUNTER, 256)
+			assertFuseMetric(t, metrics, "tier_read_time_milliseconds_total_counter", dto.MetricType_COUNTER, 864.415)
+			for _, metricName := range cachePoolMetricNames {
+				if _, found := metrics["node_volume_"+metricName]; found {
+					t.Errorf("truncated row exported metric: %s", metricName)
+				}
+				if strings.Contains(exposition, "node_volume_"+metricName) {
+					t.Errorf("truncated row exported over HTTP: %s", metricName)
+				}
+			}
+		})
+	}
+}
+
+func TestFuseCachePoolExtraFieldsAndWhitespace(t *testing.T) {
+	for name, row := range map[string]string{
+		"extra fields": cachePoolCounterSample + " invalid NaN unlimited -1 999",
+		"whitespace":   "\t " + strings.ReplaceAll(cachePoolCounterSample, " ", " \t  ") + " \n",
+		"first line":   cachePoolCounterSample + "\n0 0 0 0 0 0 0 0 0 0 0 0",
+	} {
+		t.Run(name, func(t *testing.T) {
+			metrics, exposition := gatherFuseVolumeMetrics(t, map[string]string{"cache_pool_counter": row})
+			assertFuseCachePoolMetrics(t, metrics, exposition, strings.Fields(cachePoolCounterSample), nil)
+			if len(metrics) != 12 {
+				t.Errorf("metric families = %d, want 12", len(metrics))
+			}
+		})
+	}
+}
+
+func TestFuseCachePoolInvalidValuesKeepColumnPositions(t *testing.T) {
+	for i, name := range cachePoolMetricNames {
+		invalidValues := []string{"NaN", "+Inf", "-Inf", "Inf", "-1", "invalid", "1e309", "unlimited"}
+		if i == 0 {
+			invalidValues = append(invalidValues, "2", "0.5")
+		}
+		if i == 1 || i == 2 {
+			invalidValues = append(invalidValues, "1e308")
+		}
+		for _, invalid := range invalidValues {
+			t.Run(name+"/"+invalid, func(t *testing.T) {
+				values := strings.Fields(cachePoolCounterSample)
+				values[i] = invalid
+				metrics, exposition := gatherFuseVolumeMetrics(t, map[string]string{"cache_pool_counter": strings.Join(values, " ")})
+				assertFuseCachePoolMetrics(t, metrics, exposition, values, map[int]bool{i: true})
+				if len(metrics) != 11 {
+					t.Errorf("metric families = %d, want 11", len(metrics))
+				}
+			})
+		}
+	}
+}
+
+func TestFuseCachePoolMetricsUnmountPreservesCounter(t *testing.T) {
+	root := t.TempDir()
+	req := &csi.NodeUnstageVolumeRequest{VolumeId: "cache-pool-volume"}
+	dir := utils.GetFuseMetricsMountDir(root, req.VolumeId)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	legacyFiles := []string{utils.MountPointInfoFile}
+	legacyFiles = append(legacyFiles, utils.MountpointMetricsArray...)
+	legacyFiles = append(legacyFiles, utils.CounterTypeMetricsArray...)
+	legacyFiles = append(legacyFiles, utils.HotSpotMetricsArray...)
+	for _, name := range legacyFiles {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(cachePoolCounterSample), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	counterPath := filepath.Join(dir, "cache_pool_counter")
+	if err := os.WriteFile(counterPath, []byte(cachePoolCounterSample), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range utils.CounterTypeMetricsArray {
+		if name == "cache_pool_counter" {
+			t.Fatal("cache pool must not use legacy positional counter parsing")
+		}
+	}
+	utils.RemoveMetrics(root, req)
+	for _, name := range legacyFiles {
+		if _, err := os.Stat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+			t.Fatalf("legacy metrics file %s remains after unmount: %v", name, err)
+		}
+	}
+	contents, err := os.ReadFile(counterPath)
+	if err != nil || string(contents) != cachePoolCounterSample {
+		t.Fatalf("cache pool counter changed after unmount: contents=%q, err=%v", contents, err)
+	}
 }
