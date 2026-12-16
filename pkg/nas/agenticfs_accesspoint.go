@@ -287,14 +287,11 @@ func (c *agenticfsController) deleteAccessPoint(ctx context.Context, filesystemI
 	return c.waitAccessPointGone(ctx, filesystemID, accesspointID)
 }
 
-func (c *agenticfsController) waitAccessPointActive(ctx context.Context, filesystemId, accesspointId string, server *string) error {
+// waitAccessPointActive calls observe with each AP record, including the Active one.
+func (c *agenticfsController) waitAccessPointActive(ctx context.Context, filesystemId, accesspointId string, observe func(*sdk.DescribeAccessPointResponseBodyAccessPoint)) error {
 	return c.pollAccessPoint(ctx, filesystemId, accesspointId, apPoll{
 		waiting: "to become Active",
-		observe: func(ap *sdk.DescribeAccessPointResponseBodyAccessPoint) {
-			if server != nil && *server == "" {
-				*server = tea.StringValue(ap.DomainName)
-			}
-		},
+		observe: observe,
 		done: func(ap *sdk.DescribeAccessPointResponseBodyAccessPoint, notFound bool) bool {
 			return !notFound && ap != nil && normalizeAccessPointStatus(ap.Status) == accessPointStatusActive
 		},

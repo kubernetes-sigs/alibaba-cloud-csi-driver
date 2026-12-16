@@ -604,11 +604,16 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 		return nil, status.Error(codes.InvalidArgument, "mount source is empty: set 'server' or 'accesspoint' in PV volumeAttributes (for CNFS volumes, check the CNFS status)")
 	}
 
-	// check network connection
+	// TODO: Unify port-check error handling after NAS fixes the DNS publication
+	// delay for newly created access points.
+	// Keep the probe in csi-plugin. Probing from AlinasMountProxy through CoreDNS
+	// can populate its negative cache before the AP record is published. CNFS
+	// can still fail to resolve the AP after this probe succeeds. Let that mount
+	// error surface until NAS fixes the publication delay.
 	if ns.config.EnablePortCheck && opt.Server != "" && (opt.MountProtocol == MountProtocolNFS || opt.MountProtocol == MountProtocolAliNas) {
 		conn, err := net.DialTimeout("tcp", opt.Server+":"+NasPortnum, time.Second*time.Duration(30))
 		if err != nil {
-			return nil, status.Errorf(codes.InvalidArgument, "cannot connect to nas host %s: %v", opt.Server, err)
+			return nil, nasPortCheckError(opt.Server, req.VolumeContext, err, time.Now())
 		}
 		defer conn.Close()
 	}
@@ -680,6 +685,26 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	ns.installed.record(mountPath, opt.AkID)
 
 	return &csi.NodePublishVolumeResponse{}, nil
+}
+
+const accessPointDNSRetryWindow = 5 * time.Minute
+
+// nasPortCheckError lets Substrate retry DNS misses during AP creation.
+func nasPortCheckError(server string, volumeContext map[string]string, err error, now time.Time) error {
+	var dnsErr *net.DNSError
+	if utils.IsSubstrateVolumeContext(volumeContext) && errors.As(err, &dnsErr) && dnsErr.IsNotFound && !dnsErr.IsTimeout {
+		createdAt, parseErr := strconv.ParseInt(volumeContext[vcKeyAccessPointCreatedAt], 10, 64)
+		if parseErr == nil && createdAt > 0 {
+			age := now.Sub(time.UnixMicro(createdAt))
+			if age >= 0 && age < accessPointDNSRetryWindow {
+				return status.Errorf(codes.Unavailable, "cannot resolve NAS host %s during access point DNS retry window: %v", server, err)
+			}
+			if age >= accessPointDNSRetryWindow {
+				return status.Errorf(codes.InvalidArgument, "cannot resolve NAS host %s after the %s access point DNS retry window: %v", server, accessPointDNSRetryWindow, err)
+			}
+		}
+	}
+	return status.Errorf(codes.InvalidArgument, "cannot connect to nas host %s: %v", server, err)
 }
 
 func getMetricsPathPrefix() string {

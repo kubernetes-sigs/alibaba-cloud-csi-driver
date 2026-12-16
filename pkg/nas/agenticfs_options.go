@@ -35,6 +35,9 @@ const (
 	vcKeyAccesspointId  = "accesspointId"
 	vcKeyAgenticSpaceId = "agenticSpaceId"
 
+	// vcKeyAccessPointCreatedAt carries the NAS creation time in Unix microseconds.
+	vcKeyAccessPointCreatedAt = "accessPointCreatedAt"
+
 	mountProtocolAlinas = "alinas"
 
 	defaultAgenticFsMountOptions = "tls,vers=3,ram"
@@ -122,7 +125,7 @@ func (c *agenticfsController) getAgenticfsVolumeOptions(ctx context.Context, req
 }
 
 // volume builds the CSI response after backend provisioning; it makes no API calls.
-func (args *agenticfsVolumeArgs) volume(agenticSpaceID, accesspointID, server string) *csi.Volume {
+func (args *agenticfsVolumeArgs) volume(agenticSpaceID, accesspointID, server, createdAt string) *csi.Volume {
 	vc := map[string]string{
 		vcKeyServer:         server,
 		vcKeyPath:           "/",
@@ -142,6 +145,11 @@ func (args *agenticfsVolumeArgs) volume(agenticSpaceID, accesspointID, server st
 	volumeID := args.Name
 	if args.SubstrateMode {
 		volumeID = substrateAgenticVolumeID(args.FileSystemID, agenticSpaceID)
+		// Substrate retries mounts only on selected gRPC codes. Keep the NAS
+		// timestamp out of Kubernetes PV spec.volumeAttributes.
+		if createdAt != "" {
+			vc[vcKeyAccessPointCreatedAt] = createdAt
+		}
 	}
 	return &csi.Volume{
 		VolumeId:      volumeID,

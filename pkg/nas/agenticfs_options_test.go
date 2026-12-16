@@ -51,7 +51,7 @@ func TestAgenticfsVolumeOptionsAreAnIndependentSnapshot(t *testing.T) {
 	req.Parameters[filesystemIDKey] = "changed"
 	req.Parameters[vcKeyOptions] = "changed"
 	req.CapacityRange.RequiredBytes = 50 * GiB
-	volume := args.volume(testAgenticFsAgenticSpaceID, testAgenticFsAccessPointID, testAgenticFsAPDomain)
+	volume := args.volume(testAgenticFsAgenticSpaceID, testAgenticFsAccessPointID, testAgenticFsAPDomain, "")
 	assert.Equal(t, &csi.Volume{
 		VolumeId:      testAgenticFsPVName,
 		CapacityBytes: 11 * GiB,
@@ -66,7 +66,7 @@ func TestAgenticfsVolumeOptionsAreAnIndependentSnapshot(t *testing.T) {
 		},
 	}, volume)
 	volume.VolumeContext[vcKeyOptions] = "changed"
-	assert.Equal(t, args.MountOptions, args.volume("space", "ap", "server").VolumeContext[vcKeyOptions])
+	assert.Equal(t, args.MountOptions, args.volume("space", "ap", "server", "").VolumeContext[vcKeyOptions])
 }
 
 func TestAgenticfsVolumeOptionsValidationOrder(t *testing.T) {

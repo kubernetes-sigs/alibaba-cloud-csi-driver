@@ -768,7 +768,7 @@ func parseAndValidateMountInputs(opt *ossfpm.Options, volumeCapability *csi.Volu
 	return otherOpts, mountFlags, nil
 }
 
-func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager, m metadata.MetadataProvider, volumeCapability *csi.VolumeCapability, fdPassing bool) (
+func makeMountOptionsAndFlags(opt *ossfpm.Options, manager *ossfpm.OSSFusePodManager, m metadata.MetadataProvider, volumeCapability *csi.VolumeCapability, fdPassing bool, defaults *fpm.MountOptionDefaults) (
 	mountOptions []string, mountFlags []string, err error) {
 
 	mountOptions, mountFlags, err = parseAndValidateMountInputs(opt, volumeCapability)
@@ -802,12 +802,12 @@ func makeMountOptionsAndFlags(opt *ossfpm.Options, fpm *ossfpm.OSSFusePodManager
 		mountFlags = nil
 	}
 
-	ops, err := fpm.MakeMountOptions(opt, m)
+	ops, err := manager.MakeMountOptions(opt, m)
 	if err != nil {
 		return nil, nil, err
 	}
 	mountOptions = mounterutils.MergeMountOptions(mountOptions, ops)
-	mountOptions = fpm.AddDefaultMountOptions(mountOptions, mountFlags)
+	mountOptions = manager.AddDefaultMountOptions(mountOptions, defaults)
 	if opt.FuseType == mounterutils.OssFs2Type && !fdPassing {
 		// Drop duplicate keys after environment defaults have been appended.
 		mountOptions = mounterutils.MergeMountOptions(nil, mountOptions)
