@@ -35,7 +35,7 @@ func NewClient(socketPath string) *client {
 }
 
 func (c *client) doRequest(ctx context.Context, req *proxy.Request, fuseFd int) (*proxy.Response, error) {
-	logger := klog.FromContext(ctx)
+	logger := klog.FromContext(ctx).WithValues("op", string(req.Header.Method))
 	conn, err := c.dialer.DialUnix(ctx, "unix", nil, &c.raddr)
 	if err != nil {
 		return nil, fmt.Errorf("dial unix: %w", err)
