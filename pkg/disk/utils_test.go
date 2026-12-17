@@ -667,12 +667,12 @@ func TestGetDiskVolumeOptionsLingjun(t *testing.T) {
 }
 
 func TestVolumeCreateExtraTopology(t *testing.T) {
-	attempt := createAttempt{Category: DiskSSD}
+	attempt := createAttempt{Category: DiskSSD, SizeGB: 20}
 	extra := map[string]string{
 		metadata.LingjunWorkerLabel:  "true",
 		metadata.LingjunHpnZoneLabel: "A3",
 	}
-	vol := volumeCreate(attempt, "d-123", 20*GBSIZE, map[string]string{}, "cn-beijing-i", extra, nil)
+	vol := volumeCreate(attempt, "d-123", map[string]string{}, "cn-beijing-i", extra, nil)
 	assert.Equal(t, []*csi.Topology{
 		{Segments: map[string]string{
 			ZonalDiskTopologyKey:         "cn-beijing-i",
@@ -686,7 +686,7 @@ func TestVolumeCreateExtraTopology(t *testing.T) {
 	}, vol.AccessibleTopology)
 
 	// nil extra leaves the base segments untouched (regression guard)
-	vol = volumeCreate(attempt, "d-123", 20*GBSIZE, map[string]string{}, "cn-beijing-i", nil, nil)
+	vol = volumeCreate(attempt, "d-123", map[string]string{}, "cn-beijing-i", nil, nil)
 	assert.Equal(t, []*csi.Topology{
 		{Segments: map[string]string{ZonalDiskTopologyKey: "cn-beijing-i"}},
 	}, vol.AccessibleTopology)
