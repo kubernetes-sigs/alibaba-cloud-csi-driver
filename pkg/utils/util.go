@@ -67,8 +67,9 @@ const (
 	RunvRunTimeTag = "runv"
 	// RunvRunTimeTag tag
 	RundRunTimeTag = "rund"
-	// PVMRunTimeTag tag
-	PVMRunTimeTag = "sandbox-pvm"
+
+	PVMRunTimeTag        = "sandbox-pvm"
+	NestedVirtRunTimeTag = "sandbox"
 	// ServiceType tag
 	ServiceTypeEnv = "SERVICE_TYPE"
 	// PluginService represents the csi-plugin type.
