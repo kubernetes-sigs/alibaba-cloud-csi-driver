@@ -496,13 +496,6 @@ func (cs *controllerServer) CreateSnapshot(ctx context.Context, req *csi.CreateS
 	klog.Infof("CreateSnapshot:: Starting to create snapshot: %+v", req)
 	sourceVolumeID := strings.Trim(req.GetSourceVolumeId(), " ")
 
-	disks := getDisks([]string{sourceVolumeID}, cs.ecs)
-	if len(disks) == 0 {
-		return nil, status.Errorf(codes.Internal, "CreateSnapshot:: failed to get disk from sourceVolumeID: %v", sourceVolumeID)
-	} else if len(disks) != 1 {
-		return nil, status.Errorf(codes.Internal, "CreateSnapshot:: failed to get disk from sourceVolumeID: %v", sourceVolumeID)
-	}
-
 	// init createSnapshotRequest and parameters
 	params.SourceVolumeID = sourceVolumeID
 	params.SnapshotName = req.Name

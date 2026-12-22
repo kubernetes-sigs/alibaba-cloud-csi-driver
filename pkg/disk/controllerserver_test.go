@@ -21,11 +21,18 @@ package disk
 import (
 	"context"
 	"errors"
+	"fmt"
 	"testing"
 
+	alicloudErr "github.com/aliyun/alibaba-cloud-sdk-go/sdk/errors"
 	ecs "github.com/aliyun/alibaba-cloud-sdk-go/services/ecs"
+	"github.com/container-storage-interface/spec/lib/go/csi"
+	"github.com/golang/mock/gomock"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -45,6 +52,40 @@ type fakeBatcher struct {
 func (f *fakeBatcher) Describe(ctx context.Context, id string) (*ecs.Disk, error) {
 	f.called = true
 	return f.disk, f.err
+}
+
+func TestCreateSnapshotErrorMapping(t *testing.T) {
+	tests := []struct {
+		name         string
+		errorCode    string
+		expectedCode codes.Code
+	}{
+		{"DiskNotFound", "InvalidDiskId.NotFound", codes.NotFound},
+		{"VolumeNotFound", "InvalidVolumeId.NotFound", codes.NotFound},
+		{"IdempotentParameterMismatch", "IdempotentParameterMismatch", codes.AlreadyExists},
+		{"QuotaExceedSnapshot", "QuotaExceed.Snapshot", codes.ResourceExhausted},
+		{"Unknown", "SomeUnexpectedError", codes.Internal},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			client := cloud.NewMockECSInterface(ctrl)
+			// Only CreateSnapshot is expected, so a DescribeDisks pre-check fails the test.
+			client.EXPECT().CreateSnapshot(gomock.Any()).Return(nil, alicloudErr.NewServerError(404,
+				fmt.Sprintf(`{"Code":%q,"Message":"test message","RequestId":"test-request-id"}`, tt.errorCode), ""))
+
+			cs := &controllerServer{ecs: client}
+			_, err := cs.CreateSnapshot(t.Context(), &csi.CreateSnapshotRequest{
+				Name:           "test-snapshot",
+				SourceVolumeId: "d-test",
+			})
+			st, ok := status.FromError(err)
+			require.True(t, ok)
+			assert.Equal(t, tt.expectedCode, st.Code())
+			assert.Contains(t, st.Message(), "test-request-id")
+		})
+	}
 }
 
 func TestUpdatePVDiskType(t *testing.T) {

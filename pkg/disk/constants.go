@@ -88,6 +88,8 @@ const (
 	IdempotentParameterMismatch  = "IdempotentParameterMismatch"
 	SnapshotNotFound             = "InvalidSnapshotId.NotFound"
 	InstanceNotFound             = "InvalidInstanceId.NotFound"
+	DiskNotFound                 = "InvalidDiskId.NotFound"
+	VolumeNotFound               = "InvalidVolumeId.NotFound"
 
 	QuotaExceed_Snapshot = "QuotaExceed.Snapshot"
 
