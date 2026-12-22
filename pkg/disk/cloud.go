@@ -744,13 +744,14 @@ func requestAndCreateSnapshot(ecsClient cloud.ECSInterface, params *createSnapsh
 	// Do Snapshot create
 	snapshotResponse, err := ecsClient.CreateSnapshot(createSnapshotRequest)
 	if err != nil {
-		var aliErr *alierrors.ServerError
-		if errors.As(err, &aliErr) {
+		if aliErr, ok := errors.AsType[*alierrors.ServerError](err); ok {
 			switch aliErr.ErrorCode() {
 			case IdempotentParameterMismatch:
 				return nil, status.Errorf(codes.AlreadyExists, "already created but parameter mismatch (RequestID: %s)", aliErr.RequestId())
 			case QuotaExceed_Snapshot:
 				return nil, status.Errorf(codes.ResourceExhausted, "snapshot quota exceeded: %v", err)
+			case DiskNotFound, VolumeNotFound:
+				return nil, status.Errorf(codes.NotFound, "source volume %s not found (RequestID: %s)", params.SourceVolumeID, aliErr.RequestId())
 			}
 		}
 		return nil, status.Errorf(codes.Internal, "create snapshot failed: %v", err)
