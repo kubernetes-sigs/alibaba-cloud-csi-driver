@@ -169,8 +169,7 @@ func NewNfsStatCollector() (Collector, error) {
 		return nil, err
 	}
 
-	crdCfg := options.GetRestConfigForCRD(*config)
-	crdClient, err := dynamic.NewForConfig(crdCfg)
+	crdClient, err := dynamic.NewForConfig(config)
 	if err != nil {
 		klog.Fatalf("Failed to create crd client: %v", err)
 	}
