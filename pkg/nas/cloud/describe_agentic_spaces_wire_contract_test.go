@@ -19,6 +19,9 @@ func TestDescribeAgenticSpacesWireContract(t *testing.T) {
 	client := &NasClientV2{client: sdkClient, limiter: rate.NewLimiter(rate.Inf, 1)}
 	req := &sdk.DescribeAgenticSpacesRequest{
 		FileSystemId: tea.String("fs-test"), MaxResults: tea.Int64(100), NextToken: tea.String("page-2"),
+		Filters: []*sdk.DescribeAgenticSpacesRequestFilters{{
+			Key: tea.String("FileSystemPath"), Value: tea.String("/wanted/"),
+		}},
 	}
 
 	resp, err := client.DescribeAgenticSpaces(t.Context(), req)
@@ -29,7 +32,9 @@ func TestDescribeAgenticSpacesWireContract(t *testing.T) {
 	assert.Equal(t, "fs-test", call.Query.Get("FileSystemId"))
 	assert.Equal(t, "100", call.Query.Get("MaxResults"))
 	assert.Equal(t, "page-2", call.Query.Get("NextToken"))
-	assert.ElementsMatch(t, []string{"FileSystemId", "MaxResults", "NextToken", "RegionId"}, queryKeys(call.Query))
+	assert.Equal(t, "FileSystemPath", call.Query.Get("Filters.1.Key"))
+	assert.Equal(t, "/wanted/", call.Query.Get("Filters.1.Value"))
+	assert.ElementsMatch(t, []string{"FileSystemId", "MaxResults", "NextToken", "Filters.1.Key", "Filters.1.Value", "RegionId"}, queryKeys(call.Query))
 	require.NotNil(t, resp.Body)
 	require.NotNil(t, resp.Body.AgenticSpaces)
 	require.Len(t, resp.Body.AgenticSpaces.AgenticSpace, 1)
