@@ -4,7 +4,6 @@ package nas
 
 import (
 	"context"
-	"strconv"
 	"testing"
 
 	sdk "github.com/alibabacloud-go/nas-20170626/v4/client"
@@ -42,31 +41,23 @@ func spacePage(next string, spaces ...*sdk.DescribeAgenticSpacesResponseBodyAgen
 	}}
 }
 
-func TestAgenticfsDiscoveryFollowsNextToken(t *testing.T) {
-	for _, emptyFirstPage := range []bool{false, true} {
-		t.Run(strconv.FormatBool(emptyFirstPage), func(t *testing.T) {
-			first := spacePage("second-page")
-			if !emptyFirstPage {
-				first = spacePage("second-page", spaceRecord("/unrelated/", "agentic-other"))
-			}
-			fake := newFakeNasClientV2()
-			fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
-				first, spacePage("", spaceRecord("/wanted", testAgenticFsAgenticSpaceID)),
-			}
-			id, err := newAgenticfsCtrl(t, fake).discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, "/wanted/")
-			require.NoError(t, err)
-			assert.Equal(t, testAgenticFsAgenticSpaceID, id)
-			require.Len(t, fake.describeAgenticSpacesReqs, 2)
-			assert.Empty(t, tea.StringValue(fake.describeAgenticSpacesReqs[0].NextToken))
-			assert.Equal(t, "second-page", tea.StringValue(fake.describeAgenticSpacesReqs[1].NextToken))
-			for _, req := range fake.describeAgenticSpacesReqs {
-				assert.Equal(t, testAgenticFsFilesystemID, tea.StringValue(req.FileSystemId))
-				assert.EqualValues(t, 100, tea.Int64Value(req.MaxResults))
-				assert.Empty(t, req.Filters)
-			}
-			assert.Empty(t, fake.listAccessPointsReqs)
-		})
+func TestAgenticfsDiscoveryQueriesByFileSystemPath(t *testing.T) {
+	fake := newFakeNasClientV2()
+	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
+		spacePage("ignored-next", spaceRecord("/unrelated/", "agentic-other"), spaceRecord("/wanted", testAgenticFsAgenticSpaceID)),
 	}
+	id, err := newAgenticfsCtrl(t, fake).discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, "/wanted/")
+	require.NoError(t, err)
+	assert.Equal(t, testAgenticFsAgenticSpaceID, id)
+	require.Len(t, fake.describeAgenticSpacesReqs, 1)
+	req := fake.describeAgenticSpacesReqs[0]
+	assert.Equal(t, testAgenticFsFilesystemID, tea.StringValue(req.FileSystemId))
+	assert.EqualValues(t, 100, tea.Int64Value(req.MaxResults))
+	assert.Empty(t, tea.StringValue(req.NextToken))
+	require.Len(t, req.Filters, 1)
+	assert.Equal(t, "FileSystemPath", tea.StringValue(req.Filters[0].Key))
+	assert.Equal(t, "/wanted/", tea.StringValue(req.Filters[0].Value))
+	assert.Empty(t, fake.listAccessPointsReqs)
 }
 
 func TestAgenticfsDiscoveryRejectsMalformedResponses(t *testing.T) {
@@ -92,26 +83,6 @@ func TestAgenticfsDiscoveryRejectsMalformedResponses(t *testing.T) {
 	}
 }
 
-func TestAgenticfsDiscoveryStopsOnPaginationCycle(t *testing.T) {
-	fake := newFakeNasClientV2()
-	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{spacePage("cycle")}
-	id, err := newAgenticfsCtrl(t, fake).discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, "/wanted/")
-	assert.Empty(t, id)
-	assert.Equal(t, codes.Aborted, status.Code(err))
-	assert.Len(t, fake.describeAgenticSpacesReqs, 2)
-}
-
-func TestAgenticfsDiscoveryBoundsPagination(t *testing.T) {
-	fake := newFakeNasClientV2()
-	for i := range 50 {
-		fake.describeAgenticSpacesResponses = append(fake.describeAgenticSpacesResponses, spacePage(strconv.Itoa(i+1)))
-	}
-	id, err := newAgenticfsCtrl(t, fake).discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, "/wanted/")
-	assert.Empty(t, id)
-	assert.Equal(t, codes.Aborted, status.Code(err))
-	assert.Len(t, fake.describeAgenticSpacesReqs, 50)
-}
-
 func TestAgenticfsDiscoveryHonorsCancellation(t *testing.T) {
 	fake := newFakeNasClientV2()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -133,18 +104,6 @@ func TestAgenticfsDiscoveryRejectsForeignFilesystem(t *testing.T) {
 	assert.Equal(t, codes.Aborted, status.Code(err))
 }
 
-func TestAgenticfsDiscoveryRejectsConflictingSpacesAcrossPages(t *testing.T) {
-	fake := newFakeNasClientV2()
-	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
-		spacePage("next", spaceRecord("/wanted/", testAgenticFsAgenticSpaceID)),
-		spacePage("", spaceRecord("/wanted/", "another-space")),
-	}
-	id, err := newAgenticfsCtrl(t, fake).discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, "/wanted/")
-	assert.Empty(t, id)
-	assert.Equal(t, codes.Aborted, status.Code(err))
-	assert.Len(t, fake.describeAgenticSpacesReqs, 2)
-}
-
 func TestAgenticfsCreateVolumeRecoversSpaceWithoutAccessPoint(t *testing.T) {
 	fake := newFakeNasClientV2()
 	fake.createAgenticSpaceErr = status.Error(codes.InvalidArgument, "Path already used")
@@ -159,17 +118,6 @@ func TestAgenticfsCreateVolumeRecoversSpaceWithoutAccessPoint(t *testing.T) {
 	assert.Equal(t, []string{"CreateAgenticSpace", "DescribeAgenticSpaces", "ListAccesspoints", "CreateAccesspoint", "DescribeAccesspoint"}, fake.callOrder)
 	assert.Empty(t, fake.deleteAgenticSpaceReqs)
 	assert.Empty(t, fake.deleteAccessPointIDs)
-}
-
-func TestAgenticfsDiscoveryDoesNotAcceptPartialMatch(t *testing.T) {
-	fake := newFakeNasClientV2()
-	fake.describeAgenticSpacesResponses = []*sdk.DescribeAgenticSpacesResponse{
-		spacePage("next", spaceRecord("/wanted/", testAgenticFsAgenticSpaceID)), nil,
-	}
-	id, err := newAgenticfsCtrl(t, fake).discoverAgenticSpaceByPath(context.Background(), testAgenticFsFilesystemID, "/wanted/")
-	assert.Empty(t, id)
-	assert.Equal(t, codes.Aborted, status.Code(err))
-	assert.Len(t, fake.describeAgenticSpacesReqs, 2)
 }
 
 func TestAgenticfsCreateVolumeDoesNotDiscoverWithoutPathConflict(t *testing.T) {

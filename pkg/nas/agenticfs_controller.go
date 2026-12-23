@@ -24,8 +24,8 @@ import (
 )
 
 const (
-	spaceListMaxResults = 100
-	spaceListMaxPages   = 50
+	spaceListFilterFileSystemPath = "FileSystemPath"
+	spaceListMaxResults           = 100
 )
 
 // agenticfsController orchestrates one PVC -> one AgenticSpace -> one AccessPoint.
