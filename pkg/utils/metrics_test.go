@@ -89,6 +89,26 @@ func TestWriteSharedMetricsInfo(t *testing.T) {
 	assert.Equal(t, expectedContent, string(content2))
 }
 
+func TestSandboxMetricsWithPodUIDKeepVolumesSeparate(t *testing.T) {
+	root := t.TempDir() + "/"
+	first := &csi.NodePublishVolumeRequest{
+		VolumeId: "first", TargetPath: "/run/csi/mount-root/oss/target-first",
+		VolumeContext: map[string]string{PodUIDKey: "sandbox-uid"},
+	}
+	second := &csi.NodePublishVolumeRequest{
+		VolumeId: "second", TargetPath: "/run/csi/mount-root/oss/target-second",
+		VolumeContext: first.VolumeContext,
+	}
+	firstDir := WriteMetricsInfo(root, first, "", "ossfs", "oss", "bucket")
+	secondDir := WriteMetricsInfo(root, second, "", "ossfs2", "oss", "bucket")
+	require.NotEqual(t, firstDir, secondDir)
+	require.FileExists(t, filepath.Join(firstDir, MountPointInfoFile))
+	require.FileExists(t, filepath.Join(secondDir, MountPointInfoFile))
+	require.NoError(t, RemovePublishedMetrics(root, first.VolumeId, first.TargetPath))
+	require.NoFileExists(t, filepath.Join(firstDir, MountPointInfoFile))
+	require.FileExists(t, filepath.Join(secondDir, MountPointInfoFile))
+}
+
 func TestWriteMetricsInfo(t *testing.T) {
 	// Create temporary directory
 	tmpDir, err := os.MkdirTemp("", "metrics-test-*")

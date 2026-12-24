@@ -4,6 +4,7 @@ package utils
 
 import (
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -118,7 +119,57 @@ func RemoveMetrics(
 	req *csi.NodeUnstageVolumeRequest,
 ) {
 	mountPointPath := GetFuseMetricsMountDir(metricsPathPrefix, req.VolumeId)
+	removeVolumeMetrics(mountPointPath, req.VolumeId)
+}
 
+// RemovePublishedMetrics removes per-Pod metrics for the matching publish target.
+func RemovePublishedMetrics(prefix, volumeID, target string) error {
+	removeIfMatching := func(path string) error {
+		info, err := os.ReadFile(filepath.Join(path, MountPointInfoFile))
+		if os.IsNotExist(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		fields := strings.SplitN(string(info), " ", 5)
+		if len(fields) == 5 && fields[3] == volumeID && fields[4] == target {
+			removeVolumeMetrics(path, volumeID)
+		}
+		return nil
+	}
+	cleanupErr := removeIfMatching(GetFuseMetricsMountDir(prefix, volumeID))
+	owners, err := os.ReadDir(prefix)
+	if os.IsNotExist(err) {
+		return cleanupErr
+	}
+	if err != nil {
+		return errors.Join(cleanupErr, err)
+	}
+	for _, owner := range owners {
+		if !owner.IsDir() {
+			continue
+		}
+		legacyDir := filepath.Base(filepath.Dir(target))
+		mountDir := publishedMetricsMountDir(target)
+		cleanupErr = errors.Join(cleanupErr, removeIfMatching(filepath.Join(prefix, owner.Name(), mountDir)))
+		if legacyDir != mountDir {
+			cleanupErr = errors.Join(cleanupErr, removeIfMatching(filepath.Join(prefix, owner.Name(), legacyDir)))
+		}
+	}
+	return cleanupErr
+}
+
+func publishedMetricsMountDir(target string) string {
+	parent := filepath.Dir(target)
+	// Agent Sandbox gives each OSS mount a distinct target beneath the same parent.
+	if parent == "/run/csi/mount-root/oss" {
+		return filepath.Base(target)
+	}
+	return filepath.Base(parent)
+}
+
+func removeVolumeMetrics(mountPointPath, volumeID string) {
 	// Arrays of metrics files to remove
 	metricsArrays := [][]string{
 		MountpointMetricsArray,
@@ -137,7 +188,7 @@ func RemoveMetrics(
 					continue
 				}
 				// File exists but cannot be removed, log error
-				klog.ErrorS(err, "Failed to remove metrics file", "file", filePath, "volumeId", req.VolumeId)
+				klog.ErrorS(err, "Failed to remove metrics file", "file", filePath, "volumeId", volumeID)
 			}
 		}
 	}
@@ -151,9 +202,9 @@ func RemoveMetrics(
 		}
 		// Directory is not empty or cannot be removed, skip silently
 		// This is expected behavior when there are other files in the directory
-		klog.ErrorS(err, "Metrics directory not removed", "path", mountPointPath, "volumeId", req.VolumeId)
+		klog.ErrorS(err, "Metrics directory not removed", "path", mountPointPath, "volumeId", volumeID)
 	} else {
-		klog.V(4).InfoS("Removed metrics directory", "path", mountPointPath, "volumeId", req.VolumeId)
+		klog.V(4).InfoS("Removed metrics directory", "path", mountPointPath, "volumeId", volumeID)
 	}
 }
 
@@ -186,19 +237,27 @@ func WriteMetricsInfo(metricsPathPrefix string,
 	if IsSubstrateVolumeContext(req.GetVolumeContext()) {
 		return ""
 	}
+	owner := MountOwnerUID(req.VolumeContext)
+	if owner == "" {
+		// Sandbox publishes may have neither a Pod UID nor a kubelet-style target.
+		return WriteSharedMetricsInfo(metricsPathPrefix, req, clientName, storageBackendName, fsName, req.TargetPath)
+	}
 	mountPointDir := req.GetVolumeId()
 	segments := strings.Split(req.TargetPath, "/")
 	if len(segments) > 1 {
-		mountPointDir = segments[len(segments)-2]
+		mountPointDir = publishedMetricsMountDir(req.TargetPath)
 	}
 
-	podUIDPath := metricsPathPrefix + MountOwnerUID(req.VolumeContext) + "/"
+	podUIDPath := metricsPathPrefix + owner + "/"
 
 	mountPointPath = podUIDPath + mountPointDir + "/"
 	if !IsFileExisting(mountPointPath) {
 		_ = os.MkdirAll(mountPointPath, os.FileMode(0755))
 	}
 	if !IsFileExisting(podUIDPath + PodInfoFile) {
+		if metricsTop == "" {
+			metricsTop = "10"
+		}
 		info := req.VolumeContext["csi.storage.k8s.io/pod.namespace"] + " " +
 			req.VolumeContext["csi.storage.k8s.io/pod.name"] + " " +
 			req.VolumeContext["csi.storage.k8s.io/pod.uid"] + " " +
