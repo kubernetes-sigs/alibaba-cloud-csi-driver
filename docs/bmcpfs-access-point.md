@@ -239,15 +239,15 @@ The two APs are mounted and authenticated independently (they may reference diff
 
 ## Behavior and constraints
 
-### Unmount and attach retention
+### Unmount and shared attach
 
-Multiple AP/fileset PVs of the same file system on one node share a single CPFS↔VSC attach. To keep unmounting safe in multi-AP scenarios, this version **does not detach** volumes whose volumeHandle carries a `+` suffix (AP volumes and fileset volumes). Instead it returns an error directly (`InvalidArgument`: `Volume with suffix is not detachable, please use the skip detach feature`):
+Multiple AP/fileset/cache PVs of the same file system on one node share a single CPFS↔VSC attach, while their `volumeHandle` values remain distinct. Standard per-volume Pod reference counting alone does not cover this shared attach, and the current implementation does not coordinate automatic cloud detach across handles.
 
-- Unmount requests keep failing and are retried, the VolumeAttachment is retained, mounts of other APs on the same node are not broken by mistake, and running Pods are unaffected.
-- To let AP/fileset volumes complete unmounting normally (on Pod deletion or PVC deletion), set `SKIP_BMCPFS_DETACH=true`: unmount succeeds immediately without performing a detach.
-- The attach between the file system and the node VSC is retained and cleaned up automatically when the VSC or the node is reclaimed.
-- To reclaim it earlier (for example when hitting the VSC attach quota), confirm the node has no active mount of that file system left, then detach manually via the NAS OpenAPI `DetachVscFromFilesystems`.
-- A later version plans to restore the standard reference-counted detach behavior through an enhanced external-attacher approach. That constraint will then be lifted, with no change required to PV configuration.
+- Node unmount and controller detach are separate operations. `SKIP_BMCPFS_DETACH` defaults to `false`.
+- With the default setting, `ControllerUnpublishVolume` for a VSC node rejects a handle with a non-empty `+suffix`, retaining the VolumeAttachment (VA) and shared cloud attach. Even the final suffixed volume does not automatically detach.
+- Plain handles retain the existing cloud detach behavior when skip is `false`. Mixing plain and suffixed handles is not guaranteed to be safe: unpublishing a plain handle can detach the file system while suffixed volumes still use it.
+- For shared scenarios, set `SKIP_BMCPFS_DETACH=true` globally in the BMCPFS controller. `ControllerUnpublishVolume` then returns success without cloud detach for both plain and suffixed handles; the VA can be removed, but the shared cloud attach remains. Reclaim the attachment through VSC/node lifecycle management or manually after confirming that no volumes still use it. The final volume does not automatically detach.
+- Deploying a coordinating external-attacher alone does not override the default suffixed-handle protection or provide automatic detach in this implementation. The skip setting bypasses cloud detach; it does not enable cross-handle reference coordination.
 
 ### Other constraints
 
