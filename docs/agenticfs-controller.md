@@ -100,6 +100,49 @@ wins. The timer is stopped on every exit. The polling budget is not a guarantee 
 total SDK duration: credential refresh in progress cannot be interrupted.
 Clock injection does not change that contract.
 
+Each Describe call gets the remaining polling budget as its retry budget. Once
+the budget is spent, the NAS throttler stops holding and retrying a poll call,
+without cutting short an attempt already sent, and the call made after the
+budget is sent once. A CSI deadline longer than the polling budget therefore
+does not keep a throttled poll running.
+
+## OpenAPI rate limits
+
+NAS meters the control plane per (region, action, account), so the driver paces
+each action on its own instead of sharing one budget:
+
+| Variable | Meaning | Default |
+|---|---|---|
+| `NAS_LIMIT_PERSECOND` | aggregate ceiling across all actions | 200 |
+| `NAS_ACTION_LIMIT_PERSECOND` | rate of an action without a published quota | 40 |
+
+`CreateDir` is paced at 20 QPS and `DescribeFileSystems` at 100 QPS from the
+published quota table. Every other action uses the per-action rate.
+
+Each call waits for the aggregate bucket and then for its action's bucket.
+Retries go through the same buckets, so a retry spends the same budget as a
+first attempt.
+
+Server-side throttling is handled by the shared `pkg/cloud/throttle.Throttler`,
+one per action, with the same delays as the BMCPFS throttlers (1s initial,
+10s max). When an action returns `Throttling.*`, its throttler holds that call
+and every later call of the same action, probes until the service accepts one,
+and then ramps admission back up instead of releasing the whole backlog at
+once. Other actions are not held back. A throttled call
+is retried until it succeeds, fails with another error, or its context ends;
+the context carries the CSI deadline, so that deadline is the retry budget.
+The accesspoint poll sets a shorter one, see [Time and cancellation](#time-and-cancellation).
+Timeouts and 5xx are not retried, even when a 5xx carries a `Throttling.*`
+code, because their outcome is unknown and `CreateAccessPoint` has no
+ClientToken.
+
+On the reference account, 300 concurrent AgenticFS volumes at 40 QPS per action
+produced no throttling response.
+
+`NAS_LIMIT_PERSECOND` used to be the only bucket. It now caps the aggregate
+only, so a deployment that set it to a small value to protect the account
+keeps that aggregate cap.
+
 ## Testing
 
 The controller and deletion suites are end-to-end tests over a fake NAS client.
