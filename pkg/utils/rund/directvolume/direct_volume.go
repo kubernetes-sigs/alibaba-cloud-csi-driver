@@ -2,9 +2,10 @@ package directvolume
 
 import (
 	"encoding/json"
-	utilsio "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/io"
 	"os"
 	"path/filepath"
+
+	utilsio "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils/io"
 
 	"github.com/pkg/errors"
 	"golang.org/x/sys/unix"
@@ -79,7 +80,7 @@ func VolumeMountInfo(volumePath string) (*MountInfo, error) {
 	return &mountInfo, nil
 }
 
-func RemovePVMXattr(volumePath, diskAttrPVMName string) error {
+func RemoveVirtioBlkXattr(volumePath, diskAttrName string) error {
 	mountInfo, err := VolumeMountInfo(volumePath)
 	if err != nil {
 		return err
@@ -88,15 +89,15 @@ func RemovePVMXattr(volumePath, diskAttrPVMName string) error {
 	if err != nil {
 		return err
 	}
-	return unix.Removexattr(mountInfo.Source, diskAttrPVMName)
+	return unix.Removexattr(mountInfo.Source, diskAttrName)
 }
 
-func CheckDevicePVMMounted(device, diskAttrPVMName string) bool {
-	var usePvm [8]byte
-	sz, err := unix.Getxattr(device, diskAttrPVMName, usePvm[:])
+func CheckDeviceVirtioBlkMounted(device, diskAttrName string) bool {
+	var v [8]byte
+	sz, err := unix.Getxattr(device, diskAttrName, v[:])
 	if err == nil {
 		// this disk has xattr, it is managed by us
-		if string(usePvm[:sz]) == "1" {
+		if string(v[:sz]) == "1" {
 			return true
 		}
 	} else if !utilsio.IsXattrNotFound(err) {

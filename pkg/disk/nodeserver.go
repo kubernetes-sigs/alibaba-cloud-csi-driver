@@ -313,9 +313,9 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	logger.V(2).Info("Starting mount", "source", sourcePath, "target", targetPath)
 
 	mkfsOptions := req.VolumeContext[MkfsOptions]
-	// Logics will be merged into runD when vfio of pvm is ready
-	if req.PublishContext["csi.alibabacloud.com/runtimeClassName"] == utils.PVMRunTimeTag {
-		logger.V(2).Info("start mount in pvm mode", "target", req.TargetPath)
+	switch req.PublishContext["csi.alibabacloud.com/runtimeClassName"] {
+	case utils.PVMRunTimeTag, utils.NestedVirtRunTimeTag: // PVM and nested virtualization RunD use virtio-blk
+		logger.V(2).Info("start mount in virtio-blk mode", "target", req.TargetPath)
 		mountFlags := req.GetVolumeCapability().GetMount().GetMountFlags()
 		pvName := utils.GetPvNameFormPodMnt(targetPath)
 		returned, err := ns.mountRunDVolumes(ctx, req.VolumeId, pvName, sourcePath, req.TargetPath, fsType, mkfsOptions, isBlock, true, mountFlags)
@@ -1211,7 +1211,7 @@ func (ns *nodeServer) umountRunDVolumes(logger klog.Logger, volumePath string) (
 	if isRunD3 {
 		removeRunD3File := func() error {
 			logger.V(2).Info("start delete mount info for KataVolume", "path", volumePath)
-			err := directvolume.RemovePVMXattr(volumePath, DiskXattrVirtioBlkName)
+			err := directvolume.RemoveVirtioBlkXattr(volumePath, DiskXattrVirtioBlkName)
 			if err != nil {
 				logger.V(1).Info("Remove xattr failed", "error", err)
 			}
@@ -1340,7 +1340,7 @@ func (ns *nodeServer) mountRunvVolumes(ctx context.Context, volumeId, sourcePath
 	return nil
 }
 
-func (ns *nodeServer) mountRunDVolumes(ctx context.Context, volumeId, pvName, sourcePath, targetPath, fsType, mkfsOptions string, isRawBlock, pvmMode bool, mountFlags []string) (bool, error) {
+func (ns *nodeServer) mountRunDVolumes(ctx context.Context, volumeId, pvName, sourcePath, targetPath, fsType, mkfsOptions string, isRawBlock, virtioBlk bool, mountFlags []string) (bool, error) {
 	logger := klog.FromContext(ctx)
 	logger.V(2).Info("Mount in RunD csi 3.0/2.0 protocol")
 	deviceName, err := ns.ad.repo.GetRootBlockDevice(logger, volumeId)
@@ -1370,7 +1370,7 @@ func (ns *nodeServer) mountRunDVolumes(ctx context.Context, volumeId, pvName, so
 		if err != nil {
 			return true, status.Errorf(codes.Internal, "rund3: can't get current volume driver: %v", err)
 		}
-		if deviceNumber == driver.GetDeviceNumber() && !pvmMode && vfioDrivers.Has(cDriver) {
+		if deviceNumber == driver.GetDeviceNumber() && !virtioBlk && vfioDrivers.Has(cDriver) {
 			logger.V(2).Info("volume already mounted, return normally", "deviceNumber", deviceNumber)
 			return true, nil
 		}
@@ -1413,12 +1413,12 @@ func (ns *nodeServer) mountRunDVolumes(ctx context.Context, volumeId, pvName, so
 			FSType:     fsType,
 		}
 
-		if pvmMode {
+		if virtioBlk {
 			mountInfo.DeviceType = directvolume.DeviceTypeVirtioBlk
 			mountInfo.Source = deviceName
 			err = directvolume.AddMountInfo(directvolume.EnsureVolumeAttributesFileDir(targetPath, isRawBlock), mountInfo)
 			if err != nil {
-				return true, fmt.Errorf("rund3: adding mount info to DirectVolume within pvm: %w", err)
+				return true, fmt.Errorf("rund3: adding mount info to DirectVolume with virtio-blk: %w", err)
 			}
 			_, err := os.Stat(deviceName)
 			if err != nil {
@@ -1546,9 +1546,9 @@ func (ns *nodeServer) checkMountedOfRunvAndRund(logger klog.Logger, volumeId, ta
 		return true
 	}
 
-	pvmMounted := directvolume.CheckDevicePVMMounted(device, DiskXattrVirtioBlkName)
-	logger.V(2).Info("check pvmMounted", "device", device, "pvmMounted", pvmMounted, "driver", cDriver)
-	if pvmMounted && defaultDrivers.Has(cDriver) {
+	virtioBlkMounted := directvolume.CheckDeviceVirtioBlkMounted(device, DiskXattrVirtioBlkName)
+	logger.V(2).Info("check virtio-blk Mounted", "device", device, "mounted", virtioBlkMounted, "driver", cDriver)
+	if virtioBlkMounted && defaultDrivers.Has(cDriver) {
 		return true
 	}
 

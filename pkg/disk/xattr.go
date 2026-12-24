@@ -19,7 +19,7 @@ var (
 	// but setting trusted xattr requires CAP_SYS_ADMIN capability, we may use user namespace instead in unit tests.
 	DiskXattrName = "trusted.csi-managed-disk"
 
-	// DiskXattrVirtioBlkName xattr is applied on the block device file to indicate that it is managed by the CSI driver in PVM ways.
+	// DiskXattrVirtioBlkName xattr is applied on the block device file to indicate that it is processed in CSI 3.0 virtio-blk mode
 	DiskXattrVirtioBlkName = "trusted.virtio-blk"
 )
 
