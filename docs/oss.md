@@ -10,6 +10,32 @@ Please refer to the [installation guide](./install.md) for detailed instructions
 
 ## Usage
 
+### RRSA with an external credential service
+
+Set `authType: rrsa` and configure the RAM role as usual. Set
+`rrsaEndpoint` to the external service's HTTPS URL and `rrsaAudience` to the
+audience it expects. CSI projects a ServiceAccount token with that audience into
+the FUSE Pod. The audience defaults to `sts.aliyuncs.com` when omitted.
+
+Both ossfs and ossfs2 call the configured endpoint for the initial credential
+exchange and subsequent refreshes. The endpoint accepts an STS-compatible
+`AssumeRoleWithOIDC` request and returns the final STS credentials, including
+their expiration. If the volume sets `assumeRoleArn` and optionally `externalId`,
+CSI records them on the FUSE Pod as `csi.alibabacloud.com/assume-role-arn` and
+`csi.alibabacloud.com/assume-role-external-id`. The service can identify the FUSE
+Pod from its verified token, read these annotations, and complete the role
+chain before responding to each exchange. When
+`rrsaEndpoint` is omitted, ossfs uses the default STS endpoint and performs the
+optional second `AssumeRole` call itself.
+
+To trust a custom CA, set `rrsaCASecret` to the name of a Secret containing
+`ca.crt` in the FUSE Pod's namespace. Otherwise the deployment can list
+endpoints that use the ServiceAccount CA in `csi.oss.rrsaClusterCAEndpoints`.
+Other endpoints use the system trust store.
+
+See [NAS RRSA with an external credential service](./nas-rrsa.md#using-a-credential-broker)
+for NAS configuration and the STS-compatible request and response format.
+
 ### Prerequisite
 
 * A working Kubernetes cluster.
