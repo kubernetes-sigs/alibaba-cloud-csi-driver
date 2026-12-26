@@ -65,8 +65,7 @@ func NewServers(endpoint string, m metadata.MetadataProvider, serviceType utils.
 	var cnfsGetter cnfsv1beta1.CNFSGetter
 	if cfg != nil {
 		clientset = kubernetes.NewForConfigOrDie(cfg)
-		crdCfg := options.GetRestConfigForCRD(*cfg)
-		cnfsGetter = cnfsv1beta1.NewCNFSGetter(dynamic.NewForConfigOrDie(crdCfg))
+		cnfsGetter = cnfsv1beta1.NewCNFSGetter(dynamic.NewForConfigOrDie(cfg))
 	}
 
 	fusePodManagers := ossfpm.GetAllOSSFusePodManagers(csiCfg, m, clientset, k8sVersion)

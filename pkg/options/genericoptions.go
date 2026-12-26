@@ -3,11 +3,9 @@ package options
 import (
 	"os"
 	"strconv"
-	"strings"
 
 	flag "github.com/spf13/pflag"
 
-	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 	"k8s.io/client-go/util/flowcontrol"
@@ -67,13 +65,5 @@ func GetRestConfig() (*rest.Config, error) {
 		klog.Infof("Using QPS %v and Burst %v for kube-apiserver", cfg.QPS, cfg.Burst)
 		cfg.RateLimiter = flowcontrol.NewTokenBucketRateLimiter(cfg.QPS, cfg.Burst)
 	}
-
-	cfg.AcceptContentTypes = strings.Join([]string{runtime.ContentTypeProtobuf, runtime.ContentTypeJSON}, ",")
-	cfg.ContentType = runtime.ContentTypeProtobuf
 	return cfg, nil
-}
-
-func GetRestConfigForCRD(cfg rest.Config) *rest.Config {
-	cfg.ContentType = runtime.ContentTypeJSON
-	return &cfg
 }

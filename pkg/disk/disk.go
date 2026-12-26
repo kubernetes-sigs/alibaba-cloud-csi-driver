@@ -142,9 +142,7 @@ func GlobalConfigSet(m metadata.MetadataProvider, csiCfg utils.Config) {
 		klog.Fatalf("Error building kubernetes clientset: %s", err.Error())
 	}
 
-	// snapshotClient does not support protobuf
-	crdCfg := options.GetRestConfigForCRD(*cfg)
-	snapClient, err := snapClientset.NewForConfig(crdCfg)
+	snapClient, err := snapClientset.NewForConfig(cfg)
 	if err != nil {
 		klog.Fatalf("Error building kubernetes snapclientset: %s", err.Error())
 	}
