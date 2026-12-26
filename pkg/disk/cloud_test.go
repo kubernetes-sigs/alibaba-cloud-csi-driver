@@ -11,6 +11,7 @@ import (
 	alicloudErr "github.com/aliyun/alibaba-cloud-sdk-go/sdk/errors"
 	"github.com/aliyun/alibaba-cloud-sdk-go/sdk/requests"
 	"github.com/aliyun/alibaba-cloud-sdk-go/services/ecs"
+	"github.com/container-storage-interface/spec/lib/go/csi"
 	gomock "github.com/golang/mock/gomock"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/disk/batcher"
@@ -245,6 +246,77 @@ func TestBuildCreateDiskRequest(t *testing.T) {
 	assert.Greater(t, len(req2.QueryParams), len(req.QueryParams))
 }
 
+func TestCreateVolumeSizeAutoAvailable(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		params  map[string]string
+		mutable map[string]string
+		wantGB  int64 // zero means no disk should be created
+	}{
+		{name: "agentic disk", params: map[string]string{"type": "cloud_agentic_disk", "storageClusterId": "pool", "volumeSizeAutoAvailable": "true"}, wantGB: 1},
+		{name: "SSD", params: map[string]string{"type": "cloud_ssd", "volumeSizeAutoAvailable": "yes"}, wantGB: 20},
+		{name: "option disabled", params: map[string]string{"type": "cloud_ssd"}},
+		{name: "entry", params: map[string]string{"type": "cloud_essd_entry", "volumeSizeAutoAvailable": "1"}, wantGB: 10},
+		{name: "unknown minimum", params: map[string]string{"type": "cloud", "volumeSizeAutoAvailable": "true"}, wantGB: 20},
+		{name: "PL2 exceeds auto-adjustment cap", params: map[string]string{"type": "cloud_essd", "performanceLevel": "PL2", "volumeSizeAutoAvailable": "true"}},
+		{
+			name:    "override PL0 with PL1",
+			params:  map[string]string{"type": "cloud_essd", "performanceLevel": "PL0", "volumeSizeAutoAvailable": "true"},
+			mutable: map[string]string{"performanceLevel": "PL1"},
+			wantGB:  20,
+		}, {
+			name:    "override PL1 with PL0",
+			params:  map[string]string{"type": "cloud_essd", "performanceLevel": "PL1", "volumeSizeAutoAvailable": "true"},
+			mutable: map[string]string{"performanceLevel": "PL0"},
+			wantGB:  1,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client, cd := testCreateDelete(t)
+			cs := controllerServer{cd: *cd}
+			if tc.wantGB > 0 {
+				client.EXPECT().CreateDisk(gomock.Any()).Do(func(req *ecs.CreateDiskRequest) {
+					assert.Equal(t, requests.NewInteger64(tc.wantGB), req.Size)
+				}).Return(&ecs.CreateDiskResponse{DiskId: "d-123"}, nil)
+			}
+			tc.params["zoneId"] = "cn-beijing-i"
+			resp, err := cs.CreateVolume(t.Context(), &csi.CreateVolumeRequest{
+				Name:              "disk-name",
+				CapacityRange:     &csi.CapacityRange{RequiredBytes: GBSIZE},
+				Parameters:        tc.params,
+				MutableParameters: tc.mutable,
+			})
+			if tc.wantGB == 0 {
+				require.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tc.wantGB*GBSIZE, resp.Volume.CapacityBytes)
+		})
+	}
+}
+
+func TestCreateVolumeSizeFallback(t *testing.T) {
+	client, cd := testCreateDelete(t)
+	cs := controllerServer{cd: *cd}
+	client.EXPECT().CreateDisk(gomock.Any()).Do(func(req *ecs.CreateDiskRequest) {
+		assert.Equal(t, "cloud_ssd", req.DiskCategory)
+		assert.Equal(t, requests.NewInteger(20), req.Size)
+	}).Return(nil, alicloudErr.NewServerError(400, `{"Code":"InvalidDataDiskCategory.NotSupported"}`, ""))
+	client.EXPECT().CreateDisk(gomock.Any()).Do(func(req *ecs.CreateDiskRequest) {
+		assert.Equal(t, "cloud_auto", req.DiskCategory)
+		assert.Equal(t, requests.NewInteger(1), req.Size)
+	}).Return(&ecs.CreateDiskResponse{DiskId: "d-123"}, nil)
+
+	resp, err := cs.CreateVolume(t.Context(), &csi.CreateVolumeRequest{
+		Name:          "disk-name",
+		CapacityRange: &csi.CapacityRange{RequiredBytes: GBSIZE},
+		Parameters:    map[string]string{"zoneId": "cn-beijing-i", "type": "cloud_ssd,cloud_auto", "volumeSizeAutoAvailable": "true"},
+	})
+	require.NoError(t, err)
+	assert.Equal(t, int64(GBSIZE), resp.Volume.CapacityBytes)
+}
+
 func TestGenerateAttempts(t *testing.T) {
 	cases := []struct {
 		name     string
@@ -332,6 +404,13 @@ func TestCheckExistingDisk(t *testing.T) {
 			name:  "match no PL requested",
 			args:  &diskVolumeArgs{RequestGB: 20, Type: []Category{DiskESSD}},
 			match: true,
+		}, {
+			name:  "legacy auto size",
+			args:  &diskVolumeArgs{RequestGB: 1, AutoSize: true, Type: []Category{DiskESSD}, PerformanceLevel: []PerformanceLevel{PERFORMANCE_LEVEL0}},
+			match: true,
+		}, {
+			name: "legacy size without auto size",
+			args: &diskVolumeArgs{RequestGB: 1, Type: []Category{DiskESSD}, PerformanceLevel: []PerformanceLevel{PERFORMANCE_LEVEL0}},
 		},
 	}
 	for _, c := range cases {
@@ -339,6 +418,7 @@ func TestCheckExistingDisk(t *testing.T) {
 			createAttempt, err := checkExistingDisk(disk, c.args)
 			assert.Equal(t, c.match, err == nil)
 			if c.match {
+				assert.Equal(t, int64(disk.Size), createAttempt.SizeGB)
 				assert.Equal(t, disk.Category, string(createAttempt.Category))
 				assert.Equal(t, disk.PerformanceLevel, string(createAttempt.PerformanceLevel))
 			}
@@ -362,21 +442,26 @@ func TestCreateDisk_Basic(t *testing.T) {
 			name:     "success",
 			supports: sets.New(DiskESSD),
 			args:     &diskVolumeArgs{Type: []Category{DiskESSD}, RequestGB: 20},
-			expected: createAttempt{Category: DiskESSD},
+			expected: createAttempt{Category: DiskESSD, SizeGB: 20},
 		}, {
 			name:     "success - fallback",
 			supports: sets.New(DiskESSD),
 			args:     &diskVolumeArgs{Type: []Category{DiskSSD, DiskESSD}, RequestGB: 20},
-			expected: createAttempt{Category: DiskESSD},
+			expected: createAttempt{Category: DiskESSD, SizeGB: 20},
+		}, {
+			name:     "only SSD supported by node",
+			supports: sets.New(DiskSSD),
+			args:     &diskVolumeArgs{Type: []Category{DiskESSDAuto, DiskSSD}, RequestGB: 1, AutoSize: true},
+			expected: createAttempt{Category: DiskSSD, SizeGB: 20},
 		}, {
 			name:     "success - empty supports",
 			args:     &diskVolumeArgs{Type: []Category{DiskESSD}, RequestGB: 20},
-			expected: createAttempt{Category: DiskESSD},
+			expected: createAttempt{Category: DiskESSD, SizeGB: 20},
 		}, {
 			name:     "success - EED",
 			args:     &diskVolumeArgs{Type: []Category{DiskEEDStandard}, RequestGB: 100},
 			instance: "i-someinstance",
-			expected: createAttempt{Category: DiskEEDStandard, Instance: "i-someinstance"},
+			expected: createAttempt{Category: DiskEEDStandard, Instance: "i-someinstance", SizeGB: 100},
 		}, {
 			name: "EED no instance",
 			args: &diskVolumeArgs{Type: []Category{DiskEEDStandard}, RequestGB: 100},
@@ -385,7 +470,7 @@ func TestCreateDisk_Basic(t *testing.T) {
 			name:          "EED virtual node",
 			args:          &diskVolumeArgs{Type: []Category{DiskEEDStandard}, RequestGB: 100},
 			isVirtualNode: true,
-			expected:      createAttempt{Category: DiskEEDStandard},
+			expected:      createAttempt{Category: DiskEEDStandard, SizeGB: 100},
 		}, {
 			name:     "unsupported",
 			supports: sets.New(DiskSSD),
@@ -448,6 +533,7 @@ func TestCreateDisk_ServerFailFallback(t *testing.T) {
 func TestCreateDisk_ParameterMismatch(t *testing.T) {
 	cases := []struct {
 		name     string
+		args     *diskVolumeArgs
 		existing []ecs.Disk
 		err      bool
 	}{
@@ -460,6 +546,10 @@ func TestCreateDisk_ParameterMismatch(t *testing.T) {
 				Category: "cloud_auto",
 				Size:     20,
 			}},
+		}, {
+			name:     "reuse legacy regional disk in mixed storage class",
+			args:     &diskVolumeArgs{Type: []Category{DiskRegional, DiskSSD}, ZoneID: "cn-beijing-i", RequestGB: 1, AutoSize: true},
+			existing: []ecs.Disk{{DiskId: "d-old", Category: "cloud_regional_disk_auto", Size: 20}},
 		}, {
 			name: "mismatch",
 			existing: []ecs.Disk{{
@@ -491,7 +581,10 @@ func TestCreateDisk_ParameterMismatch(t *testing.T) {
 				}, nil).After(r2)
 			}
 
-			args := &diskVolumeArgs{Type: []Category{DiskESSD, DiskESSDAuto}, RequestGB: 20}
+			args := c.args
+			if args == nil {
+				args = &diskVolumeArgs{Type: []Category{DiskESSD, DiskESSDAuto}, RequestGB: 20}
+			}
 			diskID, attempt, err := cd.createDisk(ctx, "disk-name", "", args, nil, "", false)
 			if c.err {
 				assert.Error(t, err)
@@ -504,6 +597,7 @@ func TestCreateDisk_ParameterMismatch(t *testing.T) {
 				} else {
 					d := c.existing[0]
 					assert.Equal(t, d.DiskId, diskID)
+					assert.Equal(t, int64(d.Size), attempt.SizeGB)
 					assert.Equal(t, Category(d.Category), attempt.Category)
 				}
 			}
