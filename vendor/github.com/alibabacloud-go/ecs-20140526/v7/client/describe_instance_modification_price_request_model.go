@@ -43,21 +43,29 @@ type iDescribeInstanceModificationPriceRequest interface {
 
 type DescribeInstanceModificationPriceRequest struct {
 	SystemDisk *DescribeInstanceModificationPriceRequestSystemDisk `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
-	// The information about data disks.
+	// The data disk information.
 	DataDisk []*DescribeInstanceModificationPriceRequestDataDisk `json:"DataDisk,omitempty" xml:"DataDisk,omitempty" type:"Repeated"`
+	// The end time of the temporary bandwidth change. The time is in the ISO 8601 standard and UTC time zone.
+	//
+	// This parameter takes effect only when InternetMaxBandwidthOut is specified.
+	//
 	// example:
 	//
 	// 2025-12-06T22Z
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
+	// The Internet Service Provider (ISP).
+	//
 	// example:
 	//
 	// BGP
 	ISP *string `json:"ISP,omitempty" xml:"ISP,omitempty"`
+	// The image ID.
+	//
 	// example:
 	//
 	// aliyun_2_1903_x64_20G_alibase_20200324.vhd
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The ID of the instance for which you want to query pricing information for a configuration upgrade.
+	// The instance ID for which you want to query the upgrade price.
 	//
 	// This parameter is required.
 	//
@@ -65,25 +73,33 @@ type DescribeInstanceModificationPriceRequest struct {
 	//
 	// i-bp1f2o4ldh8l****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The new instance type. We recommend that you call the [DescribeResourcesModification](https://help.aliyun.com/document_detail/66187.html) operation to query the instance types available for configuration upgrades in a specified zone.
+	// The target instance type for the instance upgrade. Before upgrading, call [DescribeResourcesModification](https://help.aliyun.com/document_detail/66187.html) to query the instance types available for upgrade in the specified zone.
 	//
-	// > When you call the DescribeInstanceModificationPrice operation, you must specify at least one of the following parameters: `InstanceType` and `DataDisk.N.*`.
+	// > When you query the price, the instance type parameter (`InstanceType`) and the data disk parameter (`DataDisk.N.*`) cannot be empty at the same time. You must specify at least one of them.
 	//
 	// example:
 	//
 	// ecs.g6e.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
+	// The network billing method. Valid values:
+	//
+	// - PayByBandwidth: pay-by-bandwidth.
+	//
+	// - PayByTraffic: pay-by-traffic.
+	//
 	// example:
 	//
 	// PayByTraffic
 	InternetChargeType *string `json:"InternetChargeType,omitempty" xml:"InternetChargeType,omitempty"`
+	// The maximum outbound public bandwidth.
+	//
 	// example:
 	//
 	// 10
 	InternetMaxBandwidthOut *int32  `json:"InternetMaxBandwidthOut,omitempty" xml:"InternetMaxBandwidthOut,omitempty"`
 	OwnerAccount            *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                 *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to view the latest list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -93,6 +109,10 @@ type DescribeInstanceModificationPriceRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
+	// The start time of the temporary bandwidth change. The time is in the ISO 8601 standard and UTC time zone.
+	//
+	// This parameter takes effect only when InternetMaxBandwidthOut is specified.
+	//
 	// example:
 	//
 	// 2025-12-05T22:40Z
@@ -261,11 +281,20 @@ func (s *DescribeInstanceModificationPriceRequest) Validate() error {
 }
 
 type DescribeInstanceModificationPriceRequestSystemDisk struct {
+	// The system disk category.
+	//
+	// example:
+	//
+	// cloud_ssd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
+	// The system disk performance level.
+	//
 	// example:
 	//
 	// PL0
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
+	// The size of the system disk.
+	//
 	// example:
 	//
 	// 40
@@ -312,65 +341,71 @@ func (s *DescribeInstanceModificationPriceRequestSystemDisk) Validate() error {
 }
 
 type DescribeInstanceModificationPriceRequestDataDisk struct {
-	// The category of data disk N. You can specify this parameter if you want to query the pricing information about newly attached subscription data disks. Valid values of N: 1 to 16. Valid values:
+	// The data disk category. Specify this parameter when you need to query the price of a new subscription data disk attached to the ECS instance. Valid values of N: 1 to 16. Valid values:
 	//
-	// 	- cloud_efficiency: utra disk.
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_ssd: standard SSD.
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- cloud_essd: ESSD.
+	// - cloud_essd: enterprise SSD.
 	//
-	// 	- cloud: basic disk.
+	// - cloud: basic disk.
 	//
-	// This parameter is empty by default.
+	// Default value: none.
 	//
-	// >  When you call the DescribeInstanceModificationPrice operation, you must specify at least one of the following parameters: `InstanceType` and `DataDisk.N.*`.
+	// > When you query the price, the instance type parameter (`InstanceType`) and the data disk parameter (`DataDisk.N.*`) cannot be empty at the same time. You must specify at least one of them.
 	//
 	// example:
 	//
 	// cloud_essd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
+	// The data disk ID.
+	//
+	// If this parameter is left empty, a new data disk is added.
+	//
+	// If this parameter is specified, an existing data disk is modified.
+	//
 	// example:
 	//
 	// d-bf4rupt9****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// The performance level of data disk N that is an enhanced SSD (ESSD). The value of N must be the same as that in `DataDisk.N.Category` when DataDisk.N.Category is set to cloud_essd. Valid values:
+	// The performance level of the data disk. This parameter is valid only when the data disk category is enterprise SSD. The value of N must be the same as the value of N in `DataDisk.N.Category=cloud_essd`. Valid values:
 	//
-	// 	- PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
+	// - PL0: Up to 10,000 random read/write IOPS per disk.
 	//
-	// 	- PL1: A single ESSD can deliver up to 50,000 random read/write IOPS.
+	// - PL1: Up to 50,000 random read/write IOPS per disk.
 	//
-	// 	- PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
+	// - PL2: Up to 100,000 random read/write IOPS per disk.
 	//
-	// 	- PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
+	// - PL3: Up to 1,000,000 random read/write IOPS per disk.
 	//
 	// Default value: PL1.
 	//
-	// For more information about ESSD performance levels, see [ESSDs](https://help.aliyun.com/document_detail/122389.html).
+	// For more information about how to select the performance level of an enterprise SSD, see [enterprise SSD](https://help.aliyun.com/document_detail/122389.html).
 	//
 	// example:
 	//
 	// PL1
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
-	// The capacity of data disk N. Valid values of N: 1 to 16. Unit: GiB. Valid values:
+	// The size of the data disk. Valid values of N: 1 to 16. Unit: GiB. Valid values:
 	//
-	// 	- Valid values when DataDisk.N.Category is set to cloud_efficiency: 20 to 32768.
+	// - cloud_efficiency: 20 to 32768.
 	//
-	// 	- Valid values when DataDisk.N.Category is set to cloud_ssd: 20 to 32768.
+	// - cloud_ssd: 20 to 32768.
 	//
-	// 	- Valid values when DataDisk.N.Category is set to cloud_essd: vary based on the `DataDisk.N.PerformanceLevel` value.
+	// - cloud_essd: The valid values vary based on the value of `DataDisk.N.PerformanceLevel`.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL0: 1 to 32768.
+	//     - PL0: 1 to 32768.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL1: 20 to 32768.
+	//     - PL1: 20 to 32768.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL2: 461 to 32768.
+	//     - PL2: 461 to 32768.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL3: 1261 to 32768.
+	//     - PL3: 1261 to 32768.
 	//
-	// 	- Valid values when DataDisk.N.Category is set to cloud: 5 to 2000.
+	// - cloud: 5 to 2000.
 	//
-	// The default value is the minimum capacity allowed for the specified data disk category.
+	// Default value: The minimum size allowed for the specified data disk category.
 	//
 	// example:
 	//

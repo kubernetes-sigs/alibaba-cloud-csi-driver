@@ -9,6 +9,8 @@ type iCreateAutoSnapshotPolicyRequest interface {
 	dara.Model
 	String() string
 	GoString() string
+	SetAssociationType(v string) *CreateAutoSnapshotPolicyRequest
+	GetAssociationType() *string
 	SetCopiedSnapshotsRetentionDays(v int32) *CreateAutoSnapshotPolicyRequest
 	GetCopiedSnapshotsRetentionDays() *int32
 	SetCopyEncryptionConfiguration(v *CreateAutoSnapshotPolicyRequestCopyEncryptionConfiguration) *CreateAutoSnapshotPolicyRequest
@@ -29,6 +31,8 @@ type iCreateAutoSnapshotPolicyRequest interface {
 	GetTag() []*CreateAutoSnapshotPolicyRequestTag
 	SetTargetCopyRegions(v string) *CreateAutoSnapshotPolicyRequest
 	GetTargetCopyRegions() *string
+	SetTargetTags(v []*CreateAutoSnapshotPolicyRequestTargetTags) *CreateAutoSnapshotPolicyRequest
+	GetTargetTags() []*CreateAutoSnapshotPolicyRequestTargetTags
 	SetAutoSnapshotPolicyName(v string) *CreateAutoSnapshotPolicyRequest
 	GetAutoSnapshotPolicyName() *string
 	SetRegionId(v string) *CreateAutoSnapshotPolicyRequest
@@ -42,11 +46,23 @@ type iCreateAutoSnapshotPolicyRequest interface {
 }
 
 type CreateAutoSnapshotPolicyRequest struct {
-	// The retention period of the snapshot copy in the destination region. Unit: days. Valid values:
+	// The association type between the automatic snapshot policy and target resources. Valid values:
 	//
-	// 	- \\-1: The snapshot copy is retained until it is deleted.
+	// - AssociatedWithDisk: Associated with disks.
 	//
-	// 	- 1 to 65535: The snapshot copy is retained for the specified number of days. After the retention period of the snapshot copy expires, the snapshot copy is automatically deleted.
+	// - AssociatedWithInstanceTag: Associated with instance tags.
+	//
+	// Default value: AssociatedWithDisk.
+	//
+	// example:
+	//
+	// AssociatedWithDisk
+	AssociationType *string `json:"AssociationType,omitempty" xml:"AssociationType,omitempty"`
+	// The retention period of cross-region replicated snapshots. Unit: days. Valid values:
+	//
+	// - -1: The snapshots are permanently retained.
+	//
+	// - 1 to 65535: The snapshots are retained for the specified number of days.
 	//
 	// Default value: -1.
 	//
@@ -54,20 +70,20 @@ type CreateAutoSnapshotPolicyRequest struct {
 	//
 	// 30
 	CopiedSnapshotsRetentionDays *int32 `json:"CopiedSnapshotsRetentionDays,omitempty" xml:"CopiedSnapshotsRetentionDays,omitempty"`
-	// The encryption parameters for cross-region snapshot replication.
+	// The parameter object for snapshot geo-redundancy backup encryption.
 	CopyEncryptionConfiguration *CreateAutoSnapshotPolicyRequestCopyEncryptionConfiguration `json:"CopyEncryptionConfiguration,omitempty" xml:"CopyEncryptionConfiguration,omitempty" type:"Struct"`
-	// Specifies whether to enable cross-region replication for snapshots.
+	// Specifies whether to enable automatic cross-region replication. Valid values:
 	//
-	// 	- true
+	// - true: Enabled.
 	//
-	// 	- false
+	// - false: Disabled.
 	//
 	// example:
 	//
 	// false
 	EnableCrossRegionCopy *bool  `json:"EnableCrossRegionCopy,omitempty" xml:"EnableCrossRegionCopy,omitempty"`
 	OwnerId               *int64 `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The resource group ID.
+	// The ID of the resource group.
 	//
 	// example:
 	//
@@ -75,29 +91,33 @@ type CreateAutoSnapshotPolicyRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// > This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// null
 	StorageLocationArn *string `json:"StorageLocationArn,omitempty" xml:"StorageLocationArn,omitempty"`
-	// The tags to add to the automatic snapshot policy.
+	// The list of tags for the automatic snapshot policy.
 	Tag []*CreateAutoSnapshotPolicyRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The destination region to which to copy the snapshot. You can specify only a single destination region.
+	// The destination region for cross-region snapshot replication. You can specify only one destination region.
 	//
 	// example:
 	//
 	// ["cn-hangzhou"]
 	TargetCopyRegions *string `json:"TargetCopyRegions,omitempty" xml:"TargetCopyRegions,omitempty"`
-	// The name of the automatic snapshot policy. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with http:// or https://. The name can contain letters, digits, colons (:), underscores (_), and hyphens (-).
+	// The list of target resource tags. The automatic snapshot policy matches target resources based on tags.
 	//
-	// By default, this parameter is left empty.
+	// This parameter is required when `AssociationType` is set to `AssociatedWithInstanceTag`.
+	TargetTags []*CreateAutoSnapshotPolicyRequestTargetTags `json:"TargetTags,omitempty" xml:"TargetTags,omitempty" type:"Repeated"`
+	// The name of the automatic snapshot policy. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character, and cannot start with http:// or https://. It can contain digits, colons (:), underscores (_), and hyphens (-).
+	//
+	// Default value: null.
 	//
 	// example:
 	//
 	// TestName
 	AutoSnapshotPolicyName *string `json:"autoSnapshotPolicyName,omitempty" xml:"autoSnapshotPolicyName,omitempty"`
-	// The ID of the region in which to create the automatic snapshot policy. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region to which the automatic snapshot policy belongs. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -105,11 +125,11 @@ type CreateAutoSnapshotPolicyRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"regionId,omitempty" xml:"regionId,omitempty"`
-	// The days of the week on which to create automatic snapshots. Valid values: 1 to 7, which correspond to Monday to Sunday. 1 indicates Monday. Format description:
+	// The days of the week when automatic snapshots are created. Valid values: 1 to 7, which represent Monday to Sunday. For example, 1 indicates Monday. Format:
 	//
-	// 	- Set this parameter to a JSON-formatted array. For example, a value of ["1"] specifies automatic snapshots to be created every Monday.
+	// - The parameter must be a JSON array. For example, ["1"] indicates that automatic snapshots are created every Monday.
 	//
-	// 	- To schedule multiple automatic snapshots to be created in a week, you can specify multiple values. Separate the values with commas (,). You can specify a maximum of seven days. For example, a value of ["1","3","5"] specifies automatic snapshots to be created every Monday, Wednesday, and Friday.
+	// - If you want to create automatic snapshots multiple times a week, you can specify multiple days separated by commas (,). You can specify up to 7 days. For example, ["1","3","5"] indicates that automatic snapshots are created every Monday, Wednesday, and Friday.
 	//
 	// This parameter is required.
 	//
@@ -117,11 +137,11 @@ type CreateAutoSnapshotPolicyRequest struct {
 	//
 	// ["1","2"]
 	RepeatWeekdays *string `json:"repeatWeekdays,omitempty" xml:"repeatWeekdays,omitempty"`
-	// The retention period of the automatic snapshot. Unit: days. Valid values:
+	// The retention period of automatic snapshots. Unit: days. Valid values:
 	//
-	// 	- \\-1: The automatic snapshot is retained until it is deleted.
+	// - -1: The snapshots are permanently retained.
 	//
-	// 	- 1 to 65535: The automatic snapshot is retained for the specified number of days. After the retention period of the automatic snapshot expires, the automatic snapshot is automatically deleted.
+	// - 1 to 65535: The snapshots are retained for the specified number of days.
 	//
 	// Default value: -1.
 	//
@@ -131,13 +151,13 @@ type CreateAutoSnapshotPolicyRequest struct {
 	//
 	// 30
 	RetentionDays *int32 `json:"retentionDays,omitempty" xml:"retentionDays,omitempty"`
-	// The points in time of the day at which to create automatic snapshots. The time must be in UTC+8. Unit: hours. Valid values: 0 to 23, which correspond to the 24 on-the-hour points in time from 00:00:00 to 23:00:00. For example, 1 indicates 01:00:00. Format description:
+	// The points in time when automatic snapshots are created. The time is in UTC+8 and measured in hours. Valid values: 0 to 23, which represent the 24 points in time from 00:00 to 23:00. For example, 1 indicates 01:00. Format:
 	//
-	// 	- Set this parameter to a JSON-formatted array. For example, a value of ["1"] specifies automatic snapshots to be created at 01:00:00.
+	// - The parameter must be a JSON array. For example, ["1"] indicates that automatic snapshots are created at 01:00.
 	//
-	// 	- To schedule multiple automatic snapshots to be created in a day, you can specify multiple values. Separate the values with commas (,). You can specify up to 24 points in time. For example, a value of ["1","3","5"] specifies automatic snapshots to be created at 01:00:00, 03:00:00, and 05:00:00.
+	// - If you want to create multiple automatic snapshots in a day, you can specify multiple points in time separated by commas (,). You can specify up to 24 points in time. For example, ["1","3","5"] indicates that automatic snapshots are created at 01:00, 03:00, and 05:00.
 	//
-	// >  If an automatic snapshot is being created when the time scheduled for creating another automatic snapshot is due, the new snapshot task is skipped. This may occur when a disk contains a large volume of data. For example, you scheduled snapshots to be automatically created at 09:00, 10:00, 11:00, and 12:00. The system starts to create a snapshot for the disk at 09:00:00. The process takes 80 minutes to complete because the disk contains a large volume of data and ends at 10:20:00. The system skips the automatic snapshot task scheduled for 10:00:00 and creates the next automatic snapshot for the disk at 11:00:00.
+	// > If the disk contains a large amount of data and the time taken to create a single automatic snapshot exceeds the interval between two points in time, the system skips the next point in time. For example, if you set the points in time to 09:00, 10:00, 11:00, and 12:00, and the snapshot creation starts at 09:00 and finishes at 10:20, taking 80 minutes, the system skips the 10:00 point in time and creates the next automatic snapshot at 11:00.
 	//
 	// This parameter is required.
 	//
@@ -153,6 +173,10 @@ func (s CreateAutoSnapshotPolicyRequest) String() string {
 
 func (s CreateAutoSnapshotPolicyRequest) GoString() string {
 	return s.String()
+}
+
+func (s *CreateAutoSnapshotPolicyRequest) GetAssociationType() *string {
+	return s.AssociationType
 }
 
 func (s *CreateAutoSnapshotPolicyRequest) GetCopiedSnapshotsRetentionDays() *int32 {
@@ -195,6 +219,10 @@ func (s *CreateAutoSnapshotPolicyRequest) GetTargetCopyRegions() *string {
 	return s.TargetCopyRegions
 }
 
+func (s *CreateAutoSnapshotPolicyRequest) GetTargetTags() []*CreateAutoSnapshotPolicyRequestTargetTags {
+	return s.TargetTags
+}
+
 func (s *CreateAutoSnapshotPolicyRequest) GetAutoSnapshotPolicyName() *string {
 	return s.AutoSnapshotPolicyName
 }
@@ -213,6 +241,11 @@ func (s *CreateAutoSnapshotPolicyRequest) GetRetentionDays() *int32 {
 
 func (s *CreateAutoSnapshotPolicyRequest) GetTimePoints() *string {
 	return s.TimePoints
+}
+
+func (s *CreateAutoSnapshotPolicyRequest) SetAssociationType(v string) *CreateAutoSnapshotPolicyRequest {
+	s.AssociationType = &v
+	return s
 }
 
 func (s *CreateAutoSnapshotPolicyRequest) SetCopiedSnapshotsRetentionDays(v int32) *CreateAutoSnapshotPolicyRequest {
@@ -265,6 +298,11 @@ func (s *CreateAutoSnapshotPolicyRequest) SetTargetCopyRegions(v string) *Create
 	return s
 }
 
+func (s *CreateAutoSnapshotPolicyRequest) SetTargetTags(v []*CreateAutoSnapshotPolicyRequestTargetTags) *CreateAutoSnapshotPolicyRequest {
+	s.TargetTags = v
+	return s
+}
+
 func (s *CreateAutoSnapshotPolicyRequest) SetAutoSnapshotPolicyName(v string) *CreateAutoSnapshotPolicyRequest {
 	s.AutoSnapshotPolicyName = &v
 	return s
@@ -305,17 +343,26 @@ func (s *CreateAutoSnapshotPolicyRequest) Validate() error {
 			}
 		}
 	}
+	if s.TargetTags != nil {
+		for _, item := range s.TargetTags {
+			if item != nil {
+				if err := item.Validate(); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	return nil
 }
 
 type CreateAutoSnapshotPolicyRequestCopyEncryptionConfiguration struct {
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	Arn []*CreateAutoSnapshotPolicyRequestCopyEncryptionConfigurationArn `json:"Arn,omitempty" xml:"Arn,omitempty" type:"Repeated"`
-	// Specifies whether to enable cross-region snapshot replication and encryption. Valid values:
+	// Specifies whether to enable encryption for cross-region snapshot backup. Valid values:
 	//
-	// 	- true
+	// - true: Yes.
 	//
-	// 	- false
+	// - false: No.
 	//
 	// Default value: false.
 	//
@@ -323,7 +370,7 @@ type CreateAutoSnapshotPolicyRequestCopyEncryptionConfiguration struct {
 	//
 	// false
 	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
-	// The ID of the Key Management Service (KMS) key used in cross-region snapshot replication and encryption.
+	// The KMS key ID used for encrypted snapshot geo-redundancy backups.
 	//
 	// example:
 	//
@@ -380,19 +427,19 @@ func (s *CreateAutoSnapshotPolicyRequestCopyEncryptionConfiguration) Validate() 
 }
 
 type CreateAutoSnapshotPolicyRequestCopyEncryptionConfigurationArn struct {
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// 1000000000
 	AssumeRoleFor *int64 `json:"AssumeRoleFor,omitempty" xml:"AssumeRoleFor,omitempty"`
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// hide
 	RoleType *string `json:"RoleType,omitempty" xml:"RoleType,omitempty"`
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
@@ -440,13 +487,13 @@ func (s *CreateAutoSnapshotPolicyRequestCopyEncryptionConfigurationArn) Validate
 }
 
 type CreateAutoSnapshotPolicyRequestTag struct {
-	// The key of tag N to add to the automatic snapshot policy. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot contain http:// or https://. The tag key cannot start with acs: or aliyun.
+	// The tag key of the automatic snapshot policy. Valid values of N: 1 to 20. If you specify this parameter, it cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with aliyun or acs: or contain http:// or https://.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the automatic snapshot policy. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain http:// or https://. The tag value cannot start with acs:.
+	// The tag value of the automatic snapshot policy. Valid values of N: 1 to 20. If you specify this parameter, it can be an empty string. The tag value can be up to 128 characters in length and cannot start with acs: or contain http:// or https://.
 	//
 	// example:
 	//
@@ -481,5 +528,60 @@ func (s *CreateAutoSnapshotPolicyRequestTag) SetValue(v string) *CreateAutoSnaps
 }
 
 func (s *CreateAutoSnapshotPolicyRequestTag) Validate() error {
+	return dara.Validate(s)
+}
+
+type CreateAutoSnapshotPolicyRequestTargetTags struct {
+	// The tag key.
+	//
+	// Valid values of N: 1 to 5.
+	//
+	// If you specify this parameter, it cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with aliyun or acs: or contain http:// or https://.
+	//
+	// example:
+	//
+	// TestKey
+	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The tag value.
+	//
+	// Valid values of N: 1 to 5.
+	//
+	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	//
+	// > If you leave this parameter empty or specify an empty string, it indicates any value.
+	//
+	// example:
+	//
+	// TestValue
+	Value *string `json:"Value,omitempty" xml:"Value,omitempty"`
+}
+
+func (s CreateAutoSnapshotPolicyRequestTargetTags) String() string {
+	return dara.Prettify(s)
+}
+
+func (s CreateAutoSnapshotPolicyRequestTargetTags) GoString() string {
+	return s.String()
+}
+
+func (s *CreateAutoSnapshotPolicyRequestTargetTags) GetKey() *string {
+	return s.Key
+}
+
+func (s *CreateAutoSnapshotPolicyRequestTargetTags) GetValue() *string {
+	return s.Value
+}
+
+func (s *CreateAutoSnapshotPolicyRequestTargetTags) SetKey(v string) *CreateAutoSnapshotPolicyRequestTargetTags {
+	s.Key = &v
+	return s
+}
+
+func (s *CreateAutoSnapshotPolicyRequestTargetTags) SetValue(v string) *CreateAutoSnapshotPolicyRequestTargetTags {
+	s.Value = &v
+	return s
+}
+
+func (s *CreateAutoSnapshotPolicyRequestTargetTags) Validate() error {
 	return dara.Validate(s)
 }

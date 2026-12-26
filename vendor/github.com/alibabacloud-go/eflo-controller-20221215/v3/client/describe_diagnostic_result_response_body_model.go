@@ -36,7 +36,7 @@ type DescribeDiagnosticResultResponseBody struct {
 	//
 	// i118913031696573280136
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The time when the device was created. The time is in ISO 8601 format.
+	// The time when the device was created. The time follows the ISO 8601 format.
 	//
 	// example:
 	//
@@ -50,7 +50,7 @@ type DescribeDiagnosticResultResponseBody struct {
 	DiagnosticId *string `json:"DiagnosticId,omitempty" xml:"DiagnosticId,omitempty"`
 	// The diagnostic information.
 	DiagnosticResults []interface{} `json:"DiagnosticResults,omitempty" xml:"DiagnosticResults,omitempty" type:"Repeated"`
-	// The diagnostic status.
+	// The diagnostic state.
 	//
 	// example:
 	//
@@ -62,7 +62,7 @@ type DescribeDiagnosticResultResponseBody struct {
 	//
 	// CheckByAiJobLogs
 	DiagnosticType *string `json:"DiagnosticType,omitempty" xml:"DiagnosticType,omitempty"`
-	// The time when the node exception ended. The time is in ISO 8601 format with a time zone, in the yyyy-MM-ddTHH:mm:ss+0800 format.
+	// The time when the node exception ended. The time follows the ISO 8601 standard and includes the time zone. The format is yyyy-MM-ddTHH:mm:ss+0800.
 	//
 	// example:
 	//

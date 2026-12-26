@@ -18,9 +18,9 @@ type iListSyslogsResponseBody interface {
 }
 
 type ListSyslogsResponseBody struct {
-	// The paginated list of log objects.
+	// The paginated list of logs.
 	Logs []*ListSyslogsResponseBodyLogs `json:"Logs,omitempty" xml:"Logs,omitempty" type:"Repeated"`
-	// The NextToken for the next page. Include this value in the request to retrieve the next page of results.
+	// The token for the next page. Include this value to request the next page of data.
 	//
 	// example:
 	//
@@ -95,7 +95,7 @@ type ListSyslogsResponseBodyLogs struct {
 	//
 	// ALIYUN_PUBLIC
 	Domain *string `json:"Domain,omitempty" xml:"Domain,omitempty"`
-	// The Linux syslog standard field.
+	// The standard Linux syslog facility field.
 	//
 	// example:
 	//
@@ -125,7 +125,7 @@ type ListSyslogsResponseBodyLogs struct {
 	//
 	// e01-cn-9lb36u4s601
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The Linux syslog standard field.
+	// The standard Linux syslog facility field.
 	//
 	// example:
 	//
@@ -143,49 +143,49 @@ type ListSyslogsResponseBodyLogs struct {
 	//
 	// damo-m53kr8kd-0008
 	Source *string `json:"Source,omitempty" xml:"Source,omitempty"`
-	// The Linux syslog standard field.
+	// The standard Linux syslog facility field.
 	//
 	// example:
 	//
 	// kernel
 	Syslogtag *string `json:"Syslogtag,omitempty" xml:"Syslogtag,omitempty"`
-	// The tag for the hostname.
+	// The hostname tag.
 	//
 	// example:
 	//
 	// damo-m53kr8kd-0008
 	TagHostname *string `json:"TagHostname,omitempty" xml:"TagHostname,omitempty"`
-	// The tag for the pack ID.
+	// The pack ID tag.
 	//
 	// example:
 	//
 	// D990314D3C25D7E8-1080
 	TagPackId *string `json:"TagPackId,omitempty" xml:"TagPackId,omitempty"`
-	// The tag for the path.
+	// The path tag.
 	//
 	// example:
 	//
 	// /var/log/kern
 	TagPath *string `json:"TagPath,omitempty" xml:"TagPath,omitempty"`
-	// The tag for the receive time. Specify a UNIX timestamp in seconds.
+	// The receive time tag. The value is a UNIX timestamp in seconds.
 	//
 	// example:
 	//
 	// 1687363348
 	TagReceiveTime *string `json:"TagReceiveTime,omitempty" xml:"TagReceiveTime,omitempty"`
-	// The tag for the user-defined ID.
+	// The user-defined ID tag.
 	//
 	// example:
 	//
 	// application_b
 	TagUserDefinedId *string `json:"TagUserDefinedId,omitempty" xml:"TagUserDefinedId,omitempty"`
-	// The time in UNIX timestamp format.
+	// The UNIX timestamp.
 	//
 	// example:
 	//
 	// 1687363346
 	Time *string `json:"Time,omitempty" xml:"Time,omitempty"`
-	// The topic, which is logserver or log2sls. Both are syslog servers. logserver collects logs over TCP, and log2sls collects logs over UDP.
+	// The topic. Valid values: logserver and log2sls. Both are syslog servers. logserver collects logs over TCP, and log2sls collects logs over UDP.
 	//
 	// example:
 	//

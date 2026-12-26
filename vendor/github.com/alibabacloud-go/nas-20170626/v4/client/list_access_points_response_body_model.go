@@ -22,7 +22,7 @@ type iListAccessPointsResponseBody interface {
 type ListAccessPointsResponseBody struct {
 	// The access point information.
 	AccessPoints []*ListAccessPointsResponseBodyAccessPoints `json:"AccessPoints,omitempty" xml:"AccessPoints,omitempty" type:"Repeated"`
-	// The query token. Set this parameter to the value of NextToken that was returned in the previous API call.
+	// The query token. The value is the NextToken parameter value returned by the previous API call.
 	//
 	// example:
 	//
@@ -102,73 +102,73 @@ func (s *ListAccessPointsResponseBody) Validate() error {
 }
 
 type ListAccessPointsResponseBodyAccessPoints struct {
-	// The access point ARN.
+	// The ARN of the access point.
 	//
 	// example:
 	//
 	// acs:nas:cn-hangzhou:178321033379****:accesspoint/ap-ie15yd****
 	ARN *string `json:"ARN,omitempty" xml:"ARN,omitempty"`
-	// The permission group name.
+	// The name of the permission group.
 	//
 	// example:
 	//
 	// DEFAULT_VPC_GROUP_NAME
 	AccessGroup *string `json:"AccessGroup,omitempty" xml:"AccessGroup,omitempty"`
-	// The access point ID.
+	// The ID of the access point.
 	//
 	// example:
 	//
 	// ap-ie15y*****
 	AccessPointId *string `json:"AccessPointId,omitempty" xml:"AccessPointId,omitempty"`
-	// The access point name.
+	// The name of the access point.
 	//
 	// example:
 	//
 	// test
 	AccessPointName *string `json:"AccessPointName,omitempty" xml:"AccessPointName,omitempty"`
-	// AgenticSpace Id。
+	// The AgenticSpace ID.
 	//
 	// example:
 	//
 	// agentic-229oypxjgpau2****
 	AgenticSpaceId *string `json:"AgenticSpaceId,omitempty" xml:"AgenticSpaceId,omitempty"`
-	// The time when the access point was created. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the access point was created. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2026-03-28T06:32:14Z
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The time when the agentic space was created. The time follows the ISO 8601 standard. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the Agentic space was created. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2026-06-10T10:08:08Z
 	CreateTimeUtc *string `json:"CreateTimeUtc,omitempty" xml:"CreateTimeUtc,omitempty"`
-	// The access point domain name.
+	// The domain name of the access point.
 	//
 	// example:
 	//
 	// ap-ie15ydanoz.001014****-w****.cn-hangzhou.nas.aliyuncs.com
 	DomainName *string `json:"DomainName,omitempty" xml:"DomainName,omitempty"`
-	// Indicates whether the RAM policy is enabled.
+	// Specifies whether the RAM policy is enabled.
 	//
 	// example:
 	//
 	// false
 	EnabledRam *bool `json:"EnabledRam,omitempty" xml:"EnabledRam,omitempty"`
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// example:
 	//
 	// 091yj49baxscll2****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The time when the access point was last modified. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the access point was modified. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2026-06-24T02:10:23Z
 	ModifyTime *string `json:"ModifyTime,omitempty" xml:"ModifyTime,omitempty"`
-	// The time when the agentic space was last modified. The time follows the ISO 8601 standard. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the Agentic space was updated. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
@@ -182,49 +182,45 @@ type ListAccessPointsResponseBodyAccessPoints struct {
 	//
 	// /
 	RootPath *string `json:"RootPath,omitempty" xml:"RootPath,omitempty"`
-	// The root directory permission.
+	// The permissions of the root directory.
 	RootPathPermission *ListAccessPointsResponseBodyAccessPointsRootPathPermission `json:"RootPathPermission,omitempty" xml:"RootPathPermission,omitempty" type:"Struct"`
-	// The current root directory status.
+	// The current status of the root directory. Valid values:
 	//
-	// Valid values:
-	//
-	// - 0: The root path status is unknown.
+	// - 0: The status of the root path is unknown.
 	//
 	// - 1: The root path does not exist. It may have been deleted by the user.
 	//
-	// - 2: The root path status is normal.
+	// - 2: The status of the root path is normal.
 	//
 	// example:
 	//
 	// 2
 	RootPathStatus *string `json:"RootPathStatus,omitempty" xml:"RootPathStatus,omitempty"`
-	// The current access point status.
+	// The current status of the access point. Valid values:
 	//
-	// Valid values:
+	// - active: The access point is available.
 	//
-	// - Active: Available.
+	// - inactive: The access point is unavailable.
 	//
-	// - Inactive: Unavailable.
+	// - pending: The access point is being created.
 	//
-	// - Pending: Being created.
+	// - deleting: The access point is being deleted.
 	//
-	// - Deleting: Being deleted.
-	//
-	// > You can mount a file system only when the status is Active.
+	// > You can mount the file system only when the status is active.
 	//
 	// example:
 	//
-	// Active
+	// active
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The access point tag list.
+	// The list of tags for the access point.
 	Tags []*ListAccessPointsResponseBodyAccessPointsTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
-	// The vSwitch ID.
+	// The ID of the vSwitch.
 	//
 	// example:
 	//
 	// vsw-2zevmwkwyztjuoffg****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The VPC ID.
+	// The ID of the VPC.
 	//
 	// example:
 	//
@@ -444,15 +440,19 @@ func (s *ListAccessPointsResponseBodyAccessPoints) Validate() error {
 }
 
 type ListAccessPointsResponseBodyAccessPointsPosixUser struct {
-	// The POSIX group ID.
+	// The ID of the POSIX user group.
 	//
 	// example:
 	//
 	// 10
 	PosixGroupId *int32 `json:"PosixGroupId,omitempty" xml:"PosixGroupId,omitempty"`
-	// The secondary group ID.
+	// The IDs of the secondary user groups.
+	//
+	// example:
+	//
+	// [100,123]
 	PosixSecondaryGroupIds []*int32 `json:"PosixSecondaryGroupIds,omitempty" xml:"PosixSecondaryGroupIds,omitempty" type:"Repeated"`
-	// The POSIX user ID.
+	// The ID of the POSIX user.
 	//
 	// example:
 	//
@@ -500,19 +500,19 @@ func (s *ListAccessPointsResponseBodyAccessPointsPosixUser) Validate() error {
 }
 
 type ListAccessPointsResponseBodyAccessPointsRootPathPermission struct {
-	// The owner group ID.
+	// The ID of the owner user group.
 	//
 	// example:
 	//
 	// 12
 	OwnerGroupId *int64 `json:"OwnerGroupId,omitempty" xml:"OwnerGroupId,omitempty"`
-	// The owner user ID.
+	// The ID of the owner user.
 	//
 	// example:
 	//
 	// 1
 	OwnerUserId *int64 `json:"OwnerUserId,omitempty" xml:"OwnerUserId,omitempty"`
-	// The POSIX permission.
+	// The POSIX permissions.
 	//
 	// example:
 	//

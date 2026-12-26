@@ -27,7 +27,7 @@ type ApplyAutoSnapshotPolicyRequest struct {
 	OwnerId              *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The ID of the automatic snapshot policy.
+	// The ID of the target automatic snapshot policy.
 	//
 	// This parameter is required.
 	//
@@ -35,7 +35,7 @@ type ApplyAutoSnapshotPolicyRequest struct {
 	//
 	// sp-bp14yziiuvu3s6jn****
 	AutoSnapshotPolicyId *string `json:"autoSnapshotPolicyId,omitempty" xml:"autoSnapshotPolicyId,omitempty"`
-	// The IDs of disks. The value is a JSON array that consists of disk IDs. Separate the disk IDs with commas (,).
+	// The IDs of one or more cloud disks. The value is a JSON array. Separate multiple cloud disk IDs with commas (,).
 	//
 	// This parameter is required.
 	//
@@ -43,7 +43,7 @@ type ApplyAutoSnapshotPolicyRequest struct {
 	//
 	// ["d-bp14k9cxvr5uzy54****", "d-bp1dtj8v7x6u08iw****", "d-bp1c0tyj9tfli2r8****"]
 	DiskIds *string `json:"diskIds,omitempty" xml:"diskIds,omitempty"`
-	// The region ID of the automatic snapshot policy and the disks. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the automatic snapshot policy and the cloud disks. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//

@@ -46,50 +46,57 @@ type iCreateCommandRequest interface {
 }
 
 type CreateCommandRequest struct {
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but make sure that the token is unique among different requests. **ClientToken*	- supports only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	//
+	// example:
+	//
+	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The Base64-encoded content of the command. Take note of the following items:
+	// The Base64-encoded content of the command.
 	//
-	// 	- The value must be Base64-encoded and cannot exceed 18 KB in size.
+	// - The value of this parameter must be Base64-encoded and cannot exceed 24 KB in size after encoding.
 	//
-	// 	- You can use custom parameters in the command content. To enable the custom parameter feature, you must set `EnableParameter` to true.
+	// - The command content supports custom parameters. To enable the custom parameter feature, specify `EnableParameter=true`:
 	//
-	//     	- Custom parameters are defined in the `{{}}` format. Within `{{}}`, the spaces and line feeds before and after the parameter names are ignored.
+	//     - Custom parameters are defined by enclosing the parameter name in `{{}}`. Spaces and line breaks before and after the parameter name in `{{}}` are ignored.
 	//
-	//     	- You can specify up to 20 custom parameters.
+	//     - The number of custom parameters cannot exceed 20.
 	//
-	//     	- A custom parameter name can contain only letters, digits, underscores (_), and hyphens (-). The name is case-insensitive. The ACS:: prefix cannot be used to specify non-built-in environment parameters.
+	//     - Custom parameter names can contain letters (a-z, A-Z), digits (0-9), hyphens (-), and underscores (_). The acs:: prefix for specifying non-built-in environment parameters is not supported. Other characters are not supported. Parameter names are case-insensitive.
 	//
-	//     	- Each custom parameter name can be up to 64 bytes in length.
+	//     - Each parameter name can be up to 64 bytes in length.
 	//
-	// 	- You can specify built-in environment parameters as custom parameters in a command. When you run the command, Cloud Assistant automatically uses the environment parameter values for the custom parameters. You can specify the following built-in environment variables:
+	// - You can specify built-in environment parameters as custom parameters. When the command is run, Cloud Assistant automatically replaces the parameters with the corresponding values from the environment. The following built-in environment parameters are supported:
 	//
-	//     	- `{{ACS::RegionId}}`: the region ID.
+	//     - `{{ACS::RegionId}}`: the region ID.
 	//
-	//     	- `{{ACS::AccountId}}`: the UID of the Alibaba Cloud account.
+	//     - `{{ACS::AccountId}}`: the UID of the Alibaba Cloud account.
 	//
-	//     	- `{{ACS::InstanceId}}`: the instance ID. If you want to run the command on multiple instances and specify `{{ACS::InstanceId}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
+	//     - `{{ACS::InstanceId}}`: the instance ID. When the command is sent to multiple instances and you want to use `{{ACS::InstanceId}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
 	//
-	//         	- Linux: 2.2.3.309
+	//         - Linux: 2.2.3.309
 	//
-	//         	- Windows: 2.1.3.309
+	//         - Windows: 2.1.3.309
 	//
-	//     	- `{{ACS::InstanceName}}`: the instance name. If you want to run the command on multiple instances and specify `{{ACS::InstanceName}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
+	//     - `{{ACS::InstanceName}}`: the instance name. When the command is sent to multiple instances and you want to use `{{ACS::InstanceName}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
 	//
-	//         	- Linux: 2.2.3.344
+	//         - Linux: 2.2.3.344
 	//
-	//         	- Windows: 2.1.3.344
+	//         - Windows: 2.1.3.344
 	//
-	//     	- `{{ACS::InvokeId}}`: the ID of the task. If you want to specify `{{ACS::InvokeId}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
+	//     - `{{ACS::InvokeId}}`: the command execution ID. To use `{{ACS::InvokeId}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
 	//
-	//         	- Linux: 2.2.3.309
+	//         - Linux: 2.2.3.309
 	//
-	//         	- Windows: 2.1.3.309
+	//         - Windows: 2.1.3.309
 	//
-	//     	- `{{ACS::CommandId}}`: the command ID. If you want to call the [RunCommand](https://help.aliyun.com/document_detail/141751.html) operation to run the command and specify `{{ACS::CommandId}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
 	//
-	//         	- Linux: 2.2.3.309
 	//
-	//         	- Windows: 2.1.3.309
+	//     - `{{ACS::CommandId}}`: the command ID. When you run a command by calling [RunCommand](https://help.aliyun.com/document_detail/141751.html) and want to use `{{ACS::CommandId}}` as a built-in environment parameter, make sure that the Cloud Assistant Agent version is not earlier than the following versions:
+	//
+	//         - Linux: 2.2.3.309
+	//
+	//         - Windows: 2.1.3.309
 	//
 	// This parameter is required.
 	//
@@ -99,25 +106,25 @@ type CreateCommandRequest struct {
 	CommandContent *string `json:"CommandContent,omitempty" xml:"CommandContent,omitempty"`
 	// The encoding mode of the command content (CommandContent). Valid values:
 	//
-	// 	- PlainText: The command content is not encoded.
+	// - PlainText: no encoding. The content is transmitted in plaintext.
 	//
-	// 	- Base64: The command content is Base64-encoded.
+	// - Base64: Base64 encoding.
 	//
 	// Default value: Base64.
 	//
-	// > If the specified value of this parameter is invalid, Base64 is used by default.
+	// >If an invalid value is specified, it is treated as Base64.
 	//
 	// example:
 	//
 	// PlainText
 	ContentEncoding *string `json:"ContentEncoding,omitempty" xml:"ContentEncoding,omitempty"`
-	// The description of the command. The description supports all character sets and can be up to 512 characters in length.
+	// The command description. All character sets are supported. The description can be up to 512 characters in length.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// Specifies whether to use custom parameters in the command.
+	// Specifies whether the command uses custom parameters.
 	//
 	// Default value: false.
 	//
@@ -125,13 +132,13 @@ type CreateCommandRequest struct {
 	//
 	// false
 	EnableParameter *bool `json:"EnableParameter,omitempty" xml:"EnableParameter,omitempty"`
-	// The launcher for script execution. The value cannot exceed 1 KB in length.
+	// The bootstrap program for script execution. The value cannot exceed 1 KB in length.
 	//
 	// example:
 	//
 	// python3 -u {{ACS::ScriptFileName|Ext(".py")}}
 	Launcher *string `json:"Launcher,omitempty" xml:"Launcher,omitempty"`
-	// The name of the command. The name supports all character sets and can be up to 128 characters in length.
+	// The command name. All character sets are supported. The name can be up to 128 characters in length.
 	//
 	// This parameter is required.
 	//
@@ -141,7 +148,7 @@ type CreateCommandRequest struct {
 	Name         *string `json:"Name,omitempty" xml:"Name,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The ID of the region in which to create the command. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -149,7 +156,7 @@ type CreateCommandRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which to assign the command.
+	// The ID of the resource group to which the command belongs.
 	//
 	// example:
 	//
@@ -157,9 +164,9 @@ type CreateCommandRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags to add to the command.
+	// The tags.
 	Tag []*CreateCommandRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// he maximum timeout period for the command execution on the instance. Unit: seconds. When a command that you created cannot be run, the command times out. When a command execution times out, Cloud Assistant Agent forcefully terminates the command process by canceling the PID.
+	// The maximum timeout period for command execution on the ECS instance. Unit: seconds. If the command cannot be run for some reason, a timeout occurs. After the timeout, the command process is forcefully terminated by canceling the PID of the command.
 	//
 	// Default value: 60.
 	//
@@ -167,13 +174,13 @@ type CreateCommandRequest struct {
 	//
 	// 60
 	Timeout *int64 `json:"Timeout,omitempty" xml:"Timeout,omitempty"`
-	// The command type. Valid values:
+	// The type of the command. Valid values:
 	//
-	// 	- RunBatScript: batch commands. These commands are applicable to Windows instances.
+	// - RunBatScript: creates a Bat script to run on Windows instances.
 	//
-	// 	- RunPowerShellScript: PowerShell commands. These commands are applicable to Windows instances.
+	// - RunPowerShellScript: creates a PowerShell script to run on Windows instances.
 	//
-	// 	- RunShellScript: shell commands. These commands are applicable to Linux instances.
+	// - RunShellScript: creates a Shell script to run on Linux instances.
 	//
 	// This parameter is required.
 	//
@@ -181,19 +188,19 @@ type CreateCommandRequest struct {
 	//
 	// RunShellScript
 	Type *string `json:"Type,omitempty" xml:"Type,omitempty"`
-	// The execution path of the command on ECS instances. The value can be up to 200 characters in length.
+	// The directory where the command is run on the ECS instance. The directory can be up to 200 characters in length.
 	//
-	// Default values:
+	// Default value:
 	//
-	// 	- For Linux instance, the default value is the home directory of the root user, which is the `/root` directory.
+	// - Linux instances: the home directory of the root user, which is `/root`.
 	//
-	// 	- For Windows instances, the default value is the directory where the Cloud Assistant Agent process resides, such as `C:\\Windows\\System32\\`.
+	// - Windows instances: the directory where the Cloud Assistant Agent process is located, such as `C:\\Windows\\System32`.
 	//
-	// >  If you set WorkingDir to a directory other than default ones, make sure that the directory exists on the instances.
+	// >If you set this parameter to a different directory, make sure that the directory exists on the instance.
 	//
 	// example:
 	//
-	// /root/
+	// /home/user
 	WorkingDir *string `json:"WorkingDir,omitempty" xml:"WorkingDir,omitempty"`
 }
 
@@ -372,19 +379,19 @@ func (s *CreateCommandRequest) Validate() error {
 }
 
 type CreateCommandRequestTag struct {
-	// The key of tag N. Valid values of N: 1 to 20. The tag key cannot be an empty string.
+	// The tag key of the command. Valid values of N: 1 to 20. The tag key cannot be an empty string.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added can be displayed in the response. If multiple tags are specified to query resources, up to 1,000 resources that have all these tags added can be displayed in the response. To query more than 1,000 resources that have specified tags, call [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count with the specified tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources that are attached with all specified tags cannot exceed 1,000. If the resource count exceeds 1,000, call [ListTagResources](https://help.aliyun.com/document_detail/110425.html) to query the resources.
 	//
-	// The tag key can be up to 64 characters in length and cannot start with `acs:` or `aliyun`. It cannot contain `http://` or `https://`.
+	// The tag key can be up to 64 characters in length and cannot start with `aliyun` or `acs:`. It cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the command. Valid values of N: 1 to 20. The tag value can be an empty string.
 	//
-	// It can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

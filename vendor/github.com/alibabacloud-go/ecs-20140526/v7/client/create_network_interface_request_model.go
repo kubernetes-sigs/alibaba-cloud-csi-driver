@@ -19,6 +19,8 @@ type iCreateNetworkInterfaceRequest interface {
 	GetDeleteOnRelease() *bool
 	SetDescription(v string) *CreateNetworkInterfaceRequest
 	GetDescription() *string
+	SetEnablePrimaryIPv6(v bool) *CreateNetworkInterfaceRequest
+	GetEnablePrimaryIPv6() *bool
 	SetEnhancedNetwork(v *CreateNetworkInterfaceRequestEnhancedNetwork) *CreateNetworkInterfaceRequest
 	GetEnhancedNetwork() *CreateNetworkInterfaceRequestEnhancedNetwork
 	SetInstanceType(v string) *CreateNetworkInterfaceRequest
@@ -82,113 +84,115 @@ type iCreateNetworkInterfaceRequest interface {
 }
 
 type CreateNetworkInterfaceRequest struct {
-	// > This parameter is no longer used.
+	// > **[Deprecated]**
 	//
 	// example:
 	//
 	// null
 	BusinessType *string `json:"BusinessType,omitempty" xml:"BusinessType,omitempty"`
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The **token*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The connection tracking configurations of the ENI.
+	// The network connectivity tracking configurations.
 	//
-	// Before you use this parameter, learn about how to manage connection timeout periods. For more information, see [Manage connection timeout periods](https://help.aliyun.com/document_detail/2865958.html).
+	// Before you use this parameter, read [Connection timeout management](https://help.aliyun.com/document_detail/2865958.html).
 	ConnectionTrackingConfiguration *CreateNetworkInterfaceRequestConnectionTrackingConfiguration `json:"ConnectionTrackingConfiguration,omitempty" xml:"ConnectionTrackingConfiguration,omitempty" type:"Struct"`
-	// Specifies whether to release the ENI when the associated instance is released. Valid values:
+	// Specifies whether to retain the ENI when the instance is released. Valid values:
 	//
-	// 	- true
+	// - true: does not retain the ENI.
 	//
-	// 	- false
+	// - false: retains the ENI.
 	//
 	// example:
 	//
 	// true
 	DeleteOnRelease *bool `json:"DeleteOnRelease,omitempty" xml:"DeleteOnRelease,omitempty"`
-	// The description of the ENI. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The description of the Elastic Network Interface (ENI). The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
 	//
-	// This parameter is empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// >  This parameter is not publicly available.
+	// Specifies whether the primary IPv6 address is enabled for the Elastic Network Interface (ENI).
+	EnablePrimaryIPv6 *bool `json:"EnablePrimaryIPv6,omitempty" xml:"EnablePrimaryIPv6,omitempty"`
+	// > This parameter is not available.
 	EnhancedNetwork *CreateNetworkInterfaceRequestEnhancedNetwork `json:"EnhancedNetwork,omitempty" xml:"EnhancedNetwork,omitempty" type:"Struct"`
-	// The type of the ENI. Valid values:
+	// The type of the Elastic Network Interface (ENI). Valid values:
 	//
-	// 	- Secondary: secondary ENI.
+	// - Secondary: secondary Elastic Network Interface (ENI).
 	//
-	// 	- Trunk: trunk ENI. This value is in invitational preview.
+	// - Trunk: trunk network interface controller (NIC) (in invitational preview).
 	//
 	// Default value: Secondary.
 	//
 	// example:
 	//
-	// null
+	// Secondary
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// IPv4 prefixes to assign to the ENI. Valid values of N: 1 to 10.
+	// One or more IPv4 prefixes that are allocated to the Elastic Network Interface (ENI). Valid values of N: 1 to 10.
 	//
-	// >  To assign IPv4 prefixes to the ENI, you must specify the Ipv4Prefix.N or Ipv4PrefixCount parameter, but not both.
+	// > If you want to configure IPv4 prefixes for the Elastic Network Interface (ENI), you must specify either the Ipv4Prefix.N parameter or the Ipv4PrefixCount parameter, but you cannot specify both parameters.
 	Ipv4Prefix []*string `json:"Ipv4Prefix,omitempty" xml:"Ipv4Prefix,omitempty" type:"Repeated"`
-	// The number of IPv4 prefixes to assign to the ENI. Valid values: 1 to 10.
+	// The number of IPv4 prefixes that are allocated to the Elastic Network Interface (ENI). Valid values: 1 to 10.
 	//
-	// >  To assign IPv4 prefixes to the ENI, you must specify the Ipv4Prefix.N or Ipv4PrefixCount parameter, but not both.
+	// > If you want to configure IPv4 prefixes for the Elastic Network Interface (ENI), you must specify either the Ipv4Prefix.N parameter or the Ipv4PrefixCount parameter, but you cannot specify both parameters.
 	//
 	// example:
 	//
-	// hide
+	// 1
 	Ipv4PrefixCount *int32 `json:"Ipv4PrefixCount,omitempty" xml:"Ipv4PrefixCount,omitempty"`
-	// IPv6 addresses to assign to the ENI. Valid values of N: 1 to 10.
+	// One or more IPv6 addresses that are allocated to the Elastic Network Interface (ENI). You can specify up to 10 IPv6 addresses. Valid values of N: 1 to 10.
 	//
 	// Example: Ipv6Address.1=2001:db8:1234:1a00::\\*\\*\\*\\*
 	//
-	// >  To assign IPv6 addresses to the ENI, you must specify the `Ipv6Addresses.N` or `Ipv6AddressCount` parameter, but not both.
+	// > If you want to configure IPv6 addresses for the Elastic Network Interface (ENI), you must specify either the Ipv6Addresses.N parameter or the Ipv6AddressCount parameter, but you cannot specify both parameters.
 	//
 	// example:
 	//
 	// 2001:db8:1234:1a00::****
 	Ipv6Address []*string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty" type:"Repeated"`
-	// The number of IPv6 addresses to randomly generate for the ENI. Valid values: 1 to 10.
+	// The number of IPv6 addresses that are randomly generated for the Elastic Network Interface (ENI). Valid values: 1 to 10.
 	//
-	// >  To assign IPv6 addresses to the ENI, you must specify the `Ipv6Addresses.N` or `Ipv6AddressCount` parameter, but not both.
+	// > If you want to configure IPv6 addresses for the Elastic Network Interface (ENI), you must specify either the Ipv6Addresses.N parameter or the Ipv6AddressCount parameter, but you cannot specify both parameters.
 	//
 	// example:
 	//
 	// 1
 	Ipv6AddressCount *int32 `json:"Ipv6AddressCount,omitempty" xml:"Ipv6AddressCount,omitempty"`
-	// IPv6 prefixes to assign to the ENI. Valid values of N: 1 to 10.
+	// One or more IPv6 prefixes that are allocated to the Elastic Network Interface (ENI). Valid values of N: 1 to 10.
 	//
-	// >  To assign IPv6 prefixes to the ENI, you must specify the Ipv6Prefix.N or Ipv6PrefixCount parameter, but not both.
+	// > If you want to configure IPv6 prefixes for the Elastic Network Interface (ENI), you must specify either the Ipv6Prefix.N parameter or the Ipv6PrefixCount parameter, but you cannot specify both parameters.
 	Ipv6Prefix []*string `json:"Ipv6Prefix,omitempty" xml:"Ipv6Prefix,omitempty" type:"Repeated"`
-	// The number of IPv6 prefixes to assign to the ENI. Valid values: 1 to 10.
+	// The number of IPv6 prefixes that are allocated to the Elastic Network Interface (ENI). Valid values: 1 to 10.
 	//
-	// >  To assign IPv6 prefixes to the ENI, you must specify the Ipv6Prefix.N or Ipv6PrefixCount parameter, but not both.
+	// > If you want to configure IPv6 prefixes for the Elastic Network Interface (ENI), you must specify either the Ipv6Prefix.N parameter or the Ipv6PrefixCount parameter, but you cannot specify both parameters.
 	//
 	// example:
 	//
-	// hide
+	// 1
 	Ipv6PrefixCount *int32 `json:"Ipv6PrefixCount,omitempty" xml:"Ipv6PrefixCount,omitempty"`
-	// The name of the ENI. The name must be 2 to 128 characters in length and can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the Elastic Network Interface (ENI). The name must be 2 to 128 characters in length and can contain Unicode letters (including English and Chinese characters), ASCII digits (0-9), colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// This parameter is left empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// testNetworkInterfaceName
 	NetworkInterfaceName *string `json:"NetworkInterfaceName,omitempty" xml:"NetworkInterfaceName,omitempty"`
-	// The communication settings of the ENI.
+	// The communication parameters of the Elastic Network Interface (ENI).
 	NetworkInterfaceTrafficConfig *CreateNetworkInterfaceRequestNetworkInterfaceTrafficConfig `json:"NetworkInterfaceTrafficConfig,omitempty" xml:"NetworkInterfaceTrafficConfig,omitempty" type:"Struct"`
-	// The communication mode of the ENI. Valid values:
+	// The communication mode of the Elastic Network Interface (ENI). Valid values:
 	//
-	// 	- Standard: uses the TCP communication mode.
+	// - Standard: uses the TCP communication mode.
 	//
-	// 	- HighPerformance: uses the remote direct memory access (RDMA) communication mode with Elastic RDMA Interface (ERI) enabled.
+	// - HighPerformance: enables the Elastic RDMA Interface (ERI) and uses the RDMA communication mode.
 	//
-	// >  ENIs in RDMA mode can be attached only to instances of the instance types that support ERIs. The number of ENIs in RDMA mode that are attached to an instance cannot exceed the maximum number of ENIs that the instance type supports. For more information, see [Overview of ECS instance families](https://help.aliyun.com/document_detail/25378.html) and [Configure eRDMA on an enterprise-level instance](https://help.aliyun.com/document_detail/336853.html).
+	// > An Elastic Network Interface (ENI) that uses the RDMA communication mode can be attached only to an instance of an instance type that supports ERI. The number of Elastic Network Interfaces (ENIs) that use the RDMA mode cannot exceed the limit of the instance family. For more information, see [Instance families](https://help.aliyun.com/document_detail/25378.html) and [Configure eRDMA on enterprise-level instances](https://help.aliyun.com/document_detail/336853.html)<props="china"> and [Configure eRDMA on GPU-accelerated instances](https://help.aliyun.com/document_detail/2248432.html).
 	//
 	// Default value: Standard.
 	//
@@ -198,43 +202,43 @@ type CreateNetworkInterfaceRequest struct {
 	NetworkInterfaceTrafficMode *string `json:"NetworkInterfaceTrafficMode,omitempty" xml:"NetworkInterfaceTrafficMode,omitempty"`
 	OwnerAccount                *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                     *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The primary private IP address of the ENI.
+	// The primary private IP address of the Elastic Network Interface (ENI).
 	//
-	// The specified IP address must be an idle IP address within the CIDR block of the vSwitch. If you do not specify this parameter, a random idle IP address within the vSwitch CIDR block is assigned to the ENI.
+	// The specified IP address must be an idle IP address in the CIDR block of the vSwitch. If you do not specify this parameter, by default, an idle IP address in the vSwitch is randomly allocated.
 	//
 	// example:
 	//
 	// ``172.17.**.**``
 	PrimaryIpAddress *string `json:"PrimaryIpAddress,omitempty" xml:"PrimaryIpAddress,omitempty"`
-	// Secondary private IP addresses to assign to the ENI. The IP addresses must be idle IP addresses in the CIDR block of the vSwitch with which to associate the ENI. Valid values of N: 0 to 10.
+	// One or more secondary private IP addresses that are selected from the idle IP addresses in the CIDR block of the vSwitch to which the Elastic Network Interface (ENI) belongs. Valid values of N: 0 to 10.
 	//
-	// >  To assign secondary private IP addresses to the ENI, you can specify the `PrivateIpAddress.N` or `SecondaryPrivateIpAddressCount` parameter, but not both.
+	// > When you allocate secondary private IP addresses, you cannot specify both the PrivateIpAddress.N parameter and the SecondaryPrivateIpAddressCount parameter.
 	//
 	// example:
 	//
 	// ``172.17.**.**``
 	PrivateIpAddress []*string `json:"PrivateIpAddress,omitempty" xml:"PrivateIpAddress,omitempty" type:"Repeated"`
-	// The number of queues supported by the ENI. Valid values: 1 to 2048.
+	// The number of queues for the Elastic Network Interface (ENI). Valid values: 1 to 2048.
 	//
-	// When you attach the ENI to an instance, make sure that the value of this parameter is less than the maximum number of queues per ENI that is allowed for the instance type. To view the maximum number of queues per ENI allowed for an instance type, you can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation and then check the return value of `MaximumQueueNumberPerEni`.
+	// When you attach the Elastic Network Interface (ENI), this value must be less than the maximum number of queues per network interface controller (NIC) supported by the instance type. You can invoke the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation to query the MaximumQueueNumberPerEni field for the maximum number of queues per network interface controller (NIC) supported by the instance type.
 	//
-	// This parameter is left empty by default. If you do not specify this parameter, the default number of queues per ENI for the instance type of an instance is used when you attach the ENI to the instance. To view the default number of queues per ENI for an instance type, you can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation and then check the return value of `SecondaryEniQueueNumber`.
+	// Default value: empty. When you attach the Elastic Network Interface (ENI), the default number of queues for the Elastic Network Interface (ENI) supported by the instance type is used. You can invoke the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation to query the SecondaryEniQueueNumber field for the default number of queues for the Elastic Network Interface (ENI) supported by the instance type.
 	//
 	// example:
 	//
 	// 1
 	QueueNumber *int32 `json:"QueueNumber,omitempty" xml:"QueueNumber,omitempty"`
-	// The number of queue pairs (QPs) supported by the elastic RDMA interface (ERI).
+	// The number of queues for the RDMA ENI.
 	//
-	// If you want to attach multiple ERIs to an instance, we recommend that you specify QueuePairNumber for each ERI based on the value of `QueuePairNumber` supported by the instance type and the number of ERIs that you want to use. Make sure that the total number of QPs of all ERIs does not exceed the maximum number of QPs supported by the instance type. For information about the maximum number of QPs supported by an instance type, see [DescribeInstanceTypes](https://help.aliyun.com/document_detail/2679699.html).
+	// If you want to attach multiple RDMA ENIs to an instance, we recommend that you manually specify the QueuePairNumber for each ENI based on the upper limit of QueuePairNumber for RDMA ENIs supported by the instance type and the number of ENIs that you plan to use. Make sure that the total number of QueuePairNumber for all ENIs does not exceed the maximum value allowed by the instance type. You can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/2679699.html) operation to view the upper limit of the instance type.
 	//
-	// >  If you do not specify QueuePairNumber for an ERI, the maximum number of QPs supported by the instance type may be used as the number of QPs supported by the ERI. In this case, you cannot attach an additional ERI to the instance. However, you can attach other types of ENIs to the instance.
+	// 	Notice: If you do not specify QueuePairNumber for an RDMA ENI, the upper limit of QueuePairNumber for all RDMA ENIs supported by the instance type is used by default. Therefore, after you attach an RDMA ENI for which QueuePairNumber is not specified, you cannot attach more RDMA ENIs. This limit does not apply to standard ENIs.</notice>
 	//
 	// example:
 	//
 	// 22
 	QueuePairNumber *int32 `json:"QueuePairNumber,omitempty" xml:"QueuePairNumber,omitempty"`
-	// The region in which to create the ENI. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The ID of the region where you want to create the Elastic Network Interface (ENI). You can invoke the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -242,7 +246,7 @@ type CreateNetworkInterfaceRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which you want to assign the ENI. You can call the [ListResourceGroups](https://help.aliyun.com/document_detail/158855.html) operation to query the most recent resource group list.
+	// The ID of the resource group. You can call the [ListResourceGroups](https://help.aliyun.com/document_detail/158855.html) operation to query resource group information.
 	//
 	// example:
 	//
@@ -250,75 +254,75 @@ type CreateNetworkInterfaceRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The receive (Rx) queue depth of the ENI.
+	// The inbound queue depth of the Elastic Network Interface (ENI).
 	//
-	// When you specify this parameter, take note of the following items:
+	// Take note of the following items:
 	//
-	// 	- The Rx queue depth of an ENI must be the same as the Tx queue depth of the ENI. Valid values: powers of 2 in the range of 8192 to 16384.
+	// - The inbound queue depth of the network interface controller (NIC) must be equal to the outbound queue depth. Valid values: 8192 to 16384. The value must be a power of 2.
 	//
-	// 	- A larger Rx queue depth yields higher inbound throughput but consumes more memory.
+	// - A larger inbound queue depth can improve inbound throughput but consumes more memory.
 	//
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// 8192
 	RxQueueSize *int32 `json:"RxQueueSize,omitempty" xml:"RxQueueSize,omitempty"`
-	// The number of private IP addresses to be assigned by ECS. Valid values: 1 to 49.
+	// The number of private IP addresses for automatic creation by ECS. Valid values: 1 to 49.
 	//
 	// example:
 	//
 	// 1
 	SecondaryPrivateIpAddressCount *int32 `json:"SecondaryPrivateIpAddressCount,omitempty" xml:"SecondaryPrivateIpAddressCount,omitempty"`
-	// The ID of the security group to which to assign the ENI. The security group and the ENI must belong to the same VPC.
+	// The ID of the security group to which you want to add the Elastic Network Interface (ENI). The security group and the Elastic Network Interface (ENI) must belong to the same VPC.
 	//
-	// > You must specify `SecurityGroupId` or `SecurityGroupIds.N` but not both.
+	// > When you invoke this operation, you must specify either SecurityGroupId or SecurityGroupIds.N, but you cannot specify both.
 	//
 	// example:
 	//
 	// sg-bp1fg655nh68xyz9i****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The IDs of security groups to which to assign the ENI. The security groups and the ENI must belong to the same VPC. The valid values of N are determined based on the maximum number of security groups to which an ENI can be assigned. For more information, see [Limits](https://help.aliyun.com/document_detail/25412.html).
+	// The IDs of one or more security groups to which you want to add the Elastic Network Interface (ENI). The security groups and the Elastic Network Interface (ENI) must belong to the same VPC. The valid values of N depend on the quota of security groups to which an Elastic Network Interface (ENI) can be added. For more information, see [Limits](https://help.aliyun.com/document_detail/25412.html).
 	//
-	// >  You must specify `SecurityGroupId` or `SecurityGroupIds.N` but not both.
+	// > When you invoke this operation, you must specify either SecurityGroupId or SecurityGroupIds.N, but you cannot specify both.
 	//
 	// example:
 	//
 	// sg-bp1fg655nh68xyz9i****
 	SecurityGroupIds []*string `json:"SecurityGroupIds,omitempty" xml:"SecurityGroupIds,omitempty" type:"Repeated"`
-	// Specifies whether to enable the source and destination IP address check feature. We recommend that you enable the feature to improve network security. Valid value:
+	// Specifies whether to enable the source/destination checking feature. We recommend that you enable this feature to improve network security. Valid values:
 	//
-	// 	- true
+	// - true: enables the feature.
 	//
-	// 	- false
+	// - false: disables the feature.
 	//
 	// Default value: false.
 	//
-	// >  This feature is available only in some regions. Before you use this method, read [Source and destination IP address check](https://help.aliyun.com/document_detail/2863210.html).
+	// > This feature is supported only in specific regions. Before you use this feature, read [Source/destination checking](https://help.aliyun.com/document_detail/2863210.html).
 	//
 	// example:
 	//
 	// false
 	SourceDestCheck *bool `json:"SourceDestCheck,omitempty" xml:"SourceDestCheck,omitempty"`
-	// The tags to add to the ENI.
+	// The tags of the Elastic Network Interface (ENI).
 	Tag []*CreateNetworkInterfaceRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The transmit (Tx) queue depth of the ENI.
+	// The outbound queue depth of the Elastic Network Interface (ENI).
 	//
-	// When you specify this parameter, take note of the following items:
+	// Take note of the following items:
 	//
-	// 	- The Tx queue depth of an ENI must be the same as the Rx queue depth of the ENI. Valid values: powers of 2 in the range of 8192 to 16384.
+	// - The outbound queue depth of the network interface controller (NIC) must be equal to the inbound queue depth. Valid values: 8192 to 16384. The value must be a power of 2.
 	//
-	// 	- A larger Tx queue depth yields higher outbound throughput but consumes more memory.
+	// - A larger outbound queue depth can improve outbound throughput but consumes more memory.
 	//
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// 8192
 	TxQueueSize *int32 `json:"TxQueueSize,omitempty" xml:"TxQueueSize,omitempty"`
-	// The ID of the vSwitch to which to connect the ENI. Private IP addresses are assigned to the ENI from within the CIDR block of the vSwitch.
+	// The ID of the vSwitch to which the Elastic Network Interface (ENI) belongs. The private IP address of the Elastic Network Interface (ENI) is selected from the idle IP addresses in the CIDR block of the vSwitch.
 	//
-	// >  A secondary ENI can be attached to only an instance that is in the same zone as the ENI. The instance and the ENI can be connected to different vSwitches.
+	// 	Notice: The Elastic Network Interface (ENI) and the instance to which you want to attach the Elastic Network Interface (ENI) must belong to the same zone, but they can belong to different vSwitches.</notice>
 	//
 	// This parameter is required.
 	//
@@ -326,11 +330,11 @@ type CreateNetworkInterfaceRequest struct {
 	//
 	// vsw-bp1s5fnvk4gn2tws03****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// > This parameter is no longer used.
+	// > **[Deprecated]**
 	//
 	// example:
 	//
-	// null
+	// false
 	Visible *bool `json:"Visible,omitempty" xml:"Visible,omitempty"`
 }
 
@@ -360,6 +364,10 @@ func (s *CreateNetworkInterfaceRequest) GetDeleteOnRelease() *bool {
 
 func (s *CreateNetworkInterfaceRequest) GetDescription() *string {
 	return s.Description
+}
+
+func (s *CreateNetworkInterfaceRequest) GetEnablePrimaryIPv6() *bool {
+	return s.EnablePrimaryIPv6
 }
 
 func (s *CreateNetworkInterfaceRequest) GetEnhancedNetwork() *CreateNetworkInterfaceRequestEnhancedNetwork {
@@ -504,6 +512,11 @@ func (s *CreateNetworkInterfaceRequest) SetDeleteOnRelease(v bool) *CreateNetwor
 
 func (s *CreateNetworkInterfaceRequest) SetDescription(v string) *CreateNetworkInterfaceRequest {
 	s.Description = &v
+	return s
+}
+
+func (s *CreateNetworkInterfaceRequest) SetEnablePrimaryIPv6(v bool) *CreateNetworkInterfaceRequest {
+	s.EnablePrimaryIPv6 = &v
 	return s
 }
 
@@ -686,17 +699,17 @@ func (s *CreateNetworkInterfaceRequest) Validate() error {
 }
 
 type CreateNetworkInterfaceRequestConnectionTrackingConfiguration struct {
-	// The timeout period for TCP connections in the TIME_WAIT or CLOSE_WAIT state. Unit: seconds. Valid values: integers from 3 to 15.
+	// The timeout period for TCP connections in the TIME_WAIT and CLOSED states. Unit: seconds. Valid values: integers from 3 to 15.
 	//
 	// Default value: 3.
 	//
-	// >  If the associated Elastic Compute Service (ECS) instance is used with a Network Load Balancer (NLB) or Classic Load Balancer (CLB) instance, the default timeout period for TCP connections in the `TIME_WAIT` state is 15 seconds.
+	// > If your ECS instance is used together with an NLB or CLB instance, the default timeout period for connections in the TIME_WAIT state is 15 seconds.
 	//
 	// example:
 	//
 	// 3
 	TcpClosedAndTimeWaitTimeout *int32 `json:"TcpClosedAndTimeWaitTimeout,omitempty" xml:"TcpClosedAndTimeWaitTimeout,omitempty"`
-	// The timeout period for TCP connections in the ESTABLISHED state. Unit: seconds. Valid values: 30, 60, 80, 100, 200, 300, 500, 700, and 910.
+	// The timeout period for established TCP connections. Unit: seconds. Valid values: 30, 60, 80, 100, 200, 300, 500, 700, and 910.
 	//
 	// Default value: 910.
 	//
@@ -708,7 +721,7 @@ type CreateNetworkInterfaceRequestConnectionTrackingConfiguration struct {
 	//
 	// Default value: 30.
 	//
-	// >  If the associated ECS instance is used with an NLB or CLB instance, the default timeout period for UDP flows is 100 seconds.
+	// > If your ECS instance is used together with an NLB or CLB instance, the default value is 100 seconds.
 	//
 	// example:
 	//
@@ -756,19 +769,31 @@ func (s *CreateNetworkInterfaceRequestConnectionTrackingConfiguration) Validate(
 }
 
 type CreateNetworkInterfaceRequestEnhancedNetwork struct {
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
+	EnableExpress *bool `json:"EnableExpress,omitempty" xml:"EnableExpress,omitempty"`
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// true
 	EnableRss *bool `json:"EnableRss,omitempty" xml:"EnableRss,omitempty"`
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// true
-	EnableSriov                     *bool  `json:"EnableSriov,omitempty" xml:"EnableSriov,omitempty"`
-	VirtualFunctionQuantity         *int32 `json:"VirtualFunctionQuantity,omitempty" xml:"VirtualFunctionQuantity,omitempty"`
+	EnableSriov *bool `json:"EnableSriov,omitempty" xml:"EnableSriov,omitempty"`
+	// The number of virtual functions when SR-IOV is enabled. Valid values: 1 to 256.
+	//
+	// example:
+	//
+	// 1
+	VirtualFunctionQuantity *int32 `json:"VirtualFunctionQuantity,omitempty" xml:"VirtualFunctionQuantity,omitempty"`
+	// The total number of queues for virtual functions when SR-IOV is enabled.
+	//
+	// example:
+	//
+	// 4
 	VirtualFunctionTotalQueueNumber *int32 `json:"VirtualFunctionTotalQueueNumber,omitempty" xml:"VirtualFunctionTotalQueueNumber,omitempty"`
 }
 
@@ -778,6 +803,10 @@ func (s CreateNetworkInterfaceRequestEnhancedNetwork) String() string {
 
 func (s CreateNetworkInterfaceRequestEnhancedNetwork) GoString() string {
 	return s.String()
+}
+
+func (s *CreateNetworkInterfaceRequestEnhancedNetwork) GetEnableExpress() *bool {
+	return s.EnableExpress
 }
 
 func (s *CreateNetworkInterfaceRequestEnhancedNetwork) GetEnableRss() *bool {
@@ -794,6 +823,11 @@ func (s *CreateNetworkInterfaceRequestEnhancedNetwork) GetVirtualFunctionQuantit
 
 func (s *CreateNetworkInterfaceRequestEnhancedNetwork) GetVirtualFunctionTotalQueueNumber() *int32 {
 	return s.VirtualFunctionTotalQueueNumber
+}
+
+func (s *CreateNetworkInterfaceRequestEnhancedNetwork) SetEnableExpress(v bool) *CreateNetworkInterfaceRequestEnhancedNetwork {
+	s.EnableExpress = &v
+	return s
 }
 
 func (s *CreateNetworkInterfaceRequestEnhancedNetwork) SetEnableRss(v bool) *CreateNetworkInterfaceRequestEnhancedNetwork {
@@ -821,51 +855,79 @@ func (s *CreateNetworkInterfaceRequestEnhancedNetwork) Validate() error {
 }
 
 type CreateNetworkInterfaceRequestNetworkInterfaceTrafficConfig struct {
-	// The communication mode of the ENI.
+	// The communication mode of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// HighPerformance
 	NetworkInterfaceTrafficMode *string `json:"NetworkInterfaceTrafficMode,omitempty" xml:"NetworkInterfaceTrafficMode,omitempty"`
-	// The number of queues supported by the ENI.
+	// The number of queues for the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// 8
 	QueueNumber *int32 `json:"QueueNumber,omitempty" xml:"QueueNumber,omitempty"`
-	// The number of QPs supported by the ERI.
+	// The number of queues for the RDMA ENI.
 	//
 	// example:
 	//
 	// 8
 	QueuePairNumber *int32 `json:"QueuePairNumber,omitempty" xml:"QueuePairNumber,omitempty"`
-	// The Rx queue depth of the ENI.
+	// The inbound queue depth of the Elastic Network Interface (ENI).
 	//
-	// >  This parameter is in invitational preview and is not publicly available. To use this parameter, [submit a ticket](https://smartservice.console.aliyun.com/service/create-ticket-intl).
 	//
-	// When you specify this parameter, take note of the following items:
+	// <props="china">
 	//
-	// 	- This parameter is applicable only to 7th-generation or later ECS instance types.
+	// > This parameter is in invitational preview and is not available. If you want to use this parameter, [submit a ticket](https://selfservice.console.aliyun.com/ticket/createIndex) to apply for whitelist access.
 	//
-	// 	- This parameter is applicable to Linux images.
 	//
-	// 	- A larger Rx queue depth yields higher inbound throughput and reduces packet loss rates but consumes more memory.
+	//
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// > This parameter is in invitational preview and is not available. If you want to use this parameter, [submit a ticket](https://smartservice.console.aliyun.com/service/create-ticket-intl) to apply for whitelist access.
+	//
+	//
+	//
+	// When you use this parameter, take note of the following items:
+	//
+	// - This parameter applies only to ECS instance families of Generation 7 and later.
+	//
+	// - This parameter applies only to Linux images.
+	//
+	// - A larger inbound queue depth can improve inbound throughput and reduce the packet loss rate, but consumes more memory.
 	//
 	// example:
 	//
 	// 8192
 	RxQueueSize *int32 `json:"RxQueueSize,omitempty" xml:"RxQueueSize,omitempty"`
-	// The Tx queue depth of the ENI.
+	// The outbound queue depth of the Elastic Network Interface (ENI).
 	//
-	// >  This parameter is in invitational preview and is not publicly available. To use this parameter, [submit a ticket](https://smartservice.console.aliyun.com/service/create-ticket-intl).
 	//
-	// When you specify this parameter, take note of the following items:
+	// <props="china">
 	//
-	// 	- This parameter is applicable only to 7th-generation or later ECS instance types.
+	// > This parameter is in invitational preview and is not available. If you want to use this parameter, [submit a ticket](https://selfservice.console.aliyun.com/ticket/createIndex) to apply for whitelist access.
 	//
-	// 	- This parameter is applicable to Linux images.
 	//
-	// 	- A larger Tx queue depth yields higher outbound throughput and reduces packet loss rates but consumes more memory.
+	//
+	//
+	//
+	//
+	// <props="intl">
+	//
+	// > This parameter is in invitational preview and is not available. If you want to use this parameter, [submit a ticket](https://smartservice.console.aliyun.com/service/create-ticket-intl) to apply for whitelist access.
+	//
+	//
+	//
+	// When you use this parameter, take note of the following items:
+	//
+	// - This parameter applies only to ECS instance families of Generation 7 and later.
+	//
+	// - This parameter applies only to Linux images.
+	//
+	// - A larger outbound queue depth can improve outbound throughput and reduce the packet loss rate, but consumes more memory.
 	//
 	// example:
 	//
@@ -931,13 +993,13 @@ func (s *CreateNetworkInterfaceRequestNetworkInterfaceTrafficConfig) Validate() 
 }
 
 type CreateNetworkInterfaceRequestTag struct {
-	// The key of tag N to add to the ENI. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length. It cannot start with aliyun or acs: and cannot contain `http://` or `https://`.
+	// The tag key of the Elastic Network Interface (ENI). Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length, and cannot start with `aliyun` or `acs:`. The tag key cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the ENI. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The tag value of the Elastic Network Interface (ENI). Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

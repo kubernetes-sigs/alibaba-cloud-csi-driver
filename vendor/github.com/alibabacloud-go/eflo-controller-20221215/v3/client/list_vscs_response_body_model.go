@@ -22,7 +22,7 @@ type iListVscsResponseBody interface {
 }
 
 type ListVscsResponseBody struct {
-	// This parameter is not returned. Use the \\`TotalCount\\` parameter instead.
+	// This parameter is not returned. Use the \`TotalCount\` parameter instead.
 	//
 	// example:
 	//
@@ -151,7 +151,7 @@ type ListVscsResponseBodyVscs struct {
 	//
 	// test_name
 	VscName *string `json:"VscName,omitempty" xml:"VscName,omitempty"`
-	// The type of the VSC. Valid values: \\`primary\\` and \\`standard\\`.
+	// The type of the VSC. Valid values: \`primary\` and \`standard\`.
 	//
 	// example:
 	//

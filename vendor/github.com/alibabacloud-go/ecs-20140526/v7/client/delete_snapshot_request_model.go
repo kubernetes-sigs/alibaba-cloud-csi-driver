@@ -24,11 +24,11 @@ type iDeleteSnapshotRequest interface {
 }
 
 type DeleteSnapshotRequest struct {
-	// Specifies whether to force delete the snapshot that has been used to create cloud disks. Valid values:
+	// Specifies whether to force delete a snapshot that has been used to create a disk. Valid values:
 	//
-	// 	- true: force deletes the snapshot. After the snapshot is force deleted, the cloud disks created from the snapshot cannot be re-initialized.
+	// - true: Force deletes the snapshot. After the snapshot is forcibly deleted, the disk cannot be reinitialized.
 	//
-	// 	- false: does not force delete the snapshot.
+	// - false: Does not force delete the snapshot.
 	//
 	// Default value: false.
 	//

@@ -36,21 +36,21 @@ type iDescribePrefixListsRequest interface {
 }
 
 type DescribePrefixListsRequest struct {
-	// The IP address family. Valid values:
+	// The address family of the prefix list. Valid values:
 	//
-	// 	- IPv4
+	// - IPv4
 	//
-	// 	- IPv6
+	// - IPv6
 	//
-	// This parameter is empty by default, which indicates that all prefix lists are queried.
+	// Default value: empty, which indicates that information about all prefix lists is queried.
 	//
 	// example:
 	//
 	// IPv4
 	AddressFamily *string `json:"AddressFamily,omitempty" xml:"AddressFamily,omitempty"`
-	// The number of entries per page.
+	// The number of entries per page for a paged query.
 	//
-	// Valid values: 1 to 100.
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -58,7 +58,7 @@ type DescribePrefixListsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the request to retrieve a new page of results. Set the value to the `NextToken` value returned in the last call to this operation. Leave this parameter empty the first time you call this operation.
+	// The pagination token. Set this parameter to the `NextToken` value returned in the previous call. You do not need to set this parameter for the first request.
 	//
 	// example:
 	//
@@ -66,7 +66,7 @@ type DescribePrefixListsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The IDs of prefix lists. Valid values of N: 0 to 100.
+	// The prefix list ID. Valid values of N: 0 to 100.
 	//
 	// example:
 	//
@@ -78,7 +78,7 @@ type DescribePrefixListsRequest struct {
 	//
 	// PrefixListNameSample
 	PrefixListName *string `json:"PrefixListName,omitempty" xml:"PrefixListName,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -94,7 +94,7 @@ type DescribePrefixListsRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags of the prefix list.
+	// The tags.
 	Tag []*DescribePrefixListsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -228,15 +228,15 @@ func (s *DescribePrefixListsRequest) Validate() error {
 }
 
 type DescribePrefixListsRequestTag struct {
-	// The key of tag N of the prefix list. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length. It cannot start with aliyun or acs: and cannot contain `http:// or https://`.
+	// The tag key of the prefix list. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with `aliyun` or `acs:`. It cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the prefix list. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the prefix list. Valid values of N: 1 to 20. The tag value can be an empty string.
 	//
-	// The tag value can be up to 128 characters in length and cannot contain `http:// or https://`.
+	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

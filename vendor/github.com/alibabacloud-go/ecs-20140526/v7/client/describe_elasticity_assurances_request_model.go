@@ -45,7 +45,7 @@ type iDescribeElasticityAssurancesRequest interface {
 
 type DescribeElasticityAssurancesRequest struct {
 	PrivatePoolOptions *DescribeElasticityAssurancesRequestPrivatePoolOptions `json:"PrivatePoolOptions,omitempty" xml:"PrivatePoolOptions,omitempty" type:"Struct"`
-	// The billing method of the instance. Set the value to PostPaid. Only pay-as-you-go instances can be created by using elasticity assurances.
+	// The billing method of the instance. Valid values: PostPaid. Only pay-as-you-go is supported.
 	//
 	// Default value: PostPaid.
 	//
@@ -53,15 +53,15 @@ type DescribeElasticityAssurancesRequest struct {
 	//
 	// PostPaid
 	InstanceChargeType *string `json:"InstanceChargeType,omitempty" xml:"InstanceChargeType,omitempty"`
-	// The instance type.
+	// The instance type. You can use the instance type to query only active elasticity assurances. Released elasticity assurances can be queried only by using `PrivatePoolOptions.Ids`.
 	//
 	// example:
 	//
 	// ecs.c6.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// The maximum number of entries to return on each page.
+	// The maximum number of entries per page for a paged query.
 	//
-	// Valid values: 1 to 100.
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -69,7 +69,7 @@ type DescribeElasticityAssurancesRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the request to retrieve a new page of results. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token for the elasticity assurance query. Obtain the value from the result of the previous request.
 	//
 	// example:
 	//
@@ -79,9 +79,9 @@ type DescribeElasticityAssurancesRequest struct {
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	// The type of the elasticity assurance. Valid values:
 	//
-	// 	- ElasticityAssurance: the general-purpose elasticity assurance. RecurrenceRules is not specified for a general-purpose elasticity assurance.
+	// - ElasticityAssurance: standard elasticity assurance. This is the type when RecurrenceRules is not specified.
 	//
-	// 	- TimeDivisionElasticityAssurance: the time-segmented elasticity assurance. RecurrenceRules is specified for a time-segmented assurance.
+	// - TimeDivisionElasticityAssurance: time-division elasticity assurance. This is the type when RecurrenceRules is specified.
 	//
 	// example:
 	//
@@ -93,7 +93,7 @@ type DescribeElasticityAssurancesRequest struct {
 	//
 	// null
 	Platform *string `json:"Platform,omitempty" xml:"Platform,omitempty"`
-	// The region ID of the elasticity assurances. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The ID of the region to which the elasticity assurance belongs. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -101,9 +101,9 @@ type DescribeElasticityAssurancesRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group. If you configure this parameter to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response.
+	// The ID of the resource group. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// > Resources in the default resource group are displayed in the response regardless of whether you configure this parameter.
+	// >Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -113,27 +113,27 @@ type DescribeElasticityAssurancesRequest struct {
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// The status of the elasticity assurance. Valid values:
 	//
-	// 	- All: All states.
+	// - All: all states.
 	//
-	// 	- Deactivated: The elasticity assurance is pending activation. This state is in invitational preview.
+	// - Deactived: to be activated. This state is in invitational preview.
 	//
-	// 	- Preparing: The elasticity assurance is being prepared.
+	// - Preparing: being prepared.
 	//
-	// 	- Prepared: The elasticity assurance is to take effect.
+	// - Prepared: to take effect.
 	//
-	// 	- Active: The elasticity assurance is in effect.
+	// - Active: in effect.
 	//
-	// 	- Released: The elasticity assurance is released.
+	// - Released: released.
 	//
-	// If you do not specify this parameter, elasticity assurances in states other than Pending and Released are queried.
+	// If you do not specify this parameter, elasticity assurances in all states except Pending and Released are queried.
 	//
 	// example:
 	//
 	// Active
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The tags.
+	// The list of tag key-value pairs bound to the elasticity assurance.
 	Tag []*DescribeElasticityAssurancesRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The zone ID of the elasticity assurances.
+	// The zone ID in the region to which the elasticity assurance belongs.
 	//
 	// example:
 	//
@@ -312,7 +312,7 @@ func (s *DescribeElasticityAssurancesRequest) Validate() error {
 }
 
 type DescribeElasticityAssurancesRequestPrivatePoolOptions struct {
-	// The IDs of the elasticity assurances. The value can be a JSON array that consists of up to 100 elasticity assurance IDs. Separate the IDs with commas (,).
+	// The list of elasticity assurance IDs. The value can be a JSON array that consists of up to 100 IDs. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//
@@ -342,15 +342,15 @@ func (s *DescribeElasticityAssurancesRequestPrivatePoolOptions) Validate() error
 }
 
 type DescribeElasticityAssurancesRequestTag struct {
-	// The key of tag N. Valid values of N: 1 to 20.
+	// The tag key. N indicates that you can set multiple tag keys for filtering. Valid values of N: 1 to 20.
 	//
-	// If you specify a tag to query resources, up to 1,000 resources with this tag are returned in the response. If you specify multiple tags to query resources, up to 1,000 resources with all these tags are returned in the response. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count with this tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources that have all specified tags attached cannot exceed 1,000. If the resource count exceeds 1,000, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query resources.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N. Valid values of N: 1 to 20.
+	// The tag value. N indicates that you can specify multiple tag keys for filtering. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

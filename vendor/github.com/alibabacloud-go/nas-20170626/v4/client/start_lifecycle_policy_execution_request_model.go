@@ -16,7 +16,7 @@ type iStartLifecyclePolicyExecutionRequest interface {
 }
 
 type StartLifecyclePolicyExecutionRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//
@@ -24,7 +24,7 @@ type StartLifecyclePolicyExecutionRequest struct {
 	//
 	// bmcpfs-0015****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The lifecycle policy ID.
+	// The ID of the lifecycle policy.
 	//
 	// This parameter is required.
 	//

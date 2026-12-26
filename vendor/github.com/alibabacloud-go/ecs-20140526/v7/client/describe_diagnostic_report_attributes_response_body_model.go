@@ -42,25 +42,21 @@ type DescribeDiagnosticReportAttributesResponseBody struct {
 	//
 	// example:
 	//
-	// {
-	//
-	//     "OfflineDiagReportStatus":"CONFIRMED"
-	//
-	// }
+	// {"OfflineDiagReportStatus":"CONFIRMED"}
 	Attributes *string `json:"Attributes,omitempty" xml:"Attributes,omitempty"`
-	// The time when the diagnostic report was created.
+	// The time when the diagnostic report was created. The time follows the ISO 8601 standard and is in UTC.
 	//
 	// example:
 	//
 	// 2022-07-11T12:00:00Z
 	CreationTime *string `json:"CreationTime,omitempty" xml:"CreationTime,omitempty"`
-	// The end of the reporting period of the diagnostic report. The value is the EndTime value that was passed in when you called the [CreateDiagnosticReport](https://help.aliyun.com/document_detail/442490.html) operation to create the diagnostic report.
+	// The end time. This is the parameter passed when you call the [CreateDiagnosticReport](https://help.aliyun.com/document_detail/442490.html) operation to create a diagnostic report. The time follows the ISO 8601 standard and is in UTC.
 	//
 	// example:
 	//
 	// 2022-07-11T14:00:00Z
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
-	// The time when the diagnostic report was complete.
+	// The time when the diagnostic report was completed. The time follows the ISO 8601 standard and is in UTC.
 	//
 	// example:
 	//
@@ -73,7 +69,7 @@ type DescribeDiagnosticReportAttributesResponseBody struct {
 	//
 	// dms-bp17p0qwtr72zmu*****
 	MetricSetId *string `json:"MetricSetId,omitempty" xml:"MetricSetId,omitempty"`
-	// The ID of the diagnostic report, which is the unique identifier of the report.
+	// The ID of the diagnostic report, which uniquely identifies the resource diagnostic report.
 	//
 	// example:
 	//
@@ -85,47 +81,47 @@ type DescribeDiagnosticReportAttributesResponseBody struct {
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3****
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The resource ID.
+	// The ID of the resource.
 	//
 	// example:
 	//
 	// i-uf6i0tv2refv8wz*****
 	ResourceId *string `json:"ResourceId,omitempty" xml:"ResourceId,omitempty"`
-	// The type of the resource. ResourceType can only be set to instance, which indicates that only instances are supported.
+	// The resource type. Valid value: instance.
 	//
 	// example:
 	//
 	// instance
 	ResourceType *string `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
-	// The severity level of the diagnostic report. The value of this parameter is determined by the highest severity level of all diagnostic metrics. Valid values:
+	// The severity level of the report. This is the highest severity level among all metrics. The severity levels in ascending order are:
 	//
-	// 	- Unknown: The diagnostic has not started, failed to run, or exited unexpectedly without a diagnosis.
+	// - Unknown: The initial state, which indicates that the diagnosis has not started or the diagnostic program exited abnormally, and no diagnostic conclusion is available.
 	//
-	// 	- Normal: No exceptions were detected.
+	// - Normal: The diagnosis is normal and no issues are found.
 	//
-	// 	- Info: Diagnostic information was recorded and may be related to exceptions.
+	// - Info: Associated information is available, which may be related to an exception.
 	//
-	// 	- Warn: Diagnostic information was recorded and may indicate potential exceptions.
+	// - Warn: Associated information is available, which may cause an exception.
 	//
-	// 	- Critical: Critical exceptions were detected.
+	// - Critical: A critical exception exists.
 	//
 	// example:
 	//
 	// Normal
 	Severity *string `json:"Severity,omitempty" xml:"Severity,omitempty"`
-	// The beginning of the reporting period of the diagnostic report. The value is the StartTime value that was passed in when you called the [CreateDiagnosticReport](https://help.aliyun.com/document_detail/442490.html) operation to create the diagnostic report.
+	// The start time. This is the parameter passed when you call the [CreateDiagnosticReport](https://help.aliyun.com/document_detail/442490.html) operation to create a diagnostic report. The time follows the ISO 8601 standard and is in UTC.
 	//
 	// example:
 	//
 	// 2022-07-11T12:00:00Z
 	StartTime *string `json:"StartTime,omitempty" xml:"StartTime,omitempty"`
-	// The state of the diagnostic report. Valid values:
+	// The status of the diagnostic report. Valid values:
 	//
-	// 	- InProgress: The diagnostic is in progress.
+	// - InProgress: The diagnosis is in progress.
 	//
-	// 	- Finished: The diagnostic is complete.
+	// - Finished: The diagnosis is completed.
 	//
-	// 	- Failed: The diagnostic failed.
+	// - Failed: The diagnosis failed.
 	//
 	// example:
 	//

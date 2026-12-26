@@ -22,7 +22,7 @@ type iDescribeAccessPointsResponseBody interface {
 type DescribeAccessPointsResponseBody struct {
 	// The access point information.
 	AccessPoints []*DescribeAccessPointsResponseBodyAccessPoints `json:"AccessPoints,omitempty" xml:"AccessPoints,omitempty" type:"Repeated"`
-	// The query token. Set the value to the NextToken value returned in the previous API call.
+	// The query token. Set the value to the NextToken value returned by the previous API call.
 	//
 	// example:
 	//
@@ -102,13 +102,13 @@ func (s *DescribeAccessPointsResponseBody) Validate() error {
 }
 
 type DescribeAccessPointsResponseBodyAccessPoints struct {
-	// The access point ARN.
+	// The ARN of the access point.
 	//
 	// example:
 	//
 	// acs:nas:cn-hangzhou:178321033379****:accesspoint/ap-ie15yd****
 	ARN *string `json:"ARN,omitempty" xml:"ARN,omitempty"`
-	// The permission group name.
+	// The name of the permission group.
 	//
 	// example:
 	//
@@ -126,13 +126,13 @@ type DescribeAccessPointsResponseBodyAccessPoints struct {
 	//
 	// test
 	AccessPointName *string `json:"AccessPointName,omitempty" xml:"AccessPointName,omitempty"`
-	// The time when the access point was created. Format: Unix/POSIX timestamp.
+	// The time when the access point was created. Format: UNIX/POSIX timestamp.
 	//
 	// example:
 	//
 	// 1709619668276167
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The access point domain name.
+	// The domain name of the access point.
 	//
 	// example:
 	//
@@ -150,7 +150,7 @@ type DescribeAccessPointsResponseBodyAccessPoints struct {
 	//
 	// 31a8e4****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The time when the access point was last modified. Format: Unix/POSIX timestamp.
+	// The time when the access point was modified. Format: UNIX/POSIX timestamp.
 	//
 	// example:
 	//
@@ -164,39 +164,39 @@ type DescribeAccessPointsResponseBodyAccessPoints struct {
 	//
 	// /
 	RootPath *string `json:"RootPath,omitempty" xml:"RootPath,omitempty"`
-	// The root directory permission.
+	// The permissions of the root directory.
 	RootPathPermission *DescribeAccessPointsResponseBodyAccessPointsRootPathPermission `json:"RootPathPermission,omitempty" xml:"RootPathPermission,omitempty" type:"Struct"`
-	// The current root directory status.
+	// The current status of the root directory.
 	//
 	// Valid values:
 	//
-	// - 0: The root path status is unknown.
+	// - 0: The status of the root path is unknown.
 	//
 	// - 1: The root path does not exist. It may have been deleted by the user.
 	//
-	// - 2: The root path status is normal.
+	// - 2: The status of the root path is normal.
 	//
 	// example:
 	//
 	// 2
 	RootPathStatus *string `json:"RootPathStatus,omitempty" xml:"RootPathStatus,omitempty"`
-	// The current access point status.
+	// The current status of the access point.
 	//
 	// Valid values:
 	//
-	// - Active: available.
+	// - active: The access point is available.
 	//
-	// - Inactive: unavailable.
+	// - inactive: The access point is unavailable.
 	//
-	// - Pending: being created.
+	// - pending: The access point is being created.
 	//
-	// - Deleting: being deleted.
+	// - deleting: The access point is being deleted.
 	//
-	// > You can mount the file system only when the status is Active.
+	// > You can mount the file system only when the status is active.
 	//
 	// example:
 	//
-	// Active
+	// active
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
 	// The list of access point tags.
 	Tags []*DescribeAccessPointsResponseBodyAccessPointsTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
@@ -405,7 +405,11 @@ type DescribeAccessPointsResponseBodyAccessPointsPosixUser struct {
 	//
 	// 12
 	PosixGroupId *int32 `json:"PosixGroupId,omitempty" xml:"PosixGroupId,omitempty"`
-	// The secondary user group ID.
+	// The secondary user group IDs.
+	//
+	// example:
+	//
+	// [123,123]
 	PosixSecondaryGroupIds []*int32 `json:"PosixSecondaryGroupIds,omitempty" xml:"PosixSecondaryGroupIds,omitempty" type:"Repeated"`
 	// The POSIX user ID.
 	//
@@ -455,19 +459,19 @@ func (s *DescribeAccessPointsResponseBodyAccessPointsPosixUser) Validate() error
 }
 
 type DescribeAccessPointsResponseBodyAccessPointsRootPathPermission struct {
-	// The file group ID of the owner.
+	// The ID of the owner user group.
 	//
 	// example:
 	//
 	// 12
 	OwnerGroupId *int64 `json:"OwnerGroupId,omitempty" xml:"OwnerGroupId,omitempty"`
-	// The user ID of the owner.
+	// The ID of the owner user.
 	//
 	// example:
 	//
 	// 1
 	OwnerUserId *int64 `json:"OwnerUserId,omitempty" xml:"OwnerUserId,omitempty"`
-	// The POSIX permission.
+	// The POSIX permissions.
 	//
 	// example:
 	//

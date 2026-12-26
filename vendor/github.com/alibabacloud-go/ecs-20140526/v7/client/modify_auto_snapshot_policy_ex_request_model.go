@@ -23,6 +23,8 @@ type iModifyAutoSnapshotPolicyExRequest interface {
 	GetResourceOwnerId() *int64
 	SetTargetCopyRegions(v string) *ModifyAutoSnapshotPolicyExRequest
 	GetTargetCopyRegions() *string
+	SetTargetTags(v []*ModifyAutoSnapshotPolicyExRequestTargetTags) *ModifyAutoSnapshotPolicyExRequest
+	GetTargetTags() []*ModifyAutoSnapshotPolicyExRequestTargetTags
 	SetAutoSnapshotPolicyId(v string) *ModifyAutoSnapshotPolicyExRequest
 	GetAutoSnapshotPolicyId() *string
 	SetAutoSnapshotPolicyName(v string) *ModifyAutoSnapshotPolicyExRequest
@@ -38,11 +40,11 @@ type iModifyAutoSnapshotPolicyExRequest interface {
 }
 
 type ModifyAutoSnapshotPolicyExRequest struct {
-	// The retention period of the snapshot copy in the destination region. Unit: days. Valid values:
+	// The retention period of cross-region replicated snapshots. Unit: days. Valid values:
 	//
-	// - -1: The snapshot copy is retained until it is deleted.
+	// - -1: The snapshots are permanently retained.
 	//
-	// - 1 to 65535: The snapshot copy is retained for a specified number of days.
+	// - 1 to 65535: The specified number of days for which the snapshots are retained.
 	//
 	// Default value: -1.
 	//
@@ -50,13 +52,13 @@ type ModifyAutoSnapshotPolicyExRequest struct {
 	//
 	// 30
 	CopiedSnapshotsRetentionDays *int32 `json:"CopiedSnapshotsRetentionDays,omitempty" xml:"CopiedSnapshotsRetentionDays,omitempty"`
-	// The encryption configurations for cross-region snapshot replication.
+	// The encryption parameters for cross-region snapshot replication.
 	CopyEncryptionConfiguration *ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfiguration `json:"CopyEncryptionConfiguration,omitempty" xml:"CopyEncryptionConfiguration,omitempty" type:"Struct"`
-	// Specifies whether to enable cross-region replication for the automatic snapshot.
+	// Specifies whether to enable cross-region replication for automatic snapshots. Valid values:
 	//
-	// 	- true: enables cross-region replication for the automatic snapshot.
+	// - true: Enabled.
 	//
-	// 	- false: disables cross-region replication for the automatic snapshot.
+	// - false: Disabled.
 	//
 	// example:
 	//
@@ -65,13 +67,15 @@ type ModifyAutoSnapshotPolicyExRequest struct {
 	OwnerId               *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount  *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId       *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The destination region to which to copy the snapshot. You can specify only a single destination region.
+	// The destination region for cross-region snapshot replication. You can specify only one destination region.
 	//
 	// example:
 	//
 	// ["cn-hangzhou"]
 	TargetCopyRegions *string `json:"TargetCopyRegions,omitempty" xml:"TargetCopyRegions,omitempty"`
-	// The ID of the automatic snapshot policy. You can call the [DescribeAutoSnapshotPolicyEx](https://help.aliyun.com/document_detail/25530.html) operation to query available automatic snapshot policies.
+	// The list of target resource tags. The automatic snapshot policy matches target resources based on tags.
+	TargetTags []*ModifyAutoSnapshotPolicyExRequestTargetTags `json:"TargetTags,omitempty" xml:"TargetTags,omitempty" type:"Repeated"`
+	// The ID of the automatic snapshot policy. You can call the [DescribeAutoSnapshotPolicyEx](https://help.aliyun.com/document_detail/25530.html) operation to query the available automatic snapshot policies.
 	//
 	// This parameter is required.
 	//
@@ -79,7 +83,7 @@ type ModifyAutoSnapshotPolicyExRequest struct {
 	//
 	// sp-bp12m37ccmxvbmi5****
 	AutoSnapshotPolicyId *string `json:"autoSnapshotPolicyId,omitempty" xml:"autoSnapshotPolicyId,omitempty"`
-	// The name of the automatic snapshot policy. If this parameter is not specified, the original name of the automatic snapshot policy is retained.
+	// The name of the automatic snapshot policy. If this parameter is left empty, the name is not modified.
 	//
 	// example:
 	//
@@ -93,23 +97,23 @@ type ModifyAutoSnapshotPolicyExRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"regionId,omitempty" xml:"regionId,omitempty"`
-	// The days of the week on which to create automatic snapshots. Valid values are 1 to 7, which correspond to the days of the week. For example, a value of 1 indicates Monday.
+	// The days of the week on which automatic snapshots are created. Valid values: 1 to 7, which represent Monday to Sunday. For example, 1 indicates Monday.
 	//
-	// To schedule multiple automatic snapshots to be created in a week, you can specify multiple days.
+	// If you want to create automatic snapshots multiple times a week, you can specify multiple days:
 	//
-	// 	- You can specify up to seven days over a one-week period.
+	// - You can specify up to 7 days.
 	//
-	// 	- You must set this parameter to a JSON array such as `["1", "2" ... "7"]`. Separate the values in the array with commas (,).
+	// - Specify multiple days in a JSON array format such as `"1", "2", … "7"`. Separate the days with commas (,).
 	//
 	// example:
 	//
 	// ["1", "7"]
 	RepeatWeekdays *string `json:"repeatWeekdays,omitempty" xml:"repeatWeekdays,omitempty"`
-	// The retention period of the automatic snapshot. Unit: days. Valid values:
+	// The retention period of automatic snapshots. Unit: days. Valid values:
 	//
-	// 	- \\-1: The automatic snapshot is permanently retained.
+	// - -1: The snapshots are permanently retained.
 	//
-	// 	- 1 to 65536: The auto snapshot is retained for the specified number of days.
+	// - 1 to 65536: The specified number of days for which the snapshots are retained.
 	//
 	// Default value: -1.
 	//
@@ -117,13 +121,13 @@ type ModifyAutoSnapshotPolicyExRequest struct {
 	//
 	// 30
 	RetentionDays *int32 `json:"retentionDays,omitempty" xml:"retentionDays,omitempty"`
-	// The points in time of the day at which to create automatic snapshots. The time must be in UTC+8. Unit: hours. Valid values are 0 to 23, which correspond to the 24 points in time on the hour from 00:00:00 to 23:00:00. For example, a value of 1 indicates 01:00:00.
+	// The points in time at which automatic snapshots are created. The time is in UTC+8 and measured in hours. Valid values: 0 to 23, which represent 24 points in time from 00:00 to 23:00. For example, 1 indicates 01:00.
 	//
-	// To schedule multiple automatic snapshots to be created in a day, you can specify multiple hours.
+	// If you want to create multiple automatic snapshots within a day, you can specify multiple points in time:
 	//
-	// 	- You can specify up to 24 points in time.
+	// - You can specify up to 24 points in time.
 	//
-	// 	- You must set this parameter to a JSON array such as `["0", "1", ... "23"]`. Separate the points in time with commas (,).
+	// - Specify multiple points in time in a JSON array format such as `"0", "1", … "23"`. Separate the points in time with commas (,).
 	//
 	// example:
 	//
@@ -165,6 +169,10 @@ func (s *ModifyAutoSnapshotPolicyExRequest) GetResourceOwnerId() *int64 {
 
 func (s *ModifyAutoSnapshotPolicyExRequest) GetTargetCopyRegions() *string {
 	return s.TargetCopyRegions
+}
+
+func (s *ModifyAutoSnapshotPolicyExRequest) GetTargetTags() []*ModifyAutoSnapshotPolicyExRequestTargetTags {
+	return s.TargetTags
 }
 
 func (s *ModifyAutoSnapshotPolicyExRequest) GetAutoSnapshotPolicyId() *string {
@@ -226,6 +234,11 @@ func (s *ModifyAutoSnapshotPolicyExRequest) SetTargetCopyRegions(v string) *Modi
 	return s
 }
 
+func (s *ModifyAutoSnapshotPolicyExRequest) SetTargetTags(v []*ModifyAutoSnapshotPolicyExRequestTargetTags) *ModifyAutoSnapshotPolicyExRequest {
+	s.TargetTags = v
+	return s
+}
+
 func (s *ModifyAutoSnapshotPolicyExRequest) SetAutoSnapshotPolicyId(v string) *ModifyAutoSnapshotPolicyExRequest {
 	s.AutoSnapshotPolicyId = &v
 	return s
@@ -262,17 +275,26 @@ func (s *ModifyAutoSnapshotPolicyExRequest) Validate() error {
 			return err
 		}
 	}
+	if s.TargetTags != nil {
+		for _, item := range s.TargetTags {
+			if item != nil {
+				if err := item.Validate(); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	return nil
 }
 
 type ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfiguration struct {
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	Arn []*ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfigurationArn `json:"Arn,omitempty" xml:"Arn,omitempty" type:"Repeated"`
 	// Specifies whether to enable encryption for cross-region snapshot replication. Valid values:
 	//
-	// 	- true
+	// - true: Yes.
 	//
-	// 	- false
+	// - false: No.
 	//
 	// Default value: false.
 	//
@@ -280,7 +302,7 @@ type ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfiguration struct {
 	//
 	// false
 	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
-	// The ID of the KMS key used for encryption in cross-region snapshot replication.
+	// The KMS key ID used for encrypted cross-region snapshot replication.
 	//
 	// example:
 	//
@@ -337,19 +359,19 @@ func (s *ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfiguration) Validate(
 }
 
 type ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfigurationArn struct {
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	//
 	// example:
 	//
 	// 1000000000
 	AssumeRoleFor *int64 `json:"AssumeRoleFor,omitempty" xml:"AssumeRoleFor,omitempty"`
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	//
 	// example:
 	//
 	// hide
 	RoleType *string `json:"RoleType,omitempty" xml:"RoleType,omitempty"`
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	//
 	// example:
 	//
@@ -393,5 +415,60 @@ func (s *ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfigurationArn) SetRol
 }
 
 func (s *ModifyAutoSnapshotPolicyExRequestCopyEncryptionConfigurationArn) Validate() error {
+	return dara.Validate(s)
+}
+
+type ModifyAutoSnapshotPolicyExRequestTargetTags struct {
+	// The tag key.
+	//
+	// Valid values of N: 1 to 5.
+	//
+	// The value cannot be an empty string. It can be up to 128 characters in length, and cannot start with aliyun or acs:. It cannot contain http:// or https://.
+	//
+	// example:
+	//
+	// Environment
+	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The tag value.
+	//
+	// Valid values of N: 1 to 5.
+	//
+	// It can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	//
+	// > If you leave this parameter empty or specify an empty string, it indicates any value.
+	//
+	// example:
+	//
+	// Production
+	Value *string `json:"Value,omitempty" xml:"Value,omitempty"`
+}
+
+func (s ModifyAutoSnapshotPolicyExRequestTargetTags) String() string {
+	return dara.Prettify(s)
+}
+
+func (s ModifyAutoSnapshotPolicyExRequestTargetTags) GoString() string {
+	return s.String()
+}
+
+func (s *ModifyAutoSnapshotPolicyExRequestTargetTags) GetKey() *string {
+	return s.Key
+}
+
+func (s *ModifyAutoSnapshotPolicyExRequestTargetTags) GetValue() *string {
+	return s.Value
+}
+
+func (s *ModifyAutoSnapshotPolicyExRequestTargetTags) SetKey(v string) *ModifyAutoSnapshotPolicyExRequestTargetTags {
+	s.Key = &v
+	return s
+}
+
+func (s *ModifyAutoSnapshotPolicyExRequestTargetTags) SetValue(v string) *ModifyAutoSnapshotPolicyExRequestTargetTags {
+	s.Value = &v
+	return s
+}
+
+func (s *ModifyAutoSnapshotPolicyExRequestTargetTags) Validate() error {
 	return dara.Validate(s)
 }

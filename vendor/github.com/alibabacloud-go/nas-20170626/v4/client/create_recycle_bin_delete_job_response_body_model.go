@@ -16,13 +16,13 @@ type iCreateRecycleBinDeleteJobResponseBody interface {
 }
 
 type CreateRecycleBinDeleteJobResponseBody struct {
-	// The task ID.
+	// The ID of the task.
 	//
 	// example:
 	//
 	// 8C****C54
 	JobId *string `json:"JobId,omitempty" xml:"JobId,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

@@ -97,23 +97,23 @@ type iDescribeInstancesRequest interface {
 
 type DescribeInstancesRequest struct {
 	Filter []*DescribeInstancesRequestFilter `json:"Filter,omitempty" xml:"Filter,omitempty" type:"Repeated"`
-	// The additional instance attributes.
+	// The list of additional attributes of the instance.
 	//
 	// example:
 	//
 	// META_OPTIONS
 	AdditionalAttributes []*string `json:"AdditionalAttributes,omitempty" xml:"AdditionalAttributes,omitempty" type:"Repeated"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// > This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
 	// false
 	DeviceAvailable *bool `json:"DeviceAvailable,omitempty" xml:"DeviceAvailable,omitempty"`
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform only a dry run on the request. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including invalid AccessKey pairs, unauthorized RAM users, and missing parameter values. If the request fails the dry run, an error message is returned. If the request passes the dry run, the DryRunOperation error code is returned.
+	// - true: performs a dry run and does not query resources. The system checks whether your AccessKey pair is valid, whether the Resource Access Management (RAM) user has the required authorization, and whether required parameters are specified. If the request fails the dry run, an error message is returned. If the request passes the dry run, the DryRunOperation error code is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, a 2xx HTTP status code is returned and the operation is performed.
+	// - false: sends a normal request. If the request passes the dry run, a 2xx HTTP status code is returned and resources are queried.
 	//
 	// Default value: false.
 	//
@@ -121,59 +121,61 @@ type DescribeInstancesRequest struct {
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// The elastic IP addresses (EIPs) of instances. This parameter is valid when InstanceNetworkType is set to vpc. The value can be a JSON array that consists of up to 100 IP addresses. Separate the IP addresses with commas (,).
+	// The elastic IP addresses (EIPs) of the instance. This parameter takes effect only when InstanceNetworkType is set to vpc. The value can be a JSON array that consists of up to 100 IP addresses. Separate multiple IP addresses with commas (,).
 	//
 	// example:
 	//
 	// ["42.1.1.**", "42.1.2.**", … "42.1.10.**"]
 	EipAddresses *string `json:"EipAddresses,omitempty" xml:"EipAddresses,omitempty"`
-	// The ID of the high-performance computing (HPC) cluster to which the instance belongs.
+	// The ID of the High Performance Computing (HPC) cluster to which the instance belongs.
 	//
 	// example:
 	//
 	// hpc-bp67acfmxazb4p****
 	HpcClusterId *string `json:"HpcClusterId,omitempty" xml:"HpcClusterId,omitempty"`
-	// Specifies whether the access channel is enabled for instance metadata. Valid values:
+	// Specifies whether to enable the access channel for instance metadata. Valid values:
 	//
-	// 	- enabled
+	// - enabled: enables the access channel.
 	//
-	// 	- disabled
+	// - disabled: disables the access channel.
 	//
 	// Default value: enabled.
 	//
-	// >  For information about instance metadata, see [Access instance metadata](https://help.aliyun.com/document_detail/49122.html).
+	// > For more information about instance metadata, see [Overview of instance metadata](https://help.aliyun.com/document_detail/49122.html).
 	//
 	// example:
 	//
 	// enabled
 	HttpEndpoint *string `json:"HttpEndpoint,omitempty" xml:"HttpEndpoint,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// 0
 	HttpPutResponseHopLimit *int32 `json:"HttpPutResponseHopLimit,omitempty" xml:"HttpPutResponseHopLimit,omitempty"`
-	// Specifies whether the security hardening mode (IMDSv2) is forcefully used to access instance metadata. Valid values:
+	// Specifies whether to forcibly use the security access mode (IMDSv2) to access instance metadata. Valid values:
 	//
-	// 	- optional: The security hardening mode (IMDSv2) is not forcefully used.
+	// - optional: does not forcibly use the security access mode.
 	//
-	// 	- required: The security hardening mode (IMDSv2) is forcefully used. After you set this parameter to required, you cannot access instance metadata in normal mode.
+	// - required: forcibly uses the security access mode. After you set this value, you cannot access instance metadata in normal mode.
 	//
 	// Default value: optional.
 	//
-	// >  For information about modes of accessing instance metadata, see [Access instance metadata](https://help.aliyun.com/document_detail/150575.html).
+	// > For more information about the modes of accessing instance metadata, see [Modes of accessing instance metadata](https://help.aliyun.com/document_detail/150575.html).
 	//
 	// example:
 	//
 	// optional
 	HttpTokens *string `json:"HttpTokens,omitempty" xml:"HttpTokens,omitempty"`
-	// The ID of the image.
+	// The image ID.
 	//
 	// example:
 	//
 	// m-bp67acfmxazb4p****
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The internal IP addresses of instances located in the classic network. This parameter is valid when InstanceNetworkType is set to classic. The value can be a JSON array that consists of up to 100 IP addresses. Separate the IP addresses with commas (,).
+	// The internal IP addresses of instances in the classic network. This parameter takes effect only when InstanceNetworkType is set to classic. The value can be a JSON array that consists of up to 100 IP addresses. Separate multiple IP addresses with commas (,).
+	//
+	// > - The classic network feature is retired. For more information, see [retirement announcement](https://help.aliyun.com/document_detail/2833134.html).
 	//
 	// example:
 	//
@@ -181,21 +183,23 @@ type DescribeInstancesRequest struct {
 	InnerIpAddresses *string `json:"InnerIpAddresses,omitempty" xml:"InnerIpAddresses,omitempty"`
 	// The billing method of the instance. Valid values:
 	//
-	// 	- PostPaid: pay-as-you-go
 	//
-	// 	- PrePaid: subscription
+	//
+	// - PostPaid: pay-as-you-go.
+	//
+	// - PrePaid: subscription.
 	//
 	// example:
 	//
 	// PostPaid
 	InstanceChargeType *string `json:"InstanceChargeType,omitempty" xml:"InstanceChargeType,omitempty"`
-	// The ID of the instance. The value can be a JSON array that consists of up to 100 instance IDs. Separate the IDs with commas (,).
+	// The instance IDs. The value can be a JSON array that consists of up to 100 instance IDs. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//
 	// ["i-bp67acfmxazb4p****", "i-bp67acfmxazb4p****", … "i-bp67acfmxazb4p****"]
 	InstanceIds *string `json:"InstanceIds,omitempty" xml:"InstanceIds,omitempty"`
-	// The name of the instance. Fuzzy search with asterisk (\\*) wildcard characters is supported.
+	// The instance name. Wildcard characters (*) are supported for fuzzy search.
 	//
 	// example:
 	//
@@ -203,94 +207,94 @@ type DescribeInstancesRequest struct {
 	InstanceName *string `json:"InstanceName,omitempty" xml:"InstanceName,omitempty"`
 	// The network type of the instance. Valid values:
 	//
-	// 	- classic
+	// - vpc: VPC.
 	//
-	// 	- vpc
+	// - classic: classic network. The classic network feature is retired. For more information, see [retirement announcement](https://help.aliyun.com/document_detail/2833134.html).
 	//
 	// example:
 	//
 	// vpc
 	InstanceNetworkType *string `json:"InstanceNetworkType,omitempty" xml:"InstanceNetworkType,omitempty"`
-	// The instance type of the instance.
+	// The instance type.
 	//
 	// example:
 	//
 	// ecs.g5.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// The instance family of the instance.
+	// The instance family.
 	//
 	// example:
 	//
 	// ecs.g5
 	InstanceTypeFamily *string `json:"InstanceTypeFamily,omitempty" xml:"InstanceTypeFamily,omitempty"`
-	// The billing method for network usage. Valid values:
+	// The billing method for public bandwidth. Valid values:
 	//
-	// 	- PayByBandwidth
+	// - PayByBandwidth: pay-by-bandwidth.
 	//
-	// 	- PayByTraffic
+	// - PayByTraffic: pay-by-traffic.
 	//
-	// >  When the **pay-by-traffic*	- billing method is used for network usage, the maximum inbound and outbound bandwidths are used as the upper limits of bandwidths instead of guaranteed performance specifications. In scenarios in which demands exceed resource supplies, the maximum bandwidths may not be reached. If you want guaranteed bandwidths for your instance, use the **pay-by-bandwidth*	- billing method for network usage.
+	// > In the **pay-by-traffic*	- mode, the peak inbound and outbound bandwidth values are upper limits and are not guaranteed service level indicators. When resource contention occurs, the peak bandwidth may be limited. If your business requires guaranteed bandwidth, use the **pay-by-bandwidth*	- mode.
 	//
 	// example:
 	//
 	// PayByTraffic
 	InternetChargeType *string `json:"InternetChargeType,omitempty" xml:"InternetChargeType,omitempty"`
-	// Specifies whether the instance is an I/O optimized instance. Valid values:
+	// Specifies whether the instance is I/O optimized. Valid values:
 	//
-	// 	- true
+	// - true: yes.
 	//
-	// 	- false
+	// - false: no.
 	//
 	// example:
 	//
 	// true
 	IoOptimized *bool `json:"IoOptimized,omitempty" xml:"IoOptimized,omitempty"`
-	// The IPv6 addresses assigned to elastic network interfaces (ENIs).
+	// The IPv6 address specified for the Elastic Network Interface (ENI).
 	//
 	// if can be null:
 	// false
 	Ipv6Address []*string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty" type:"Repeated"`
-	// The name of the SSH key pair bound to the instance.
+	// The name of the SSH key pair used by the instance.
 	//
 	// example:
 	//
 	// KeyPairNameTest
 	KeyPairName *string `json:"KeyPairName,omitempty" xml:"KeyPairName,omitempty"`
-	// The reason why the instance is locked. Valid values:
+	// The reason why the resource is locked. Valid values:
 	//
-	// 	- financial: The instance is locked due to overdue payments.
+	// - financial: The resource is locked due to overdue payments.
 	//
-	// 	- security: The instance is locked due to security reasons.
+	// - security: The resource is locked due to security reasons.
 	//
-	// 	- recycling: The spot instance is locked and pending release.
+	// - Recycling: The spot instance is locked and pending release.
 	//
-	// 	- dedicatedhostfinancial: The instance is locked due to overdue payments for the dedicated host.
+	// - dedicatedhostfinancial: The ECS instance is locked due to overdue payments for the dedicated host.
 	//
-	// 	- refunded: The instance is locked because a refund is made for the instance.
+	// - refunded: The resource is locked due to a refund.
 	//
 	// example:
 	//
 	// security
 	LockReason *string `json:"LockReason,omitempty" xml:"LockReason,omitempty"`
-	// The maximum number of entries per page. Valid values: 1 to 100.
+	// The number of entries per page for a paged query. Maximum value: 100.
 	//
-	// Default value:
+	// Default values:
 	//
-	// 	- If you do not specify this parameter or if you set this parameter to a value that is smaller than 10, the default value is 10.
+	// - If this parameter is not specified or the specified value is less than 10, the default value is 10.
 	//
-	// 	- If you set this parameter to a value that is greater than 100, the default value is 100.
+	// - If the specified value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// > This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
 	// false
 	NeedSaleCycle *bool `json:"NeedSaleCycle,omitempty" xml:"NeedSaleCycle,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of `NextToken`.
+	// The query token. The value is the `NextToken` parameter value returned by the previous API call.
 	//
 	// example:
 	//
@@ -298,37 +302,37 @@ type DescribeInstancesRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be retired soon. We recommend that you use NextToken and MaxResults to perform paged query operations.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be retired soon. We recommend that you use NextToken and MaxResults to perform paged query operations.
 	//
 	// example:
 	//
 	// 10
 	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The private IP addresses of instances located in a VPC. This parameter is valid when InstanceNetworkType is set to vpc. The value can be a JSON array that consists of up to 100 IP addresses. Separate the IP addresses with commas (,).
+	// The private IP addresses of instances in a VPC. This parameter takes effect only when InstanceNetworkType is set to vpc. The value can be a JSON array that consists of up to 100 IP addresses. Separate multiple IP addresses with commas (,).
 	//
 	// example:
 	//
 	// ["172.16.1.1", "172.16.2.1", … "172.16.10.1"]
 	PrivateIpAddresses *string `json:"PrivateIpAddresses,omitempty" xml:"PrivateIpAddresses,omitempty"`
-	// The public IP addresses of instances. The value can be a JSON array that consists of up to 100 IP addresses. Separate the IP addresses with commas (,).
+	// The public IP addresses of the instance. The value can be a JSON array that consists of up to 100 IP addresses. Separate multiple IP addresses with commas (,).
 	//
 	// example:
 	//
 	// ["42.1.1.**", "42.1.2.**", … "42.1.10.**"]
 	PublicIpAddresses *string `json:"PublicIpAddresses,omitempty" xml:"PublicIpAddresses,omitempty"`
-	// The remote direct memory access (RDMA) IP addresses of the instance in the HPC cluster.
+	// The Remote Direct Memory Access (RDMA) IP addresses of the HPC instance.
 	//
 	// example:
 	//
 	// 10.10.10.102
 	RdmaIpAddresses *string `json:"RdmaIpAddresses,omitempty" xml:"RdmaIpAddresses,omitempty"`
-	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -336,9 +340,9 @@ type DescribeInstancesRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the instance belongs. If this parameter is specified to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response.
+	// The ID of the enterprise resource group to which the instance belongs. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// >  Resources in the default resource group are displayed in the response regardless of how this parameter is set.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -346,43 +350,43 @@ type DescribeInstancesRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The ID of the security group to which the instance belongs.
+	// The security group to which the instance belongs.
 	//
 	// example:
 	//
 	// sg-bp67acfmxazb4p****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The status of the instance. Valid values:
+	// The instance status. Valid values:
 	//
-	// 	- Pending: The instance is being created.
+	// - Pending: creating.
 	//
-	// 	- Running: The instance is running.
+	// - Running: running.
 	//
-	// 	- Starting: The instance is being started.
+	// - Starting: starting.
 	//
-	// 	- Stopping: The instance is being stopped.
+	// - Stopping: stopping.
 	//
-	// 	- Stopped: The instance is stopped.
+	// - Stopped: stopped.
 	//
 	// example:
 	//
 	// Running
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The tags of the instance.
+	// The tags.
 	Tag []*DescribeInstancesRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The ID of the vSwitch.
+	// The vSwitch ID.
 	//
 	// example:
 	//
 	// vsw-bp67acfmxazb4p****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The ID of the virtual private cloud (VPC).
+	// The VPC ID.
 	//
 	// example:
 	//
 	// v-bp67acfmxazb4p****
 	VpcId *string `json:"VpcId,omitempty" xml:"VpcId,omitempty"`
-	// The zone ID of the instance.
+	// The zone ID.
 	//
 	// example:
 	//
@@ -799,13 +803,13 @@ func (s *DescribeInstancesRequest) Validate() error {
 }
 
 type DescribeInstancesRequestFilter struct {
-	// The key of filter 1 used to query resources. Set the value to `CreationStartTime`. You can specify a time by setting both `Filter.1.Key` and `Filter.1.Value` to query resources that were created after the specified time.
+	// The filter key used when querying resources. The value must be `CreationStartTime`. If you specify both `Filter.1.Key` and `Filter.1.Value`, you can query resources created after a specified point in time.
 	//
 	// example:
 	//
 	// CreationStartTime
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of filter 1 used to query resources. Set the value to a time. If you specify this parameter, you must also specify `Filter.1.Key`. Specify the time in the ISO 8601 standard in the `yyyy-MM-ddTHH:mmZ` format. The time must be in UTC.
+	// The filter value used when querying resources. If you specify this parameter, you must also specify the `Filter.1.Key` parameter. The value must be in the `yyyy-MM-ddTHH:mmZ` format and use the UTC+0 time zone.
 	//
 	// example:
 	//
@@ -844,15 +848,15 @@ func (s *DescribeInstancesRequestFilter) Validate() error {
 }
 
 type DescribeInstancesRequestTag struct {
-	// The key of tag N of the instance. Valid values of N: 1 to 20.
+	// The tag key of the instance. Valid values of N: 1 to 20.
 	//
-	// If you specify a single tag to query resources, up to 1,000 resources to which the tag is added are returned. If you specify multiple tags to query resources, up to 1,000 resources to which all specified tags are added are returned. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// When you use a single tag to filter resources, the resource count under the tag cannot exceed 1,000. When you use multiple tags to filter resources, the resource count of queried resources that are attached to all the specified tags cannot exceed 1,000. If the resource count exceeds 1,000, use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query resources.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the instance. Valid values of N: 1 to 20.
+	// The tag value of the instance. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

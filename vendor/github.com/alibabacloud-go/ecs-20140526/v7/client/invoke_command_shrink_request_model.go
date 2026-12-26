@@ -60,7 +60,7 @@ type iInvokeCommandShrinkRequest interface {
 }
 
 type InvokeCommandShrinkRequest struct {
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must ensure that it is unique among different requests. The token can only contain ASCII characters and cannot exceed 64 characters in length. For more information, see [Ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
@@ -68,7 +68,7 @@ type InvokeCommandShrinkRequest struct {
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
 	// The command ID. You can call the [DescribeCommands](https://help.aliyun.com/document_detail/64843.html) operation to query all available command IDs.
 	//
-	// >  Common Cloud Assistant commands can be run based on their names. For more information, see [View and run common Cloud Assistant commands](https://help.aliyun.com/document_detail/429635.html).
+	// > For public commands, you can run them by command name. For more information, see [View and run Cloud Assistant public commands](https://help.aliyun.com/document_detail/429635.html).
 	//
 	// This parameter is required.
 	//
@@ -76,112 +76,119 @@ type InvokeCommandShrinkRequest struct {
 	//
 	// c-e996287206324975b5fbe1d****
 	CommandId *string `json:"CommandId,omitempty" xml:"CommandId,omitempty"`
-	// The ID of the container. Only 64-bit hexadecimal strings are supported. You can use container IDs that are prefixed with `docker://`, `containerd://`, or `cri-o://` to specify container runtimes.
+	// The container ID. Only 64-bit hexadecimal strings are supported. You can use the `docker://`, `containerd://`, or `cri-o://` prefix to specify the container runtime.
 	//
-	// Take note of the following items:
+	// Precautions:
 	//
-	// 	- If this parameter is specified, Cloud Assistant runs the command in the specified container of the instance.
+	// - If you specify this parameter, Cloud Assistant runs the script in the specified container on the instance.
 	//
-	// 	- If this parameter is specified, the command can run only on Linux instances on which Cloud Assistant Agent 2.2.3.344 or later is installed.
+	// - If you specify this parameter, the command can only be run on Linux instances where the Cloud Assistant Agent version is 2.2.3.344 or later.
 	//
-	//     	- For information about how to query the version of Cloud Assistant Agent, see [Install Cloud Assistant Agent](https://help.aliyun.com/document_detail/64921.html).
+	//     - For more information about how to view the Cloud Assistant Agent version, see [Install the Cloud Assistant Agent](https://help.aliyun.com/document_detail/64921.html).
 	//
-	//     	- For information about how to upgrade Cloud Assistant Agent, see [Upgrade or disable upgrades for Cloud Assistant Agent](https://help.aliyun.com/document_detail/134383.html).
+	//     - For more information about how to upgrade the Cloud Assistant Agent version, see [Upgrade or disable the upgrade of the Cloud Assistant Agent](https://help.aliyun.com/document_detail/134383.html).
 	//
-	// 	- If this parameter is specified, the `Username` parameter that is specified in a request to call this operation and the `WorkingDir` parameter that is specified in a request to call the [CreateCommand](https://help.aliyun.com/document_detail/64844.html) operation do not take effect. You can run the command only in the default working directory of the container by using the default user of the container. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
+	// - If you specify this parameter, the `Username` parameter specified in this operation and the `WorkingDir` parameter specified in [CreateCommand](https://help.aliyun.com/document_detail/64844.html) do not take effect. The command can only be run by the default user of the container in the default working directory of the container. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
 	//
-	// 	- If this parameter is specified, only shell scripts can be run in Linux containers. You cannot add a command in the format similar to `#!/usr/bin/python` at the beginning of a script to specify a script interpreter. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
+	// - If you specify this parameter, only shell scripts can be run in Linux containers. You cannot specify an interpreter for the script content by using a command such as `#!/usr/bin/python` at the beginning of the script. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
 	//
 	// example:
 	//
 	// ab141ddfbacfe02d9dbc25966ed971536124527097398d419a6746873fea****
 	ContainerId *string `json:"ContainerId,omitempty" xml:"ContainerId,omitempty"`
-	// The name of the container.
+	// The container name.
 	//
-	// Take note of the following items:
+	// Precautions:
 	//
-	// 	- If this parameter is specified, Cloud Assistant runs the command in the specified container of the instance.
+	// - If you specify this parameter, Cloud Assistant runs the script in the specified container on the instance.
 	//
-	// 	- If this parameter is specified, the command can run only on Linux instances on which Cloud Assistant Agent 2.2.3.344 or later is installed.
+	// - If you specify this parameter, the command can only be run on Linux instances where the Cloud Assistant Agent version is 2.2.3.344 or later.
 	//
-	//     	- For information about how to query the version of Cloud Assistant Agent, see [Install Cloud Assistant Agent](https://help.aliyun.com/document_detail/64921.html).
+	//     - For more information about how to view the Cloud Assistant Agent version, see [Install the Cloud Assistant Agent](https://help.aliyun.com/document_detail/64921.html).
 	//
-	//     	- For information about how to upgrade Cloud Assistant Agent, see [Upgrade or disable upgrades for Cloud Assistant Agent](https://help.aliyun.com/document_detail/134383.html).
+	//     - For more information about how to upgrade the Cloud Assistant Agent version, see [Upgrade or disable the upgrade of the Cloud Assistant Agent](https://help.aliyun.com/document_detail/134383.html).
 	//
-	// 	- If this parameter is specified, the `Username` parameter that is specified in a request to call this operation and the `WorkingDir` parameter that is specified in a request to call the [CreateCommand](https://help.aliyun.com/document_detail/64844.html) operation do not take effect. You can run the command only in the default working directory of the container by using the default user of the container. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
+	// - If you specify this parameter, the `Username` parameter specified in this operation and the `WorkingDir` parameter specified in [CreateCommand](https://help.aliyun.com/document_detail/64844.html) do not take effect. The command can only be run by the default user of the container in the default working directory of the container. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
 	//
-	// 	- If this parameter is specified, only shell scripts can be run in Linux containers. You cannot add a command in the format similar to `#!/usr/bin/python` at the beginning of a script to specify a script interpreter. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
+	// - If you specify this parameter, only shell scripts can be run in Linux containers. You cannot specify an interpreter for the script content by using a command such as `#!/usr/bin/python` at the beginning of the script. For more information, see [Use Cloud Assistant to run commands in containers](https://help.aliyun.com/document_detail/456641.html).
 	//
 	// example:
 	//
 	// test-container
 	ContainerName *string `json:"ContainerName,omitempty" xml:"ContainerName,omitempty"`
-	// The schedule on which to run the command. You can configure a command to run at a fixed interval based on a rate expression, run only once at a specific time, or run at specific times based on a cron expression.
+	// The execution time of the scheduled command. Three scheduled execution modes are supported: execution at fixed intervals (based on rate expressions), one-time execution at a specified time, and clock-based scheduled execution (based on cron expressions).
 	//
-	// 	- To run a command at a fixed interval, use a rate expression to specify the interval. You can specify the interval in seconds, minutes, hours, or days. This option is suitable for scenarios in which tasks need to be executed at a fixed interval. Specify the interval in the following format: `rate(<Execution interval value><Execution interval unit>)`. For example, specify `rate(5m)` to run the command every 5 minutes. When you specify an interval, take note of the following limits:
+	// - Execution at fixed intervals: runs the command at a specified interval based on a rate expression. The interval can be set in seconds (s), minutes (m), hours (h), or days (d). This mode is suitable for scenarios where tasks are run at fixed intervals. The format is `rate(<interval value><interval unit>)`. For example, to run the command every 5 minutes, use `rate(5m)`. The following limits apply to execution at fixed intervals:
 	//
-	//     	- The interval can be anywhere from 60 seconds to 7 days, but must be longer than the timeout period of the scheduled task.
+	//     - The specified interval must not exceed 7 days or be less than 60 seconds, and must be greater than the timeout period of the scheduled task.
 	//
-	//     	- The interval is the amount of time that elapses between two consecutive executions. The interval is irrelevant to the amount of time that is required to run the command once. For example, assume that you set the interval to 5 minutes and that it takes 2 minutes to run the command each time. Each time the command is run, the system waits 3 minutes before the system runs the command again.
+	//     - The execution interval is based only on the fixed frequency and is independent of the actual time required to run the task. For example, if you set the command to run every 5 minutes and the task takes 2 minutes to complete, the next execution starts 3 minutes after the task is completed.
 	//
-	//     	- A task is not immediately executed after the task is created. For example, assume that you set the interval to 5 minutes for a task. The task begins to be executed 5 minutes after it is created.
+	//     - The task is not run immediately upon creation. For example, if you set the command to run every 5 minutes, the command is not run immediately upon task creation, but starts 5 minutes after the task is created.
 	//
-	// 	- To run a command only once at a specific time, specify a point in time and a time zone. Specify the point in time in the `at(yyyy-MM-dd HH:mm:ss <Time zone>)` format, which indicates `at(Year-Month-Day Hour:Minute:Second <Time zone>)`. If you do not specify a time zone, the Coordinated Universal Time (UTC) time zone is used by default. You can specify a time zone in the following forms:
+	// - One-time execution at a specified time: runs the command once at the specified time zone and time point. The format is `at(yyyy-MM-dd HH:mm:ss <time zone>)`. If you do not specify a time zone, the UTC time zone is used by default. The time zone supports the following three formats:
 	//
-	//     	- The time zone name. Examples: `Asia/Shanghai` and `America/Los_Angeles`.
+	//     - Time zone full name: for example, `Asia/Shanghai` (China/Shanghai time) and `America/Los_Angeles` (US/Los Angeles time).
 	//
-	//     	- The time offset from GMT. Examples: `GMT+8:00` (UTC+8) and `GMT-7:00` (UTC-7). If you use the GMT format, you cannot add leading zeros to the hour value.
+	//     - Time zone offset from Greenwich Mean Time: for example, `GMT+8:00` (East 8th zone) and `GMT-7:00` (West 7th zone). When you use the GMT format, leading zeros are not supported for the hour.
 	//
-	//     	- The time zone abbreviation. Only UTC is supported.
+	//     - Time zone abbreviation: only UTC (Coordinated Universal Time) is supported.
 	//
-	//     For example, to configure a command to run only once at 13:15:30 on June 6, 2022 (Shanghai time), set the time to `at(2022-06-06 13:15:30 Asia/Shanghai)`. To configure a command to run only once at 13:15:30 on June 6, 2022 (UTC-7), set the time to `at(2022-06-06 13:15:30 GMT-7:00)`.
+	//   For example, to run the command once at 13:15:30 on June 6, 2022 in the China/Shanghai time zone, use `at(2022-06-06 13:15:30 Asia/Shanghai)`. To run the command once at 13:15:30 on June 6, 2022 in the West 7th zone, use `at(2022-06-06 13:15:30 GMT-7:00)`.
 	//
-	// 	- To run a command at specific times, use a cron expression to define the schedule. Specify a schedule in the `<Cron expression> <Time zone>` format. The cron expression is in the `<seconds> <minutes> <hours> <day of the month> <month> <day of the week> <year (optional)>` format. The system calculates the execution times of the command based on the specified cron expression and time zone and runs the command as scheduled. If you do not specify a time zone, the system time zone of the instance on which you want to run the command is used by default. For more information about cron expressions, see [Cron expressions](https://help.aliyun.com/document_detail/64769.html). You can specify a time zone in the following forms:
+	// - Clock-based scheduled execution (based on cron expressions): runs the command based on a cron expression. The format is `<seconds> <minutes> <hours> <day of month> <month> <day of week> <year (optional)> <time zone>`, which is `<cron expression> <time zone>`. The scheduled task execution time is calculated and executed based on the cron expression in the specified time zone. If you do not specify a time zone, the internal system time zone of the instance that runs the scheduled task is used by default. For more information about cron expressions, see [Cron expressions](https://help.aliyun.com/document_detail/64769.html). The time zone supports the following three formats:
 	//
-	//     	- The time zone name. Examples: `Asia/Shanghai` and `America/Los_Angeles`.
+	//     - Time zone full name: for example, `Asia/Shanghai` (China/Shanghai time) and `America/Los_Angeles` (US/Los Angeles time).
 	//
-	//     	- The time offset from GMT. Examples: `GMT+8:00` (UTC+8) and `GMT-7:00` (UTC-7). If you use the GMT format, you cannot add leading zeros to the hour value.
+	//     - Time zone offset from Greenwich Mean Time: for example, `GMT+8:00` (East 8th zone) and `GMT-7:00` (West 7th zone). When you use the GMT format, leading zeros are not supported for the hour.
 	//
-	//     	- The time zone abbreviation. Only UTC is supported. For example, to configure a command to run at 10:15:00 every day in 2022 (Shanghai time), set the schedule to `0 15 10 ? 	- 	- 2022 Asia/Shanghai`. To configure a command to run every half an hour from 10:00:00 to 11:30:00 every day in 2022 (UTC+8), set the schedule to `0 0/30 10-11 	- 	- ? 2022 GMT+8:00`. To configure a command to run every 5 minutes from 14:00:00 to 14:55:00 every October every two years from 2022 in UTC, set the schedule to `0 0/5 14 	- 10 ? 2022/2 UTC`.
+	//     - Time zone abbreviation: only UTC (Coordinated Universal Time) is supported.
 	//
-	//     **
+	//   For example, to run the command once at 10:15 every day in 2022 in the China/Shanghai time zone, use `0 15 10 ? 	- 	- 2022 Asia/Shanghai`. To run the command every half hour from 10:00 to 11:30 every day in 2022 in the East 8th zone, use `0 0/30 10-11 	- 	- ? 2022 GMT+8:00`. To run the command every 5 minutes from 14:00 to 14:55 every day in October every two years starting from 2022 in the UTC time zone, use `0 0/5 14 	- 10 ? 2022/2 UTC`.
 	//
-	//     **Note*	- The minimum interval must be 10 seconds or more and cannot be shorter than the timeout period of scheduled executions.
+	//     > The minimum specified time interval must be greater than or equal to the timeout period of the scheduled task and not less than 10 seconds.
 	Frequency *string `json:"Frequency,omitempty" xml:"Frequency,omitempty"`
-	// The IDs of instances on which you want to run the command. You can specify up to 100 instance IDs in each request. Valid values of N: 1 to 100.
+	// The list of instance IDs on which the command is run. You can specify up to 100 instance IDs. Valid values of N: 1 to 100.
 	//
-	// You can apply for a quota increase in the Quota Center console. The quota name is Maximum number of instances supported for command execution.
+	// You can also apply for a quota increase in Quota Center. The quota name is the maximum number of instances supported for command execution.
 	//
 	// example:
 	//
-	// i-bp185dy2o3o6n****
+	// ["i-bp185dy2o3o6n****"]
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
-	// The launcher for script execution. The value cannot exceed 1 KB in length.
+	// The bootstrap program for script execution. The length cannot exceed 1 KB.
 	//
 	// example:
 	//
 	// python3 -u {{ACS::ScriptFileName|Ext(".py")}}
-	Launcher          *string `json:"Launcher,omitempty" xml:"Launcher,omitempty"`
+	Launcher *string `json:"Launcher,omitempty" xml:"Launcher,omitempty"`
+	// The OSS data shipping configuration for the command execution output.
+	//
+	// - Format: `oss://${BucketName}/${Prefix}`. `${BucketName}` is the name of the OSS bucket to which the data is shipped, and `${Prefix}` is the directory prefix to which the data is shipped.
+	//
+	// example:
+	//
+	// oss://testBucket/testPrefix
 	OssOutputDelivery *string `json:"OssOutputDelivery,omitempty" xml:"OssOutputDelivery,omitempty"`
 	OwnerAccount      *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId           *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The key-value pairs of custom parameters to pass in when the custom parameter feature is enabled. You can specify up to 10 custom parameters.
+	// The key-value pairs of custom parameters passed when the command is run if the custom parameter feature is enabled. The number of custom parameters ranges from 0 to 10.
 	//
-	// 	- Each key in a Map collection cannot be an empty string, and can be up to 64 characters in length.
+	// - The key in the map cannot be an empty string and can be up to 64 characters in length.
 	//
-	// 	- Each value in a Map collection can be an empty string.
+	// - The value in the map can be an empty string.
 	//
-	// 	- The size of the command after Base64 encoding, including the custom parameters and the original command content, cannot exceed 18 KB.
+	// - The total length of the custom parameters and the original command content cannot exceed 24 KB after Base64 encoding.
 	//
-	// 	- The custom parameter names that are specified by Parameters must be included in the custom parameter names that you specified when you created the command. You can use empty strings to represent the custom parameters that are not specified.
+	// - The set of custom parameter names must be a subset of the parameter set defined when the command was created. For parameters that are not passed, you can use an empty string instead.
 	//
-	// If you want to disable the custom parameter feature, you can leave this parameter empty.
+	// You can leave this parameter unspecified to disable custom parameters.
 	//
 	// example:
 	//
 	// {"name":"Jack", "accessKey":"LTAI************"}
 	ParametersShrink *string `json:"Parameters,omitempty" xml:"Parameters,omitempty"`
-	// The region ID of the command. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -189,39 +196,39 @@ type InvokeCommandShrinkRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// Specifies how to run the command. Valid values:
+	// The execution mode of the command. Valid values:
 	//
-	// 	- Once: immediately runs the command.
+	// - Once: runs the command immediately.
 	//
-	// 	- Period: runs the command based on a schedule. If you set this parameter to `Period`, you must also configure the `Frequency` parameter.
+	// - Period: runs the command on a schedule. If you set this parameter to `Period`, you must also specify the `Frequency` parameter.
 	//
-	// 	- NextRebootOnly: runs the command the next time the instance is started.
+	// - NextRebootOnly: automatically runs the command the next time the instance starts.
 	//
-	// 	- EveryReboot: The command is run every time the instances start.
+	// - EveryReboot: automatically runs the command every time the instance starts.
 	//
-	// 	- DryRun: Specifies whether to perform only a dry run, without performing the actual request. The command does not take effect. The system checks the request, including the request parameters, instance execution environment, and Cloud Assistant Agent running status.
+	// - DryRun: only prechecks the request. The command is not actually run. The check items include the request parameters, instance execution environment, and Cloud Assistant Agent running status.
 	//
 	// Default value:
 	//
-	// 	- If you do not specify `Frequency`, the default value is `Once`.
+	// - If you do not specify the `Frequency` parameter, the default value is `Once`.
 	//
-	// 	- If you specify the `Frequency` parameter, `Period` is used as the value of RepeatMode regardless of whether RepeatMode is set to Period.
+	// - If you specify the `Frequency` parameter, the value is processed as `Period` regardless of whether this parameter is set.
 	//
-	// Take note of the following items when you specify this property:
+	// Precautions:
 	//
-	// 	- You can call the [StopInvocation](https://help.aliyun.com/document_detail/64838.html) operation to stop the pending or scheduled executions of the command.
+	// - You can call the [StopInvocation](https://help.aliyun.com/document_detail/64838.html) operation to stop a pending or scheduled command.
 	//
-	// 	- If you set this parameter to `Period` or `EveryReboot`, you can call the [DescribeInvocationResults](https://help.aliyun.com/document_detail/64845.html) operation with `IncludeHistory` set to true to query the results of historical scheduled executions.
+	// - If you set this parameter to `Period` or `EveryReboot`, you can call the [DescribeInvocationResults](https://help.aliyun.com/document_detail/64845.html) operation and set `IncludeHistory` to `true` to view the historical records of the scheduled command execution.
 	//
 	// example:
 	//
 	// Once
 	RepeatMode *string `json:"RepeatMode,omitempty" xml:"RepeatMode,omitempty"`
-	// The ID of the resource group to which to assign the command executions. When you set this parameter, take note of the following items:
+	// The ID of the resource group in which the command is run. When you specify this parameter:
 	//
-	// 	- The instances specified by InstanceId.N must belong to the specified resource group.
+	// - If the ECS instance specified by InstanceId belongs to a non-default resource group, the ECS instance must belong to this resource group.
 	//
-	// 	- After the command is run, you can call the [DescribeInvocations](https://help.aliyun.com/document_detail/64840.html) or [DescribeInvocationResults](https://help.aliyun.com/document_detail/64845.html) operation with ResourceGroupId set to query the execution results in the specified resource group.
+	// - You can specify this parameter to filter the corresponding command execution results by calling the [DescribeInvocations](https://help.aliyun.com/document_detail/64840.html) or [DescribeInvocationResults](https://help.aliyun.com/document_detail/64845.html) operation.
 	//
 	// example:
 	//
@@ -229,67 +236,67 @@ type InvokeCommandShrinkRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags of the instance. If you do not specify InstanceId.N, the command is run on the instances that have the specified tags.
+	// The list of tags used to filter instances. You can run the command on instances with the same tag in batches without specifying InstanceId.
 	ResourceTag []*InvokeCommandShrinkRequestResourceTag `json:"ResourceTag,omitempty" xml:"ResourceTag,omitempty" type:"Repeated"`
-	// The tags of the command.
+	// The list of tags.
 	Tag []*InvokeCommandShrinkRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// Specifies how to stop the command task when a command execution is manually stopped or times out. Valid values:
+	// The mode used when the task is stopped (manually stopped or interrupted due to execution timeout). Valid values:
 	//
-	// 	- Process: stops the process of the command.
+	// - Process: stops the current script process.
 	//
-	// 	- ProcessTree: stops the process tree of the command. In this case, the process of the command and all subprocesses of the process are stopped.
+	// - ProcessTree: stops the current process tree, which includes the script process and all its child processes.
 	//
 	// example:
 	//
 	// ProcessTree
 	TerminationMode *string `json:"TerminationMode,omitempty" xml:"TerminationMode,omitempty"`
-	// >  This parameter is no longer used and does not take effect.
+	// **[Deprecated]*	- This parameter is deprecated and does not take effect even if it is specified.
 	//
 	// example:
 	//
 	// true
 	Timed *bool `json:"Timed,omitempty" xml:"Timed,omitempty"`
-	// The timeout period for the command execution. Unit: seconds.
+	// The timeout period for running the command. Unit: seconds.
 	//
-	// 	- The timeout period cannot be less than 10 seconds.
+	// - The value cannot be less than 10.
 	//
-	// 	- A timeout error occurs if the command cannot be run because the process slows down or because a specific module or Cloud Assistant Agent does not exist. When the specified timeout period ends, the command process is forcefully terminated.
+	// - A timeout occurs when the command cannot be run due to process issues, missing modules, or a missing Cloud Assistant Agent. After a timeout, the command process is forcibly terminated.
 	//
-	// 	- If you do not specify this parameter, the timeout period that is specified when the command is created is used.
+	// - If you do not specify this parameter, the timeout period specified when the command was created is used.
 	//
-	// 	- This timeout period is applicable only to this execution. The timeout period of the command is not modified.
+	// - This value applies only to the current command execution and does not change the timeout period of the command itself.
 	//
 	// example:
 	//
 	// 60
 	Timeout *int64 `json:"Timeout,omitempty" xml:"Timeout,omitempty"`
-	// The username to use to run the command on the ECS instances. The username cannot exceed 255 characters in length.
+	// The name of the user that runs the command on the ECS instance. The name can be up to 255 characters in length.
 	//
-	// 	- For Linux instances, the root username is used by default.
+	// - For ECS instances that run Linux, the command is run by the root user by default.
 	//
-	// 	- For Windows instances, the System username is used by default.
+	// - For ECS instances that run Windows, the command is run by the System user by default.
 	//
-	// You can also specify other usernames that already exist in the instances to run the command. For security purposes, we recommend that you run Cloud Assistant commands as a regular user. For more information, see [Run Cloud Assistant commands as a regular user](https://help.aliyun.com/document_detail/203771.html).
+	// You can also specify another existing user on the instance to run the command. Running Cloud Assistant commands as a regular user is more secure. For more information, see [Configure a regular user to run Cloud Assistant commands](https://help.aliyun.com/document_detail/203771.html).
 	//
 	// example:
 	//
 	// test
 	Username *string `json:"Username,omitempty" xml:"Username,omitempty"`
-	// The name of the password to use to run the command on a Windows instance. The name cannot exceed 255 characters in length.
+	// The name of the password for the user that executes the command on a Windows instance. The name can be up to 255 characters in length.
 	//
-	// If you do not want to use the default System user to run the command on Windows instances, specify both WindowsPasswordName and `Username`. To mitigate the risk of password leaks, the password is stored in plaintext in CloudOps Orchestration Service (OOS) Parameter Store, and only the name of the password is passed in by using WindowsPasswordName. For more information, see [Manage encryption parameters](https://help.aliyun.com/document_detail/186828.html) and [Run Cloud Assistant commands as a regular user](https://help.aliyun.com/document_detail/203771.html).
+	// If you want to execute the command on a Windows instance as a non-default user (other than System), you must specify both `Username` and this parameter. To reduce the risk of password leakage, the plaintext password must be hosted in the parameter repository of System Operations Management. Here, you only pass the name of the password. For more information, see [Encrypt parameters](https://help.aliyun.com/document_detail/186828.html) and [Settings for regular users to execute Cloud Assistant commands](https://help.aliyun.com/document_detail/203771.html).
 	//
-	// >  If you use the root username for Linux instances or the System username for Windows instances to run the command, you do not need to specify WindowsPasswordName.
+	// > You do not need to pass this parameter when you run the command as the root user on a Linux instance or the System user on a Windows instance.
 	//
 	// example:
 	//
 	// axtSecretPassword
 	WindowsPasswordName *string `json:"WindowsPasswordName,omitempty" xml:"WindowsPasswordName,omitempty"`
-	// The execution path of the command on ECS instances. The value can be up to 200 characters in length.
+	// The directory in which the command is run on the ECS instance. The length cannot exceed 200 characters.
 	//
-	// 	- If you do not specify this parameter, the execution path specified when the command is created is used.
+	// - If you do not specify this parameter, the running directory specified when the command was created is used.
 	//
-	// 	- This execution path is applicable only to this task. The execution path of the command is not changed.
+	// - This value applies only to the current command execution and does not change the running directory of the command itself.
 	//
 	// example:
 	//
@@ -544,31 +551,31 @@ func (s *InvokeCommandShrinkRequest) Validate() error {
 }
 
 type InvokeCommandShrinkRequestResourceTag struct {
-	// The key of tag N of the instance.
+	// The tag key used to filter instances.
 	//
-	// Take note of the following items:
+	// Precautions:
 	//
-	// 	- This parameter and InstanceId.N are mutually exclusive.
+	// - This parameter conflicts with the InstanceId parameter and cannot be specified at the same time.
 	//
-	// 	- Valid values of N: 1 to 10. The tag key cannot be an empty string.
+	// - Valid values of N: 1 to 10. The value cannot be an empty string.
 	//
-	// 	- The number of instances that have the specified tags cannot exceed 100. If more than 100 instances have the specified tags, we recommend that you use batch tags such as batch: b1 to group the instances into batches of up to 100 instances.
+	// - The number of instances under the tag cannot exceed the limit of InstanceId.N. If the number of instances exceeds the limit, control the number of instances by adding batch tags, such as batch: b1.
 	//
-	// 	- The tag key can be up to 64 characters in length and cannot contain http:// or https://. The tag key cannot start with acs: or aliyun.
+	// - The value can be up to 64 characters in length and cannot start with `aliyun` or `acs:`. It cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the instance.
+	// The tag value used to filter instances.
 	//
-	// Take note of the following items:
+	// Precautions:
 	//
-	// 	- Valid values of N: 1 to 10.
+	// - Valid values of N: 1 to 10.
 	//
-	// 	- The tag value can be an empty string.
+	// - The value can be an empty string.
 	//
-	// 	- The tag value can be up to 128 characters in length and cannot contain http:// or https://.
+	// - The value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
@@ -607,19 +614,19 @@ func (s *InvokeCommandShrinkRequestResourceTag) Validate() error {
 }
 
 type InvokeCommandShrinkRequestTag struct {
-	// The key of tag N to add to the command task. Valid values of N: 1 to 20. The tag key cannot be an empty string.
+	// The tag key for the command to execute. Valid values of N: 1 to 20. The value cannot be an empty string.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added can be displayed in the response. If multiple tags are specified to query resources, up to 1,000 resources that have all these tags added can be displayed in the response. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count under the tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources attached to all the specified tags cannot exceed 1,000. If the resource count exceeds 1,000, you must use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
-	// The tag key can be up to 64 characters in length and cannot start with `acs:` or `aliyun`. It cannot contain `http://` or `https://`.
+	// The value can be up to 64 characters in length and cannot start with `aliyun` or `acs:`. It cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the command task. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the command execution. Valid values of N: 1 to 20. The value can be an empty string.
 	//
-	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

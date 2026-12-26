@@ -28,9 +28,9 @@ type iDescribePortRangeListAssociationsRequest interface {
 }
 
 type DescribePortRangeListAssociationsRequest struct {
-	// The number of entries per page.
+	// The number of entries to return on each page in a paging query.
 	//
-	// Valid values: 1 to 100.
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -38,7 +38,7 @@ type DescribePortRangeListAssociationsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of `NextToken`.
+	// The pagination token. Set the value to the `NextToken` value returned from the previous call. You do not need to specify this parameter for the first call.
 	//
 	// example:
 	//
@@ -46,7 +46,7 @@ type DescribePortRangeListAssociationsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The ID of the port list.
+	// The ID of the port range list.
 	//
 	// This parameter is required.
 	//
@@ -54,7 +54,7 @@ type DescribePortRangeListAssociationsRequest struct {
 	//
 	// prl-2ze9743****
 	PortRangeListId *string `json:"PortRangeListId,omitempty" xml:"PortRangeListId,omitempty"`
-	// The region ID of the port list. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the port range list. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//

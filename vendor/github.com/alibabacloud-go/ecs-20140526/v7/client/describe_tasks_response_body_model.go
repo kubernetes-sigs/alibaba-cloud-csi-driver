@@ -24,7 +24,7 @@ type iDescribeTasksResponseBody interface {
 }
 
 type DescribeTasksResponseBody struct {
-	// The page number.
+	// The page number of the current page in the paging query.
 	//
 	// example:
 	//

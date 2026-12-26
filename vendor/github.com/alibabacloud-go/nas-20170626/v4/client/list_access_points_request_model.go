@@ -20,7 +20,7 @@ type iListAccessPointsRequest interface {
 }
 
 type ListAccessPointsRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//
@@ -28,9 +28,9 @@ type ListAccessPointsRequest struct {
 	//
 	// 0913nx15amuix9a****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The filter information.
+	// The filter key information.
 	Filters []*ListAccessPointsRequestFilters `json:"Filters,omitempty" xml:"Filters,omitempty" type:"Repeated"`
-	// The maximum number of results to return per query.
+	// The maximum number of entries to return for a single request.
 	//
 	// - Maximum value: 100.
 	//
@@ -42,7 +42,7 @@ type ListAccessPointsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The query token. Set this parameter to the value of NextToken that was returned in the previous API call.
+	// The query token. The value is the NextToken parameter value returned by the previous API call.
 	//
 	// example:
 	//
@@ -110,7 +110,7 @@ func (s *ListAccessPointsRequest) Validate() error {
 type ListAccessPointsRequestFilters struct {
 	// The name of the filter key. Valid values:
 	//
-	// - AccessGroup (not supported for agentic)
+	// - AccessGroup (not supported by agentic)
 	//
 	// - AccessPointId
 	//

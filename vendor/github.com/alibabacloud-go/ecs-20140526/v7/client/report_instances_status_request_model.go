@@ -38,39 +38,37 @@ type iReportInstancesStatusRequest interface {
 }
 
 type ReportInstancesStatusRequest struct {
-	// The description of the exception.
+	// The detailed description of the exception.
 	//
 	// This parameter is required.
 	//
 	// example:
 	//
-	// The local disk is unavailable, the mount point is inaccessible, or files cannot be loaded.
+	// The local disk is unavailable, access to the mount point is denied, and files cannot be loaded
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The device names of disks on an instance that have the exception. You can specify to 100 device names in a single request.
+	// The device names of the attached disks that have the same exception. You can specify up to 100 device names. If you use ECS Bare Metal instances, specify the slot information of the disk devices.
 	//
-	// If you are using an ECS bare metal instance, enter the slot numbers of disks on the instance.
-	//
-	// > For ECS bare metal instances, this parameter is required when the value of the `Reason` parameter is `abnormal-local-disk` or `abnormal-cloud-disk` or when the value of the `IssueCategory` parameter is `hardware-disk-error`.
+	// > For ECS Bare Metal instances, this parameter is required when the Reason parameter is set to abnormal-local-disk or abnormal-cloud-disk, or when the IssueCategory parameter is set to hardware-disk-error.
 	//
 	// example:
 	//
 	// /dev/xvdb
 	Device []*string `json:"Device,omitempty" xml:"Device,omitempty" type:"Repeated"`
-	// The IDs of disks on an instance that have the exception. You can specify up to 100 disk IDs in a single request. If you are using an ECS bare metal instance, enter the serial numbers of disks on the instance.
+	// The IDs of the disks that have the same exception. You can specify up to 100 disk IDs. If you use ECS Bare Metal instances, specify the serial numbers (SNs) of the disk devices.
 	//
-	// > This parameter is required when the value of the `Reason` parameter is `abnormal-local-disk` or `abnormal-cloud-disk` or when the value of the `IssueCategory` parameter is `hardware-disk-error`.
+	// > This parameter is required when the Reason parameter is set to abnormal-local-disk or abnormal-cloud-disk, or when the IssueCategory parameter is set to hardware-disk-error.
 	//
 	// example:
 	//
 	// d-bp1aeljlfad7x6u1****
 	DiskId []*string `json:"DiskId,omitempty" xml:"DiskId,omitempty" type:"Repeated"`
-	// The end time of the instance exception. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
+	// The end time of the instance failures. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
 	//
 	// example:
 	//
 	// 2017-11-31T06:32:31Z
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
-	// The IDs of instances. You can specify up to 100 instance IDs in a single request.
+	// The IDs of the ECS instances. You can specify up to 100 instance IDs.
 	//
 	// This parameter is required.
 	//
@@ -78,25 +76,25 @@ type ReportInstancesStatusRequest struct {
 	//
 	// i-bp165p6xk2tmdhj0****
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
-	// The category of the exception. This parameter is applicable only to ECS bare metal instances. Valid values:
+	// The category of the exception. This parameter is applicable only to ECS Bare Metal instances. Valid values:
 	//
-	// 	- hardware-cpu-error: CPU failure
+	// - hardware-cpu-error: CPU failure
 	//
-	// 	- hardware-motherboard-error: motherboard failure
+	// - hardware-motherboard-error: Motherboard failure
 	//
-	// 	- hardware-mem-error: memory failure
+	// - hardware-mem-error: Memory failure
 	//
-	// 	- hardware-power-error: power failure
+	// - hardware-power-error: Power supply failure
 	//
-	// 	- hardware-disk-error: disk failure
+	// - hardware-disk-error: Disk failure
 	//
-	// 	- hardware-networkcard-error: network interface controller (NIC) failure
+	// - hardware-networkcard-error: Network interface controller (NIC) failure
 	//
-	// 	- hardware-raidcard-error: SAS/RAID card failure
+	// - hardware-raidcard-error: SAS/RAID card failure
 	//
-	// 	- hardware-fan-error: fan failure
+	// - hardware-fan-error: Fan failure
 	//
-	// 	- others: other failures
+	// - others: Other exceptions
 	//
 	// example:
 	//
@@ -104,19 +102,19 @@ type ReportInstancesStatusRequest struct {
 	IssueCategory *string `json:"IssueCategory,omitempty" xml:"IssueCategory,omitempty"`
 	OwnerAccount  *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId       *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The impact of the exception on the instance. Valid values:
+	// The impact of the exception on the ECS instance. Valid values:
 	//
-	// 	- instance-hang: The instance is unavailable or cannot be connected.
+	// - instance-hang: The ECS instance is unavailable or unreachable.
 	//
-	// 	- instance-stuck-in-status: The instance is stuck in a state such as Starting or Stopping.
+	// - instance-stuck-in-status: The ECS instance remains in a specific state, such as Starting or Stopping, for an extended period.
 	//
-	// 	- abnormal-network: The instance has a network exception.
+	// - abnormal-network: A network exception occurs on the ECS instance.
 	//
-	// 	- abnormal-local-disk: A local disk attached to the instance has an exception.
+	// - abnormal-local-disk: An exception occurs on the local disk attached to the ECS instance.
 	//
-	// 	- abnormal-cloud-disk: A disk or a Shared Block Storage device attached to the instance has an exception.
+	// - abnormal-cloud-disk: An exception occurs on the disk or Shared Block Storage attached to the ECS instance.
 	//
-	// 	- others: other exception types. If the impact is not of the preceding types, you can set `Reason` to others and specify the `Description` parameter.
+	// - others: Other exception types. If none of the preceding impact types apply, you can set Reason to others and provide more information in Description.
 	//
 	// example:
 	//
@@ -132,7 +130,7 @@ type ReportInstancesStatusRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The start time of the instance exception. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
+	// The start time of the instance failures. Specify the time in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
 	//
 	// example:
 	//

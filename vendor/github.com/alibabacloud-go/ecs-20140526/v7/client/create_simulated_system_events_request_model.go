@@ -25,24 +25,28 @@ type iCreateSimulatedSystemEventsRequest interface {
 	GetResourceOwnerAccount() *string
 	SetResourceOwnerId(v int64) *CreateSimulatedSystemEventsRequest
 	GetResourceOwnerId() *int64
+	SetTriggerRealOps(v bool) *CreateSimulatedSystemEventsRequest
+	GetTriggerRealOps() *bool
 }
 
 type CreateSimulatedSystemEventsRequest struct {
 	// The type of the system event. Valid values:
 	//
-	// 	- SystemMaintenance.Reboot: The instance is restarted due to system maintenance.
+	// - SystemMaintenance.Reboot: The instance is restarted due to system maintenance.
 	//
-	// 	- SystemFailure.Reboot: The instance is restarted due to a system error.
+	// - SystemFailure.Reboot: The instance is restarted due to a system failure.
 	//
-	// 	- InstanceFailure.Reboot: The instance is restarted due to an instance error.
+	// - InstanceFailure.Reboot: The instance is restarted due to an instance failure.
 	//
-	// 	- SystemMaintenance.Stop: The instance is stopped due to system maintenance.
+	// - SystemMaintenance.Stop: The instance is stopped due to system maintenance.
 	//
-	// 	- SystemMaintenance.Redeploy: The instance is redeployed due to system maintenance.
+	// - SystemMaintenance.Redeploy: The instance is redeployed due to system maintenance.
 	//
-	// 	- SystemFailure.Redeploy: The instance is redeployed due to a system error.
+	// - SystemFailure.Redeploy: The instance is redeployed due to a system failure.
 	//
-	// 	- SystemFailure.Stop: The instance is stopped due to a system error.
+	// - SystemFailure.Stop: The instance is stopped due to a system failure.
+	//
+	// - InstanceFailure.Reboot: The instance is restarted due to an instance failure.
 	//
 	// This parameter is required.
 	//
@@ -50,19 +54,13 @@ type CreateSimulatedSystemEventsRequest struct {
 	//
 	// SystemMaintenance.Reboot
 	EventType *string `json:"EventType,omitempty" xml:"EventType,omitempty"`
-	// The IDs of the instances. You can specify up to 100 instance IDs.
+	// The IDs of the ECS instances. You can specify up to 100 instance IDs.
 	//
 	// This parameter is required.
-	//
-	// example:
-	//
-	// i-bp1gtjxuuvwj17zr****
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
 	// The scheduled start time of the event. Specify the time in the [ISO 8601](https://help.aliyun.com/document_detail/25696.html) standard in the yyyy-MM-ddTHH:mm:ssZ format. The time must be in UTC.
 	//
-	// > For events that occur due to system errors or instance errors, the simulated events of such events enter the `Executing` state when the simulated events are created. The value of `NotBefore` is the time when the simulated events enter the `Executed` state.
-	//
-	// This parameter is required.
+	// > If the TriggerRealOps parameter is set to false, you must specify the NotBefore parameter.
 	//
 	// example:
 	//
@@ -80,6 +78,12 @@ type CreateSimulatedSystemEventsRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
+	// Specifies whether to trigger actual O&M operations. Valid values:<br>- true: Triggers actual O&M operations. The system actually stops or releases the instance. Proceed with caution during testing, or select an instance that does not run business workloads for testing. The O&M event is generated approximately 1 minute after the API call succeeds.<br>- false: Simulates only event notifications and does not affect the actual lifecycle of the instance. This is the default value.
+	//
+	// example:
+	//
+	// false
+	TriggerRealOps *bool `json:"TriggerRealOps,omitempty" xml:"TriggerRealOps,omitempty"`
 }
 
 func (s CreateSimulatedSystemEventsRequest) String() string {
@@ -122,6 +126,10 @@ func (s *CreateSimulatedSystemEventsRequest) GetResourceOwnerId() *int64 {
 	return s.ResourceOwnerId
 }
 
+func (s *CreateSimulatedSystemEventsRequest) GetTriggerRealOps() *bool {
+	return s.TriggerRealOps
+}
+
 func (s *CreateSimulatedSystemEventsRequest) SetEventType(v string) *CreateSimulatedSystemEventsRequest {
 	s.EventType = &v
 	return s
@@ -159,6 +167,11 @@ func (s *CreateSimulatedSystemEventsRequest) SetResourceOwnerAccount(v string) *
 
 func (s *CreateSimulatedSystemEventsRequest) SetResourceOwnerId(v int64) *CreateSimulatedSystemEventsRequest {
 	s.ResourceOwnerId = &v
+	return s
+}
+
+func (s *CreateSimulatedSystemEventsRequest) SetTriggerRealOps(v bool) *CreateSimulatedSystemEventsRequest {
+	s.TriggerRealOps = &v
 	return s
 }
 

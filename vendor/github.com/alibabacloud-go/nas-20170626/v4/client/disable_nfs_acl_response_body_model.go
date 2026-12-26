@@ -14,7 +14,7 @@ type iDisableNfsAclResponseBody interface {
 }
 
 type DisableNfsAclResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

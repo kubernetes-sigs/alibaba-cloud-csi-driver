@@ -40,29 +40,29 @@ type CreateNetTestTaskRequest struct {
 	//
 	// Eflo-YJ-Test-Cluster
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// Specify this parameter if NetTestType is set to CommTest.
+	// The communication test configurations. This field is required when the network test type is communication library testing.
 	CommTest *CreateNetTestTaskRequestCommTest `json:"CommTest,omitempty" xml:"CommTest,omitempty" type:"Struct"`
-	// Specify this parameter if NetTestType is set to DelayTest.
+	// The delay test configurations. This field is required when the network test type is latency testing.
 	DelayTest *CreateNetTestTaskRequestDelayTest `json:"DelayTest,omitempty" xml:"DelayTest,omitempty" type:"Struct"`
-	// The type of network test. Valid values: DelayTest, TrafficTest, and CommTest.
+	// The network test type. Examples: DelayTest for latency testing, TrafficTest for traffic testing, and CommTest for communication library testing.
 	//
 	// example:
 	//
 	// DelayTest
 	NetTestType *string `json:"NetTestType,omitempty" xml:"NetTestType,omitempty"`
-	// The network mode.
+	// The network mode. This parameter is required. If you do not specify this parameter, the API returns a 400 error and prompts that the field is missing (NetworkMode field required).
 	//
 	// example:
 	//
 	// 2
 	NetworkMode *string `json:"NetworkMode,omitempty" xml:"NetworkMode,omitempty"`
-	// The test port number.
+	// The test port number. This parameter is required. If you do not specify this parameter, the API returns a 400 error and prompts that the field is missing (Port field required).
 	//
 	// example:
 	//
 	// 23604
 	Port *string `json:"Port,omitempty" xml:"Port,omitempty"`
-	// This field is empty if TrafficModel is set to Fullmesh.
+	// The traffic test configurations. If the traffic model TrafficModel is Fullmesh, leave this field empty.
 	TrafficTest *CreateNetTestTaskRequestTrafficTest `json:"TrafficTest,omitempty" xml:"TrafficTest,omitempty" type:"Struct"`
 }
 
@@ -172,7 +172,7 @@ type CreateNetTestTaskRequestCommTest struct {
 	//
 	// 1
 	GPUNum *int64 `json:"GPUNum,omitempty" xml:"GPUNum,omitempty"`
-	// The hosts.
+	// The resource ID.
 	Hosts []*CreateNetTestTaskRequestCommTestHosts `json:"Hosts,omitempty" xml:"Hosts,omitempty" type:"Repeated"`
 	// The communication library model.
 	//
@@ -180,7 +180,7 @@ type CreateNetTestTaskRequestCommTest struct {
 	//
 	// intention_v4
 	Model *string `json:"Model,omitempty" xml:"Model,omitempty"`
-	// The type of communication library test. Valid values: ACCL and NCCL.
+	// The communication library test type. Valid values: ACCL and NCCL.
 	//
 	// example:
 	//
@@ -362,7 +362,7 @@ type CreateNetTestTaskRequestDelayTestHosts struct {
 	//
 	// bond1
 	Bond *string `json:"Bond,omitempty" xml:"Bond,omitempty"`
-	// The IP address of the node.
+	// The node IP address.
 	//
 	// example:
 	//
@@ -448,13 +448,13 @@ func (s *CreateNetTestTaskRequestDelayTestHosts) Validate() error {
 type CreateNetTestTaskRequestTrafficTest struct {
 	// The client resources.
 	Clients []*CreateNetTestTaskRequestTrafficTestClients `json:"Clients,omitempty" xml:"Clients,omitempty" type:"Repeated"`
-	// The runtime duration of the flow task, in seconds.
+	// The running duration of the workflow task, in seconds.
 	//
 	// example:
 	//
 	// 1
 	Duration *int64 `json:"Duration,omitempty" xml:"Duration,omitempty"`
-	// If Protocol is set to RDMA, specify True or False. This field is empty if Protocol is set to TCP.
+	// If the protocol is RDMA, specify True or False. If the protocol is TCP, leave this field empty.
 	//
 	// example:
 	//
@@ -466,13 +466,13 @@ type CreateNetTestTaskRequestTrafficTest struct {
 	//
 	// TCP
 	Protocol *string `json:"Protocol,omitempty" xml:"Protocol,omitempty"`
-	// If Protocol is set to TCP, specify the number of concurrent connections for the test. If Protocol is set to RDMA, specify the QP value.
+	// The number of Concurrent Connections for the test when the protocol is TCP, or the configured queue pair (QP) value when the protocol is RDMA.
 	//
 	// example:
 	//
 	// 1
 	QP *int64 `json:"QP,omitempty" xml:"QP,omitempty"`
-	// The list of servers.
+	// The server list.
 	Servers []*CreateNetTestTaskRequestTrafficTestServers `json:"Servers,omitempty" xml:"Servers,omitempty" type:"Repeated"`
 	// The traffic model. Valid values: MTON and Fullmesh.
 	//
@@ -576,13 +576,13 @@ func (s *CreateNetTestTaskRequestTrafficTest) Validate() error {
 }
 
 type CreateNetTestTaskRequestTrafficTestClients struct {
-	// The bonded port of the network interface card (NIC).
+	// The bonded NIC port.
 	//
 	// example:
 	//
 	// bond1
 	Bond *string `json:"Bond,omitempty" xml:"Bond,omitempty"`
-	// The IP address of the node.
+	// The node IP address.
 	//
 	// example:
 	//
@@ -672,7 +672,7 @@ type CreateNetTestTaskRequestTrafficTestServers struct {
 	//
 	// bond1
 	Bond *string `json:"Bond,omitempty" xml:"Bond,omitempty"`
-	// The IP address of the node.
+	// The node IP address.
 	//
 	// example:
 	//

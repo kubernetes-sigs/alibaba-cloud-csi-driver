@@ -46,177 +46,99 @@ type iDescribeInvocationResultsRequest interface {
 }
 
 type DescribeInvocationResultsRequest struct {
-	// $.parameters[11].schema.example
+	// The command ID.
 	//
 	// example:
 	//
 	// c-hz0jdfwcsr****
 	CommandId *string `json:"CommandId,omitempty" xml:"CommandId,omitempty"`
-	// <DescribeInvocationResultsResponse>
+	// The encoding format of the `CommandContent` and `Output` fields in the response. Valid values:
 	//
-	//     <RequestId>473469C7-AA6F-4DC5-B3DB-A3DC0DE*****</RequestId>
+	// - PlainText: Returns the original command content and output.
 	//
-	//     <Invocation>
+	// - Base64: Returns the Base64-encoded command content and output.
 	//
-	//         <InvocationResults>
-	//
-	//             <InvocationResult>
-	//
-	//                 <Dropped>0</Dropped>
-	//
-	//                 <InvocationStatus>Success</InvocationStatus>
-	//
-	//                 <InstanceId>i-bp1i7gg30r52z2em****</InstanceId>
-	//
-	//                 <ExitCode>0</ExitCode>
-	//
-	//                 <ErrorInfo>the specified instance does not exists</ErrorInfo>
-	//
-	//                 <StartTime>2019-12-20T06:15:55Z</StartTime>
-	//
-	//                 <Repeats>0</Repeats>
-	//
-	//                 <InvokeRecordStatus>Running</InvokeRecordStatus>
-	//
-	//                 <FinishedTime>2019-12-20T06:15:56Z</FinishedTime>
-	//
-	//                 <Output>MTU6MzA6MDEK</Output>
-	//
-	//                 <CommandId>c-hz0jdfwcsr****</CommandId>
-	//
-	//                 <ErrorCode>InstanceNotExists</ErrorCode>
-	//
-	//                 <InvokeId>t-hz0jdfwd9f****</InvokeId>
-	//
-	//                 <StopTime>2020-01-19T09:15:47Z</StopTime>
-	//
-	//                 <ContainerId>ab141ddfbacfe02d9dbc25966ed971536124527097398d419a6746873fea****</ContainerId>
-	//
-	//                 <ContainerName>test-container</ContainerName>
-	//
-	//                 <Tags>
-	//
-	//                     <TagKey>owner</TagKey>
-	//
-	//                     <TagValue>zhangsan</TagValue>
-	//
-	//                 </Tags>
-	//
-	//             </InvocationResult>
-	//
-	//         </InvocationResults>
-	//
-	//         <TotalCount>1</TotalCount>
-	//
-	//         <PageSize>1</PageSize>
-	//
-	//         <PageNumber>1</PageNumber>
-	//
-	//     </Invocation>
-	//
-	// </DescribeInvocationResultsResponse>
+	// Default value: Base64.
 	//
 	// example:
 	//
 	// PlainText
 	ContentEncoding *string `json:"ContentEncoding,omitempty" xml:"ContentEncoding,omitempty"`
-	// {
+	// Specifies whether to return the historical records of scheduled command executions. Valid values:
 	//
-	//   "RequestId" : "473469C7-AA6F-4DC5-B3DB-A3DC0DE*****",
+	//  - true: Returns the results of scheduled command executions. If this parameter is set to true, the InvokeId parameter cannot be empty and must be the execution ID of a scheduled command (RepeatMode is Period) or a command that runs on every system startup (RepeatMode is EveryReboot).
 	//
-	//   "Invocation" : {
+	//  - false: Does not return the historical records.
 	//
-	//     "InvocationResults" : {
-	//
-	//       "InvocationResult" : [ {
-	//
-	//         "Dropped" : 0,
-	//
-	//         "InvocationStatus" : "Success",
-	//
-	//         "InstanceId" : "i-bp1i7gg30r52z2em****",
-	//
-	//         "ExitCode" : 0,
-	//
-	//         "ErrorInfo" : "the specified instance does not exists",
-	//
-	//         "StartTime" : "2019-12-20T06:15:55Z",
-	//
-	//         "Repeats" : 0,
-	//
-	//         "InvokeRecordStatus" : "Running",
-	//
-	//         "FinishedTime" : "2019-12-20T06:15:56Z",
-	//
-	//         "Output" : "MTU6MzA6MDEK",
-	//
-	//         "CommandId" : "c-hz0jdfwcsr****",
-	//
-	//         "ErrorCode" : "InstanceNotExists",
-	//
-	//         "InvokeId" : "t-hz0jdfwd9f****",
-	//
-	//         "StopTime" : "2020-01-19T09:15:47Z",
-	//
-	//         "ContainerId":"ab141ddfbacfe02d9dbc25966ed971536124527097398d419a6746873fea****",
-	//
-	//         "ContainerName":"test-container",
-	//
-	//         "Tags": [
-	//
-	//                     {
-	//
-	//                         "TagKey": "owner",
-	//
-	//                         "TagValue": "zhangsan"
-	//
-	//                     }
-	//
-	//                 ]
-	//
-	//       } ]
-	//
-	//     },
-	//
-	//     "TotalCount" : 1,
-	//
-	//     "PageSize" : 1,
-	//
-	//     "PageNumber" : 1
-	//
-	//   }
-	//
-	// }
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	IncludeHistory *bool `json:"IncludeHistory,omitempty" xml:"IncludeHistory,omitempty"`
-	// $.parameters[11].schema.description
+	// The instance ID.
 	//
 	// example:
 	//
 	// i-bp1i7gg30r52z2em****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// $.parameters[11].schema.items.enumValueTitles
+	// The execution ID of the command. You can call the [DescribeInvocations](https://help.aliyun.com/document_detail/64840.html) operation to query the execution ID.
 	//
 	// example:
 	//
 	// t-hz0jdfwd9f****
 	InvokeId *string `json:"InvokeId,omitempty" xml:"InvokeId,omitempty"`
-	// $.parameters[11].schema.enumValueTitles
+	// The execution status of the command. Valid values:
+	//
+	// - Running: The command is running.
+	//
+	//     - Scheduled execution: The execution status remains Running until the scheduled command is manually stopped.
+	//
+	//     - One-time execution: The overall execution status is Running as long as a command process is running.
+	//
+	// - Finished: The command is completed.
+	//
+	//     - Scheduled execution: The command process cannot be in the Finished state.
+	//
+	//     - One-time execution: The command is completed on all instances, or the command process is manually stopped on some instances and completed on all other instances.
+	//
+	// - Success:
+	//
+	//     - One-time execution: The command is completed and the exit code is 0.
+	//
+	//     - Scheduled execution: The last execution was successful, the exit code was 0, and the specified execution time has ended.
+	//
+	// - Failed: The execution failed.
+	//
+	//     - Scheduled execution: The command process cannot be in the Failed state.
+	//
+	//     - One-time execution: The command failed on all instances.
+	//
+	// - PartialFailed: The execution partially failed.
+	//
+	//     - Scheduled execution: The command process cannot be in the PartialFailed state.
+	//
+	//     - One-time execution: The command process failed on some instances. The overall execution status is PartialFailed.
+	//
+	// - Stopped: The command execution is stopped.
+	//
+	// - Stopping: The command execution is being stopped.
 	//
 	// example:
 	//
 	// Running
 	InvokeRecordStatus *string `json:"InvokeRecordStatus,omitempty" xml:"InvokeRecordStatus,omitempty"`
-	// FEATUREecsXZ3H4M
+	// The maximum number of entries per page in a paging query.
+	//
+	// Maximum value: 50.
+	//
+	// Default value: 10.
 	//
 	// example:
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// dubbo
+	// The pagination token. Set the value to the NextToken value returned from the previous API call.
 	//
 	// example:
 	//
@@ -224,19 +146,19 @@ type DescribeInvocationResultsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// acs:ecs:{#regionId}:{#accountId}:command/*
+	// > This parameter will soon be deprecated. We recommend that you use NextToken and MaxResults to perform paging queries.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int64 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// acs:ecs:{#regionId}:{#accountId}:instance/*
+	// > This parameter will soon be deprecated. We recommend that you use NextToken and MaxResults to perform paging queries.
 	//
 	// example:
 	//
 	// 1
 	PageSize *int64 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// $.parameters[11].schema.items.description
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -244,7 +166,7 @@ type DescribeInvocationResultsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// $.parameters[11].schema.items.example
+	// The ID of the resource group to which the command execution belongs. If you specify this parameter, you must also specify ResourceGroupId when you run the command. This allows you to filter the corresponding command execution results.
 	//
 	// example:
 	//
@@ -252,7 +174,7 @@ type DescribeInvocationResultsRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The region ID of the command. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The list of tags.
 	Tag []*DescribeInvocationResultsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -431,13 +353,19 @@ func (s *DescribeInvocationResultsRequest) Validate() error {
 }
 
 type DescribeInvocationResultsRequestTag struct {
-	// The ID of the instance.
+	// The tag key of the command to execute. Valid values of N: 1 to 20. The value cannot be an empty string.
+	//
+	// If you use a single tag to filter resources, the resource count under this tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources that have multiple tags attached cannot exceed 1,000. If the resource count exceeds 1,000, you must call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
+	//
+	// The tag key can be up to 64 characters in length and cannot start with `aliyun` or `acs:`. It cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The ID of the command task. You can call the [DescribeInvocations](https://help.aliyun.com/document_detail/64840.html) operation to query the IDs of all command tasks.
+	// The tag value of the command execution. Valid values of N: 1 to 20. The value can be an empty string.
+	//
+	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

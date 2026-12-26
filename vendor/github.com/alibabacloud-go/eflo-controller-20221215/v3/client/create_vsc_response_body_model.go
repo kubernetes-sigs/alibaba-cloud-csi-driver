@@ -16,13 +16,13 @@ type iCreateVscResponseBody interface {
 }
 
 type CreateVscResponseBody struct {
-	// The ID of the request.
+	// Id of the request
 	//
 	// example:
 	//
 	// 887FA855-89F4-5DB3-B305-C5879EC480E6
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The ID of the VSC that is created.
+	// The ID of the created VSC.
 	//
 	// example:
 	//

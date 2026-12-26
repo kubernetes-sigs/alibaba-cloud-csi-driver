@@ -60,7 +60,7 @@ type iModifySecurityGroupEgressRuleRequest interface {
 }
 
 type ModifySecurityGroupEgressRuleRequest struct {
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length.***	- For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
@@ -72,33 +72,33 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	//
 	// This is a new securitygroup rule.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The destination IPv4 CIDR block. IPv4 CIDR blocks and IPv4 addresses are supported.
+	// The destination IPv4 Classless Inter-Domain Routing. IPv4 address ranges in CIDR format and IPv4 format are supported.
 	//
-	// By default, this parameter is left empty.
+	// Default value: none.
 	//
 	// example:
 	//
 	// 10.0.0.0/8
 	DestCidrIp *string `json:"DestCidrIp,omitempty" xml:"DestCidrIp,omitempty"`
-	// The ID of the destination security group. You must specify at least one of `DestGroupId` and `DestCidrIp`.
+	// The ID of the destination security group for which you want to configure the access permissions. You must specify at least one of the Settings for `DestGroupId` or `DestCidrIp`.
 	//
-	// 	- At least one of DestGroupId, DestCidrIp, Ipv6DestCidrIp, and DestPrefixListId must be specified.
+	// - You must specify at least one of the DestGroupId, DestCidrIp, Ipv6DestCidrIp, and DestPrefixListId parameters.
 	//
-	// 	- If DestGroupId is specified but DestCidrIp is not specified, the NicType parameter can be set only to intranet.
+	// - If you specify DestGroupId but do not specify DestCidrIp, the NicType parameter can only be set to intranet.
 	//
-	// 	- If both DestGroupId and DestCidrIp are specified, DestCidrIp takes precedence.
+	// - If you specify both DestGroupId and DestCidrIp, DestCidrIp takes precedence by default.
 	//
 	// example:
 	//
 	// sg-bp67acfmxa123b****
 	DestGroupId *string `json:"DestGroupId,omitempty" xml:"DestGroupId,omitempty"`
-	// The Alibaba Cloud account that manages the destination security group when you set security group rule N across accounts.
+	// The Alibaba Cloud account to which the destination security group belongs when you configure the security group rule across accounts.
 	//
 	// example:
 	//
 	// EcsforCloud@Alibaba.com
 	DestGroupOwnerAccount *string `json:"DestGroupOwnerAccount,omitempty" xml:"DestGroupOwnerAccount,omitempty"`
-	// The ID of the Alibaba Cloud account that manages the destination security group when you set security group rule N across accounts.
+	// The ID of the Alibaba Cloud account to which the destination security group belongs when you configure the security group rule across accounts.
 	//
 	// example:
 	//
@@ -106,61 +106,61 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	DestGroupOwnerId *int64 `json:"DestGroupOwnerId,omitempty" xml:"DestGroupOwnerId,omitempty"`
 	// The ID of the destination prefix list. You can call the [DescribePrefixLists](https://help.aliyun.com/document_detail/205046.html) operation to query the IDs of available prefix lists.
 	//
-	// If you specify `DestCidrIp`, `Ipv6DestCidrIp`, or `DestGroupId`, this parameter is ignored.
+	// If you specify one of the `DestCidrIp`, `Ipv6DestCidrIp`, or `DestGroupId` parameters, this parameter is ignored.
 	//
 	// example:
 	//
 	// pl-x1j1k5ykzqlixdcy****
 	DestPrefixListId *string `json:"DestPrefixListId,omitempty" xml:"DestPrefixListId,omitempty"`
-	// Network Layer /transport layer protocol. Two types of assignments are supported:
+	// The network layer or transport layer protocol. Two types of values are supported:
 	//
-	// 1.  The case-insensitive protocol name. Valid values:
+	// 1. Case-insensitive protocol names. Valid values:
 	//
-	// 	- ICMP
+	// - ICMP
 	//
-	// 	- GRE
+	// - GRE
 	//
-	// 	- TCP
+	// - TCP
 	//
-	// 	- UDP
+	// - UDP
 	//
-	// 	- ALL: supports all protocols.
+	// - ALL: all protocols.
 	//
-	// 2.  The value of the IANA-compliant protocol number, which is an integer from 0 to 255. List of regions currently available:
+	// 2. Protocol numbers that comply with the IANA standard, which are integers from 0 to 255. Available regions:
 	//
-	// 	- Philippines (Manila)
+	// - Philippines
 	//
-	// 	- UK (London)
+	// - UK
 	//
-	// 	- Malaysia (Kuala Lumpur)
+	// - Malaysia
 	//
-	// 	- China (Hohhot)
+	// - Hohhot
 	//
-	// 	- China (Qingdao)
+	// - Qingdao
 	//
-	// 	- US (Silicon Valley)
+	// - US West
 	//
-	// 	- Singapore
+	// - Singapore
 	//
 	// example:
 	//
 	// tcp
 	IpProtocol *string `json:"IpProtocol,omitempty" xml:"IpProtocol,omitempty"`
-	// The destination IPv6 CIDR block. IPv6 CIDR blocks and IPv6 addresses are supported.
+	// The destination IPv6 Classless Inter-Domain Routing. IPv6 address ranges in CIDR format and IPv6 format are supported.
 	//
-	// >  Only the IP addresses of instances in virtual private clouds (VPCs) are supported. You cannot specify both Ipv6DestCidrIp and `DestCidrIp`.
+	// > Only VPC-type IP addresses are supported. This parameter and the `DestCidrIp` parameter cannot be specified in Settings at the same time.
 	//
-	// By default, this parameter is left empty.
+	// Default value: none.
 	//
 	// example:
 	//
 	// 2001:db8:1233:1a00::***
 	Ipv6DestCidrIp *string `json:"Ipv6DestCidrIp,omitempty" xml:"Ipv6DestCidrIp,omitempty"`
-	// The source IPv6 CIDR block. IPv6 CIDR blocks and IPv6 addresses are supported.
+	// The source IPv6 Classless Inter-Domain Routing. IPv6 address ranges in CIDR format and IPv6 format are supported.
 	//
-	// >  Only the IP addresses of instances in VPCs are supported. You cannot specify both Ipv6SourceCidrIp and `SourceCidrIp`.
+	// > Only VPC-type IP addresses are supported. This parameter and the `SourceCidrIp` parameter cannot be specified in Settings at the same time.
 	//
-	// By default, this parameter is left empty.
+	// Default value: none.
 	//
 	// example:
 	//
@@ -168,7 +168,8 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	Ipv6SourceCidrIp *string `json:"Ipv6SourceCidrIp,omitempty" xml:"Ipv6SourceCidrIp,omitempty"`
 	// The network interface controller (NIC) type.
 	//
-	// >  You cannot modify this parameter when you modify a security group rule by specifying the ID of the rule. If you want to change the NIC type of a security group rule, you can create a security group rule of a desired NIC type and delete the existing rule.
+	//
+	// > This parameter cannot be modified when you modify a rule by specifying the security group rule ID. To modify this parameter, add a new rule and then delete the current rule.
 	//
 	// example:
 	//
@@ -176,11 +177,11 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	NicType      *string `json:"NicType,omitempty" xml:"NicType,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The action of the security group rule. Valid values:
+	// The access permissions. Valid values:
 	//
-	// 	- accept: allows access.
+	// - accept: Allows access.
 	//
-	// 	- drop: denies access and returns no responses.
+	// - drop: deny access and does not return a rejection message.
 	//
 	// Default value: accept.
 	//
@@ -188,25 +189,27 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	//
 	// accept
 	Policy *string `json:"Policy,omitempty" xml:"Policy,omitempty"`
-	// The range of destination ports that correspond to the transport layer protocol. Valid values:
+	// The range of destination ports that are open for the transport layer protocol. Valid values:
 	//
-	// 	- If you set IpProtocol to TCP or UDP, the port number range is 1 to 65535. Separate the start port number and the end port number with a forward slash (/). Example: 1/200.
+	// - For the TCP or UDP protocol: 1 to 65535. Use a forward slash (/) to separate the start port and the end port. Example: 1/200.
 	//
-	// 	- If you set IpProtocol to ICMP, the port number range is -1/-1.
+	// - For the ICMP protocol: -1/-1.
 	//
-	// 	- If you set IpProtocol to GRE, the port number range is -1/-1.
+	// - For the GRE protocol: -1/-1.
 	//
-	// 	- If you set IpProtocol to ALL, the port number range is -1/-1.
+	// - For ALL: -1/-1.
 	//
 	// example:
 	//
 	// 80/80
 	PortRange *string `json:"PortRange,omitempty" xml:"PortRange,omitempty"`
-	// The ID of the port list. You can call the `DescribePortRangeLists` operation to query the IDs of available prefix lists.
+	// The ID of the port list.
 	//
-	// 	- If you specify PortRange, the value of this parameter is ignored.
+	// You can call the `DescribePortRangeLists` operation to query the IDs of available port lists.
 	//
-	// 	- If the security group is of the classic network type, you cannot reference port lists in the security group rules. For information about the limits on security groups and port lists, see the [Security groups](~~25412#SecurityGroupQuota1~~) section of the "Limits and quotas" topic.
+	// If you specify the PortRange parameter, this parameter is ignored.
+	//
+	// For more information, see [Security group limits](~~25412#SecurityGroupQuota1~~).
 	//
 	// example:
 	//
@@ -220,7 +223,7 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	//
 	// 1
 	Priority *string `json:"Priority,omitempty" xml:"Priority,omitempty"`
-	// The region ID of the security group. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the source security group. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -238,29 +241,29 @@ type ModifySecurityGroupEgressRuleRequest struct {
 	//
 	// sg-bp67acfmxazb4p****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The ID of the security group rule. You can call the [DescribeSecurityGroupAttribute](https://help.aliyun.com/document_detail/2679845.html) operation to query the IDs of security group rules in a security group.
+	// The ID of the security group rule. You can call the [DescribeSecurityGroupAttribute](https://help.aliyun.com/document_detail/2679845.html) operation to query the ID of the security group rule.
 	//
 	// example:
 	//
 	// sgr-bp67acfmxazb4q****
 	SecurityGroupRuleId *string `json:"SecurityGroupRuleId,omitempty" xml:"SecurityGroupRuleId,omitempty"`
-	// The source IPv4 CIDR block. IPv4 CIDR blocks and IPv4 addresses are supported.
+	// The source IPv4 Classless Inter-Domain Routing. IPv4 address ranges in CIDR format and IPv4 format are supported.
 	//
-	// By default, this parameter is left empty.
+	// Default value: none.
 	//
 	// example:
 	//
 	// 10.0.0.0/8
 	SourceCidrIp *string `json:"SourceCidrIp,omitempty" xml:"SourceCidrIp,omitempty"`
-	// The range of source ports that correspond to the transport layer protocol. Valid values:
+	// The range of source ports that are open for the transport layer protocol. Valid values:
 	//
-	// 	- If you set IpProtocol to TCP or UDP, the port number range is 1 to 65535. Separate the start port number and the end port number with a forward slash (/). Example: 1/200.
+	// - For the TCP or UDP protocol: 1 to 65535. Use a forward slash (/) to separate the start port and the end port. Example: 1/200.
 	//
-	// 	- If you set IpProtocol to ICMP, the port number range is -1/-1.
+	// - For the ICMP protocol: -1/-1.
 	//
-	// 	- If you set IpProtocol to GRE, the port number range is -1/-1.
+	// - For the GRE protocol: -1/-1.
 	//
-	// 	- If you set IpProtocol to ALL, the port number range is -1/-1.
+	// - For ALL: -1/-1.
 	//
 	// example:
 	//

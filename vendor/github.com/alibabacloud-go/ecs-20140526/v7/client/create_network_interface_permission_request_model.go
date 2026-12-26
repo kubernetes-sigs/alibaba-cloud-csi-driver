@@ -28,7 +28,7 @@ type iCreateNetworkInterfacePermissionRequest interface {
 }
 
 type CreateNetworkInterfacePermissionRequest struct {
-	// The ID of the Alibaba Cloud partner (a certified ISV) or individual user.
+	// The account ID of the Alibaba Cloud partner (certified ISV) or the individual user.
 	//
 	// This parameter is required.
 	//
@@ -36,7 +36,7 @@ type CreateNetworkInterfacePermissionRequest struct {
 	//
 	// 1234567890
 	AccountId *int64 `json:"AccountId,omitempty" xml:"AccountId,omitempty"`
-	// The ID of the ENI.
+	// The ID of the Elastic Network Interface (ENI).
 	//
 	// This parameter is required.
 	//
@@ -46,9 +46,9 @@ type CreateNetworkInterfacePermissionRequest struct {
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
 	OwnerAccount       *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId            *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The permission on the ENI. Valid values:
+	// The action permitted by the elastic network interface controller (NIC) permission. Valid values:
 	//
-	// InstanceAttach: the permission to attach the ENI to an ECS instance. The ENI and the ECS instance must be in the same zone.
+	// - InstanceAttach: Allows the authorized user to attach your elastic network interface controller (NIC) to their ECS instance. The ECS instance and the elastic network interface controller (NIC) must reside in the same active zone.
 	//
 	// This parameter is required.
 	//
@@ -56,7 +56,7 @@ type CreateNetworkInterfacePermissionRequest struct {
 	//
 	// InstanceAttach
 	Permission *string `json:"Permission,omitempty" xml:"Permission,omitempty"`
-	// The region ID of the ENI. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region of the elastic network interface controller (NIC) permission. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the latest Alibaba Cloud region list.
 	//
 	// This parameter is required.
 	//

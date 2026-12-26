@@ -24,13 +24,13 @@ type iDescribeCpfsAccessPointsResponseBody interface {
 type DescribeCpfsAccessPointsResponseBody struct {
 	// The access point information.
 	AccessPoints []*DescribeCpfsAccessPointsResponseBodyAccessPoints `json:"AccessPoints,omitempty" xml:"AccessPoints,omitempty" type:"Repeated"`
-	// The page number of the list.
+	// The page number.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of results per page.
+	// The number of entries returned per page.
 	//
 	// Valid values: 1 to 100.
 	//
@@ -121,7 +121,7 @@ func (s *DescribeCpfsAccessPointsResponseBody) Validate() error {
 }
 
 type DescribeCpfsAccessPointsResponseBodyAccessPoints struct {
-	// The Alibaba Cloud Resource Name (ARN) of the access point.
+	// The ARN of the access point.
 	//
 	// example:
 	//
@@ -133,7 +133,7 @@ type DescribeCpfsAccessPointsResponseBodyAccessPoints struct {
 	//
 	// ap-ie15y*****
 	AccessPointId *string `json:"AccessPointId,omitempty" xml:"AccessPointId,omitempty"`
-	// The time when the access point was created. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the access point was created. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
@@ -151,7 +151,7 @@ type DescribeCpfsAccessPointsResponseBodyAccessPoints struct {
 	//
 	// bmcpfs-290r9c75fnb0il8d8v1
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The time when the access point was last modified. The time follows the ISO 8601 standard in UTC. Format: yyyy-MM-ddTHH:mm:ssZ.
+	// The time when the access point was modified. The time is displayed in UTC and follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
@@ -169,13 +169,13 @@ type DescribeCpfsAccessPointsResponseBodyAccessPoints struct {
 	//
 	// Valid values:
 	//
-	// - Active: available.
+	// - Active: The access point is available.
 	//
-	// - Inactive: unavailable.
+	// - Inactive: The access point is unavailable.
 	//
-	// - Pending: being created.
+	// - Pending: The access point is being created.
 	//
-	// - Deleting: being deleted.
+	// - Deleting: The access point is being deleted.
 	//
 	// > You can mount the file system only when the status is Active.
 	//
@@ -183,7 +183,7 @@ type DescribeCpfsAccessPointsResponseBodyAccessPoints struct {
 	//
 	// Active
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The list of CPFS access point tags.
+	// The tags of the CPFS access point.
 	Tags []*DescribeCpfsAccessPointsResponseBodyAccessPointsTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
 }
 
@@ -314,11 +314,11 @@ type DescribeCpfsAccessPointsResponseBodyAccessPointsRootDirectory struct {
 	//
 	// Valid values:
 	//
-	// - Unknown: the root path status is unknown.
+	// - Unknown: The status of the root path is unknown.
 	//
-	// - NotExist: the root path does not exist. It may have been deleted by the user.
+	// - NotExist: The root path does not exist. It may have been deleted.
 	//
-	// - Ready: the root path status is normal.
+	// - Ready: The root path is normal.
 	//
 	// example:
 	//

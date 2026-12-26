@@ -9,7 +9,7 @@ import (
 
 // Summary:
 //
-// Approves an O\\\\\\&M operation.
+// Approves an O&M operation.
 //
 // @param request - ApproveOperationRequest
 //
@@ -61,7 +61,7 @@ func (client *Client) ApproveOperationWithContext(ctx context.Context, request *
 //
 // Description:
 //
-// Creates a session, returns the frontend endpoint, and starts an epoch task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param tmpReq - ChangeNodeGroupRequest
 //
@@ -283,7 +283,7 @@ func (client *Client) CloseSessionWithContext(ctx context.Context, request *Clos
 
 // Summary:
 //
-// Creates a Lingjun AI Computing Service cluster.
+// Creates a Lingjun cluster.
 //
 // Description:
 //
@@ -617,7 +617,7 @@ func (client *Client) CreateNodeGroupWithContext(ctx context.Context, tmpReq *Cr
 //
 // Description:
 //
-// The API creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param request - CreateSessionRequest
 //
@@ -1013,7 +1013,7 @@ func (client *Client) DescribeClusterWithContext(ctx context.Context, request *D
 
 // Summary:
 //
-// Queries the results of a diagnostic task.
+// Queries diagnostic task results.
 //
 // @param request - DescribeDiagnosticResultRequest
 //
@@ -1057,11 +1057,11 @@ func (client *Client) DescribeDiagnosticResultWithContext(ctx context.Context, r
 
 // Summary:
 //
-// Queries the details of a fault report after a user submits one.
+// Queries the details of a fault report.
 //
 // Description:
 //
-// Queries the details of a fault report. After you call ReportNodeStatus to submit a fault report, you can obtain the report ID from the ReportId response parameter. You can also call ListFaultReports to query existing fault reports and obtain the ReportId.
+// Queries the details of a fault report. After you call ReportNodeStatus to report a fault, you can obtain the fault report ID from the ReportId response parameter. You can also call ListFaultReports to query existing fault reports and obtain the ReportId.
 //
 // @param request - DescribeFaultReportRequest
 //
@@ -1105,11 +1105,11 @@ func (client *Client) DescribeFaultReportWithContext(ctx context.Context, reques
 
 // Summary:
 //
-// Queries the details of a hypernode.
+// Queries the details of a supernode.
 //
 // Description:
 //
-// Queries the details of a hypernode.
+// Queries the details of a supernode.
 //
 // @param request - DescribeHyperNodeRequest
 //
@@ -1253,11 +1253,11 @@ func (client *Client) DescribeNetTestResultWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Queries a list of nodes.
+// Queries the list of nodes.
 //
 // Description:
 //
-// Queries the details of a supernode.
+// Queries the details of a super node.
 //
 // @param request - DescribeNodeRequest
 //
@@ -1465,7 +1465,7 @@ func (client *Client) DescribeNodeTypeWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Queries a list of regions.
+// Queries the list of region information.
 //
 // @param request - DescribeRegionsRequest
 //
@@ -1645,7 +1645,7 @@ func (client *Client) DescribeVscWithContext(ctx context.Context, request *Descr
 
 // Summary:
 //
-// Queries a list of zones.
+// Queries the list of zones.
 //
 // @param request - DescribeZonesRequest
 //
@@ -1771,7 +1771,7 @@ func (client *Client) ExtendClusterWithContext(ctx context.Context, tmpReq *Exte
 
 // Summary:
 //
-// Queries the host group list under a cluster and the host list under each group.
+// Queries the node groups in a cluster and the hypernodes in each group.
 //
 // @param request - ListClusterHyperNodesRequest
 //
@@ -1965,7 +1965,7 @@ func (client *Client) ListClustersWithContext(ctx context.Context, request *List
 
 // Summary:
 //
-// Queries a list of diagnostic tasks.
+// Lists diagnostic tasks.
 //
 // @param request - ListDiagnosticResultsRequest
 //
@@ -2021,7 +2021,7 @@ func (client *Client) ListDiagnosticResultsWithContext(ctx context.Context, requ
 
 // Summary:
 //
-// Queries the list of historical fault reports.
+// Queries historical fault reports.
 //
 // Description:
 //
@@ -2225,11 +2225,11 @@ func (client *Client) ListFreeNodesWithContext(ctx context.Context, request *Lis
 
 // Summary:
 //
-// Queries a list of machines.
+// Queries a list of hypernodes.
 //
 // Description:
 //
-// Queries the details of hyper nodes.
+// Queries the details of hypernodes.
 //
 // @param tmpReq - ListHyperNodesRequest
 //
@@ -2479,7 +2479,7 @@ func (client *Client) ListMachineTypesWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Queries the list of network tests.
+// Lists network tests.
 //
 // @param request - ListNetTestResultsRequest
 //
@@ -2671,7 +2671,7 @@ func (client *Client) ListNodeGroupRefreshTasksWithContext(ctx context.Context, 
 
 // Summary:
 //
-// Queries node group information in a cluster.
+// Queries the node group information in a cluster.
 //
 // @param request - ListNodeGroupsRequest
 //
@@ -2923,7 +2923,7 @@ func (client *Client) ListVscsWithContext(ctx context.Context, tmpReq *ListVscsR
 
 // Summary:
 //
-// Restarts nodes.
+// Restarts or starts a machine.
 //
 // @param tmpReq - RebootNodesRequest
 //
@@ -3113,11 +3113,13 @@ func (client *Client) ReimageNodesWithContext(ctx context.Context, tmpReq *Reima
 
 // Summary:
 //
-// Reports a fault for an abnormal node.
+// Reports faults for abnormal nodes.
 //
 // Description:
 //
-// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+// 1. Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
+//
+// 2. When multiple nodes are reported at a time, the entire batch is processed within the same transaction. If any node fails the validation, the entire batch fails. Partial acceptance or partial failure does not occur.
 //
 // @param request - ReportNodeStatusRequest
 //
@@ -3169,11 +3171,11 @@ func (client *Client) ReportNodeStatusWithContext(ctx context.Context, request *
 
 // Summary:
 //
-// Reports issues with abnormal nodes.
+// Reports node exceptions.
 //
 // Description:
 //
-// Creates a session, returns a frontend endpoint, and starts a periodic task to track the session status.
+// Creates a session, returns the frontend endpoint, and starts a periodic task to track the session status.
 //
 // @param tmpReq - ReportNodesStatusRequest
 //
@@ -3243,7 +3245,7 @@ func (client *Client) ReportNodesStatusWithContext(ctx context.Context, tmpReq *
 
 // Summary:
 //
-// Runs a Shell script on one or more Lingjun nodes.
+// Executes a shell script on one or more Lingjun nodes.
 //
 // @param tmpReq - RunCommandRequest
 //
@@ -3357,7 +3359,7 @@ func (client *Client) RunCommandWithContext(ctx context.Context, tmpReq *RunComm
 
 // Summary:
 //
-// Sends a file to one or more Lingjun nodes.
+// Delivers a remote file to one or more Lingjun nodes.
 //
 // @param tmpReq - SendFileRequest
 //
@@ -3447,7 +3449,7 @@ func (client *Client) SendFileWithContext(ctx context.Context, tmpReq *SendFileR
 
 // Summary:
 //
-// Scales in a CC cluster.
+// Scales in a Lingjun cluster.
 //
 // @param tmpReq - ShrinkClusterRequest
 //

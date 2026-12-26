@@ -40,37 +40,49 @@ type iModifyImageAttributeRequest interface {
 }
 
 type ModifyImageAttributeRequest struct {
-	// The new boot mode of the image. Valid values:
+	// The boot mode of the image. Valid values:
 	//
-	// 	- BIOS: BIOS mode
+	// - BIOS: BIOS boot mode.
 	//
-	// 	- UEFI: Unified Extensible Firmware Interface (UEFI) mode
+	// - UEFI: UEFI boot mode.
 	//
-	// 	- UEFI-Preferred: BIOS mode and UEFI mode
+	// - UEFI-Preferred: Dual boot mode.
 	//
-	// >  Before you change this parameter, make sure that you are familiar with the boot modes supported by the image. If you specify a boot mode that is not supported by the image, ECS instances created from the image cannot start as expected. For information about the boot modes of images, see the [Boot modes of custom images](~~2244655#b9caa9b8bb1wf~~) section of the "Best practices for ECS instance boot modes" topic.
+	//
+	// <notice>
+	//
+	//    To prevent instances from failing to start due to an unsupported boot mode, make sure that you understand the boot modes supported by the target image before you modify the boot mode. For more information about image boot modes, see [Image boot modes](~~2244655#b9caa9b8bb1wf~~).
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// BIOS
 	BootMode *string `json:"BootMode,omitempty" xml:"BootMode,omitempty"`
-	// The new description of the custom image. The description must be 2 to 256 characters in length It cannot start with [http:// or https://.](http://https://。)
+	// The description of the custom image. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
-	// This parameter is empty by default, which specifies that the original description is retained.
+	// Default value: empty. The original description is retained.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	DryRun      *bool   `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// The attributes of the custom image.
+	// Specifies whether to only precheck the request. Valid values:
+	//
+	// - true: A precheck request is sent, and the image attributes are not modified. If the request passes the precheck, the `DryRunOperation` error code is returned.
+	//
+	// - false: A normal request is sent, and the image attributes are modified if the request passes the check.
+	//
+	// Default value: false.
+	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
+	// The feature-related attributes of the image.
 	//
 	// if can be null:
 	// true
 	Features *ModifyImageAttributeRequestFeatures `json:"Features,omitempty" xml:"Features,omitempty" type:"Struct"`
-	// The name of the image family. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with acs: or aliyun. [It cannot contain http:// or https://. It can contain letters, digits, periods (.), colons (:), underscores (_), and hyphens (-).](http://https://。、（.）、（:）、（_）（-）。)
+	// The name of the image family. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with aliyun or acs:. It cannot contain http:// or https://. It can contain letters, digits, periods (.), colons (:), underscores (_), and hyphens (-).
 	//
-	// By default, this parameter is empty.
+	// Default value: empty.
 	//
 	// example:
 	//
@@ -84,21 +96,21 @@ type ModifyImageAttributeRequest struct {
 	//
 	// m-bp18ygjuqnwhechc****
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The name of the custom image. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with acs: or aliyun. [It cannot contain http:// or https://. It can contain letters, digits, periods (.), colons (:), underscores (_), and hyphens (-).](http://https://。、（.）、（:）、（_）（-）。)
+	// The name of the custom image. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with aliyun or acs:. It cannot contain http:// or https://. It can contain letters, digits, periods (.), colons (:), underscores (_), and hyphens (-).
 	//
-	// By default, this parameter is empty. In this case, the original name is retained.
+	// Default value: empty. The original name is retained.
 	//
 	// example:
 	//
 	// testImageName
 	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
-	// The type of the license that is used to activate the operating system after the image is imported. Set the value to BYOL.
+	// The license type used to activate the operating system after the image is imported. Only BYOL is supported.
 	//
-	// BYOL: The license that comes with the source operating system is used. When you use the BYOL license, make sure that your license key is supported by Alibaba Cloud.
+	// BYOL: The license provided with the source operating system. If you use BYOL, you must ensure that your license key is supported on Alibaba Cloud.
 	//
 	// example:
 	//
-	// Auto
+	// BYOL
 	LicenseType  *string `json:"LicenseType,omitempty" xml:"LicenseType,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
@@ -112,13 +124,13 @@ type ModifyImageAttributeRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The new state of the custom image. Valid values:
+	// The status of the image. Valid values:
 	//
-	// 	- Deprecated: puts the image into the Deprecated state. If the custom image is shared, you must unshare it before you can put it into the Deprecated state. Images in the Deprecated state cannot be shared or copied, but can be used to create instances or replace system disks.
+	// - Deprecated: Sets the image to the deprecated state. If the custom image is shared, you must unshare it before you can set it to the deprecated state. You cannot share or copy a deprecated image. However, you can use the image to create instances or replace system disks.
 	//
-	// 	- Available: puts the image into the Available state. You can restore an image from the Deprecated state to the Available state.
+	// - Available: Sets the image to the available state. You can restore a deprecated image to the available state.
 	//
-	// > If you want to roll back a custom image in the image family to a previous version, you can put the latest available custom image into the Deprecated state. If no custom images are in the Available state within the image family, an image family cannot be used to create instances. Proceed with caution if only a single custom image is in the Available state within the image family.
+	// > If you want to roll back a custom image in an image family to the previous version, you can set the latest available custom image to the deprecated state. However, if the image is the only available custom image in the image family, deprecating the image leaves the image family without any available custom images for creating instances. Proceed with caution.
 	//
 	// example:
 	//
@@ -270,25 +282,25 @@ func (s *ModifyImageAttributeRequest) Validate() error {
 }
 
 type ModifyImageAttributeRequestFeatures struct {
-	// The image metadata access mode. Valid values:
+	// The metadata access mode of the image. Valid values:
 	//
-	// 	- v1: You cannot set the image metadata access mode to security hardening when you create instances from the image.
+	// - v1: When you create an ECS instance from this image, you cannot set the metadata access mode to enforced.
 	//
-	// 	- v2: You can set the image metadata access mode to security hardening when you create instances from the image.
+	// - v2: When you create an ECS instance from this image, you can set the metadata access mode to enforced.
 	//
-	//     **
+	// <notice>
 	//
-	//     **Note*	- You cannot change the value of ImdsSupport from v2 to v1 for an image. To change the value of ImdsSupport from v2 to v1 for an image, use the snapshots associated with the image to create an image and set ImdsSupport to v1 for the new image.
+	//   You cannot change ImdsSupport from v2 to v1. To change the value, create a new image from a snapshot associated with this image and set the value to v1.
+	//
+	// </notice>
 	//
 	// example:
 	//
 	// v2
 	ImdsSupport *string `json:"ImdsSupport,omitempty" xml:"ImdsSupport,omitempty"`
-	// Specifies whether the image supports the Non-Volatile Memory Express (NVMe) protocol. Valid values:
+	// Modifies the NVMe support attribute of the image. If this parameter is not specified, the original value is retained.
 	//
-	// 	- supported: The image supports the NVMe protocol. Instances created from the image also support the NVMe protocol.
-	//
-	// 	- unsupported: The image does not support the NVMe protocol. Instances created from the image do not support the NVMe protocol.
+	// 	Notice: Before you enable this feature, ensure that the NVMe driver is pre-installed in the operating system. Recommended procedure: install the driver on an instance, create a custom image, and then call this operation. Forcibly enabling this feature without the driver causes the instance to fail to start.
 	//
 	// if can be null:
 	// true

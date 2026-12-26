@@ -20,13 +20,13 @@ type iListNetTestResultsRequest interface {
 }
 
 type ListNetTestResultsRequest struct {
-	// The number of entries per page in a paged query. Maximum value: 100.
+	// The maximum number of entries per page for paging in a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// - If this parameter is not specified or is set to a value less than 20, the default value is 20.
+	// - If you do not specify the Settings or the specified Settings value is less than 20, the default value is 20.
 	//
-	// - If this parameter is set to a value greater than 100, the default value is 100.
+	// - If the specified Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
@@ -38,7 +38,7 @@ type ListNetTestResultsRequest struct {
 	//
 	// DelayTest
 	NetTestType *string `json:"NetTestType,omitempty" xml:"NetTestType,omitempty"`
-	// The pagination token. Set this parameter to the value of NextToken that is returned from the previous API call.
+	// The pagination token. The value is the NextToken value returned by the previous API call.
 	//
 	// example:
 	//

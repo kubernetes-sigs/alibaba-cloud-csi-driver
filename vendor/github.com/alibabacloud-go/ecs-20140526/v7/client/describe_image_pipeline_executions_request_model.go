@@ -34,51 +34,27 @@ type iDescribeImagePipelineExecutionsRequest interface {
 }
 
 type DescribeImagePipelineExecutionsRequest struct {
-	// null
+	// The image build task ID.
 	//
 	// example:
 	//
 	// exec-5fb8facb8ed7427c****
 	ExecutionId *string `json:"ExecutionId,omitempty" xml:"ExecutionId,omitempty"`
-	// The value of tag N of the image creation task. Valid values of N: 1 to 20.
+	// The image template ID.
 	//
 	// example:
 	//
 	// ip-2ze5tsl5bp6nf2b3****
 	ImagePipelineId *string `json:"ImagePipelineId,omitempty" xml:"ImagePipelineId,omitempty"`
-	// The status of the image creation task. You can specify multiple values. Separate the values with commas (,). Example: `BUILDING,DISTRIBUTING`. Valid values:
+	// The maximum number of entries per page for paging queries. Valid values: 1 to 500.
 	//
-	// 	- PREPARING: Resources, such as the intermediate instance, are being created.
-	//
-	// 	- REPAIRING: The source image is being repaired.
-	//
-	// 	- BUILDING: The user-defined commands are being run and an image is being created.
-	//
-	// 	- TESTING: The user-defined test commands are being run.
-	//
-	// 	- DISTRIBUTING: The created image is being copied and shared.
-	//
-	// 	- RELEASING: The temporary resources generated during the image creation process are being released.
-	//
-	// 	- SUCCESS: The image creation task is completed.
-	//
-	// 	- PARTITION_SUCCESS: The image creation task is partially completed. The image is created, but exceptions may occur when the image was copied or shared or when temporary resources were released.
-	//
-	// 	- FAILED: The image creation task fails.
-	//
-	// 	- TEST_FAILED: The image is created, but the test fails.
-	//
-	// 	- CANCELLING: The image creation task is being canceled.
-	//
-	// 	- CANCELLED: The image creation task is canceled.
-	//
-	// >  If you leave this parameter empty, all image creation tasks are queried regardless of task status.
+	// Default value: 50.
 	//
 	// example:
 	//
 	// 50
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The ID of the image creation task.
+	// The query token. Set the value to the NextToken value returned in the previous call to this operation. You do not need to set this parameter for the first request.
 	//
 	// example:
 	//
@@ -86,7 +62,7 @@ type DescribeImagePipelineExecutionsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -96,13 +72,39 @@ type DescribeImagePipelineExecutionsRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The ID of the image template.
+	// The status of the image build task. You can specify multiple values at the same time. Separate multiple values with commas (,). Example: `BUILDING,DISTRIBUTING`. Valid values:
+	//
+	// - PREPARING: The task is being prepared. Resources such as temporary intermediate instances are being created.
+	//
+	// - REPAIRING: The source image is being repaired.
+	//
+	// - BUILDING: The task is building. Custom commands are being run and the image is being created.
+	//
+	// - TESTING: The task is being tested. Custom test commands are being run.
+	//
+	// - DISTRIBUTING: The image is being distributed. Image copying and sharing are being performed.
+	//
+	// - RELEASING: Resources are being reclaimed. Temporary resources generated during the build process are being released.
+	//
+	// - SUCCESS: The task succeeded.
+	//
+	// - PARTITION_SUCCESS: The task partially succeeded. The image was built, but exceptions may have occurred during distribution or resource cleanup.
+	//
+	// - FAILED: The task failed to build the image.
+	//
+	// - TEST_FAILED: The test failed. The image was created, but the test failed.
+	//
+	// - CANCELLING: The build process is being canceled.
+	//
+	// - CANCELLED: The build process was canceled.
+	//
+	// > If this parameter is empty, image build tasks in all states are queried by default.
 	//
 	// example:
 	//
 	// BUILDING
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The tags of the image creation task.
+	// The tags.
 	Tag []*DescribeImagePipelineExecutionsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -227,13 +229,13 @@ func (s *DescribeImagePipelineExecutionsRequest) Validate() error {
 }
 
 type DescribeImagePipelineExecutionsRequestTag struct {
-	// The key of tag N of the image creation task. Valid values of N: 1 to 20.
+	// The tag key. Valid values of N: 1 to 20.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// null
+	// The tag value. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

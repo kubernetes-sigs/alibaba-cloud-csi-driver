@@ -50,12 +50,17 @@ type iSendFileRequest interface {
 }
 
 type SendFileRequest struct {
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that the value is unique among different requests. **ClientToken*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	//
+	// example:
+	//
+	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The content of the file. The file must not exceed 32 KB in size after it is encoded in Base64.
+	// The content of the file. The file size cannot exceed 32 KB after Base64 encoding.
 	//
-	// 	- If `ContentType` is set to `PlainText`, the value of Content is in plaintext.
+	// - When the `ContentType` parameter is set to `PlainText`, this field is plain text in plaintext format.
 	//
-	// 	- If `ContentType` is set to `Base64`, the value of Content is Base64-encoded.
+	// - When the `ContentType` parameter is set to `Base64`, this field is Base64-encoded text.
 	//
 	// This parameter is required.
 	//
@@ -65,9 +70,9 @@ type SendFileRequest struct {
 	Content *string `json:"Content,omitempty" xml:"Content,omitempty"`
 	// The content type of the file. Valid values:
 	//
-	// 	- PlainText: The file content is not encoded.
+	// - PlainText: plain text.
 	//
-	// 	- Base64: The file content is encoded in Base64.
+	// - Base64: Base64-encoded text.
 	//
 	// Default value: PlainText.
 	//
@@ -75,45 +80,45 @@ type SendFileRequest struct {
 	//
 	// PlainText
 	ContentType *string `json:"ContentType,omitempty" xml:"ContentType,omitempty"`
-	// The description of the file. The description can be up to 512 characters in length and can contain any characters.
+	// The description of the file. All character sets are supported. The description cannot exceed 512 characters in length.
 	//
 	// example:
 	//
 	// This is a test file.
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The group of the file. This parameter takes effect only on Linux instances. Default value: root. The value can be up to 64 characters in length.
+	// The user group of the file. This parameter takes effect only on Linux instances. Default value: root. The value cannot exceed 64 characters in length.
 	//
-	// >  If you want to use a non-root user group, make sure that the user group exists in the instances.
+	// > When using another user group, make sure that the user group exists on the instance.
 	//
 	// example:
 	//
 	// test
 	FileGroup *string `json:"FileGroup,omitempty" xml:"FileGroup,omitempty"`
-	// The permissions on the file. This parameter takes effect only on Linux instances. You can configure this parameter in the same way as you configure the chmod command.
+	// The permissions of the file. This parameter takes effect only on Linux instances. The setting method is the same as that of the chmod command.
 	//
-	// Default value: 0644, which indicates that the owner of the file has the read and write permissions on the file and that the user group of the file and other users have the read-only permissions on the file.
+	// Default value: 0644, which indicates that the owner has read and write permissions, and the user group and other users have read-only permissions.
 	//
 	// example:
 	//
 	// 0644
 	FileMode *string `json:"FileMode,omitempty" xml:"FileMode,omitempty"`
-	// The owner of the file. This parameter takes effect only on Linux instances. Default value: root. The value can be up to 64 characters in length.
+	// The owner of the file. This parameter takes effect only on Linux instances. Default value: root. The value cannot exceed 64 characters in length.
 	//
-	// >  If you want to use a non-root user, make sure that the user exists in the instances.
+	// > When using another user, make sure that the user exists on the instance.
 	//
 	// example:
 	//
 	// test
 	FileOwner *string `json:"FileOwner,omitempty" xml:"FileOwner,omitempty"`
-	// The IDs of instances to which to send the file. You can specify up to 50 instance IDs in each request. Valid values of N: 1 to 50.
+	// The list of ECS instances to which the file is sent. You can specify up to 50 ECS instance IDs. Valid values of N: 1 to 50.
 	//
 	// This parameter is required.
 	//
 	// example:
 	//
-	// i-bp185dy2o3o6n****
+	// ["i-bp185dy2o3o6n****"]
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
-	// The name of the file. The name can be up to 255 characters in length and can contain any characters.
+	// The name of the file. All character sets are supported. The name cannot exceed 255 characters in length.
 	//
 	// This parameter is required.
 	//
@@ -121,11 +126,11 @@ type SendFileRequest struct {
 	//
 	// file.txt
 	Name *string `json:"Name,omitempty" xml:"Name,omitempty"`
-	// Specifies whether to overwrite a file in the destination directory if the file has the same name as the sent file.
+	// Specifies whether to overwrite the file if a file with the same name already exists in the target directory. Valid values:
 	//
-	// 	- true
+	// - true: Overwrite the file.
 	//
-	// 	- false
+	// - false: Do not overwrite the file.
 	//
 	// Default value: false.
 	//
@@ -135,7 +140,7 @@ type SendFileRequest struct {
 	Overwrite    *bool   `json:"Overwrite,omitempty" xml:"Overwrite,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the instance to which to send the file. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the target ECS instances. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to view the latest list of Alibaba Cloud regions.
 	//
 	// This parameter is required.
 	//
@@ -143,11 +148,11 @@ type SendFileRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group. When you specify this parameter, take note of the following items:
+	// The ID of the resource group to which the file sending task belongs. When this parameter is specified:
 	//
-	// 	- The instance specified by the InstanceId parameter must belong to the specified resource group.
+	// - The ECS instances specified by InstanceId must belong to this resource group.
 	//
-	// 	- If you specify this parameter, you can call the [DescribeSendFileResults](https://help.aliyun.com/document_detail/184117.html) operation to query file sending results in the specified resource group.
+	// - You can filter the corresponding file sending results by specifying this parameter (by calling [DescribeSendFileResults](https://help.aliyun.com/document_detail/184117.html)).
 	//
 	// example:
 	//
@@ -155,9 +160,9 @@ type SendFileRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The tags to add to the file sending task.
+	// The list of tags.
 	Tag []*SendFileRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The destination directory on the instance to which to send the file. If the specified directory does not exist, the system creates the directory on the instance. The value cannot exceed 255 characters in length.
+	// The folder on the target ECS instances where the file is sent. If the folder does not exist, automatic creation is performed. The folder path cannot exceed 255 characters in length.
 	//
 	// This parameter is required.
 	//
@@ -165,11 +170,11 @@ type SendFileRequest struct {
 	//
 	// /home
 	TargetDir *string `json:"TargetDir,omitempty" xml:"TargetDir,omitempty"`
-	// The timeout period for the file sending task. Unit: seconds.
+	// The timeout period for sending the file. Unit: seconds.
 	//
-	// 	- A timeout error occurs when a file cannot be sent because the process slows down or because a specific module or Cloud Assistant Agent does not exist.
+	// - A timeout occurs when the file cannot be sent due to process issues, missing modules, or a missing Cloud Assistant Agent.
 	//
-	// 	- If the specified timeout period is less than 10 seconds, the system sets the timeout period to 10 seconds to ensure that the file can be sent to the instances.
+	// - If the specified timeout period is less than 10 seconds, the system automatically sets it to 10 seconds to ensure successful sending.
 	//
 	// Default value: 60.
 	//
@@ -372,17 +377,17 @@ func (s *SendFileRequest) Validate() error {
 }
 
 type SendFileRequestTag struct {
-	// The key of tag N of the file sending task. Valid values of N: 1 to 20. The tag key cannot be an empty string.
+	// The tag key of the file sending task. Valid values of N: 1 to 20. The tag key cannot be an empty string once specified.
 	//
-	// If a single tag is specified to query resources, up to 1,000 resources that have this tag added can be displayed in the response. If multiple tags are specified to query resources, up to 1,000 resources that have all the tags added can be displayed in the response. To query more than 1,000 resources that have specified tags, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the returned resource count cannot exceed 1,000. If you use multiple tags to filter resources, the returned resource count for resources attached to all specified tags cannot exceed 1,000. If the resource count exceeds 1,000, you must call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
-	// The tag key can be up to 64 characters in length and cannot contain `http://` or `https://`. The tag key cannot start with `acs:` or `aliyun`.
+	// The tag key can be up to 64 characters in length. It cannot start with `aliyun` or `acs:`, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the file sending task. Valid values of N: 1 to 20. The tag value can be an empty string.
+	// The tag value of the file sending task. Valid values of N: 1 to 20. The tag value can be an empty string.
 	//
 	// The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//

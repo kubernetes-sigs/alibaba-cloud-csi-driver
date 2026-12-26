@@ -75,6 +75,8 @@ type iCreateInstanceRequest interface {
 	GetIoOptimized() *string
 	SetKeyPairName(v string) *CreateInstanceRequest
 	GetKeyPairName() *string
+	SetManagedHostId(v string) *CreateInstanceRequest
+	GetManagedHostId() *string
 	SetNodeControllerId(v string) *CreateInstanceRequest
 	GetNodeControllerId() *string
 	SetOwnerAccount(v string) *CreateInstanceRequest
@@ -139,9 +141,9 @@ type CreateInstanceRequest struct {
 	SystemDisk         *CreateInstanceRequestSystemDisk         `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty" type:"Struct"`
 	// Specifies whether to associate the instance on a dedicated host with the dedicated host. Valid values:
 	//
-	// 	- default: does not associate the instance with the dedicated host. When you start an instance that was stopped in economical mode, the instance is automatically deployed to another dedicated host in the automatic deployment resource pool if the available resources of the original dedicated host are insufficient.
+	// - default: The instance is not associated with the dedicated host. If an instance in economical mode is stopped and then started, and the original dedicated host has insufficient resources, the instance is automatically deployed on another dedicated host in the automatic deployment resource pool.
 	//
-	// 	- host: associates the instance with the dedicated host. When you start an instance that was stopped in economical mode, the instance remains on the original dedicated host. If the available resources of the original dedicated host are insufficient, the instance cannot start.
+	// - host: The instance is associated with the dedicated host. If an instance in economical mode is stopped and then started, the instance is still deployed on the original dedicated host. If the original dedicated host has insufficient resources, the instance fails to be restarted.
 	//
 	// Default value: default.
 	//
@@ -149,35 +151,37 @@ type CreateInstanceRequest struct {
 	//
 	// default
 	Affinity *string `json:"Affinity,omitempty" xml:"Affinity,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not supported.
 	Arn []*CreateInstanceRequestArn `json:"Arn,omitempty" xml:"Arn,omitempty" type:"Repeated"`
-	// Specifies whether to enable auto-renewal for the instance. This parameter is valid only if `InstanceChargeType` is set to `PrePaid`. Valid values:
+	// Specifies whether to enable auto-renewal. This parameter takes effect only when the InstanceChargeType parameter is set to PrePaid. Valid values:
 	//
-	// 	- true: enables auto-renewal.
+	// - true: enables auto-renewal.
 	//
-	// 	- false: does not enable auto-renewal.
+	// - false (default): disables auto-renewal.
 	//
 	// example:
 	//
 	// true
 	AutoRenew *bool `json:"AutoRenew,omitempty" xml:"AutoRenew,omitempty"`
-	// The auto-renewal period of the instance. This parameter is required if AutoRenew is set to true.
+	// The auto-renewal duration. This parameter is required when the AutoRenew parameter is set to true.
 	//
-	// Valid values if PeriodUnit is set to Month: 1, 2, 3, 6, and 12.
+	// <props="china">When PeriodUnit is set to Week, valid values of AutoRenewPeriod are 1, 2, and 3.
+	//
+	// When PeriodUnit is set to Month, valid values of AutoRenewPeriod are 1, 2, 3, 6, and 12.
 	//
 	// example:
 	//
 	// 2
 	AutoRenewPeriod *int32 `json:"AutoRenewPeriod,omitempty" xml:"AutoRenewPeriod,omitempty"`
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length.***	- For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that the value is unique among different requests. The ClientToken value can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The ID of the cluster in which to create the instance.
+	// The ID of the cluster to which the instance belongs.
 	//
-	// >  This parameter will be removed in the future. We recommend that you use other parameters to ensure future compatibility.
+	// >This parameter will be deprecated. To improve compatibility, use other parameters instead.
 	//
 	// example:
 	//
@@ -185,9 +189,9 @@ type CreateInstanceRequest struct {
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
 	// The performance mode of the burstable instance. Valid values:
 	//
-	// 	- Standard: standard mode. For more information, see the "Standard mode" section in the [Overview of burstable instances](https://help.aliyun.com/document_detail/59977.html) topic.
+	// - Standard: standard mode. For more information about the instance performance, see the "Standard mode" section in [Overview of burstable instances](https://help.aliyun.com/document_detail/59977.html).
 	//
-	// 	- Unlimited: unlimited mode. For more information, see the "Unlimited mode" section in the [Burstable instances](https://help.aliyun.com/document_detail/59977.html) topic.
+	// - Unlimited: unlimited mode. For more information about the instance performance, see the "Unlimited mode" section in [Overview of burstable instances](https://help.aliyun.com/document_detail/59977.html).
 	//
 	// example:
 	//
@@ -195,71 +199,71 @@ type CreateInstanceRequest struct {
 	CreditSpecification *string `json:"CreditSpecification,omitempty" xml:"CreditSpecification,omitempty"`
 	// The data disks.
 	DataDisk []*CreateInstanceRequestDataDisk `json:"DataDisk,omitempty" xml:"DataDisk,omitempty" type:"Repeated"`
-	// The ID of the dedicated host on which to create the instance.
+	// The ID of the dedicated host.
 	//
-	// You can call the [DescribeDedicatedHosts](https://help.aliyun.com/document_detail/134242.html) operation to query the list of dedicated host IDs.
+	// <props="china">You can invoke the [DescribeDedicatedHosts](https://help.aliyun.com/document_detail/134242.html) operation to query the list of dedicated host IDs.
 	//
-	// > Spot instances (spot instances) cannot be created on dedicated hosts. If you specify DedicatedHostId, SpotStrategy and SpotPriceLimit are automatically ignored.
+	// <props="intl">You can invoke the [DescribeDedicatedHosts](https://help.aliyun.com/document_detail/134242.html) operation to query the list of dedicated host IDs.
+	//
+	// 	Notice: Dedicated hosts do not support spot instance. If you specify the DedicatedHostId parameter, the SpotStrategy and SpotPriceLimit settings in the request are automatically ignored.</notice>
 	//
 	// example:
 	//
 	// dh-bp67acfmxazb4p****
 	DedicatedHostId *string `json:"DedicatedHostId,omitempty" xml:"DedicatedHostId,omitempty"`
-	// Specifies whether to enable release protection for the instance. This parameter indicates whether you can use the ECS console or call the [DeleteInstance](https://help.aliyun.com/document_detail/25507.html) operation to release the instance.
+	// The release protection attribute of the instance. It specifies whether the instance can be released through the console or by calling the [DeleteInstance](https://help.aliyun.com/document_detail/25507.html) operation.
 	//
-	// 	- true: enables release protection.
+	// -   true: enables release protection.
 	//
-	// 	- false (default): disables release protection.
+	// -   false (default): disables release protection.
 	//
-	// >  This parameter is applicable only to pay-as-you-go instances. It can protect instances against manual releases, but not against automatic releases.
+	// > This attribute applies only to pay-as-you-go instances and restricts only manual release operations. It does not take effect on system release operations.
 	//
 	// example:
 	//
 	// false
 	DeletionProtection *bool `json:"DeletionProtection,omitempty" xml:"DeletionProtection,omitempty"`
-	// The number of the deployment set group to which to deploy the instance. If the deployment set specified by the DeploymentSetId parameter uses the high availability group strategy (AvailabilityGroup), you can use the DeploymentSetGroupNo parameter to specify a deployment set group in the deployment set. Valid values: 1 to 7.
+	// The group number of the instance in the deployment set. This parameter is valid when the deployment set uses the high availability strategy (AvailabilityGroup). Valid values: 1 to 7.
 	//
 	// example:
 	//
 	// 1
 	DeploymentSetGroupNo *int32 `json:"DeploymentSetGroupNo,omitempty" xml:"DeploymentSetGroupNo,omitempty"`
-	// The ID of the deployment set to which to deploy the instance.
+	// The ID of the deployment set.
 	//
 	// example:
 	//
 	// ds-bp1brhwhoqinyjd6****
 	DeploymentSetId *string `json:"DeploymentSetId,omitempty" xml:"DeploymentSetId,omitempty"`
-	// The description of the instance. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
-	//
-	// This parameter is empty by default.
+	// The description of the instance. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`. Default value: empty.
 	//
 	// example:
 	//
 	// InstanceTest
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform only a dry run on the request. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, service limits, and unavailable ECS resources. If the request fails the dry run, an error message is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	// - true: performs a dry run and does not create the instance. The system checks whether required parameters are specified, the request format, service limits, and ECS inventory. If the check fails, the corresponding error is returned. If the check succeeds, the DryRunOperation error code is returned.
 	//
-	// 	- false (default): performs a dry run and performs the actual request. If the request passes the dry run, the operation is performed.
+	// - false (default): performs a dry run and creates the instance if the check succeeds.
 	//
 	// example:
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// The hostname of the instance.
+	// The hostname of the Elastic Compute Service server.
 	//
-	// 	- The hostname cannot start or end with a period (.) or hyphen (-). It cannot contain consecutive periods (.) or hyphens (-).
+	// - The hostname cannot start or end with a period (.) or a hyphen (-), and cannot contain consecutive periods (.) or hyphens (-).
 	//
-	// 	- For a Windows instance, the hostname must be 2 to 15 characters in length and cannot contain periods (.) or contain only digits. It can contain letters, digits, and hyphens (-).
+	// - For a Windows instance: The hostname must be 2 to 15 characters in length and cannot contain periods (.). It cannot contain only digits. It can contain letters, digits, and hyphens (-).
 	//
-	// 	- For an instance that runs another type of operating system such as Linux, the hostname must be 2 to 64 characters in length. You can use periods (.) to separate the hostname into multiple segments. Each segment can contain letters, digits, and hyphens (-).
+	// - For other instances such as Linux instances: The hostname must be 2 to 64 characters in length. It can contain multiple periods (.). The string between two periods is a segment, which can contain letters, digits, and hyphens (-).
 	//
 	// example:
 	//
 	// LocalHostName
 	HostName *string `json:"HostName,omitempty" xml:"HostName,omitempty"`
-	// The ID of the high performance computing (HPC) cluster to which to assign the instance.
+	// The ID of the HPC cluster to which the instance belongs.
 	//
 	// example:
 	//
@@ -267,19 +271,19 @@ type CreateInstanceRequest struct {
 	HpcClusterId *string `json:"HpcClusterId,omitempty" xml:"HpcClusterId,omitempty"`
 	// Specifies whether to enable the access channel for instance metadata. Valid values:
 	//
-	// 	- enabled
+	// - enabled: enables the access channel.
 	//
-	// 	- disabled
+	// - disabled: disables the access channel.
 	//
 	// Default value: enabled.
 	//
-	// >  For more information about instance metadata, see [Overview of instance metadata](https://help.aliyun.com/document_detail/49122.html).
+	// >For more information about instance metadata, see [Overview of instance metadata](https://help.aliyun.com/document_detail/49122.html).
 	//
 	// example:
 	//
 	// enabled
 	HttpEndpoint *string `json:"HttpEndpoint,omitempty" xml:"HttpEndpoint,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// >This parameter is not available.
 	//
 	// example:
 	//
@@ -287,35 +291,35 @@ type CreateInstanceRequest struct {
 	HttpPutResponseHopLimit *int32 `json:"HttpPutResponseHopLimit,omitempty" xml:"HttpPutResponseHopLimit,omitempty"`
 	// Specifies whether to forcibly use the security hardening mode (IMDSv2) to access instance metadata. Valid values:
 	//
-	// 	- optional: does not forcefully use the security hardening mode (IMDSv2).
+	// - optional: IMDSv2 is not required.
 	//
-	// 	- required: forcefully uses the security hardening mode (IMDSv2). After you set this parameter to required, you cannot access instance metadata in normal mode.
+	// - required: IMDSv2 is required. After you set this value, you cannot access instance metadata in normal mode.
 	//
 	// Default value: optional.
 	//
-	// >  For more information about the modes of accessing instance metadata, see [Access mode of instance metadata](https://help.aliyun.com/document_detail/150575.html).
+	// >For more information about the modes for accessing instance metadata, see [Access modes of instance metadata](https://help.aliyun.com/document_detail/150575.html).
 	//
 	// example:
 	//
 	// optional
 	HttpTokens *string `json:"HttpTokens,omitempty" xml:"HttpTokens,omitempty"`
-	// The name of the image family. You can set this parameter to obtain the latest available custom image from the specified image family to create the instance.
+	// The name of the image family. You can set this parameter to use the latest available image in the specified image family to create the instance.
 	//
-	// 	- ImageFamily must be empty if `ImageId` is specified.
+	// - If ImageId is specified, you cannot specify this parameter.
 	//
-	// 	- ImageFamily can be specified if `ImageId` is not specified.
+	// - If ImageId is not specified, you can specify this parameter.
 	//
 	// example:
 	//
 	// hangzhou-daily-update
 	ImageFamily *string `json:"ImageFamily,omitempty" xml:"ImageFamily,omitempty"`
-	// The ID of the image to use to create the instance. To use an Alibaba Cloud Marketplace image, you can view the `image ID` on the product page of the Alibaba Cloud Marketplace image. This parameter is required if you do not specify `ImageFamily` to obtain the latest available custom image from the specified image family.
+	// The ID of the image used to start the instance. To use an Alibaba Cloud Marketplace image, you can view the ImageId on the image details page in Alibaba Cloud Marketplace. This parameter is required if you do not specify the ImageFamily parameter to use the latest available image in an image family.
 	//
 	// example:
 	//
 	// ubuntu_18_04_64_20G_alibase_20190624.vhd
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The internal IP address to assign to the instance.
+	// The internal IP address of the instance.
 	//
 	// example:
 	//
@@ -323,25 +327,25 @@ type CreateInstanceRequest struct {
 	InnerIpAddress *string `json:"InnerIpAddress,omitempty" xml:"InnerIpAddress,omitempty"`
 	// The billing method of the instance. Valid values:
 	//
-	// 	- PrePaid: subscription. If you set this parameter to PrePaid, make sure that you have sufficient balance or credit in your account. Otherwise, an `InvalidPayMethod` error is returned.
+	// - PrePaid: subscription. If you select this billing method, make sure that your account supports balance payment or credit payment. Otherwise, an InvalidPayMethod error is returned.
 	//
-	// 	- PostPaid (default): pay-as-you-go.
+	// - PostPaid (default): pay-as-you-go.
 	//
 	// example:
 	//
 	// PrePaid
 	InstanceChargeType *string `json:"InstanceChargeType,omitempty" xml:"InstanceChargeType,omitempty"`
-	// The name of the instance. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with `http://` or `https://`. It can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-). If you do not specify this parameter, the instance ID is used as the instance name by default.
+	// The name of the instance. The name must be 2 to 128 characters in length and can contain letters and digits. It can also contain colons (:), underscores (_), periods (.), and hyphens (-). If this parameter is not specified, the instance ID is used as the default value.
 	//
 	// example:
 	//
-	// 2018-12-06T103200Z
+	// k8s-node-[1,4]-alibabacloud
 	InstanceName *string `json:"InstanceName,omitempty" xml:"InstanceName,omitempty"`
 	// The instance type.
 	//
-	// 	- Instance type selection: See [Instance families](https://help.aliyun.com/document_detail/25378.html) or call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation to query the performance data of instance types, or see [Best practices for instance type selection](https://help.aliyun.com/document_detail/58291.html) to learn about how to select instance types.
+	// - Instance type selection: Refer to [instance family](https://help.aliyun.com/document_detail/25378.html) or invoke the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation to view the performance data of the target instance type. You can also refer to [Selection Settings](https://help.aliyun.com/document_detail/58291.html) to learn how to select an instance type.
 	//
-	// 	- Query of available resources: Call the [DescribeAvailableResource](https://help.aliyun.com/document_detail/66186.html) operation to query resources available in a specific region or zone.
+	// - Inventory query: invoke the [DescribeAvailableResource](https://help.aliyun.com/document_detail/66186.html) operation to check the resource availability in a specified region or zone.
 	//
 	// This parameter is required.
 	//
@@ -349,13 +353,13 @@ type CreateInstanceRequest struct {
 	//
 	// ecs.g6.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// The billing method for network usage. Default value: PayByTraffic. Valid values:
+	// The billing method for network usage. Valid values:
 	//
-	// 	- PayByBandwidth: pay-by-bandwidth
+	// - PayByBandwidth: pay-by-bandwidth.
 	//
-	// 	- PayByTraffic (default): pay-by-traffic
+	// - PayByTraffic (default): pay-by-traffic.
 	//
-	// >  When the **pay-by-traffic*	- billing method is used for network usage, the maximum inbound and outbound bandwidths are used as the upper limits of bandwidths instead of guaranteed performance specifications. In scenarios where demand outstrips resource supplies, these maximum bandwidth values may be limited. If you want guaranteed bandwidths for your instance, use the **pay-by-bandwidth*	- billing method for network usage.
+	// > In **pay-by-traffic*	- mode, the peak inbound and outbound bandwidths are upper limits and are not guaranteed. When resource contention occurs, the peak bandwidths may be limited. If your business requires guaranteed bandwidth, use the **pay-by-bandwidth*	- mode.
 	//
 	// example:
 	//
@@ -363,9 +367,9 @@ type CreateInstanceRequest struct {
 	InternetChargeType *string `json:"InternetChargeType,omitempty" xml:"InternetChargeType,omitempty"`
 	// The maximum inbound public bandwidth. Unit: Mbit/s. Valid values:
 	//
-	// 	- When the purchased outbound public bandwidth is less than or equal to 10 Mbit/s, the valid values of this parameter are 1 to 10 and the default value is 10.
+	// - When the purchased outbound bandwidth is less than or equal to 10 Mbit/s: 1 to 10. Default value: 10.
 	//
-	// 	- When the purchased outbound public bandwidth is greater than 10 Mbit/s, the valid values of this parameter are 1 to the `InternetMaxBandwidthOut` value and the default value is the `InternetMaxBandwidthOut` value.
+	// - When the purchased outbound bandwidth is greater than 10 Mbit/s: 1 to the value of InternetMaxBandwidthOut. Default value: the value of InternetMaxBandwidthOut.
 	//
 	// example:
 	//
@@ -381,59 +385,79 @@ type CreateInstanceRequest struct {
 	InternetMaxBandwidthOut *int32 `json:"InternetMaxBandwidthOut,omitempty" xml:"InternetMaxBandwidthOut,omitempty"`
 	// Specifies whether the instance is I/O optimized. Valid values:
 	//
-	// 	- none: The instance is not I/O optimized.
+	// - none: The instance is not I/O optimized.
 	//
-	// 	- optimized: The ECS instance is I/O optimized.
+	// - optimized: The instance is I/O optimized.
 	//
-	// For retired instance types, the default value is none. For more information, see [Retired instance types](https://help.aliyun.com/document_detail/55263.html).
+	// Default value for [retired instance types](https://help.aliyun.com/document_detail/55263.html): none.
 	//
-	// For other instance types, the default value is optimized.
+	// Default value for other instance types: optimized.
 	//
 	// example:
 	//
 	// optimized
 	IoOptimized *string `json:"IoOptimized,omitempty" xml:"IoOptimized,omitempty"`
-	// The name of the key pair.
+	// The name of the SSH key pair.
 	//
-	// >  For Windows instances, this parameter is ignored. This parameter is empty by default. The `Password` parameter takes effect even if the KeyPairName parameter is specified.
+	// >For a Windows instance, this parameter is ignored. Default value: empty. Even if you specify this parameter, only the Password parameter takes effect.
 	//
 	// example:
 	//
 	// KeyPairTestName
 	KeyPairName *string `json:"KeyPairName,omitempty" xml:"KeyPairName,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// The unique identifier of the platform-managed host, such as mh-f2d3647ca21****.
 	//
 	// example:
 	//
-	// hide
+	// mh-f2d3647ca21****
+	ManagedHostId *string `json:"ManagedHostId,omitempty" xml:"ManagedHostId,omitempty"`
+	// >This parameter is in invitational preview and is not supported.
+	//
+	// example:
+	//
+	// null
 	NodeControllerId *string `json:"NodeControllerId,omitempty" xml:"NodeControllerId,omitempty"`
 	OwnerAccount     *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId          *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The password of the instance. The password must be 8 to 30 characters in length and contain at least three of the following character types: uppercase letters, lowercase letters, digits, and special characters. The following special characters are supported:
+	// The password of the instance. The password must be 8 to 30 characters in length and must contain at least three of the following character types: uppercase letters, lowercase letters, digits, and special characters. The following special characters are supported:
 	//
-	//     ( ) ` ~ ! @ # $ % ^ & 	- - _ + = | { } [ ] : ; \\" < > , . ? /
+	// ```
 	//
-	// Take note of the following items:
+	// ()`~!@#$%^&*-_+=|{}[]:;\\"<>,.?/
 	//
-	// 	- For security reasons, we recommend that you use HTTPS to send requests if the Password parameter is specified.
+	// ```
 	//
-	// 	- Passwords of Windows instances cannot start with a forward slash (/).
+	// Note:
 	//
-	// 	- Passwords cannot be set for instances that run specific types of operating systems such as Others Linux and Fedora CoreOS. For these instances, only key pairs can be set.
+	// - If you specify the Password parameter, send requests over HTTPS to prevent password leaks.
+	//
+	// - For a Windows instance, the password cannot start with a forward slash (/).
+	//
+	// - Instances of some operating systems do not support passwords and only support SSH key pairs. Examples: Others Linux and Fedora CoreOS.
 	//
 	// example:
 	//
 	// TestEcs123!
 	Password *string `json:"Password,omitempty" xml:"Password,omitempty"`
-	// Specifies whether to use the password preset in the image. When you use this parameter, leave the Password parameter empty and make sure that the selected image has a password preset.
+	// Specifies whether to use the password preset in the image. When you specify this parameter, leave the Password parameter empty and make sure that the selected image has a preset password.
 	//
 	// example:
 	//
 	// false
 	PasswordInherit *bool `json:"PasswordInherit,omitempty" xml:"PasswordInherit,omitempty"`
-	// The subscription period of the instance. The unit is specified by `PeriodUnit`. This parameter is valid and required only when `InstanceChargeType` is set to `PrePaid`. If `DedicatedHostId` is specified, the value of Period must not exceed the subscription period of the specified dedicated host. Valid values:
+	// The subscription period of the resource. The unit is specified by PeriodUnit. This parameter takes effect and is required only when the InstanceChargeType parameter is set to PrePaid. If DedicatedHostId is specified, the subscription period cannot exceed the subscription period of the dedicated host. Valid values:
 	//
-	// Valid values if PeriodUnit is set to Month: 1, 2, 3, 6, and 12.
+	// <props="china">
+	//
+	// - When PeriodUnit is set to Week, valid values of Period are 1, 2, 3, and 4.
+	//
+	// - When PeriodUnit is set to Month, valid values of Period are 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 24, 36, 48, and 60.
+	//
+	//
+	//
+	// <props="intl">When PeriodUnit is set to Month, valid values of Period are 1, 2, 3, 6, and 12.
+	//
+	// <props="partner">When PeriodUnit is set to Month, valid values of Period are 1, 2, 3, 6, and 12.
 	//
 	// example:
 	//
@@ -441,7 +465,17 @@ type CreateInstanceRequest struct {
 	Period *int32 `json:"Period,omitempty" xml:"Period,omitempty"`
 	// The unit of the subscription period. Valid values:
 	//
-	// Month
+	// <props="china">
+	//
+	// - Week.
+	//
+	// - Month.
+	//
+	//
+	//
+	// <props="intl">Month.
+	//
+	// <props="partner">Month.
 	//
 	// Default value: Month.
 	//
@@ -449,19 +483,19 @@ type CreateInstanceRequest struct {
 	//
 	// Month
 	PeriodUnit *string `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
-	// The private IP address to assign to the instance. The private IP address must be an available IP address in the CIDR block of the specified vSwitch.
+	// The private IP address of the instance. The IP address must be an idle IP address within the CIDR block of the vSwitch specified by VSwitchId.
 	//
 	// example:
 	//
 	// 172.16.236.*
 	PrivateIpAddress *string `json:"PrivateIpAddress,omitempty" xml:"PrivateIpAddress,omitempty"`
-	// The name of the instance Resource Access Management (RAM) role. You can call the [ListRoles](https://help.aliyun.com/document_detail/28713.html) operation provided by RAM to query the instance RAM roles that you created.
+	// The name of the instance RAM role. You can use the RAM API operation [ListRoles](https://help.aliyun.com/document_detail/28713.html) to query the instance RAM roles that you have created.
 	//
 	// example:
 	//
 	// RAMTestName
 	RamRoleName *string `json:"RamRoleName,omitempty" xml:"RamRoleName,omitempty"`
-	// The ID of the region in which to create the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -469,7 +503,7 @@ type CreateInstanceRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which to assign the instance.
+	// The ID of the enterprise resource group to which the instance belongs.
 	//
 	// example:
 	//
@@ -479,45 +513,45 @@ type CreateInstanceRequest struct {
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// Specifies whether to enable security hardening. Valid values:
 	//
-	// 	- Active: enables security hardening. This value applies only to public images.
+	// - Active: enables security hardening. This value is applicable only to public images.
 	//
-	// 	- Deactive: disables security hardening. This value is applicable to all images.
+	// - Deactive: disables security hardening. This value is applicable to all image types.
 	//
 	// example:
 	//
 	// Active
 	SecurityEnhancementStrategy *string `json:"SecurityEnhancementStrategy,omitempty" xml:"SecurityEnhancementStrategy,omitempty"`
-	// The ID of the security group to which to assign the instance.
+	// The ID of the security group to which the new instance belongs.
 	//
 	// example:
 	//
 	// sg-bp15ed6xe1yxeycg****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The protection period of the spot instance. Unit: hours. Default value: 1. Valid values:
+	// The protection period of the preemptible instance. Unit: hours. Default value: 1. Valid values:
 	//
-	// 	- 1: After a spot instance is created, Alibaba Cloud ensures that the instance is not automatically released within 1 hour. After the 1-hour protection period ends, the system compares the bid price with the market price and checks the resource inventory to determine whether to retain or release the instance.
+	// - 1: Alibaba Cloud guarantees that the spot instance is not subject to automatic release within 1 hour after it is created. After 1 hour, the system automatically compares the bid price with the marketplace price and checks the resource inventory to determine whether to retain or revoke the spot instance.
 	//
-	// 	- 0: After a spot instance is created, Alibaba Cloud does not ensure that the instance runs for 1 hour. The system compares the bid price with the market price and checks the resource inventory to determine whether to retain or release the instance.
+	// - 0: Alibaba Cloud does not guarantee that the spot instance runs for 1 hour after it is created. The system automatically compares the bid price with the marketplace price and checks the resource inventory to determine whether to retain or revoke the spot instance.
 	//
 	// >
 	//
-	// 	- You can set this parameter only to 0 or 1.
+	// > - This parameter can only be set to 0 or 1.
 	//
-	// 	- The spot instance is billed by second. Specify an appropriate protection period.
+	// > - Preemptible instances use billing by second. Select an appropriate protection period based on the execution duration of your task.
 	//
-	// 	- Alibaba Cloud sends an ECS system event to notify you 5 minutes before the instance is released.
+	// > - Alibaba Cloud sends you a notification through ECS system events 5 minutes before the automatic release of the spot instance.
 	//
 	// example:
 	//
 	// 1
 	SpotDuration *int32 `json:"SpotDuration,omitempty" xml:"SpotDuration,omitempty"`
-	// The interruption mode of the spot instance. Valid values:
+	// The break mode of the preemptible instance. Valid values:
 	//
-	// 	- Terminate: The instance is released.
+	// - Terminate: releases the instance.
 	//
-	// 	- Stop: The instance is stopped in economical mode.
+	// - Stop: puts the instance into economical mode.
 	//
-	//     For information about the economical mode, see [Economical mode](https://help.aliyun.com/document_detail/63353.html).
+	//   For more information about the economical mode, see [Economical mode for pay-as-you-go instances](https://help.aliyun.com/document_detail/63353.html).
 	//
 	// Default value: Terminate.
 	//
@@ -525,19 +559,19 @@ type CreateInstanceRequest struct {
 	//
 	// Terminate
 	SpotInterruptionBehavior *string `json:"SpotInterruptionBehavior,omitempty" xml:"SpotInterruptionBehavior,omitempty"`
-	// The maximum hourly price of the instance. The value is accurate to three decimal places. This parameter is valid only when `SpotStrategy` is set to `SpotWithPriceLimit`.
+	// The maximum hourly price of the instance. This parameter supports up to three decimal places and takes effect when the SpotStrategy parameter is set to SpotWithPriceLimit.
 	//
 	// example:
 	//
 	// 0.98
 	SpotPriceLimit *float32 `json:"SpotPriceLimit,omitempty" xml:"SpotPriceLimit,omitempty"`
-	// The bidding policy for the pay-as-you-go instance. This parameter is valid only if you set `InstanceChargeType` to `PostPaid`. Valid values:
+	// The preemption policy for spot instance. This parameter takes effect when the InstanceChargeType parameter is set to PostPaid. Valid values:
 	//
-	// 	- NoSpot (default): The instance is created as a regular pay-as-you-go instance.
+	// - NoSpot (default): Spot instance is a regular pay-as-you-go instance.
 	//
-	// 	- SpotWithPriceLimit: The instance is a spot instance for which you specify the maximum hourly price.
+	// - SpotWithPriceLimit: Spot instance is a preemptible instance with a maximum hourly price.
 	//
-	// 	- SpotAsPriceGo: The instance is a spot instance for which the market price at the time of purchase is automatically used as the bid price. The market price can be up to the pay-as-you-go price.
+	// - SpotAsPriceGo: Spot instance is a preemptible instance for which the market price is automatically used as the bid price.
 	//
 	// example:
 	//
@@ -555,13 +589,13 @@ type CreateInstanceRequest struct {
 	//
 	// 2
 	StorageSetPartitionNumber *int32 `json:"StorageSetPartitionNumber,omitempty" xml:"StorageSetPartitionNumber,omitempty"`
-	// The tags to add to the instance.
+	// The list of tags.
 	Tag []*CreateInstanceRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 	// Specifies whether to create the instance on a dedicated host. Valid values:
 	//
-	// 	- default: creates the instance on a non-dedicated host.
+	// - default: creates the instance on a non-dedicated host.
 	//
-	// 	- host: creates the instance on a dedicated host. If you do not specify `DedicatedHostId`, Alibaba Cloud selects a dedicated host for the instance.
+	// - host: creates the instance on a dedicated host. If you do not specify DedicatedHostId, Alibaba Cloud automatically selects a dedicated host to deploy the instance.
 	//
 	// Default value: default.
 	//
@@ -569,37 +603,37 @@ type CreateInstanceRequest struct {
 	//
 	// default
 	Tenancy *string `json:"Tenancy,omitempty" xml:"Tenancy,omitempty"`
-	// Specifies whether to use the system configurations for virtual machines. Alibaba Cloud provides the Network Time Protocol (NTP) and Key Management Service (KMS) system configurations for Windows and the NTP and Yellowdog Updater, Modified (YUM) system configurations for Linux.
+	// Specifies whether to use the virtual machine system configurations provided by Alibaba Cloud (Windows: NTP and KMS; Linux: NTP and YUM).
 	//
 	// example:
 	//
 	// true
 	UseAdditionalService *bool `json:"UseAdditionalService,omitempty" xml:"UseAdditionalService,omitempty"`
-	// The user data of the instance. The user data must be encoded in Base64. The maximum size of raw data is 32 KB.
+	// Instance user data of the instance. Instance user data must be encoded in Base64. The maximum size of the raw data is 32 KB.
 	//
 	// example:
 	//
 	// ZWNobyBoZWxsbyBlY3Mh
 	UserData *string `json:"UserData,omitempty" xml:"UserData,omitempty"`
-	// The ID of the vSwitch to which to connect the instance. This parameter is required when you create an instance in a VPC. You can call the [DescribeVSwitches](https://help.aliyun.com/document_detail/35748.html) operation to query available vSwitches.
+	// If you create a VPC instance, you must specify the vSwitch ID. You can invoke the [DescribeVSwitches](https://help.aliyun.com/document_detail/35748.html) operation to query the information about created vSwitches.
 	//
-	// >  If `VSwitchId` is specified, the zone specified by `ZoneId` must be the zone where the specified vSwitch resides. You can also leave `ZoneId` empty. Then, the system selects the zone where the specified vSwitch resides.
+	// > If you specify the VSwitchId parameter, the specified ZoneId parameter must match the zone of the vSwitch. You can also leave the ZoneId parameter empty, and the system automatically selects the zone of the specified vSwitch.
 	//
 	// example:
 	//
 	// vsw-bp1s5fnvk4gn2tws0****
 	VSwitchId *string `json:"VSwitchId,omitempty" xml:"VSwitchId,omitempty"`
-	// The ID of the virtual LAN (VLAN).
+	// The virtual local area network ID.
 	//
 	// example:
 	//
 	// 10
 	VlanId *string `json:"VlanId,omitempty" xml:"VlanId,omitempty"`
-	// The ID of the zone in which to create the instance. You can call the [DescribeZones](https://help.aliyun.com/document_detail/25610.html) operation to query the zones in a specific region.
+	// The zone ID of the instance. For more information, see [DescribeZones](https://help.aliyun.com/document_detail/25610.html) to obtain the zone list.
 	//
-	// >  If `VSwitchId` is specified, the zone specified by `ZoneId` must be the zone where the specified vSwitch resides. You can also leave `ZoneId` empty. Then, the system selects the zone where the specified vSwitch resides.
+	// > If you specify the VSwitchId parameter, the specified ZoneId parameter must match the zone of the vSwitch. You can also leave the ZoneId parameter empty, and the system automatically selects the zone of the specified vSwitch.
 	//
-	// This parameter is empty by default.
+	// Default value: empty. The system automatically selects a zone.
 	//
 	// example:
 	//
@@ -745,6 +779,10 @@ func (s *CreateInstanceRequest) GetIoOptimized() *string {
 
 func (s *CreateInstanceRequest) GetKeyPairName() *string {
 	return s.KeyPairName
+}
+
+func (s *CreateInstanceRequest) GetManagedHostId() *string {
+	return s.ManagedHostId
 }
 
 func (s *CreateInstanceRequest) GetNodeControllerId() *string {
@@ -1024,6 +1062,11 @@ func (s *CreateInstanceRequest) SetKeyPairName(v string) *CreateInstanceRequest 
 	return s
 }
 
+func (s *CreateInstanceRequest) SetManagedHostId(v string) *CreateInstanceRequest {
+	s.ManagedHostId = &v
+	return s
+}
+
 func (s *CreateInstanceRequest) SetNodeControllerId(v string) *CreateInstanceRequest {
 	s.NodeControllerId = &v
 	return s
@@ -1211,7 +1254,7 @@ func (s *CreateInstanceRequest) Validate() error {
 }
 
 type CreateInstanceRequestHibernationOptions struct {
-	// >  This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
@@ -1241,29 +1284,27 @@ func (s *CreateInstanceRequestHibernationOptions) Validate() error {
 }
 
 type CreateInstanceRequestPrivatePoolOptions struct {
-	// The ID of the private pool. The ID of a private pool is the same as that of the elasticity assurance or capacity reservation for which the private pool is generated.
+	// The ID of the private pool, which is the ID of the elasticity assurance or capacity reservation.
 	//
 	// example:
 	//
 	// eap-bp67acfmxazb4****
 	Id *string `json:"Id,omitempty" xml:"Id,omitempty"`
-	// The type of the private pool to use to start the instance. A private pool is generated when an elasticity assurance or a capacity reservation takes effect. You can select a private pool to start instances. Valid values:
+	// The private pool options for starting spot instance. After the elasticity assurance or capacity reservation service takes effect, a private pool is generated for you to select when you start spot instance. Valid values:
 	//
-	// 	- Open: open private pool. The system selects a matching open private pool to start the instance. If no matching open private pools are found, resources in the public pool are used. When you set this parameter to Open, you can leave the `PrivatePoolOptions.Id` parameter empty.
+	// - Open: open mode. The system automatically matches an open private pool. If no matching private pool is available, the system uses resources from the public pool to start spot instance. In this mode, you do not need to specify the PrivatePoolOptions.Id parameter.
 	//
-	// 	- Target: specified private pool. The system uses the capacity in a specified private pool to start the instance. If the specified private pool is unavailable, the instance cannot be started. If you set this parameter to Target, you must specify the `PrivatePoolOptions.Id` parameter.
+	// - Target: specified mode. The system uses the specified private pool to start spot instance. If the specified private pool is unavailable, spot instance fails to be started. In this mode, you must specify the private pool ID, which means the PrivatePoolOptions.Id parameter is required.
 	//
-	// 	- None: no private pool. The capacity in private pools is not used.
+	// - None: no private pool. Spot instance is started without using a private pool.
 	//
-	// Default value: none.
+	// Default value: None.
 	//
-	// In the following scenarios, the PrivatePoolOptions.MatchCriteria parameter can be set only to `None` or left empty:
+	// In any of the following scenarios, the private pool options for starting spot instance can only be set to None or left empty:
 	//
-	// 	- Create a spot instance.
+	// - Creating a preemptible instance.
 	//
-	// 	- Create an instance in the classic network.
-	//
-	// 	- Create an instance on a dedicated host.
+	// - Creating an ECS instance on a dedicated host.
 	//
 	// example:
 	//
@@ -1304,47 +1345,53 @@ func (s *CreateInstanceRequestPrivatePoolOptions) Validate() error {
 type CreateInstanceRequestSystemDisk struct {
 	// The category of the system disk. Valid values:
 	//
-	// 	- cloud_essd: ESSD. If SystemDisk.Category is set to this value, you can use `SystemDisk.PerformanceLevel` to specify the performance level of the disk.
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_efficiency: ultra disk.
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- cloud_ssd: standard SSD.
+	// - cloud_essd: enterprise SSD.
 	//
-	// 	- cloud: basic disk.
+	// - cloud: basic disk.
 	//
-	// For non-I/O optimized instances of retired instance types, the default value is cloud. For other types of instances, the default value is cloud_efficiency.
+	// - cloud_auto: ESSD AutoPL disk.
+	//
+	// - cloud_essd_entry: ESSD Entry disk.
+	//
+	// > The cloud_essd_entry value is supported only when the InstanceType parameter is set to [u1, universal instance family](https://help.aliyun.com/document_detail/457079.html) (`ecs.u1`) or [e, economy instance family](https://help.aliyun.com/document_detail/108489.html) (`ecs.e`).
+	//
+	// Default value: cloud for retired instance types that are not I/O optimized, and cloud_efficiency for other instance types.
 	//
 	// example:
 	//
 	// cloud_ssd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The description of the system disk. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The description of the system disk. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
-	// This parameter is empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// TestDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The name of the system disk. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with `http://` or `https://`. It can contain letters, digits, colons (:), underscores (_), and hyphens (-).
+	// The name of the system disk. The name must be 2 to 128 characters in length. It can contain characters in the Letter category of Unicode, such as English letters, Chinese characters, and digits. It can also contain colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// This parameter is empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// SystemDiskName
 	DiskName *string `json:"DiskName,omitempty" xml:"DiskName,omitempty"`
-	// The performance level of the ESSD that is used as the system disk. Default value: PL1. Valid values:
+	// The performance level of the ESSD used as the system disk. Valid values:
 	//
-	// 	- PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
+	// - PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
 	//
-	// 	- PL1 (default): A single ESSD can deliver up to 50,000 random read/write IOPS.
+	// - PL1 (default): A single ESSD can deliver up to 50,000 random read/write IOPS.
 	//
-	// 	- PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
+	// - PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
 	//
-	// 	- PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
+	// - PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
 	//
-	// For information about ESSD performance levels, see [ESSDs](https://help.aliyun.com/document_detail/122389.html).
+	// For more information about how to select the performance level of an ESSD, see [ESSD](https://help.aliyun.com/document_detail/122389.html).
 	//
 	// example:
 	//
@@ -1352,19 +1399,19 @@ type CreateInstanceRequestSystemDisk struct {
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
 	// The size of the system disk. Unit: GiB. Valid values:
 	//
-	// 	- Basic disks: 20 to 500.
+	// - Basic disk: 20 to 500.
 	//
-	// 	- Other disks: 20 to 2048.
+	// - Other disk types: 20 to 2048.
 	//
-	// The value of this parameter must be at least 20 and greater than or equal to the size of the image.
+	// The value of this parameter must be greater than or equal to max{20, ImageSize}.
 	//
-	// Default value: 40 or the size of the image, whichever is greater.
+	// Default value: max{40, ImageSize}.
 	//
 	// example:
 	//
 	// 40
 	Size *int32 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The ID of the dedicated block storage cluster. If you want to use disks in a dedicated block storage cluster as system disks when you create instances, you need to specify this parameter.
+	// The ID of the dedicated block storage cluster. Specify this parameter if you want to use a cloud disk in a dedicated block storage cluster as the system disk when creating an ECS instance.
 	//
 	// example:
 	//
@@ -1439,19 +1486,19 @@ func (s *CreateInstanceRequestSystemDisk) Validate() error {
 }
 
 type CreateInstanceRequestArn struct {
-	// >  This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
 	// 1234567890
 	AssumeRoleFor *int64 `json:"AssumeRoleFor,omitempty" xml:"AssumeRoleFor,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
 	// Primary
 	RoleType *string `json:"RoleType,omitempty" xml:"RoleType,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// >This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
@@ -1501,37 +1548,35 @@ func (s *CreateInstanceRequestArn) Validate() error {
 type CreateInstanceRequestDataDisk struct {
 	// The category of data disk N. Valid values:
 	//
-	// 	- cloud_efficiency: utra disk.
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_ssd: standard SSD.
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- cloud_essd: ESSD.
+	// - cloud_essd: enterprise SSD.
 	//
-	// 	- cloud: basic disk.
+	// - cloud: basic disk.
 	//
-	// 	- cloud_auto: ESSD AutoPL disk.
+	// - cloud_auto: ESSD AutoPL disk.
 	//
-	// 	- cloud_essd_entry: ESSD Entry disk.
+	// - cloud_essd_entry: ESSD Entry disk.
 	//
-	//     **
+	//   >The cloud_essd_entry value is supported only when the InstanceType parameter is set to the ecs.u1 or ecs.e family.
 	//
-	//     **Note*	- This parameter can be set to `cloud_essd_entry` only when `InstanceType` is set to `ecs.u1` or `ecs.e`.
+	// - elastic_ephemeral_disk_standard: standard elastic ephemeral disk.
 	//
-	// 	- elastic_ephemeral_disk_standard: standard elastic ephemeral disk.
+	// - elastic_ephemeral_disk_premium: elastic ephemeral disk - Premium Edition.
 	//
-	// 	- elastic_ephemeral_disk_premium: premium elastic ephemeral disk.
-	//
-	// For I/O optimized instances, the default value is cloud_efficiency. For non-I/O optimized instances, the default value is cloud.
+	// Default value for I/O optimized instances: cloud_efficiency. Default value for non-I/O optimized instances: cloud.
 	//
 	// example:
 	//
 	// cloud_ssd
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// Specifies whether to release data disk N when the instance is released. Valid values:
+	// Specifies whether to release the data disk when the instance is released.
 	//
-	// 	- true
+	// - true: releases the data disk.
 	//
-	// 	- false
+	// - false: does not release the data disk.
 	//
 	// Default value: true.
 	//
@@ -1539,37 +1584,37 @@ type CreateInstanceRequestDataDisk struct {
 	//
 	// true
 	DeleteWithInstance *bool `json:"DeleteWithInstance,omitempty" xml:"DeleteWithInstance,omitempty"`
-	// The description of data disk N. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The description of the data disk. The description must be 2 to 256 characters in length and cannot start with http:// or https://.
 	//
 	// example:
 	//
 	// TestDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The mount point of data disk N.
+	// The mount point of the data disk.
 	//
-	// >  This parameter is applicable to scenarios in which a full image is used to create instances. A full image is an image that contains an operating system, application software, and business data. For these scenarios, you can set this parameter to the mount point of data disk N contained in the full image and modify the `DataDisk.N.Size` and `DataDisk.N.Category` parameters to change the category and size of data disk N created based on the image.
+	// >This parameter is applicable only to full images. You can set this parameter to the mount point of the data disk in the full image, and modify the corresponding DataDisk.N.Size and DataDisk.N.Category parameters to change the disk category and size of the data disk in the full image.
 	//
 	// example:
 	//
 	// /dev/xvdb
 	Device *string `json:"Device,omitempty" xml:"Device,omitempty"`
-	// The name of data disk N. The name must be 2 to 128 characters in length and can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the data disk. The name must be 2 to 128 characters in length and can contain characters in the Unicode Letter category, such as English letters, Chinese characters, and digits. It can also contain colons (:), underscores (_), periods (.), and hyphens (-).
 	//
 	// example:
 	//
 	// DataDiskName
 	DiskName *string `json:"DiskName,omitempty" xml:"DiskName,omitempty"`
-	// >  This parameter is not publicly available.
+	// >This parameter is not available.
 	//
 	// example:
 	//
-	// hide
+	// null
 	EncryptAlgorithm *string `json:"EncryptAlgorithm,omitempty" xml:"EncryptAlgorithm,omitempty"`
-	// Specifies whether to encrypt data disk N. Valid values:
+	// Specifies whether to encrypt data disk N.
 	//
-	// 	- true
+	// - true: encrypts the data disk.
 	//
-	// 	- false
+	// - false: does not encrypt the data disk.
 	//
 	// Default value: false.
 	//
@@ -1577,23 +1622,23 @@ type CreateInstanceRequestDataDisk struct {
 	//
 	// false
 	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
-	// The ID of the KMS key to use for data disk N.
+	// The ID of the KMS key used by the disk.
 	//
 	// example:
 	//
 	// 0e478b7a-4262-4802-b8cb-00d****
 	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
-	// The performance level of the ESSD to use as data disk N. The value of N must be the same as that in `DataDisk.N.Category` when DataDisk.N.Category is set to cloud_essd. Valid values:
+	// The performance level of the ESSD used as the data disk. The value of N must be the same as the value of N in DataDisk.N.Category=cloud_essd. Valid values:
 	//
-	// 	- PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
+	// - PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
 	//
-	// 	- PL1 (default): A single ESSD can deliver up to 50,000 random read/write IOPS.
+	// - PL1 (default): A single ESSD can deliver up to 50,000 random read/write IOPS.
 	//
-	// 	- PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
+	// - PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
 	//
-	// 	- PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
+	// - PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
 	//
-	// For more information about ESSD performance levels, see [ESSDs](https://help.aliyun.com/document_detail/122389.html).
+	// For more information about how to select the performance level of an ESSD, see [ESSD](https://help.aliyun.com/document_detail/122389.html).
 	//
 	// example:
 	//
@@ -1601,39 +1646,39 @@ type CreateInstanceRequestDataDisk struct {
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
 	// The size of data disk N. Valid values of N: 1 to 16. Unit: GiB. Valid values:
 	//
-	// 	- Valid values if you set DataDisk.N.Category to cloud_efficiency: 20 to 32768.
+	// -   cloud_efficiency: 20 to 32768.
 	//
-	// 	- Valid values if you set DataDisk.N.Category to cloud_ssd: 20 to 32768.
+	// -   cloud_ssd: 20 to 32768.
 	//
-	// 	- Valid values if you set DataDisk.N.Category to cloud_essd: vary based on the `DataDisk.N.PerformanceLevel` value.
+	// -   cloud_essd: The valid values depend on the value of DataDisk.N.PerformanceLevel.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL0: 1 to 65536.
+	//     - PL0: 1 to 65,536.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL1: 20 to 65536.
+	//     - PL1: 20 to 65,536.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL2: 461 to 65536.
+	//     - PL2: 461 to 65,536.
 	//
-	//     	- Valid values when DataDisk.N.PerformanceLevel is set to PL3: 1261 to 65536.
+	//     - PL3: 1261 to 65,536.
 	//
-	// 	- Valid values if you set DataDisk.N.Category to cloud: 5 to 2000.
+	// -   cloud: 5 to 2000.
 	//
-	// >  The value of this parameter must be greater than or equal to the size of the snapshot specified by `SnapshotId`.
+	// >The value of this parameter must be greater than or equal to the size of the snapshot specified by the SnapshotId parameter.
 	//
 	// example:
 	//
 	// 2000
 	Size *int32 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The ID of the snapshot to use to create data disk N. Valid values of N: 1 to 16.
+	// The ID of the snapshot used to create data disk N. Valid values of N: 1 to 16.
 	//
-	// 	- If `DataDisk.N.SnapshotId` is specified, `DataDisk.N.Size` is ignored. The data disk is created based on the size of the specified snapshot.
+	// - After you specify the DataDisk.N.SnapshotId parameter, the DataDisk.N.Size parameter is ignored, and the actual size of the created disk is the size of the specified snapshot.
 	//
-	// 	- Use snapshots created on or after July 15, 2013. Otherwise, an error is returned and your request is rejected.
+	// - You cannot use snapshots created on or before July 15, 2013. Otherwise, the request is rejected and an error is returned.
 	//
 	// example:
 	//
 	// s-bp17441ohwka0yuh****
 	SnapshotId *string `json:"SnapshotId,omitempty" xml:"SnapshotId,omitempty"`
-	// The ID of the dedicated block storage cluster to which data disk N belongs. If you want to use a disk in a dedicated block storage cluster as data disk N when you create the instance, specify this parameter.
+	// The ID of the dedicated block storage cluster. If you want to use disk resources from a dedicated block storage cluster as data disks when you create an ECS instance, specify this parameter.
 	//
 	// example:
 	//
@@ -1762,13 +1807,13 @@ func (s *CreateInstanceRequestDataDisk) Validate() error {
 }
 
 type CreateInstanceRequestTag struct {
-	// The key of tag N to add to the instance, disks, and primary ENI. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot start with `acs:` or `aliyun`. It cannot contain `http://` or `https://`.
+	// The tag key of the instance, cloud disk, and primary ENI. Valid values of N: 1 to 20. If specified, this parameter cannot be an empty string. It can be up to 128 characters in length, cannot start with `aliyun` or `acs:`, and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the instance, disks, and primary ENI. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The tag value of the instance, cloud disk, and primary ENI. Valid values of N: 1 to 20. If specified, this parameter can be an empty string. It can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

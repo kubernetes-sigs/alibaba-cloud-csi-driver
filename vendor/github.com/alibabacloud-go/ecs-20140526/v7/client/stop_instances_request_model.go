@@ -32,11 +32,11 @@ type iStopInstancesRequest interface {
 }
 
 type StopInstancesRequest struct {
-	// Specifies the batch operation mode. Valid values:
+	// The batch operation mode. Valid values:
 	//
-	// 	- AllTogether: The batch operation is successful only after all operations are successful. If any operation fails, the batch operation is considered failed, and all operations that have been performed are undone to restore the instances to the status before the batch operation.
+	// - AllTogether: all operations must succeed for the entire batch operation to be considered successful. If any operation fails, the entire batch operation is considered failed, and all executed operations are rolled back to their original state.
 	//
-	// 	- SuccessFirst: allows each operation in a batch to be independently executed. If an operation fails, other operations can continue and confirm success. In this mode, successful operations are committed and failed operations are marked as failed, but the execution results of other operations are not affected.
+	// - SuccessFirst: each operation in the batch is executed independently. If an operation fails, other operations can still continue and succeed. In this mode, successful operations are committed, and failed operations are marked as failed without affecting the results of other operations.
 	//
 	// Default value: AllTogether.
 	//
@@ -44,13 +44,13 @@ type StopInstancesRequest struct {
 	//
 	// AllTogether
 	BatchOptimization *string `json:"BatchOptimization,omitempty" xml:"BatchOptimization,omitempty"`
-	// Specifies whether to send a precheck request. Valid values:
+	// Specifies whether to send a dry run request. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, and instance status. If the check fails, the corresponding error message is returned. If the request passes the dry run, `DRYRUN.SUCCESS` is returned.
+	// - true: sends a dry run request without stopping the instances. The system checks whether required parameters are specified, the request format is valid, and the instance status is valid. If the request fails the check, an error is returned. If the request passes the check, `DRYRUN.SUCCESS` is returned.
 	//
-	// >  If you set `BatchOptimization` to `SuccessFirst` and `DryRun` to true, only `DRYRUN.SUCCESS` is returned, regardless of whether the request passes the dry run.
+	// > If the `BatchOptimization` parameter is set to `SuccessFirst`, the dry run result for `DryRun=true` only returns `DRYRUN.SUCCESS`.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, instances are stopped.
+	// - false: sends a regular request and stops the instances directly after the request passes the check.
 	//
 	// Default value: false.
 	//
@@ -58,15 +58,13 @@ type StopInstancesRequest struct {
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether to forcefully stop instances. Valid values:
+	// Specifies whether to force stop the instances. Valid values:
 	//
-	// 	- true: forcefully stops the ECS instance.
+	// - true: force stops the instances.
 	//
-	//     **
+	//   	Warning: Force stopping an instance is equivalent to a power outage and may cause data in the operating system that is not written to the disk to be lost. Proceed with caution.
 	//
-	//     **Alert*	- Force Stop: forcefully stops the instance. A force stop is equivalent to a physical shutdown and may cause data loss if instance data has not been written to disks.
-	//
-	// 	- false: normally stops the ECS instance.
+	// - false: normally stops the instances.
 	//
 	// Default value: false.
 	//
@@ -74,7 +72,7 @@ type StopInstancesRequest struct {
 	//
 	// false
 	ForceStop *bool `json:"ForceStop,omitempty" xml:"ForceStop,omitempty"`
-	// The IDs of ECS instances. You can specify 1 to 100 instance IDs.
+	// The instance IDs. Array length: 1 to 100.
 	//
 	// This parameter is required.
 	//
@@ -94,27 +92,29 @@ type StopInstancesRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// Stop mode. Valid values:
+	// The stop mode. Valid values:
 	//
-	// 	- StopCharging: economical mode. After an instance is stopped in economical mode:
+	//   - StopCharging: economical mode. After you enable economical mode:
 	//
-	//     	- Billing for the following resources of the instance stops: computing resources (vCPUs, memory, and GPUs), image licenses, and public bandwidth of the static public IP address (if any) that uses the pay-by-bandwidth metering method.
+	//     - Billing is suspended for computing resources (vCPUs, memory, and GPUs), image licenses, and static public IP addresses that use the pay-by-bandwidth billing method.
 	//
-	//     	- Billing for the following resources of the instance continues: system disk, data disks, and public bandwidth of the elastic IP address (EIP) (if any) that uses the pay-by-bandwidth metering method.
+	//     - Billing continues for system cloud disks, data cloud disks, and Elastic IP Addresses (EIPs) that use the pay-by-bandwidth billing method.
 	//
-	//     	- The instance may fail to restart due to the reclaimed computing resources or insufficient resources. Try again later or change the instance type of the instance.
+	//     - Because computing resources are released, the instance may fail to start due to insufficient resource inventory. If this occurs, try again later or change the instance type.
 	//
-	//     	- If an EIP is associated with the instance before the instance is stopped, the EIP remains unchanged after the instance is restarted. If a static public IP address is associated with the instance before the instance is stopped, the static public IP address may change, but the private IP address does not change.
+	//     - If an EIP was associated with the instance before it was stopped, the IP address remains unchanged after the instance is restarted. Otherwise, the static public IP address may change, but the private IP address remains unchanged.
 	//
 	//     For more information, see [Economical mode](https://help.aliyun.com/document_detail/63353.html).
 	//
-	//     **
+	//     	Notice:
 	//
-	//     **Note*	- If the instance itself does not support the economical shutdown mode, the API side does not intercept errors, and the instance is preferentially stopped. The following types of instances are not supported: classic network instances, local disks, and monthly instances.
+	// If the instance does not support economical mode, the API does not return an error and prioritizes stopping the instance. Instance types that do not support economical mode include instances with local disks and subscription instances.
 	//
-	// 	- KeepCharging: standard mode. After the instance is stopped in standard mode, you continue to be charged for the instance. If you want to change the operating system, re-initialize disks, change the instance type, or modify the private IP address, we recommend selecting this mode to avoid startup failures.
 	//
-	// Default value: If the conditions for [enabling the economical mode for an instance in a VPC](~~63353#default~~) are met and you have enabled this mode in the ECS console, the default value is `StopCharging`. Otherwise, the default value is `KeepCharging`.
+	//
+	//   - KeepCharging: standard stop mode. After the instance is stopped, its resources are retained and continue to be billed. The ECS instance type inventory and public IP address are also reserved for you. Select this mode if you stop the instance to perform operations such as replacing the operating system, reinitializing cloud disks, changing the instance type, or modifying the private IP address. This prevents startup failures.
+	//
+	// Default value: If you [enable economical mode for instances in a VPC](~~63353#default~~) and the instance meets the requirements, the default value is `StopCharging`. Otherwise, the default value is `KeepCharging`.
 	//
 	// example:
 	//

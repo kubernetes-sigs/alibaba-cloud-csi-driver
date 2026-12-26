@@ -16,9 +16,9 @@ type iCreateNetworkInterfacePermissionResponseBody interface {
 }
 
 type CreateNetworkInterfacePermissionResponseBody struct {
-	// Details about permissions on the ENI.
+	// The collection of elastic network interface controller (NIC) permissions.
 	NetworkInterfacePermission *CreateNetworkInterfacePermissionResponseBodyNetworkInterfacePermission `json:"NetworkInterfacePermission,omitempty" xml:"NetworkInterfacePermission,omitempty" type:"Struct"`
-	// The ID of the request.
+	// The request ID.
 	//
 	// example:
 	//
@@ -62,45 +62,45 @@ func (s *CreateNetworkInterfacePermissionResponseBody) Validate() error {
 }
 
 type CreateNetworkInterfacePermissionResponseBodyNetworkInterfacePermission struct {
-	// The ID of the Alibaba Cloud partner (a certified ISV).
+	// The account ID of the Alibaba Cloud partner (certified ISV).
 	//
 	// example:
 	//
 	// 1234567890
 	AccountId *int64 `json:"AccountId,omitempty" xml:"AccountId,omitempty"`
-	// The ID of the ENI.
+	// The ID of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// eni-bp14v2sdd3v8htln****
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
-	// The ID of the permission on the ENI.
+	// The ID of the elastic network interface controller (NIC) permission.
 	//
 	// example:
 	//
 	// eni-perm-bp1cs4lwn56lfb****
 	NetworkInterfacePermissionId *string `json:"NetworkInterfacePermissionId,omitempty" xml:"NetworkInterfacePermissionId,omitempty"`
-	// The permission on the ENI.
+	// The elastic network interface controller (NIC) permission.
 	//
 	// example:
 	//
 	// InstanceAttach
 	Permission *string `json:"Permission,omitempty" xml:"Permission,omitempty"`
-	// The state of the permission on the ENI. Valid values:
+	// The state of the elastic network interface controller (NIC) permission. Valid values:
 	//
-	// 	- Pending: The permission is being granted.
+	// - Pending: The authorization is in progress.
 	//
-	// 	- Granted: The permission is granted.
+	// - Granted: The authorization is granted.
 	//
-	// 	- Revoking: The permission is being revoked.
+	// - Revoking: The authorization is being revoked.
 	//
-	// 	- Revoked: The permission is revoked.
+	// - Revoked: The authorization is revoked.
 	//
 	// example:
 	//
 	// Granted
 	PermissionState *string `json:"PermissionState,omitempty" xml:"PermissionState,omitempty"`
-	// The name of the Alibaba Cloud service.
+	// The Alibaba Cloud service name.
 	//
 	// example:
 	//

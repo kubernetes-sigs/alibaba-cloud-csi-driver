@@ -14,6 +14,8 @@ type iModifyPlanMaintenanceWindowResponseBody interface {
 }
 
 type ModifyPlanMaintenanceWindowResponseBody struct {
+	// The request ID.
+	//
 	// example:
 	//
 	// F3CD6886-D8D0-4FEE-B93E-1B732396****

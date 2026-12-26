@@ -26,13 +26,13 @@ type ReimageNodesShrinkRequest struct {
 	//
 	// i15dfa12e8f27c44f4a006c2c8bb
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// Specifies whether to skip failed nodes. Default value: False.
+	// Specifies whether to skip failed nodes. Default value: false.
 	//
 	// example:
 	//
 	// false
 	IgnoreFailedNodeTasks *bool `json:"IgnoreFailedNodeTasks,omitempty" xml:"IgnoreFailedNodeTasks,omitempty"`
-	// The list of nodes.
+	// The list of nodes. The node IDs must belong to created Lingjun nodes. You can obtain the node IDs by calling the ListClusterNodes or ListFreeNodes operation.
 	NodesShrink *string `json:"Nodes,omitempty" xml:"Nodes,omitempty"`
 	// The custom executable shell script. The script must be Base64-encoded. The maximum size of the raw data is 16 KB.
 	//

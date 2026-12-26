@@ -44,23 +44,23 @@ type iRunCommandShrinkRequest interface {
 }
 
 type RunCommandShrinkRequest struct {
-	// The client token to ensure the idempotency of the request. Use your client to generate the token that is unique among requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see "How to ensure idempotence".
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must make sure that the value is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see How to ensure idempotence.
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The command content. Take note of the following:
+	// The content of the command. Take note of the following items:
 	//
-	// 	- When `EnableParameter` is set to true, you can use custom parameters in the command.
+	// - If you set `EnableParameter` to `true`, custom parameters are enabled in the command content.
 	//
-	// 	- Define custom parameters in the {{}} format. Within `{{}}`, the spaces and line feeds before and after the parameter names are ignored.
+	// - Custom parameters are enclosed in `{{}}`. Spaces and line breaks before and after the parameter names in `{{}}` are ignored.
 	//
-	// 	- You can specify up to 20 custom parameters.
+	// - You can specify up to 20 custom parameters.
 	//
-	// 	- A custom parameter name can contain only letters, digits, underscores (_), and hyphens (-). The name is not case-sensitive.
+	// - A custom parameter name can contain only letters, digits, hyphens (-), and underscores (_). The parameter name is not case-sensitive.
 	//
-	// 	- Each custom parameter name is up to 64 bytes in length.
+	// - A custom parameter name cannot exceed 64 bytes in length.
 	//
 	// example:
 	//
@@ -72,25 +72,25 @@ type RunCommandShrinkRequest struct {
 	//
 	// c-e996287206324975b5fbe1d***
 	CommandId *string `json:"CommandId,omitempty" xml:"CommandId,omitempty"`
-	// The encoding mode of the command content. Valid values:
+	// The encoding format of the script content. Valid values:
 	//
-	// 	- PlainText
+	// - PlainText: The content is not encoded and is transmitted in plaintext.
 	//
-	// 	- Base64
+	// - Base64: The content is Base64-encoded.
 	//
-	// Default value: PlainText. If the specified value of this parameter is invalid, PlainText is used by default.
+	// Default value: PlainText. If you specify an invalid value, the value is processed as PlainText.
 	//
 	// example:
 	//
 	// Base64
 	ContentEncoding *string `json:"ContentEncoding,omitempty" xml:"ContentEncoding,omitempty"`
-	// The command description.
+	// The description of the command.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// Specifies whether to use custom parameters in the command.
+	// Specifies whether the command contains custom parameters.
 	//
 	// Default value: false.
 	//
@@ -98,103 +98,111 @@ type RunCommandShrinkRequest struct {
 	//
 	// false
 	EnableParameter *bool `json:"EnableParameter,omitempty" xml:"EnableParameter,omitempty"`
-	// The schedule to run the command. Supported schedule types: at a fixed interval based on a rate expression, run only once at a specific time, or run at specific times based on a cron expression.
+	// The schedule for executing the command. Three scheduling methods are supported: execution at fixed intervals (based on Rate expressions), one-time execution at a specified time, and clock-based scheduled execution (based on Cron expressions).
 	//
-	// 	- To run the command at a fixed interval, use a rate expression to specify the interval. The interval can be in seconds, minutes, hours, or days. This option is suitable for scenarios in which tasks need to be executed at a fixed interval. Format: rate(\\<Execution interval value> \\<Execution interval unit>). For example, rate(5m) means to run the command every 5 minutes. When you specify an interval, take note of the following limits:
+	// - Execution at fixed intervals: Uses a Rate expression to execute the command at a specified interval. The interval can be specified in seconds (s), minutes (m), hours (h), or days (d). This method is suitable for scenarios where tasks are executed at fixed intervals. The format is `rate(<interval value><interval unit>)`. For example, to execute the command every 5 minutes, use `rate(5m)`. Limits on fixed-interval execution:
 	//
-	//     	- The interval can be anywhere from 60 seconds to 7 days, but must be longer than the timeout period of the scheduled task.
+	//     - The interval cannot exceed 7 days or be less than 60 seconds, and must be greater than the timeout period of the scheduled task.
 	//
-	//     	- The interval is the time between two consecutive executions, irrelevant of the time required to run the command. For example, assume that you set the interval to 5 minutes and that it takes 2 minutes to run the command each time. The system waits 3 minutes before running the command again.
+	//     - The execution interval is based only on the fixed frequency and is independent of the actual time required to execute the task. For example, if you set the interval to 5 minutes and the task takes 2 minutes to complete, the next execution starts 3 minutes after the task is completed.
 	//
-	//     	- The command is not immediately executed after the task is created. For example, assume that you set the interval to 5 minutes. The task begins to be executed 5 minutes after it is created.
+	//     - The task is not executed immediately upon creation. For example, if you set the interval to 5 minutes, the command is not executed immediately when the task is created. Instead, the first execution starts 5 minutes after the task is created.
 	//
-	// 	- To run a command only once at a specific point in time, specify a point in time and a time zone. Format: at(yyyy-MM-dd HH:mm:ss \\<Time zone>). If you do not specify a time zone, the Coordinated Universal Time (UTC) time zone is used by default. The time zone name supports the following formats: Full name, such as Asia/Shanghai and America/Los_Angeles. The time offset from GMT. Examples: GMT+8:00 (UTC+8) and GMT-7:00 (UTC-7). If you use the GMT format, you cannot add leading zeros to the hour value. The time zone abbreviation. Only UTC is supported. For example, to configure a command to run only once at 13:15:30 on June 6, 2022 (Shanghai time), set the time to at(2022-06-06 13:15:30 Asia/Shanghai). To configure a command to run only once at 13:15:30 on June 6, 2022 (UTC-7), set the time to at(2022-06-06 13:15:30 GMT-7:00).
 	//
-	// 	- To run a command at designated points in time, use a cron expression to define the schedule. Format: \\<Cron expression> \\<Time zone>. Example: \\<Seconds> \\<Minutes> \\<Hours> \\<Day of the month> \\<Month> \\<Day of the week> \\<Year (optional)> \\<Time zone>. The system calculates the execution times of the command based on the specified cron expression and time zone and runs the command as scheduled. If you do not specify a time zone, the system time zone of the instance is used by default. For more information, see Cron expressions. The time zone name supports the following formats:
 	//
-	//     	- Full name, such as Asia/Shanghai and America/Los_Angeles.
+	// - One-time execution at a specified time: Executes the command once at the specified time zone and time. The format is `at(yyyy-MM-dd HH:mm:ss <time zone>)`. If you do not specify a time zone, the UTC time zone is used by default. The time zone supports the following three formats: Full name of the time zone, such as Asia/Shanghai and America/Los_Angeles. Offset of the time zone from Greenwich Mean Time (GMT), such as GMT+8:00 and GMT-7:00. When you use the GMT format, leading zeros are not supported for the hour. Time zone abbreviation: Only UTC is supported.
 	//
-	//     	- The time offset from GMT. Examples: GMT+8:00 (UTC+8) and GMT-7:00 (UTC-7). If you use the GMT format, you cannot add leading zeros to the hour value.
+	// For example, to execute the command once at 13:15:30 on June 6, 2022 in the Asia/Shanghai time zone, use `at(2022-06-06 13:15:30 Asia/Shanghai)`. To execute the command once at 13:15:30 on June 6, 2022 in the GMT-7:00 time zone, use `at(2022-06-06 13:15:30 GMT-7:00)`.
 	//
-	//     	- The time zone abbreviation. Only UTC is supported.
+	// - Clock-based scheduled execution (based on Cron expressions): Uses a Cron expression to execute the command on a schedule. The format is `<seconds> <minutes> <hours> <day of month> <month> <day of week> <year (optional)> <time zone>`, which is `<Cron expression> <time zone>`. The execution time is calculated based on the Cron expression in the specified time zone. If you do not specify a time zone, the system time zone of the instance where the scheduled task runs is used by default. For more information about Cron expressions, see Cron expressions. The time zone supports the following three formats:
 	//
-	//     For example, if you specify a command to run at 10:15:00 every day in 2022 in China/Shanghai time, set the time to 0 15 10 ? \\	- \\	- 2022 Asia/Shanghai. To configure a command to run every half an hour from 10:00:00 to 11:30:00 every day in 2022 (UTC+8), set the schedule to 0 0/30 10-11 \\	- \\	- ? 2022 GMT+8:00. To configure a command to run every 5 minutes from 14:00:00 to 14:55:00 every October every two years from 2022 in UTC, set the schedule to 0 0/5 14 \\	- 10 ? 2022/2 UTC.
+	//     - Full name of the time zone, such as Asia/Shanghai and America/Los_Angeles.
+	//
+	//     - Offset of the time zone from GMT, such as GMT+8:00 and GMT-7:00. When you use the GMT format, leading zeros are not supported for the hour.
+	//
+	//     - Time zone abbreviation: Only UTC is supported.
+	//
+	//     For example, to execute the command once at 10:15 every day in 2022 in the Asia/Shanghai time zone, use `0 15 10 ? 	- 	- 2022 Asia/Shanghai`. To execute the command every 30 minutes from 10:00 to 11:30 every day in 2022 in the GMT+8:00 time zone, use `0 0/30 10-11 	- 	- ? 2022 GMT+8:00`. To execute the command every 5 minutes from 14:00 to 14:55 every day in October every two years starting from 2022 in the UTC time zone, use `0 0/5 14 	- 10 ? 2022/2 UTC`.
 	Frequency *string `json:"Frequency,omitempty" xml:"Frequency,omitempty"`
-	// The launcher for script execution. Cannot exceed 1 KB.
+	// The launcher for script execution. The size cannot exceed 1 KB.
 	//
 	// example:
 	//
 	// python3 -u {{ACS::ScriptFileName|Ext(".py")}}
 	Launcher *string `json:"Launcher,omitempty" xml:"Launcher,omitempty"`
-	// The command name.
+	// The name of the command.
 	//
 	// example:
 	//
 	// testName
 	Name *string `json:"Name,omitempty" xml:"Name,omitempty"`
-	// The node list.
+	// The list of nodes. Array length: 1 to 100. The node IDs must belong to created Lingjun nodes. You can call the ListClusterNodes or ListFreeNodes operation to query the node IDs.
 	NodeIdListShrink *string `json:"NodeIdList,omitempty" xml:"NodeIdList,omitempty"`
-	// The key-value pairs of custom parameters to pass in when the command includes custom parameters. For example, the command content is `echo {{name}}`. You can use `Parameters` to pass in the `{"name":"Jack"}` key-value pair. The `name` key of the custom parameter is automatically replaced by the paired Jack value to generate a new command. As a result, the `echo Jack` command is run.
+	// The key-value pairs of custom parameters that are passed when the command is executed, if the command contains custom parameters. For example, if the command content is `echo {{name}}`, you can pass the key-value pair `{"name":"Jack"}` by using the `Parameter` parameter. The custom parameter automatically replaces the variable `name`, generating a new command `echo Jack` to be executed.
 	//
-	// You can specify 0 to 10 custom parameters. Take note of the following:
+	// You can specify 0 to 10 custom parameters. Take note of the following items:
 	//
-	// 	- The key of a custom parameter can be up to 64 characters in length, and cannot be an empty string.
+	// - The key cannot be an empty string and can contain up to 64 characters.
 	//
-	// 	- The value of a custom parameter can be an empty string.
+	// - The value can be an empty string.
 	//
-	// 	- If you want to retain a command, make sure that the command after Base64 encoding, including custom parameters and original command content, does not exceed 18 KB in size. If you do not want to retain the command, make sure that the command after Base64 encoding does not exceed 24 KB in size. You can set `KeepCommand` to specify whether to retain the command.
+	// - After the custom parameters and the original command content are Base64-encoded, if you save the command, the size of the Base64-encoded command content cannot exceed 18 KB. If you do not save the command, the size cannot exceed 24 KB. You can use `KeepCommand` to specify whether to retain the command.
 	//
-	// 	- The specified custom parameter names must be included in the custom parameter names that you specify when you create the command. You can use empty strings to represent the parameters that are not passed in.
+	// - The set of custom parameter names must be a subset of the parameter set defined when the command is created. For parameters that are not passed, you can use empty strings.
 	//
-	// This parameter is left empty by default, which indicates that the custom parameter feature is disabled.
+	// Default value: empty. An empty value indicates that this parameter is not specified and custom parameters are disabled.
 	//
 	// example:
 	//
-	// {"name":"Jack", "accessKey":"LTAIdyvdIqaRY****"}
+	// {"name":"Jack", "accessKey":"LTAI***********"}
 	ParametersShrink *string `json:"Parameters,omitempty" xml:"Parameters,omitempty"`
-	// The mode to run the command. Valid values:
+	// The execution mode of the command. Valid values:
 	//
-	// 	- Once: runs the command immediately.
+	// - Once: Executes the command immediately.
 	//
-	// 	- Period: runs the command based on a schedule. When set to `Period`, `Frequency` is required.
+	// - Period: Executes the command on a schedule. If you set this parameter to `Period`, you must also specify the `Frequency` parameter.
 	//
-	// 	- NextRebootOnly: runs the command the next time the instances is started.
+	// - NextRebootOnly: Automatically executes the command the next time the instance starts.
 	//
-	// 	- EveryReboot: runs the command every time the instance is started.
+	// - EveryReboot: Automatically executes the command every time the instance starts.
 	//
 	// Default value:
 	//
-	// 	- If you do not specify `Frequency`, the default value is `Once`.
+	// - If you do not specify the `Frequency` parameter, the default value is `Once`.
 	//
-	// 	- If you specify `Frequency`, RepeatMode is set to `Period` regardless of whether a value is already specified.
+	// - If you specify the `Frequency` parameter, the value is processed as `Period` regardless of whether this parameter is specified.
 	//
 	// example:
 	//
 	// Once
 	RepeatMode *string `json:"RepeatMode,omitempty" xml:"RepeatMode,omitempty"`
-	// Indicates how the command task is stopped when a command execution is manually stopped or times out. Valid values:
+	// The mode used when the task is stopped manually or interrupted due to an execution timeout. Valid values:
 	//
-	// Process: The process of the command is stopped. ProcessTree: The process tree of the command is stopped. In this case, the process of the command and all subprocesses are stopped.
+	// Process: Stops the current script process.
+	//
+	// ProcessTree: Stops the current process tree, which is the collection of the script process and all child processes created by it.
 	//
 	// example:
 	//
 	// ProcessTree
 	TerminationMode *string `json:"TerminationMode,omitempty" xml:"TerminationMode,omitempty"`
-	// The timeout period for the command. Unit: seconds. A timeout error occurs if the command cannot be run because the process slows down or because a specific module or Cloud Assistant Agent does not exist. When the specified timeout period ends, the command process is forcefully terminated. Default value: 60.
+	// The timeout period for executing the command, in seconds. A timeout occurs when the command cannot be executed due to process issues, missing modules, or missing Cloud Assistant Agent. After a timeout, the command process is forcibly terminated. Default value: 60.
 	//
 	// example:
 	//
 	// 3600
 	Timeout *int32 `json:"Timeout,omitempty" xml:"Timeout,omitempty"`
-	// The username that you use to run the command. The name can be up to 255 characters in length. For Linux instances, the root user is used by default.
+	// The name of the user that executes the command on the instance. The name cannot exceed 255 characters in length.
+	//
+	// For Linux instances, the default user is root.
 	//
 	// example:
 	//
 	// root
 	Username *string `json:"Username,omitempty" xml:"Username,omitempty"`
-	// The working path of the command. You can specify a custom path. Default path:
+	// You can customize the execution path of the command. Default paths:
 	//
-	// Linux instances: By default, the path is in the /home directory of the root user.
+	// Linux instances: The default execution path is the `/home` directory of the root user.
 	//
 	// example:
 	//

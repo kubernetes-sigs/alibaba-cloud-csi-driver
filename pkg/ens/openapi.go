@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"os"
 
-	http "github.com/alibabacloud-go/darabonba-openapi/client"
-	ensCli "github.com/alibabacloud-go/ens-20171110/v3/client"
+	openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
+	ensCli "github.com/alibabacloud-go/ens-20171110/v13/client"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/credentials"
 	"k8s.io/klog/v2"
 )
@@ -37,7 +37,7 @@ func newENSClient() ENSClient {
 	endpoint := ensEndpoint()
 	klog.Infof("newENSClient: using ENS endpoint %s", endpoint)
 
-	config := http.Config{
+	config := openapi.Config{
 		Endpoint:   new(endpoint),
 		Credential: cred,
 	}

@@ -22,19 +22,19 @@ type iListFreeHyperNodesResponseBody interface {
 type ListFreeHyperNodesResponseBody struct {
 	// The list of nodes.
 	HyperNodes []*ListFreeHyperNodesResponseBodyHyperNodes `json:"HyperNodes,omitempty" xml:"HyperNodes,omitempty" type:"Repeated"`
-	// The number of entries per page in a paged query. Maximum value: 100.
+	// The maximum number of results per paging for a paged query. Maximum value: 100.
 	//
 	// Default value:
 	//
-	// •If this parameter is not specified or is set to a value less than 20, the default value is 20.
+	// - If this parameter is not specified or the Settings value is less than 20, the default value is 20.
 	//
-	// •If this parameter is set to a value greater than 100, the default value is 100.
+	// - If the Settings value is greater than 100, the default value is 100.
 	//
 	// example:
 	//
 	// 20
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token returned by this call.
+	// The pagination token returned by the current call.
 	//
 	// example:
 	//
@@ -112,13 +112,13 @@ type ListFreeHyperNodesResponseBodyHyperNodes struct {
 	//
 	// bccluster_eflocomputing_public_cn
 	CommodityCode *string `json:"CommodityCode,omitempty" xml:"CommodityCode,omitempty"`
-	// The creation time. The time is in ISO 8601 format.
+	// The creation time in ISO 8601 format.
 	//
 	// example:
 	//
 	// 2025-08-06T10:11:41.569
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The machine expiration time. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The expiration time of the machine in ISO 8601 format. The Z in the example indicates UTC.
 	//
 	// example:
 	//
@@ -136,7 +136,7 @@ type ListFreeHyperNodesResponseBodyHyperNodes struct {
 	//
 	// A1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// The node ID.
+	// The hypernode ID.
 	//
 	// example:
 	//
@@ -148,7 +148,7 @@ type ListFreeHyperNodesResponseBodyHyperNodes struct {
 	//
 	// efg2.ks01L20Z2
 	MachineType *string `json:"MachineType,omitempty" xml:"MachineType,omitempty"`
-	// The hyper node status.
+	// The hypernode status.
 	//
 	// example:
 	//
@@ -162,7 +162,7 @@ type ListFreeHyperNodesResponseBodyHyperNodes struct {
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	// Deprecated
 	//
-	// The hyper node status.
+	// The hypernode status.
 	//
 	// example:
 	//

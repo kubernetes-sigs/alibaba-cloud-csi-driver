@@ -36,7 +36,7 @@ type UpdateNodeGroupShrinkRequest struct {
 	//
 	// True
 	FileSystemMountEnabled *bool `json:"FileSystemMountEnabled,omitempty" xml:"FileSystemMountEnabled,omitempty"`
-	// The default image ID of the node group. If you do not specify this parameter, the image ID remains unchanged.
+	// The ID of the default image for the node group. If you do not specify this parameter, the image remains unchanged.
 	//
 	// example:
 	//
@@ -66,15 +66,17 @@ type UpdateNodeGroupShrinkRequest struct {
 	//
 	// i120021051733814190732
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The name of the RAM role for the node. You can call the ListRoles API operation of RAM to query the RAM roles that you have created. The trusted entity of the role must be Lingjun AI Computing Service. <warning>Submitting an empty string "" clears the RAM role of the node group.</warning>
+	// The name of the RAM role for the node. You can call the ListRoles operation of Resource Access Management (RAM) to query the RAM roles that you have created. The trusted entity of the specified role must be Lingjun AI Computing Service.
+	//
+	// <warning>Submitting an empty string "" clears the RAM role of the node group.</warning>
 	//
 	// example:
 	//
 	// xianwen-test-ram-role
 	RamRoleName *string `json:"RamRoleName,omitempty" xml:"RamRoleName,omitempty"`
-	// The system cloud disk configuration.
+	// The configuration of the system cloud disk.
 	SystemDiskShrink *string `json:"SystemDisk,omitempty" xml:"SystemDisk,omitempty"`
-	// The custom executable shell script. It must be Base64-encoded, and the maximum size of the raw data is 16 KB.
+	// The custom executable shell script. The script must be Base64-encoded. The maximum size of the raw data is 16 KB.
 	//
 	// example:
 	//

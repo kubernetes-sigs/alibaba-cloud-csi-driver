@@ -16,9 +16,9 @@ type iGetAgenticSpaceResponseBody interface {
 }
 
 type GetAgenticSpaceResponseBody struct {
-	// The AgenticSpace information.
+	// The Agentic space information.
 	AgenticSpace *GetAgenticSpaceResponseBodyAgenticSpace `json:"AgenticSpace,omitempty" xml:"AgenticSpace,omitempty" type:"Struct"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -62,7 +62,7 @@ func (s *GetAgenticSpaceResponseBody) Validate() error {
 }
 
 type GetAgenticSpaceResponseBodyAgenticSpace struct {
-	// AgenticSpace Id。
+	// The AgenticSpace ID.
 	//
 	// example:
 	//
@@ -74,31 +74,31 @@ type GetAgenticSpaceResponseBodyAgenticSpace struct {
 	//
 	// cn-hangzhou-i
 	Azone *string `json:"Azone,omitempty" xml:"Azone,omitempty"`
-	// The time when the AgenticSpace was created. The time follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
+	// The time when the Agentic space was created. The time follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
 	// 2026-06-10T10:08:08Z
 	CreateTimeUtc *string `json:"CreateTimeUtc,omitempty" xml:"CreateTimeUtc,omitempty"`
-	// AgenticSpace Description。
+	// The description of the AgenticSpace.
 	//
 	// example:
 	//
 	// AgenticSpace Description。
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The file count usage.
+	// The number of files used.
 	//
 	// example:
 	//
 	// 100
 	FileCountUsage *int64 `json:"FileCountUsage,omitempty" xml:"FileCountUsage,omitempty"`
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// example:
 	//
 	// 06229oypxjgox0u****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The absolute file path.
+	// The absolute path of the file.
 	//
 	// example:
 	//
@@ -106,21 +106,29 @@ type GetAgenticSpaceResponseBodyAgenticSpace struct {
 	FileSystemPath *string `json:"FileSystemPath,omitempty" xml:"FileSystemPath,omitempty"`
 	// The quota information.
 	Quota *GetAgenticSpaceResponseBodyAgenticSpaceQuota `json:"Quota,omitempty" xml:"Quota,omitempty" type:"Struct"`
-	// The capacity usage. Unit: bytes.
+	// The used capacity. Unit: bytes.
 	//
 	// example:
 	//
 	// 1024
 	SpaceUsage *int64 `json:"SpaceUsage,omitempty" xml:"SpaceUsage,omitempty"`
-	// The status of the AgenticSpace. Valid values:
+	// The status of the Agentic space. Valid values:
 	//
-	// - Running
+	// - Running: The space is running.
+	//
+	// - Deleted: The space is deleted.
+	//
+	// - Creating: The space is being created.
+	//
+	// - Deleting: The space is being deleted.
+	//
+	// - CreateFailed: The space failed to be created.
 	//
 	// example:
 	//
 	// Running
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The time when the AgenticSpace was last updated. The time follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
+	// The time when the Agentic space was updated. The time follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format.
 	//
 	// example:
 	//
@@ -261,9 +269,9 @@ type GetAgenticSpaceResponseBodyAgenticSpaceQuota struct {
 	//
 	// - Minimum value: 10,737,418,240 (10 GiB).
 	//
-	// - Maximum value: 1,099,511,627,776,000 (1024000 GiB).
+	// - Maximum value: 1,099,511,627,776,000 (1,024,000 GiB).
 	//
-	// - Increment: 1,073,741,824 (1 GiB).
+	// - Step size: 1,073,741,824 (1 GiB).
 	//
 	// example:
 	//

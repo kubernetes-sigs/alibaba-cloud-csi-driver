@@ -40,29 +40,29 @@ type CreateNetTestTaskShrinkRequest struct {
 	//
 	// Eflo-YJ-Test-Cluster
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// Specify this parameter if NetTestType is set to CommTest.
+	// The communication test configurations. This field is required when the network test type is communication library testing.
 	CommTestShrink *string `json:"CommTest,omitempty" xml:"CommTest,omitempty"`
-	// Specify this parameter if NetTestType is set to DelayTest.
+	// The delay test configurations. This field is required when the network test type is latency testing.
 	DelayTestShrink *string `json:"DelayTest,omitempty" xml:"DelayTest,omitempty"`
-	// The type of network test. Valid values: DelayTest, TrafficTest, and CommTest.
+	// The network test type. Examples: DelayTest for latency testing, TrafficTest for traffic testing, and CommTest for communication library testing.
 	//
 	// example:
 	//
 	// DelayTest
 	NetTestType *string `json:"NetTestType,omitempty" xml:"NetTestType,omitempty"`
-	// The network mode.
+	// The network mode. This parameter is required. If you do not specify this parameter, the API returns a 400 error and prompts that the field is missing (NetworkMode field required).
 	//
 	// example:
 	//
 	// 2
 	NetworkMode *string `json:"NetworkMode,omitempty" xml:"NetworkMode,omitempty"`
-	// The test port number.
+	// The test port number. This parameter is required. If you do not specify this parameter, the API returns a 400 error and prompts that the field is missing (Port field required).
 	//
 	// example:
 	//
 	// 23604
 	Port *string `json:"Port,omitempty" xml:"Port,omitempty"`
-	// This field is empty if TrafficModel is set to Fullmesh.
+	// The traffic test configurations. If the traffic model TrafficModel is Fullmesh, leave this field empty.
 	TrafficTestShrink *string `json:"TrafficTest,omitempty" xml:"TrafficTest,omitempty"`
 }
 

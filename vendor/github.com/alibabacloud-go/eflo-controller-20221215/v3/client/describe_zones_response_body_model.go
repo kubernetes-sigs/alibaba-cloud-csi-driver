@@ -66,7 +66,7 @@ func (s *DescribeZonesResponseBody) Validate() error {
 }
 
 type DescribeZonesResponseBodyZones struct {
-	// The zone name.
+	// The name of the zone.
 	//
 	// example:
 	//

@@ -16,9 +16,9 @@ type iGetFilesetResponseBody interface {
 }
 
 type GetFilesetResponseBody struct {
-	// The response parameters.
+	// The data details.
 	Data *GetFilesetResponseBodyData `json:"Data,omitempty" xml:"Data,omitempty" type:"Struct"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -62,35 +62,35 @@ func (s *GetFilesetResponseBody) Validate() error {
 }
 
 type GetFilesetResponseBodyData struct {
-	// The time when the fileset was created.
+	// The time when the Fileset was created.
 	//
-	// Return format: `yyyy-MM-dd HH:mm:ss`
+	// Format: `yyyy-MM-dd HH:mm:ss`.
 	//
 	// example:
 	//
 	// 2025-11-21 12:49:25
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// Specifies whether the fileset is protected from being released through the console or the [DeleteFileset](https://help.aliyun.com/document_detail/2402263.html) operation.
+	// The release protection property of the instance, which specifies whether the instance can be released from the console or by calling the [DeleteFileset](https://help.aliyun.com/document_detail/2402263.html) operation.
 	//
-	// 	- true: Enables release protection. The fileset cannot be released.
+	// -   true: Release protection is enabled.
 	//
-	// 	- false (default): Disables release protection. The fileset can be released.
+	// -   false (default): Release protection is disabled.
 	//
-	// >  This parameter can protect filesets only against manual releases, but not against automatic releases.
+	// > This property only restricts manual release operations and does not take effect on system release operations.
 	//
 	// example:
 	//
 	// false
 	DeletionProtection *bool `json:"DeletionProtection,omitempty" xml:"DeletionProtection,omitempty"`
-	// The description of the fileset.
+	// The description of the Fileset.
 	//
 	// example:
 	//
 	// Description
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The usage of the file quantity.
+	// The number of used files.
 	//
-	// >  Only CPFS for LINGJUN V2.7.0 and later support this parameter.
+	// > This parameter is supported only by CPFS for Lingjun 2.7.0 and later.
 	//
 	// example:
 	//
@@ -98,23 +98,23 @@ type GetFilesetResponseBodyData struct {
 	FileCountUsage *int64 `json:"FileCountUsage,omitempty" xml:"FileCountUsage,omitempty"`
 	// The ID of the file system.
 	//
-	// 	- The IDs of CPFS file systems must start with `cpfs-`. Example: cpfs-125487\\*\\*\\*\\*.
+	// - CPFS: The ID must start with `cpfs-`, such as cpfs-125487\*\*\*\*.
 	//
-	// 	- The IDs of CPFS for Lingjun file systems must start with `bmcpfs-`. Example: bmcpfs-0015\\*\\*\\*\\*.
+	// - CPFS for Lingjun: The ID must start with `bmcpfs-`, such as bmcpfs-0015\*\*\*\*.
 	//
 	// example:
 	//
 	// cpfs-0244729a8ef8****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The directory of the fileset in the CPFS file system.
+	// The path of the Fileset in the CPFS file system.
 	//
 	// example:
 	//
 	// pathtoroot/fset/
 	FileSystemPath *string `json:"FileSystemPath,omitempty" xml:"FileSystemPath,omitempty"`
-	// The fileset ID.
+	// The ID of the Fileset.
 	//
-	// >  This parameter is required for CPFS file systems.
+	// > This parameter is required when the file system type is CPFS.
 	//
 	// example:
 	//
@@ -122,33 +122,33 @@ type GetFilesetResponseBodyData struct {
 	FsetId *string `json:"FsetId,omitempty" xml:"FsetId,omitempty"`
 	// The quota information.
 	//
-	// >  Only CPFS for Lingjun V2.7.0 and later support this parameter.
+	// > This parameter is supported only by CPFS for Lingjun 2.7.0 and later.
 	Quota *GetFilesetResponseBodyDataQuota `json:"Quota,omitempty" xml:"Quota,omitempty" type:"Struct"`
-	// The capacity usage. Unit: bytes.
+	// The used storage capacity. Unit: bytes.
 	//
-	// >  Only CPFS for Lingjun V2.7.0 and later support this parameter.
+	// > This parameter is supported only by CPFS for Lingjun 2.7.0 and later.
 	//
 	// example:
 	//
 	// 1024
 	SpaceUsage *int64 `json:"SpaceUsage,omitempty" xml:"SpaceUsage,omitempty"`
-	// The fileset status. Valid values:
+	// The status of the Fileset. Valid values:
 	//
-	// 	- CREATING: The fileset is being created.
+	// - CREATING: The Fileset is being created.
 	//
-	// 	- CREATED: The fileset has been created and is running properly.
+	// - CREATED: The Fileset is created and running normally.
 	//
-	// 	- RELEASING: The fileset is being released.
+	// - RELEASING: The Fileset is being released.
 	//
-	// 	- RELEASED: The fileset has been deleted.
+	// - RELEASED: The Fileset is deleted.
 	//
 	// example:
 	//
 	// CREATED
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The time when the fileset was last updated.
+	// The time when the Fileset was last updated.
 	//
-	// Return format: `yyyy-MM-dd HH:mm:ss`
+	// Format: `yyyy-MM-dd HH:mm:ss`.
 	//
 	// example:
 	//
@@ -273,27 +273,27 @@ func (s *GetFilesetResponseBodyData) Validate() error {
 }
 
 type GetFilesetResponseBodyDataQuota struct {
-	// The file quantity quota. Valid values:
+	// The file count limit of the quota. Valid values:
 	//
-	// 	- Minimum value: 10,000.
+	// - Minimum value: 10,000.
 	//
-	// 	- Maximum value: 10,000,000,000.
+	// - Maximum value: 10,000,000,000.
 	//
 	// example:
 	//
 	// 10001
 	FileCountLimit *int64 `json:"FileCountLimit,omitempty" xml:"FileCountLimit,omitempty"`
-	// The total quota capacity limit. Unit: bytes.
+	// The total capacity limit of the quota. Unit: bytes.
 	//
 	// Valid values:
 	//
-	// 	- Minimum value: 10,737,418,240 (10 GiB).
+	// - Minimum value: 10,737,418,240 (10 GiB).
 	//
-	// 	- Step size: 1,073,741,824 (1 GiB).
+	// - Step size: 1,073,741,824 (1 GiB).
 	//
 	// example:
 	//
-	// 10,737,418,240
+	// 10737418240
 	SizeLimit *int64 `json:"SizeLimit,omitempty" xml:"SizeLimit,omitempty"`
 }
 

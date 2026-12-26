@@ -34,7 +34,7 @@ type iDeleteInstancesRequest interface {
 }
 
 type DeleteInstancesRequest struct {
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. **The token can contain only ASCII characters and cannot exceed 64 characters in length.*	- For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but make sure that the token is unique among different requests. The **ClientToken*	- value can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
@@ -42,9 +42,9 @@ type DeleteInstancesRequest struct {
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
 	// Specifies whether to perform only a dry run, without performing the actual request.
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including invalid AccessKey pairs, unauthorized Resource Access Management (RAM) users, and missing parameter values. If the request fails the dry run, an error message is returned. If the request passes the dry run, the DRYRUN.SUCCESS error code is returned.
+	// - true: sends a check request without querying resource status. The check items include whether your AccessKey pair is valid, whether the Resource Access Management (RAM) user is granted the required authorization, and whether the required parameters are specified. If the check fails, the corresponding error is returned. If the check passes, the error code DRYRUN.SUCCESS is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, a 2xx HTTP status code is returned and the operation is performed.
+	// - false: sends a Normal request. After the check passes, a 2xx HTTP status code is returned and the resource status is queried.
 	//
 	// Default value: false.
 	//
@@ -52,31 +52,27 @@ type DeleteInstancesRequest struct {
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether to forcefully release the ECS instance in the **Running*	- (`Running`) state. Valid values:
+	// Specifies whether to forcefully release ECS instance that is in the **Running*	- state.
 	//
-	// 	- true: forcefully releases the ECS instance in the **Running*	- (`Running`) state.
+	// - true: forcefully releases ECS instance in the **Running*	- state.
 	//
-	// 	- false: normally releases the ECS instance. This value is valid only if the instance is in the **Stopped*	- (`Stopped`) state.
+	// - false: releases ECS instance only when it is in the **Stopped*	- state.
 	//
 	// Default value: false.
 	//
-	// **
-	//
-	// **Warning*	- When Force is set to true, this operation is equivalent to a power-off operation. Temporary data in the memory and storage of the instance is erased and cannot be restored.
+	// 	Warning: Forceful release is equivalent to powering off the instance. All in-memory data and temporary storage data of the instance is erased and cannot be recovered.
 	//
 	// example:
 	//
 	// false
 	Force *bool `json:"Force,omitempty" xml:"Force,omitempty"`
-	// Specifies whether to forcefully stop the ECS instance in the **Running*	- (`Running`) state before the instance is released. This parameter takes effect only when `Force` is set to true. Valid values:
+	// Specifies whether to forcefully stop an instance in the **Running*	- state before release. This parameter takes effect only when `Force=true`. Valid values:
 	//
-	// 	- true: forcefully stops and releases the ECS instance. In this case, this operation is equivalent to a power-off operation. The instance directly enters the resource release process.
+	// - true: forcefully stops and releases the instance. This is equivalent to a power-off operation. The instance directly enters the resource release process.
 	//
-	//     **
+	// 	Warning: Forceful release is equivalent to powering off the instance. All in-memory data and temporary storage data of the instance is erased and cannot be recovered.
 	//
-	//     **Warning*	- A forceful stop and release is equivalent to a power-off operation. Temporary data in the memory and storage of the instance is erased and cannot be restored.
-	//
-	// 	- false: stops the ECS instance in the normal stop process and then releases the instance. In this case, the release process takes several minutes to complete. You can configure business drainage actions to reduce the noise of the business system on operating system shutdown.
+	// - false: performs a graceful shutdown before releasing the instance. This mode causes the release operation to take several minutes. You can configure service draining actions during the operating system shutdown to reduce noise in your business systems.
 	//
 	// Default value: true.
 	//
@@ -84,7 +80,7 @@ type DeleteInstancesRequest struct {
 	//
 	// true
 	ForceStop *bool `json:"ForceStop,omitempty" xml:"ForceStop,omitempty"`
-	// The IDs of ECS instances. You can specify 1 to 100 ECS instances.
+	// The instance ID array. Array length: 1 to 100.
 	//
 	// This parameter is required.
 	//
@@ -94,7 +90,7 @@ type DeleteInstancesRequest struct {
 	InstanceId   []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
 	OwnerAccount *string   `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64    `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instances. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -104,11 +100,11 @@ type DeleteInstancesRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// Specifies whether to release the expired subscription instance.
+	// Specifies whether to release an expired subscription instance.
 	//
-	// 	- true
+	// - true: releases the instance.
 	//
-	// 	- false
+	// - false: does not release the instance.
 	//
 	// Default value: false.
 	//

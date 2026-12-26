@@ -45,9 +45,9 @@ type DescribeCapacityReservationsRequest struct {
 	PrivatePoolOptions *DescribeCapacityReservationsRequestPrivatePoolOptions `json:"PrivatePoolOptions,omitempty" xml:"PrivatePoolOptions,omitempty" type:"Struct"`
 	// The billing method of the instance. Valid values:
 	//
-	// 	- PostPaid: pay-as-you-go.
+	// - PostPaid: Pay-as-you-go.
 	//
-	// 	- PrePaid: subscription.
+	// - PrePaid: Subscription.
 	//
 	// Default value: PostPaid.
 	//
@@ -55,15 +55,15 @@ type DescribeCapacityReservationsRequest struct {
 	//
 	// PostPaid
 	InstanceChargeType *string `json:"InstanceChargeType,omitempty" xml:"InstanceChargeType,omitempty"`
-	// The instance type of the capacity reservation. You can specify this parameter to query only effective capacity reservations. To query capacity reservations that are released, you must specify PrivatePoolOptions.Ids.
+	// The instance type. You can use this parameter to query only active capacity reservations. To query released capacity reservations, you can only use the PrivatePoolOptions.Ids parameter.
 	//
 	// example:
 	//
 	// ecs.c6.large
 	InstanceType *string `json:"InstanceType,omitempty" xml:"InstanceType,omitempty"`
-	// The maximum number of entries per page.
+	// The number of entries per page in a paging query.
 	//
-	// Maximum value: 100
+	// Maximum value: 100.
 	//
 	// Default value: 10.
 	//
@@ -71,7 +71,7 @@ type DescribeCapacityReservationsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You must specify the token that is obtained from the previous query as the value of the NextToken parameter.
+	// The pagination token for the capacity reservation query. Obtain the token from the response of the previous request.
 	//
 	// example:
 	//
@@ -81,11 +81,11 @@ type DescribeCapacityReservationsRequest struct {
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	// The operating system of the instance. Valid values:
 	//
-	// 	- windows: Windows operating systems.
+	// - windows: Queries only capacity reservations for Windows instances.
 	//
-	// 	- linux: Linux operating systems.
+	// - linux: Queries only capacity reservations for Linux instances.
 	//
-	// 	- all: all operating system types.
+	// - all: Queries all capacity reservations.
 	//
 	// Default value: all.
 	//
@@ -101,9 +101,9 @@ type DescribeCapacityReservationsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the capacity reservation belongs. If you specify this parameter to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response.
+	// The resource group ID. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// > Resources in the default resource group are displayed in the response regardless of whether you specify this parameter.
+	// > Default resource group filtering is not supported.
 	//
 	// example:
 	//
@@ -113,25 +113,25 @@ type DescribeCapacityReservationsRequest struct {
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// The status of the capacity reservation. Valid values:
 	//
-	// 	- All: All states.
+	// - All: All statuses.
 	//
-	// 	- Pending: The capacity reservation is being initialized. Scheduled capacity reservations enter the Pending state after they are created.
+	// - Pending: Initialization. Capacity reservations that take effect at a specified time enter the initialization status first.
 	//
-	// 	- Preparing: The capacity reservation is being prepared. Scheduled capacity reservations are in the Preparing state while resources are being provisioned.
+	// - Preparing: Preparing. Capacity reservations that take effect at a specified time are in the preparing status during resource delivery.
 	//
-	// 	- Prepared: The capacity reservation is to take effect. After resources are provisioned, scheduled capacity reservations remain in the Prepared state until they take effect.
+	// - Prepared: Pending. Capacity reservations that take effect at a specified time are in the pending status after resource delivery is complete and before the service officially takes effect.
 	//
-	// 	- Active: The capacity reservation is in effect.
+	// - Active: Active.
 	//
-	// 	- Released: The capacity reservation is manually or automatically released when it expires.
+	// - Released: Released, including manual release and automatic release upon expiration.
 	//
-	// If you do not specify this parameter, capacity reservations in states other than Pending and Released are queried.
+	// If you do not specify this parameter, capacity reservations in all statuses except Pending and Released are queried.
 	//
 	// example:
 	//
 	// Active
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The tags of the capacity reservation.
+	// The tags bound to the capacity reservation.
 	Tag []*DescribeCapacityReservationsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 	// The zone ID of the capacity reservation.
 	//
@@ -303,7 +303,7 @@ func (s *DescribeCapacityReservationsRequest) Validate() error {
 }
 
 type DescribeCapacityReservationsRequestPrivatePoolOptions struct {
-	// The IDs of capacity reservations. The value can be a JSON array that consists of up to 100 capacity reservation IDs. Separate the IDs with commas (,).
+	// The IDs of the capacity reservations. The value can be a JSON array that consists of up to 100 IDs. Separate multiple IDs with commas (,).
 	//
 	// example:
 	//
@@ -333,15 +333,15 @@ func (s *DescribeCapacityReservationsRequestPrivatePoolOptions) Validate() error
 }
 
 type DescribeCapacityReservationsRequestTag struct {
-	// The key of tag N of the capacity reservation. Valid values of N: 1 to 20.
+	// The tag key. N specifies that you can configure multiple tag keys for filtering. Valid values of N: 1 to 20.
 	//
-	// If you specify a single tag to query resources, up to 1,000 resources to which the tag is added are returned. If you specify multiple tags to query resources, up to 1,000 resources to which all specified tags are added are returned. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count returned cannot exceed 1,000. If you use multiple tags to filter resources, the resource count of resources that are attached to all the specified tags cannot exceed 1,000. If the resource count exceeds 1,000, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the capacity reservation. Valid values of N: 1 to 20.
+	// The tag value. N specifies that you can configure multiple tag values for filtering. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

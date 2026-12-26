@@ -26,7 +26,7 @@ type SetDirQuotaResponseBody struct {
 	//
 	// Valid values:
 	//
-	// - true: The request was successful.
+	// - true: The request succeeded.
 	//
 	// - false: The request failed.
 	//

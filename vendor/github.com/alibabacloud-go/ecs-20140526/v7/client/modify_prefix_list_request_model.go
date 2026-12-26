@@ -32,7 +32,7 @@ type iModifyPrefixListRequest interface {
 }
 
 type ModifyPrefixListRequest struct {
-	// The entries to be added to the prefix list.
+	// The information about entries to add to the prefix list.
 	AddEntry []*ModifyPrefixListRequestAddEntry `json:"AddEntry,omitempty" xml:"AddEntry,omitempty" type:"Repeated"`
 	// The description of the prefix list. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
 	//
@@ -42,7 +42,7 @@ type ModifyPrefixListRequest struct {
 	Description  *string `json:"Description,omitempty" xml:"Description,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The ID of the prefix list.
+	// The prefix list ID.
 	//
 	// This parameter is required.
 	//
@@ -50,13 +50,13 @@ type ModifyPrefixListRequest struct {
 	//
 	// pl-x1j1k5ykzqlixdcy****
 	PrefixListId *string `json:"PrefixListId,omitempty" xml:"PrefixListId,omitempty"`
-	// The name of the prefix list. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with `http://`, `https://`, `com.aliyun`, or `com.alibabacloud`. The name can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the prefix list. The name must be 2 to 128 characters in length and must start with a letter or a Chinese character. It cannot start with `http://`, `https://`, `com.aliyun`, or `com.alibabacloud`. It can contain letters, Chinese characters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
 	//
 	// example:
 	//
 	// PrefixListNameSample
 	PrefixListName *string `json:"PrefixListName,omitempty" xml:"PrefixListName,omitempty"`
-	// The region ID of the prefix list. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -64,7 +64,7 @@ type ModifyPrefixListRequest struct {
 	//
 	// cn-chengdu
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The entries to be deleted from the prefix list.
+	// The information about entries to delete from the prefix list.
 	RemoveEntry          []*ModifyPrefixListRequestRemoveEntry `json:"RemoveEntry,omitempty" xml:"RemoveEntry,omitempty" type:"Repeated"`
 	ResourceOwnerAccount *string                               `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64                                `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
@@ -191,15 +191,15 @@ func (s *ModifyPrefixListRequest) Validate() error {
 }
 
 type ModifyPrefixListRequestAddEntry struct {
-	// The CIDR block in entry N to be added to the prefix list. Valid values of N: 0 to 200.
+	// The Classless Inter-Domain Routing (CIDR) block of the prefix list entry to add. Valid values of N: 0 to 200.
 	//
-	// Take note of the following items when you add the entries:
+	// Take note of the following items:
 	//
-	// 	- The total number of entries in the prefix list cannot exceed the maximum number of entries you specified for the prefix list. You can call the [DescribePrefixListAttributes](https://help.aliyun.com/document_detail/205872.html) operation to query the maximum number of entries that the prefix list can contain.
+	// - The total number of entries in the prefix list cannot exceed the maximum number of entries supported by the prefix list. You can invoke [DescribePrefixListAttributes](https://help.aliyun.com/document_detail/205872.html) to query the maximum number of entries supported by a specified prefix list.
 	//
-	// 	- You cannot specify duplicate CIDR blocks.
+	// - You cannot specify duplicate CIDR block values in the settings.
 	//
-	// 	- The CIDR blocks cannot be the same as the `RemoveEntry.N.Cidr` values.
+	// - The value of this parameter cannot be the same as the value of `RemoveEntry.N.Cidr`.
 	//
 	// This parameter is required.
 	//
@@ -207,7 +207,7 @@ type ModifyPrefixListRequestAddEntry struct {
 	//
 	// 192.168.2.0/24
 	Cidr *string `json:"Cidr,omitempty" xml:"Cidr,omitempty"`
-	// The description in entry N. The description must be 2 to 32 characters in length and cannot start with `http://` or `https://`. Valid values of N: 0 to 200.
+	// The description of the prefix list entry. The description must be 2 to 32 characters in length and cannot start with `http://` or `https://`. Valid values of N: 0 to 200.
 	//
 	// example:
 	//
@@ -246,13 +246,13 @@ func (s *ModifyPrefixListRequestAddEntry) Validate() error {
 }
 
 type ModifyPrefixListRequestRemoveEntry struct {
-	// The CIDR block in entry N to be deleted from the prefix list. Valid values of N: 0 to 200.
+	// The Classless Inter-Domain Routing (CIDR) block of the prefix list entry to delete. Valid values of N: 0 to 200.
 	//
-	// Take note of the following items when you delete the entries:
+	// Take note of the following items:
 	//
-	// 	- You cannot specify duplicate CIDR blocks.
+	// - You cannot specify duplicate CIDR block values in the settings.
 	//
-	// 	- The CIDR blocks cannot be the same as the `AddEntry.N.Cidr` values.
+	// - The value of this parameter cannot be the same as the value of `AddEntry.N.Cidr`.
 	//
 	// This parameter is required.
 	//

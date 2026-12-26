@@ -59,6 +59,8 @@ type iDescribeDisksRequest interface {
 	GetPageNumber() *int32
 	SetPageSize(v int32) *DescribeDisksRequest
 	GetPageSize() *int32
+	SetPerformanceLevel(v string) *DescribeDisksRequest
+	GetPerformanceLevel() *string
 	SetPortable(v bool) *DescribeDisksRequest
 	GetPortable() *bool
 	SetRegionId(v string) *DescribeDisksRequest
@@ -81,103 +83,73 @@ type iDescribeDisksRequest interface {
 
 type DescribeDisksRequest struct {
 	Filter []*DescribeDisksRequestFilter `json:"Filter,omitempty" xml:"Filter,omitempty" type:"Repeated"`
-	// The additional attributes. Set the value to `Placement`, which indicates the data storage locations of the disk.
+	// The list of additional attributes. Only `Placement` is supported, which indicates the data storage location of the disk.
 	//
-	// >  This attribute is valid only for Regional Enterprise SSDs (ESSDs).
+	// > Only regional disks have data storage locations.
 	//
 	// example:
 	//
 	// IOPS
 	AdditionalAttributes []*string `json:"AdditionalAttributes,omitempty" xml:"AdditionalAttributes,omitempty" type:"Repeated"`
-	// The ID of the automatic snapshot policy that is applied to the cloud disk.
+	// The ID of the automatic snapshot policy based on which disks are queried.
 	//
 	// example:
 	//
 	// sp-m5e2w2jutw8bv31****
 	AutoSnapshotPolicyId *string `json:"AutoSnapshotPolicyId,omitempty" xml:"AutoSnapshotPolicyId,omitempty"`
-	// The disk category. Valid values:
+	// The category of the disk. Valid values:
 	//
-	// 	- all: all disk categories
+	// - all: all disks, local disks, and elastic ephemeral disks
 	//
-	// 	- cloud: basic disk
+	// - cloud: basic disk
 	//
-	// 	- cloud_efficiency: ultra disk
+	// - cloud_efficiency: ultra disk
 	//
-	// 	- cloud_ssd: standard SSD
+	// - cloud_ssd: standard SSD
 	//
-	// 	- cloud_essd: Enterprise SSD (ESSD)
+	// - cloud_essd: enterprise SSD
 	//
-	// 	- cloud_auto: ESSD AutoPL disk
+	// - cloud_auto: ESSD AutoPL disk
 	//
-	// 	- cloud_regional_disk_auto: Regional ESSD
+	// - cloud_regional_disk_auto: regional Enterprise SSD (ESSD)
 	//
-	// 	- cloud_essd_entry: ESSD Entry disk
+	// - cloud_essd_entry: ESSD Entry disk
 	//
-	// 	- elastic_ephemeral_disk_standard: standard elastic ephemeral disk
+	// - elastic_ephemeral_disk_standard: standard elastic ephemeral disk
 	//
-	// 	- elastic_ephemeral_disk_premium: premium elastic ephemeral disk
+	// - elastic_ephemeral_disk_premium: premium elastic ephemeral disk
 	//
-	// 	- local_ssd_pro: I/O-intensive local disk
+	// - local_ssd_pro: I/O-intensive local disk
 	//
-	// 	- local_hdd_pro: throughput-intensive local disk
+	// - local_hdd_pro: throughput-intensive local disk
 	//
-	// 	- ephemeral: retired local disk
+	// - ephemeral: (retired) local disk
 	//
-	// 	- ephemeral_ssd: retired local SSD
+	// - ephemeral_ssd: (retired) local SSD
 	//
 	// Default value: all.
-	//
-	// Enumerated values:
-	//
-	// 	- all: all disks categories
-	//
-	// 	- cloud_efficiency: ultra disk
-	//
-	// 	- cloud_ssd: standard SSD
-	//
-	// 	- local_ssd_pro: I/O-intensive local disk
-	//
-	// 	- ephemeral: retired local disk
-	//
-	// 	- cloud_essd_entry: ESSD Entry disk
-	//
-	// 	- elastic_ephemeral_disk_premium: premium elastic ephemeral disk
-	//
-	// 	- cloud: basic disk
-	//
-	// 	- ephemeral_ssd: retired local SSD
-	//
-	// 	- cloud_auto: ESSD AutoPL disk
-	//
-	// 	- cloud_regional_disk_auto: Regional ESSD
-	//
-	// 	- cloud_essd: ESSD
-	//
-	// 	- elastic_ephemeral_disk_standard: standard elastic ephemeral disk
-	//
-	// 	- local_hdd_pro: throughput-intensive local disk
 	//
 	// example:
 	//
 	// all
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// Specifies whether to delete the automatic snapshots of the cloud disk after the disk is released.
+	// Specifies whether automatic snapshots are released together with the disk. Valid values:
 	//
-	// 	- true
+	// - true: Automatic snapshots are released together with the disk.
 	//
-	// 	- false
+	// - false: Automatic snapshots are not released together with the disk.
 	//
-	// Default value: false
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	DeleteAutoSnapshot *bool `json:"DeleteAutoSnapshot,omitempty" xml:"DeleteAutoSnapshot,omitempty"`
-	// Specifies whether the disk is released when the associated instance is released. Valid values:
+	// Specifies whether the disk is released together with the instance. Valid values:
 	//
-	// 	- true: The disk is released when the associated instance is released.
+	// - true: The disk is released together with the instance.
 	//
-	// 	- false: The disk is retained as a pay-as-you-go data disk when the associated instance is released.
+	// - false: The disk is retained and not released. It is converted to a pay-as-you-go data disk and retained.
 	//
 	// Default value: false.
 	//
@@ -187,103 +159,103 @@ type DescribeDisksRequest struct {
 	DeleteWithInstance *bool `json:"DeleteWithInstance,omitempty" xml:"DeleteWithInstance,omitempty"`
 	// The billing method of the disk. Valid values:
 	//
-	// 	- PrePaid: subscription
+	// - PrePaid: subscription
 	//
-	// 	- PostPaid: pay-as-you-go
+	// - PostPaid: pay-as-you-go
 	//
 	// example:
 	//
 	// PostPaid
 	DiskChargeType *string `json:"DiskChargeType,omitempty" xml:"DiskChargeType,omitempty"`
-	// The IDs of cloud disks, local disks, or elastic ephemeral disks. The value is a JSON array that consists of up to 100 disk IDs. Separate the disk IDs with commas (,).
+	// The IDs of the disks, local disks, or elastic ephemeral disks. The value is a JSON array that supports up to 100 IDs, which are separated by commas (,).
 	//
 	// example:
 	//
 	// ["d-bp67acfmxazb4p****", "d-bp67acfmxazb4g****", … "d-bp67acfmxazb4d****"]
 	DiskIds *string `json:"DiskIds,omitempty" xml:"DiskIds,omitempty"`
-	// The name of the disk. The name must be 2 to 128 characters in length and can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the disk. The name must be 2 to 128 characters in length and can contain letters and digits in Unicode. It can also contain colons (:), underscores (_), periods (.), and hyphens (-).
 	//
 	// example:
 	//
 	// testDiskName
 	DiskName *string `json:"DiskName,omitempty" xml:"DiskName,omitempty"`
-	// The type of the disk. Valid values:
+	// The type of the disk, local disk, or elastic ephemeral disk to query. Valid values:
 	//
-	// 	- all: system disk and data disk
+	// - all: Queries both system disks and data disks.
 	//
-	// 	- system: system disk
+	// - system: Queries only system disks.
 	//
-	// 	- data: data disk
+	// - data: Queries only data disks.
 	//
 	// Default value: all.
 	//
-	// >  Elastic ephemeral disks cannot be used as system disks.
+	// > Elastic ephemeral disks cannot be used as system disks.
 	//
 	// example:
 	//
 	// all
 	DiskType *string `json:"DiskType,omitempty" xml:"DiskType,omitempty"`
-	// Specifies whether to perform only a dry run without performing the actual request. Valid values:
+	// Specifies whether to perform a dry run on this request. Valid values:
 	//
-	// 	- true: performs only a dry run. The systems checks whether your AccessKey pair is valid, whether RAM users are granted permissions, and whether the required parameters are specified. If the request fails the dry run, an error message is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	// - true: Sends a check request and does not query resources. The system checks whether your AccessKey pair is valid, whether the RAM user is authorized, and whether required parameters are specified. If the check fails, the corresponding error is returned. If the check succeeds, the DryRunOperation error code is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, a 2xx HTTP status code is returned and the operation is performed.
+	// - false: Sends a normal request. After the check succeeds, the 2xx HTTP status code is returned and resources are queried.
 	//
-	// Default value: false
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
-	// Specifies whether the automatic snapshot policy feature is enabled for the cloud disk. Valid values:
+	// Specifies whether the automatic snapshot policy feature is enabled for the disk. Valid values:
 	//
-	// 	- true
+	// - true: The feature is enabled.
 	//
-	// 	- false
+	// - false: The feature is disabled.
 	//
-	// >  This parameter is deprecated. By default, the automatic snapshot policy feature is enabled for cloud disks. You need to only apply an automatic snapshot policy to a cloud disk before you can use the automatic snapshot policy.
+	// > **[Deprecated]*	- This parameter is deprecated. The automatic snapshot policy feature is enabled by default for newly created disks. You only need to apply an automatic snapshot policy to the disk to use the feature.
 	//
 	// example:
 	//
 	// true
 	EnableAutoSnapshot *bool `json:"EnableAutoSnapshot,omitempty" xml:"EnableAutoSnapshot,omitempty"`
-	// Specifies whether an automatic snapshot policy is applied to the cloud disk.
+	// Specifies whether an automatic snapshot policy is applied to the disk. Valid values:
 	//
-	// 	- true: An automatic snapshot policy is applied to the cloud disk.
+	// - true: An automatic snapshot policy is applied.
 	//
-	// 	- false: No automatic snapshot policy is applied to the cloud disk.
+	// - false: No automatic snapshot policy is applied.
 	//
-	// Default value: false
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	EnableAutomatedSnapshotPolicy *bool `json:"EnableAutomatedSnapshotPolicy,omitempty" xml:"EnableAutomatedSnapshotPolicy,omitempty"`
-	// Specifies whether the disk is a Shared Block Storage device.
+	// Specifies whether the disk is Shared Block Storage.
 	//
 	// example:
 	//
 	// false
 	EnableShared *bool `json:"EnableShared,omitempty" xml:"EnableShared,omitempty"`
-	// Specifies whether to query only encrypted cloud disks.
+	// Specifies whether to query only encrypted disks. Valid values:
 	//
-	// 	- true: queries only encrypted cloud disks.
+	// - true: Yes.
 	//
-	// 	- false: does not query encrypted cloud disks.
+	// - false: No.
 	//
-	// Default value: false
+	// Default value: false.
 	//
 	// example:
 	//
 	// false
 	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
-	// The ID of the Elastic Compute Service (ECS) instance to which the disk is attached.
+	// The ID of the instance to which the disk, local disk, or elastic ephemeral disk is attached.
 	//
 	// example:
 	//
 	// i-bp67acfmxazb4q****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The ID of the Key Management Service (KMS) key that is used by the cloud disk.
+	// The ID of the Key Management Service (KMS) key used by the disk.
 	//
 	// example:
 	//
@@ -291,41 +263,41 @@ type DescribeDisksRequest struct {
 	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
 	// The reason why the disk is locked. Valid values:
 	//
-	// 	- financial: The disk is locked due to overdue payments.
+	// - financial: The disk is locked due to overdue payments.
 	//
-	// 	- security: The disk is locked due to security reasons.
+	// - security: The disk is locked for security reasons.
 	//
 	// example:
 	//
-	// recycling
+	// security
 	LockReason *string `json:"LockReason,omitempty" xml:"LockReason,omitempty"`
-	// The maximum number of entries per page. Valid values: 10 to 500.
+	// The maximum number of entries to return. Valid values: 10 to 500.
 	//
 	// Default value:
 	//
-	// 	- If you do not specify this parameter or you set this parameter to a value less than 10, the default value is 10.
+	// - If this parameter is not specified or is set to a value less than 10, the default value is 10.
 	//
-	// 	- If you set this parameter to a value greater than 500, the default value is 500.
+	// - If this parameter is set to a value greater than 500, the default value is 500.
 	//
 	// example:
 	//
 	// 50
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// Specifies whether to enable the multi-attach feature for the disk. Valid values:
+	// Specifies whether the multi-attach feature is enabled. Valid values:
 	//
-	// 	- Disabled
+	// - Disabled: The feature is disabled.
 	//
-	// 	- Enabled
+	// - Enabled: The feature is enabled.
 	//
-	// 	- LegacyShared: Shared Block Storage devices are queried.
+	// - LegacyShared: used to query shared block storage devices
 	//
 	// example:
 	//
 	// Disabled
 	MultiAttach *string `json:"MultiAttach,omitempty" xml:"MultiAttach,omitempty"`
-	// The query token. Set the value to the `NextToken` value that was returned in the last call to this operation.
+	// The query token. The value is the `NextToken` value returned from the previous API call.
 	//
-	// For more information about how to check the responses returned by this operation, see the preceding "Description" section.
+	// For more information about how to configure the returned data for this operation, see the operation description section above.
 	//
 	// example:
 	//
@@ -333,37 +305,43 @@ type DescribeDisksRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use `NextToken` and `MaxResults` for a paged query.
+	// > This parameter will be deprecated soon. Use the NextToken and MaxResults parameters for paging.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use `NextToken` and `MaxResults` for a paged query.
+	// > This parameter will be deprecated soon. Use the NextToken and MaxResults parameters for paging.
 	//
 	// example:
 	//
 	// 10
 	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// Specifies whether the disk is removable. Valid values:
+	// The performance level of the enterprise SSD. Valid values: PL0, PL1, PL2, and PL3.
 	//
-	// 	- true: The disk is removable. A removable disk can independently exist and can be attached to or detached from an instance within the same zone.
+	// example:
 	//
-	// 	- false: The disk is not removable. A disk that is not removable cannot independently exist or be attached to or detached from an instance within the same zone.
+	// PL0
+	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
+	// Specifies whether the disk can be detached. Valid values:
 	//
-	// The `Portable` attribute of the following types of disks is `false`, and these types of disks share the same lifecycle with their associated instances:
+	// - true: The disk can be detached. It can exist independently and can be attached and detached freely within a zone.
 	//
-	// 	- Local disks
+	// - false: The disk cannot be detached. It cannot exist independently and cannot be attached or detached freely within a zone.
 	//
-	// 	- Local SSDs
+	// The `Portable` attribute of the following types of block storage devices is `false`, and their lifecycles are the same as those of the instances:
 	//
-	// 	- Subscription data disks
+	// - Local disks.
+	//
+	// - Local SSDs.
+	//
+	// - Subscription data disks.
 	//
 	// example:
 	//
 	// false
 	Portable *bool `json:"Portable,omitempty" xml:"Portable,omitempty"`
-	// The region ID of the disk. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the block storage device. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -371,9 +349,9 @@ type DescribeDisksRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the disk belongs. If this parameter is specified to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response.
+	// The ID of the enterprise resource group to which the disk belongs. When you use this parameter to filter resources, the resource count cannot exceed 1,000.
 	//
-	// >  Resources in the default resource group are displayed in the response regardless of the value specified for this parameter.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -381,27 +359,27 @@ type DescribeDisksRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The ID of the snapshot from which you create the cloud disk.
+	// The ID of the snapshot used to create the disk.
 	//
 	// example:
 	//
 	// s-bp67acfmxazb4p****
 	SnapshotId *string `json:"SnapshotId,omitempty" xml:"SnapshotId,omitempty"`
-	// The status of the disk. For more information, see [Disk states](https://help.aliyun.com/document_detail/25689.html). Valid values:
+	// The disk status. For more information, see [Disk status](https://help.aliyun.com/document_detail/25689.html). Valid values:
 	//
-	// 	- In_use
+	// - In_use: The disk is in use.
 	//
-	// 	- Available
+	// - Available: The disk is available for attachment.
 	//
-	// 	- Attaching
+	// - Attaching: The disk is being attached.
 	//
-	// 	- Detaching
+	// - Detaching: The disk is being detached.
 	//
-	// 	- Creating
+	// - Creating: The disk is being created.
 	//
-	// 	- ReIniting
+	// - ReIniting: The disk is being initialized.
 	//
-	// 	- All
+	// - All: all statuses
 	//
 	// Default value: All.
 	//
@@ -525,6 +503,10 @@ func (s *DescribeDisksRequest) GetPageNumber() *int32 {
 
 func (s *DescribeDisksRequest) GetPageSize() *int32 {
 	return s.PageSize
+}
+
+func (s *DescribeDisksRequest) GetPerformanceLevel() *string {
+	return s.PerformanceLevel
 }
 
 func (s *DescribeDisksRequest) GetPortable() *bool {
@@ -688,6 +670,11 @@ func (s *DescribeDisksRequest) SetPageSize(v int32) *DescribeDisksRequest {
 	return s
 }
 
+func (s *DescribeDisksRequest) SetPerformanceLevel(v string) *DescribeDisksRequest {
+	s.PerformanceLevel = &v
+	return s
+}
+
 func (s *DescribeDisksRequest) SetPortable(v bool) *DescribeDisksRequest {
 	s.Portable = &v
 	return s
@@ -756,13 +743,13 @@ func (s *DescribeDisksRequest) Validate() error {
 }
 
 type DescribeDisksRequestFilter struct {
-	// The key of filter 1 used to query resources. Set the value to `CreationStartTime`. You can specify a time by setting both `Filter.1.Key` and `Filter.1.Value` to query resources that were created after the specified time.
+	// The filter key used to query resources. Set the value to `CreationStartTime`. If you specify both `Filter.1.Key` and `Filter.1.Value`, you can query resources created after a specified point in time.
 	//
 	// example:
 	//
 	// CreationStartTime
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of filter 1 used to query resources. Set the value to a time. If you specify this parameter, you must also specify the `Filter.1.Key` parameter. Specify the time in the `yyyy-MM-ddTHH:mmZ` format. The time must be in UTC.
+	// The filter value used to query resources. If you specify this parameter, you must also specify the `Filter.1.Key` parameter. Specify the time in the `yyyy-MM-ddTHH:mmZ` format. The time must be in UTC.
 	//
 	// example:
 	//
@@ -801,15 +788,15 @@ func (s *DescribeDisksRequestFilter) Validate() error {
 }
 
 type DescribeDisksRequestTag struct {
-	// The key of tag N of the disk. Valid values of N: 1 to 20.
+	// The tag key of the disk. Valid values of N: 1 to 20.
 	//
-	// If you specify a single tag to query resources, up to 1,000 resources to which the tag is added are returned. If you specify multiple tags to query resources, up to 1,000 resources to which all specified tags are added are returned. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the number of returned resources cannot exceed 1,000. If you use multiple tags to filter resources, the number of returned resources that are bound to multiple tags cannot exceed 1,000. If the number of resources exceeds 1,000, use the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation to query the resources.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N of the disk. Valid values of N: 1 to 20.
+	// The tag value of the disk. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

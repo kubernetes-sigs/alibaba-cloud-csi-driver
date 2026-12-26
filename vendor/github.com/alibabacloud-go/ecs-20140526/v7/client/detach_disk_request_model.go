@@ -26,33 +26,33 @@ type iDetachDiskRequest interface {
 }
 
 type DetachDiskRequest struct {
-	// Specifies whether to release the system disk or data disk when the instance from which you want to detach the disk is released. Valid values:
+	// The Settings for the automatic release property when uninstalling a system disk or data disk. Specifies whether the system disk or data disk is released when the ECS instance is released.
 	//
-	// 	- true: releases the disk when the instance is released.
+	// - true: The disk is released.
 	//
-	// 	- false: does not release the disk when the instance is released. The disk is retained as a pay-as-you-go data disk.
+	// - false: The disk is not released. The disk is retained and transformed to a pay-as-you-go data disk.
 	//
 	// Default value: true.
 	//
 	// Take note of the following items:
 	//
-	// 	- You cannot specify this parameter for disks for which the multi-attach feature is enabled.
+	// - This parameter cannot be configured for disks that have the multi-attach attribute enabled.
 	//
-	// 	- If a data disk is to be detached, the default value is `false`.
+	// - If you uninstall a data disk, the default value is `false`.
 	//
-	// 	- If you want to detach an `elastic ephemeral disk`, you must set `DeleteWithInstance` to `true`.
+	// - If the disk to be uninstalled is an elastic ephemeral disk, you must set the `DeleteWithInstance` parameter to `true`.
 	//
 	// example:
 	//
 	// false
 	DeleteWithInstance *bool `json:"DeleteWithInstance,omitempty" xml:"DeleteWithInstance,omitempty"`
-	// The ID of the disk that you want to detach.
+	// The ID of the disk to be detached.
 	//
-	// 	- The disk that you want to detach must be attached to an ECS instance and in the In Use (`In_use`) state.
+	// - The disk must be attached to an instance and be in the In Use (`In_use`) state.
 	//
-	// 	- The instance from which you want to detach a data disk must be in the `Running` or `Stopped` state.
+	// - When you detach a data disk, the instance to which the disk is attached must be in the Running (`Running`) or Stopped (`Stopped`) state.
 	//
-	// 	- The instance from which you want to detach the system disk must be in the `Stopped` state.
+	// - When you detach a system disk, the instance to which the disk is attached must be in the Stopped (`Stopped`) state.
 	//
 	// This parameter is required.
 	//
@@ -60,7 +60,7 @@ type DetachDiskRequest struct {
 	//
 	// d-bp67acfmxazb4p****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// The ID of the ECS instance from which you want to detach the disk.
+	// The ECS instance ID to which the disk to be uninstalled is attached.
 	//
 	// This parameter is required.
 	//

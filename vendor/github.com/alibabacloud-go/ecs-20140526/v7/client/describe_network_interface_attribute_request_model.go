@@ -28,19 +28,19 @@ type iDescribeNetworkInterfaceAttributeRequest interface {
 }
 
 type DescribeNetworkInterfaceAttributeRequest struct {
-	// The attribute of the ENI. Valid values:
+	// The property of the elastic network interface controller (NIC). Valid values:
 	//
-	// attachment: member ENI attachment information of the trunk ENI. This value is in invitational preview and is not publicly available.
+	// attachment: Queries the attachment information of the member network interface controllers (NICs) of a trunk network interface controller (NIC). This parameter is in invitational preview and is not available.
 	//
-	// connectionTrackingConfiguration: connection tracking configuration.
+	// connectionTrackingConfiguration: The network connectivity tracking configuration.
 	//
-	// Default value:
+	// Default value: none.
 	//
 	// example:
 	//
 	// attachment
 	Attribute *string `json:"Attribute,omitempty" xml:"Attribute,omitempty"`
-	// The ID of the ENI.
+	// The ID of the elastic network interface controller (NIC).
 	//
 	// This parameter is required.
 	//
@@ -50,7 +50,7 @@ type DescribeNetworkInterfaceAttributeRequest struct {
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
 	OwnerAccount       *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId            *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the ENI. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the elastic network interface controller (NIC). You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -60,7 +60,7 @@ type DescribeNetworkInterfaceAttributeRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// >  This parameter is unavailable.
+	// > This parameter is not available.
 	Tag []*DescribeNetworkInterfaceAttributeRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
@@ -158,13 +158,13 @@ func (s *DescribeNetworkInterfaceAttributeRequest) Validate() error {
 }
 
 type DescribeNetworkInterfaceAttributeRequestTag struct {
-	// >  This parameter is unavailable.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// >  This parameter is unavailable.
+	// > This parameter is not available.
 	//
 	// example:
 	//

@@ -22,25 +22,19 @@ type iListDiagnosticResultsResponseBody interface {
 type ListDiagnosticResultsResponseBody struct {
 	// The diagnostic information.
 	DiagnosticResults []*ListDiagnosticResultsResponseBodyDiagnosticResults `json:"DiagnosticResults,omitempty" xml:"DiagnosticResults,omitempty" type:"Repeated"`
-	// The number of entries per page in a paged query. Maximum value: 100.
-	//
-	// Default value:
-	//
-	// - If this parameter is not specified or is set to a value less than 20, the default value is 20.
-	//
-	// - If this parameter is set to a value greater than 100, the default value is 100.
+	// The maximum number of entries to return on each page during paging in a paged query. Valid values: 1 to 100. If you do not specify this parameter in the Settings, the default value is 10. If the specified value is greater than 100, the value 100 is used.
 	//
 	// example:
 	//
 	// 20
 	MaxResults *int64 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The NextToken for the next page. Include this value when you request the next page.
+	// The NextToken value for the next page. Include this value in the request to query the next page.
 	//
 	// example:
 	//
 	// a3f2224a5ec7224116c4f5246120****
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//
@@ -106,19 +100,19 @@ func (s *ListDiagnosticResultsResponseBody) Validate() error {
 }
 
 type ListDiagnosticResultsResponseBodyDiagnosticResults struct {
-	// The cluster ID.
+	// The ID of the cluster.
 	//
 	// example:
 	//
 	// i11857814169474524****
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
 	// pjlab-lingjun
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The time when the diagnostic task was created. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The time when the diagnostic task was created. The time follows the ISO 8601 standard. Z in the example indicates UTC.
 	//
 	// example:
 	//
@@ -142,13 +136,13 @@ type ListDiagnosticResultsResponseBodyDiagnosticResults struct {
 	//
 	// Success
 	DiagResult *string `json:"DiagResult,omitempty" xml:"DiagResult,omitempty"`
-	// The time when the diagnostic task was completed. The time is in ISO 8601 format. Z in the example indicates UTC.
+	// The time when the diagnostic task was completed. The time follows the ISO 8601 standard. Z in the example indicates UTC.
 	//
 	// example:
 	//
 	// 2024-10-16T02:04Z
 	FinishedTime *string `json:"FinishedTime,omitempty" xml:"FinishedTime,omitempty"`
-	// The resource ID.
+	// The ID of the resource.
 	//
 	// example:
 	//

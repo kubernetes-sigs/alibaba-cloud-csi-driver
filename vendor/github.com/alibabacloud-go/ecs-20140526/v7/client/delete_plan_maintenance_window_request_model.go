@@ -16,12 +16,16 @@ type iDeletePlanMaintenanceWindowRequest interface {
 }
 
 type DeletePlanMaintenanceWindowRequest struct {
+	// The ID of the O&M window to delete.
+	//
 	// This parameter is required.
 	//
 	// example:
 	//
 	// pw-bp12kkvnebe7hksqnx9w
 	PlanWindowId *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the latest list of Alibaba Cloud regions.
+	//
 	// This parameter is required.
 	//
 	// example:

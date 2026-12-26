@@ -28,7 +28,7 @@ type iModifySmbAclRequest interface {
 }
 
 type ModifySmbAclRequest struct {
-	// Specifies whether to allow anonymous access.
+	// Specifies whether to allow anonymous access. Valid values:
 	//
 	// - true: Anonymous access is allowed.
 	//
@@ -41,7 +41,7 @@ type ModifySmbAclRequest struct {
 	//
 	// false
 	EnableAnonymousAccess *bool `json:"EnableAnonymousAccess,omitempty" xml:"EnableAnonymousAccess,omitempty"`
-	// Specifies whether to enable encryption in transit.
+	// Specifies whether to enable encryption in transit. Valid values:
 	//
 	// - true: Encryption in transit is enabled.
 	//
@@ -59,17 +59,17 @@ type ModifySmbAclRequest struct {
 	//
 	// 1ca404****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The home folder path for each user. The file path format is as follows:
+	// The home folder path for each user. The file path must meet the following format requirements:
 	//
-	// - Use a forward slash (/) or backslash (\\) as the separator.
+	// - Forward slashes (/) or backslashes (\) are used as separators.
 	//
 	// - Each segment cannot contain `<>":|?*`.
 	//
 	// - The length of each segment ranges from 0 to 255.
 	//
-	// - The total length ranges from 0 to 32767.
+	// - The total length ranges from 0 to 32,767.
 	//
-	// For example, if the user folder is `/home`, the file system performs automatic creation of the `/home/A` folder when user A performs logon. If `/home/A` already exists, this step is skipped.
+	// For example, if the home folder is `/home`, the file system automatically creates the `/home/A` folder when user A logs on. If `/home/A` already exists, this step is skipped.
 	//
 	// > User A must have the permission to create folders. Otherwise, the `/home/A` folder cannot be created.
 	//
@@ -77,7 +77,7 @@ type ModifySmbAclRequest struct {
 	//
 	// /home
 	HomeDirPath *string `json:"HomeDirPath,omitempty" xml:"HomeDirPath,omitempty"`
-	// The Base64-encoded string of the keytab file content.
+	// The Base64-encoded content of the keytab file.
 	//
 	// example:
 	//
@@ -89,7 +89,7 @@ type ModifySmbAclRequest struct {
 	//
 	// E3CCF7E2416DF04FA958AA4513EA****
 	KeytabMd5 *string `json:"KeytabMd5,omitempty" xml:"KeytabMd5,omitempty"`
-	// Specifies whether to reject unencrypted clients.
+	// Specifies whether to reject unencrypted clients. Valid values:
 	//
 	// - true: Unencrypted clients are rejected.
 	//
@@ -99,13 +99,13 @@ type ModifySmbAclRequest struct {
 	//
 	// false
 	RejectUnencryptedAccess *bool `json:"RejectUnencryptedAccess,omitempty" xml:"RejectUnencryptedAccess,omitempty"`
-	// The ID of the superuser. The ID must follow these rules:
+	// The ID of the superuser. The ID must meet the following rules:
 	//
-	// - Must start with `S`, and no other letters are allowed after the initial S.
+	// - The ID must start with `S` and cannot contain other letters after the initial S.
 	//
-	// - Must contain at least three hyphens (-) as separators.
+	// - The ID must contain at least three hyphens (-) as separators.
 	//
-	// For example, `S-1-5-22` or `S-1-5-22-23`.
+	// Example: `S-1-5-22` or `S-1-5-22-23`.
 	//
 	// example:
 	//

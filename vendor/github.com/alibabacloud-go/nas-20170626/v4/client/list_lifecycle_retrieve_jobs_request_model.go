@@ -22,21 +22,21 @@ type iListLifecycleRetrieveJobsRequest interface {
 }
 
 type ListLifecycleRetrieveJobsRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// example:
 	//
 	// 31a8e4****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The page number of the list.
+	// The page number.
 	//
-	// Start value (default value): 1.
+	// Starting value (default value): 1.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of data retrieval tasks on each page.
+	// The number of data retrieval tasks per page.
 	//
 	// Valid values: 1 to 100.
 	//
@@ -60,13 +60,13 @@ type ListLifecycleRetrieveJobsRequest struct {
 	//
 	// completed
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The storage class. Valid values:
+	// The tiered storage type. Valid values:
 	//
 	// - InfrequentAccess: IA storage class.
 	//
-	// - Archive: Archive storage.
+	// - Archive: Archive storage class.
 	//
-	// > If StorageType is not specified, data retrieval tasks of all storage classes are returned.
+	// > If StorageType is not specified, data retrieval tasks of all storage types are returned.
 	//
 	// example:
 	//

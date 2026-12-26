@@ -22,9 +22,9 @@ type iDescribeAccessPointsRequest interface {
 }
 
 type DescribeAccessPointsRequest struct {
-	// The permission group name.
+	// The name of the permission group.
 	//
-	// This parameter is required if the file system is a General-purpose NAS file system.
+	// This parameter is required when the target file system is a General-purpose NAS file system.
 	//
 	// Default permission group: DEFAULT_VPC_GROUP_NAME (the default permission group for VPCs).
 	//
@@ -38,7 +38,7 @@ type DescribeAccessPointsRequest struct {
 	//
 	// 174494****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The number of results for each query.
+	// The number of entries to return for each query.
 	//
 	// Valid values: 10 to 100. Default value: 10.
 	//
@@ -46,7 +46,7 @@ type DescribeAccessPointsRequest struct {
 	//
 	// 10
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
-	// The query token. Set the value to the NextToken value returned in the previous API call.
+	// The query token. Set the value to the NextToken value returned by the previous API call.
 	//
 	// example:
 	//
@@ -129,11 +129,11 @@ type DescribeAccessPointsRequestTag struct {
 	//
 	// - Valid values of N: 1 to 20.
 	//
-	// - The tag key can be up to 128 characters in length.
+	// - It can be up to 128 characters in length.
 	//
-	// - The tag key cannot start with aliyun or acs:.
+	// - It cannot start with aliyun or acs:.
 	//
-	// - The tag key cannot contain http:// or https://.
+	// - It cannot contain http:// or https://.
 	//
 	// example:
 	//
@@ -145,11 +145,11 @@ type DescribeAccessPointsRequestTag struct {
 	//
 	// - Valid values of N: 1 to 20.
 	//
-	// - The tag value can be up to 128 characters in length.
+	// - It can be up to 128 characters in length.
 	//
-	// - The tag value cannot start with aliyun or acs:.
+	// - It cannot start with aliyun or acs:.
 	//
-	// - The tag value cannot contain http:// or https://.
+	// - It cannot contain http:// or https://.
 	//
 	// example:
 	//

@@ -11,6 +11,8 @@ type iModifyPlanMaintenanceWindowRequest interface {
 	GoString() string
 	SetEnable(v bool) *ModifyPlanMaintenanceWindowRequest
 	GetEnable() *bool
+	SetMinMaintenanceInterval(v int32) *ModifyPlanMaintenanceWindowRequest
+	GetMinMaintenanceInterval() *int32
 	SetPlanWindowId(v string) *ModifyPlanMaintenanceWindowRequest
 	GetPlanWindowId() *string
 	SetPlanWindowName(v string) *ModifyPlanMaintenanceWindowRequest
@@ -26,29 +28,50 @@ type iModifyPlanMaintenanceWindowRequest interface {
 }
 
 type ModifyPlanMaintenanceWindowRequest struct {
+	// Specifies whether to enable or disable the window. Leave this parameter empty if no modification is required.
+	//
 	// example:
 	//
 	// false
 	Enable *bool `json:"Enable,omitempty" xml:"Enable,omitempty"`
+	// The minimum time interval between the publish time and the scheduled time to execute scheduled O&M events for the same instance. Valid values: 1 to 48. Unit: hours.
+	//
+	// example:
+	//
+	// 24
+	MinMaintenanceInterval *int32 `json:"MinMaintenanceInterval,omitempty" xml:"MinMaintenanceInterval,omitempty"`
+	// The ID of the O&M window to be modified. This parameter is required.
+	//
 	// This parameter is required.
 	//
 	// example:
 	//
 	// pw-bp1au1w8v8a1yer65g5k
-	PlanWindowId   *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	PlanWindowId *string `json:"PlanWindowId,omitempty" xml:"PlanWindowId,omitempty"`
+	// The name of the O&M window. Leave this parameter empty if no modification is required.
+	//
+	// example:
+	//
+	// WIndowName
 	PlanWindowName *string `json:"PlanWindowName,omitempty" xml:"PlanWindowName,omitempty"`
+	// The region ID. This parameter is required for Alibaba Cloud SDK routing. However, setting any region ID for this operation makes no difference. The O&M window applies to all ECS instances across the network that meet the resource filtering conditions.
+	//
 	// This parameter is required.
 	//
 	// example:
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
+	// The supported O&M actions. Leave this parameter empty if no modification is required.
+	//
 	// example:
 	//
 	// Reboot
-	SupportMaintenanceAction *string                                           `json:"SupportMaintenanceAction,omitempty" xml:"SupportMaintenanceAction,omitempty"`
-	TargetResource           *ModifyPlanMaintenanceWindowRequestTargetResource `json:"TargetResource,omitempty" xml:"TargetResource,omitempty" type:"Struct"`
-	TimePeriod               *ModifyPlanMaintenanceWindowRequestTimePeriod     `json:"TimePeriod,omitempty" xml:"TimePeriod,omitempty" type:"Struct"`
+	SupportMaintenanceAction *string `json:"SupportMaintenanceAction,omitempty" xml:"SupportMaintenanceAction,omitempty"`
+	// The resources to which the O&M window applies. Leave this parameter empty if no modification is required.
+	TargetResource *ModifyPlanMaintenanceWindowRequestTargetResource `json:"TargetResource,omitempty" xml:"TargetResource,omitempty" type:"Struct"`
+	// The recurrence cycle of the window. Leave this parameter empty if no modification is required.
+	TimePeriod *ModifyPlanMaintenanceWindowRequestTimePeriod `json:"TimePeriod,omitempty" xml:"TimePeriod,omitempty" type:"Struct"`
 }
 
 func (s ModifyPlanMaintenanceWindowRequest) String() string {
@@ -61,6 +84,10 @@ func (s ModifyPlanMaintenanceWindowRequest) GoString() string {
 
 func (s *ModifyPlanMaintenanceWindowRequest) GetEnable() *bool {
 	return s.Enable
+}
+
+func (s *ModifyPlanMaintenanceWindowRequest) GetMinMaintenanceInterval() *int32 {
+	return s.MinMaintenanceInterval
 }
 
 func (s *ModifyPlanMaintenanceWindowRequest) GetPlanWindowId() *string {
@@ -89,6 +116,11 @@ func (s *ModifyPlanMaintenanceWindowRequest) GetTimePeriod() *ModifyPlanMaintena
 
 func (s *ModifyPlanMaintenanceWindowRequest) SetEnable(v bool) *ModifyPlanMaintenanceWindowRequest {
 	s.Enable = &v
+	return s
+}
+
+func (s *ModifyPlanMaintenanceWindowRequest) SetMinMaintenanceInterval(v int32) *ModifyPlanMaintenanceWindowRequest {
+	s.MinMaintenanceInterval = &v
 	return s
 }
 
@@ -137,15 +169,20 @@ func (s *ModifyPlanMaintenanceWindowRequest) Validate() error {
 }
 
 type ModifyPlanMaintenanceWindowRequestTargetResource struct {
+	// The ID of the resource group to which the O&M window applies. This parameter is required only when Scope is set to ResourceGroup.
+	//
 	// example:
 	//
 	// rg-acfmy4cc27vsvia
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
+	// The resource type configured for the O&M window.
+	//
 	// example:
 	//
 	// Tag
-	Scope *string                                                 `json:"Scope,omitempty" xml:"Scope,omitempty"`
-	Tags  []*ModifyPlanMaintenanceWindowRequestTargetResourceTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
+	Scope *string `json:"Scope,omitempty" xml:"Scope,omitempty"`
+	// The tags to which the O&M window applies. This parameter is required only when Scope is set to Tag.
+	Tags []*ModifyPlanMaintenanceWindowRequestTargetResourceTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Repeated"`
 }
 
 func (s ModifyPlanMaintenanceWindowRequestTargetResource) String() string {
@@ -197,7 +234,17 @@ func (s *ModifyPlanMaintenanceWindowRequestTargetResource) Validate() error {
 }
 
 type ModifyPlanMaintenanceWindowRequestTargetResourceTags struct {
-	Key   *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The key of the tag to which the window applies.
+	//
+	// example:
+	//
+	// tagKey
+	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
+	// The value of the tag to which the window applies.
+	//
+	// example:
+	//
+	// tagValue
 	Value *string `json:"Value,omitempty" xml:"Value,omitempty"`
 }
 
@@ -232,11 +279,14 @@ func (s *ModifyPlanMaintenanceWindowRequestTargetResourceTags) Validate() error 
 }
 
 type ModifyPlanMaintenanceWindowRequestTimePeriod struct {
+	// The type of the cycle. Valid values: Daily and Weekly.
+	//
 	// example:
 	//
 	// Year
-	PeriodUnit *string                                                  `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
-	RangeList  []*ModifyPlanMaintenanceWindowRequestTimePeriodRangeList `json:"RangeList,omitempty" xml:"RangeList,omitempty" type:"Repeated"`
+	PeriodUnit *string `json:"PeriodUnit,omitempty" xml:"PeriodUnit,omitempty"`
+	// The time ranges of the O&M window recurrence cycle in UTC.
+	RangeList []*ModifyPlanMaintenanceWindowRequestTimePeriodRangeList `json:"RangeList,omitempty" xml:"RangeList,omitempty" type:"Repeated"`
 }
 
 func (s ModifyPlanMaintenanceWindowRequestTimePeriod) String() string {
@@ -279,10 +329,26 @@ func (s *ModifyPlanMaintenanceWindowRequestTimePeriod) Validate() error {
 }
 
 type ModifyPlanMaintenanceWindowRequestTimePeriodRangeList struct {
+	// The end time of the O&M window.
+	//
+	// - If PeriodUnit is set to Weekly, the format is Monday,22:00. Monday can be replaced with Tuesday, Wednesday, Thursday, Friday, Saturday, or Sunday.
+	//
+	// - If PeriodUnit is set to Daily, the format is 22:00.
+	//
+	// - The comma (,) is used as a delimiter. The first part represents the hour, with valid values from 00 to 23. The second part represents the minute, and only 00 is supported.
+	//
 	// example:
 	//
 	// Tuesday,03:00
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
+	// The start time of the O&M window.
+	//
+	// - If PeriodUnit is set to Weekly, the format is Monday,22:00. Monday can be replaced with Tuesday, Wednesday, Thursday, Friday, Saturday, or Sunday.
+	//
+	// - If PeriodUnit is set to Daily, the format is 22:00.
+	//
+	// - The comma (,) is used as a delimiter. The first part represents the hour, with valid values from 00 to 23. The second part represents the minute, and only 00 is supported.
+	//
 	// example:
 	//
 	// Monday,22:00

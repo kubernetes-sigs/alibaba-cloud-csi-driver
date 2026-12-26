@@ -15,6 +15,8 @@ type iModifyNetworkInterfaceAttributeRequest interface {
 	GetDeleteOnRelease() *bool
 	SetDescription(v string) *ModifyNetworkInterfaceAttributeRequest
 	GetDescription() *string
+	SetEnablePrimaryIPv6(v bool) *ModifyNetworkInterfaceAttributeRequest
+	GetEnablePrimaryIPv6() *bool
 	SetEnhancedNetwork(v *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) *ModifyNetworkInterfaceAttributeRequest
 	GetEnhancedNetwork() *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork
 	SetNetworkInterfaceId(v string) *ModifyNetworkInterfaceAttributeRequest
@@ -46,29 +48,33 @@ type iModifyNetworkInterfaceAttributeRequest interface {
 }
 
 type ModifyNetworkInterfaceAttributeRequest struct {
-	// The connection tracking configuration of the ENI.
+	// The network connectivity tracking configuration information set.
+	//
+	// Before using this parameter, read [Connection timeout management](https://help.aliyun.com/document_detail/2865958.html).
 	ConnectionTrackingConfiguration *ModifyNetworkInterfaceAttributeRequestConnectionTrackingConfiguration `json:"ConnectionTrackingConfiguration,omitempty" xml:"ConnectionTrackingConfiguration,omitempty" type:"Struct"`
-	// Specifies whether to release the ENI when the associated instance is released. Valid values:
+	// Specifies whether to retain the ENI when the instance is released. Valid values:
 	//
-	// 	- true
+	// - true: The ENI is not retained.
 	//
-	// 	- false
+	// - false: The ENI is retained.
 	//
 	// example:
 	//
 	// true
 	DeleteOnRelease *bool `json:"DeleteOnRelease,omitempty" xml:"DeleteOnRelease,omitempty"`
-	// The description of the ENI. The description must be 2 to 255 characters in length and cannot start with [http:// or https://](http://https://。).
+	// The description of the Elastic Network Interface (ENI) (network interface controller (NIC)). The description must be 2 to 255 characters in length and cannot start with http:// or https://.
 	//
-	// This parameter is left empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// This parameter is not publicly available.
+	// Indicates whether the primary IPv6 address is enabled for the Elastic Network Interface (ENI) (network interface controller (NIC)).
+	EnablePrimaryIPv6 *bool `json:"EnablePrimaryIPv6,omitempty" xml:"EnablePrimaryIPv6,omitempty"`
+	// This parameter is not available for public use.
 	EnhancedNetwork *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork `json:"EnhancedNetwork,omitempty" xml:"EnhancedNetwork,omitempty" type:"Struct"`
-	// The ID of the ENI.
+	// The ID of the Elastic Network Interface (ENI) (network interface controller (NIC)).
 	//
 	// This parameter is required.
 	//
@@ -76,29 +82,29 @@ type ModifyNetworkInterfaceAttributeRequest struct {
 	//
 	// eni-bp67acfmxazb4p****
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
-	// The name of the ENI. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with `http://` or `https://`. The name can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
+	// The name of the Elastic Network Interface (ENI) (network interface controller (NIC)). The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with `http://` or `https://`. It supports Unicode characters in the letter categorization, including English letters, Chinese characters, and digits. It can contain colons (:), underscores (_), periods (.), and hyphens (-).
 	//
-	// This parameter is left empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// eniTestName
 	NetworkInterfaceName *string `json:"NetworkInterfaceName,omitempty" xml:"NetworkInterfaceName,omitempty"`
-	// The communication parameters of the ENI.
+	// The traffic parameter of the Elastic Network Interface (ENI) (network interface controller (NIC)).
 	NetworkInterfaceTrafficConfig *ModifyNetworkInterfaceAttributeRequestNetworkInterfaceTrafficConfig `json:"NetworkInterfaceTrafficConfig,omitempty" xml:"NetworkInterfaceTrafficConfig,omitempty" type:"Struct"`
 	OwnerAccount                  *string                                                              `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                       *int64                                                               `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The number of queues supported by the ENI. Valid values: 1 to 2048.
+	// The number of queues for the ENI. Valid values: 1 to 2048.
 	//
-	// 	- You can change the number of queues supported by an ENI only when the ENI is in the `Available` state or the ENI is attached (`InUse`) to an instance that is in the `Stopped` state.
+	// - You can modify the number of queues for an ENI that is in the `Available` state, or an ENI that is attached (`InUse`) to an instance that is in the `Stopped` state.
 	//
-	// 	- The number of queues supported by the ENI cannot exceed the maximum number of queues that the instance type allows for each ENI. The total number of queues on all ENIs on an instance cannot exceed the queue quota that the instance type supports. To query the maximum number of queues per ENI and the queue quota for an instance type, you can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation and check the `MaximumQueueNumberPerEni` and `TotalEniQueueQuantity` values in the response.
+	// - The number of queues for the ENI cannot exceed the maximum number of queues per ENI allowed by the instance type. The total number of queues for all ENIs attached to the instance cannot exceed the total queue quota allowed by the instance type. You can call the [DescribeInstanceTypes](https://help.aliyun.com/document_detail/25620.html) operation and query the MaximumQueueNumberPerEni and TotalEniQueueQuantity fields to obtain the maximum number of queues per ENI and the total queue quota for the instance type.
 	//
 	// example:
 	//
 	// 8
 	QueueNumber *int32 `json:"QueueNumber,omitempty" xml:"QueueNumber,omitempty"`
-	// The region ID of the ENI. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the Elastic Network Interface (ENI) (network interface controller (NIC)). You can invoke the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -108,45 +114,53 @@ type ModifyNetworkInterfaceAttributeRequest struct {
 	RegionId             *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The receive (Rx) queue depth of the ENI.
+	// The inbound queue depth of the Elastic Network Interface (ENI) (network interface controller (NIC)).
+	//
+	// > This parameter is in invitational preview and is not available for public use. If you need to use this parameter, submit a ticket to apply for whitelist access.
 	//
 	// Take note of the following items:
 	//
-	// 	- The Rx queue depth of an ENI must be the same as the transmit (Tx) queue depth of the ENI. Valid values: powers of 2 in the range of 8192 to 16384.
+	// - This parameter applies only to seventh-generation and later ECS instance types.
 	//
-	// 	- A larger Rx queue depth yields higher inbound throughput but consumes more memory.
+	// - This parameter currently applies only to Linux images.
+	//
+	// - A larger inbound queue depth can increase inbound throughput and reduce the packet loss rate, but it consumes more memory.
 	//
 	// example:
 	//
 	// 8192
 	RxQueueSize *int32 `json:"RxQueueSize,omitempty" xml:"RxQueueSize,omitempty"`
-	// The IDs of the security groups to which to add the secondary ENI. The secondary ENI is added to the specified security groups and removed from the original security groups.
+	// The list of security group IDs. The secondary Elastic Network Interface (ENI) (network interface controller (NIC)) will be added to the specified security groups and removed from its existing security groups.
 	//
-	// 	- The valid values of N vary based on the maximum number of security groups to which an ENI can be added. For more information, see the [Security group limits](~~25412#SecurityGroupQuota~~) section of the "Limits and quotas" topic.
+	// - The valid values of N depend on the quota of security groups that each Elastic Network Interface (ENI) can join. For more information, see [Limits](~~25412#SecurityGroupQuota~~).
 	//
-	// 	- The new security groups take effect after a short delay.
+	// - Changes to security groups take effect shortly, but a slight delay may occur.
 	SecurityGroupId []*string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty" type:"Repeated"`
-	// Source and destination IP address check We recommend that you enable the feature to improve network security. Valid value:
+	// Specifies whether to enable source/destination checking. We recommend that you enable this feature to improve network security. Valid values:
 	//
-	// 	- true
+	// - true: enabled.
 	//
-	// 	- false
+	// - false: disabled.
 	//
 	// Default value: false.
 	//
-	// >  This feature is available only in some regions. Before you use this method, read [Source and destination IP address check](https://help.aliyun.com/document_detail/2863210.html).
+	// > This feature is supported only in specific regions. Before you use this feature, read [Source/destination checking](https://help.aliyun.com/document_detail/2863210.html).
 	//
 	// example:
 	//
 	// false
 	SourceDestCheck *bool `json:"SourceDestCheck,omitempty" xml:"SourceDestCheck,omitempty"`
-	// The Tx queue depth of the ENI.
+	// The outbound queue depth of the Elastic Network Interface (ENI) (network interface controller (NIC)).
+	//
+	// > This parameter is in invitational preview and is not available for public use. If you need to use this parameter, submit a ticket to apply for whitelist access.
 	//
 	// Take note of the following items:
 	//
-	// 	- The Tx queue depth of an ENI must be the same as the Rx queue depth of the ENI. Valid values: powers of 2 in the range of 8192 to 16384.
+	// - This parameter applies only to seventh-generation and later ECS instance types.
 	//
-	// 	- A larger Tx queue depth yields higher outbound throughput but consumes more memory.
+	// - This parameter currently applies only to Linux images.
+	//
+	// - A larger outbound queue depth can increase outbound throughput and reduce the packet loss rate, but it consumes more memory.
 	//
 	// example:
 	//
@@ -172,6 +186,10 @@ func (s *ModifyNetworkInterfaceAttributeRequest) GetDeleteOnRelease() *bool {
 
 func (s *ModifyNetworkInterfaceAttributeRequest) GetDescription() *string {
 	return s.Description
+}
+
+func (s *ModifyNetworkInterfaceAttributeRequest) GetEnablePrimaryIPv6() *bool {
+	return s.EnablePrimaryIPv6
 }
 
 func (s *ModifyNetworkInterfaceAttributeRequest) GetEnhancedNetwork() *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork {
@@ -242,6 +260,11 @@ func (s *ModifyNetworkInterfaceAttributeRequest) SetDeleteOnRelease(v bool) *Mod
 
 func (s *ModifyNetworkInterfaceAttributeRequest) SetDescription(v string) *ModifyNetworkInterfaceAttributeRequest {
 	s.Description = &v
+	return s
+}
+
+func (s *ModifyNetworkInterfaceAttributeRequest) SetEnablePrimaryIPv6(v bool) *ModifyNetworkInterfaceAttributeRequest {
+	s.EnablePrimaryIPv6 = &v
 	return s
 }
 
@@ -335,17 +358,17 @@ func (s *ModifyNetworkInterfaceAttributeRequest) Validate() error {
 }
 
 type ModifyNetworkInterfaceAttributeRequestConnectionTrackingConfiguration struct {
-	// The timeout period for TCP connections in the TIME_WAIT or CLOSE_WAIT state. Unit: seconds. Valid values: integers from 3 to 15.
+	// The timeout period for closed and TIME_WAIT TCP connections. Unit: seconds. Valid values: integers from 3 to 15.
 	//
 	// Default value: 3.
 	//
-	// >  If the associated ECS instance is used together with a Network Load Balancer (NLB) or Classic Load Balancer (CLB) instance, the default timeout period for TCP connections in the `TIME_WAIT` state is 15 seconds.
+	// > If your ECS instance is used together with an NLB or CLB instance, the default timeout period for connections in the `TIME_WAIT` state is 15 seconds.
 	//
 	// example:
 	//
 	// 3
 	TcpClosedAndTimeWaitTimeout *int32 `json:"TcpClosedAndTimeWaitTimeout,omitempty" xml:"TcpClosedAndTimeWaitTimeout,omitempty"`
-	// The timeout period for TCP connections in the ESTABLISHED state. Unit: seconds. Valid values: 30, 60, 80, 100, 200, 300, 500, 700, and 910.
+	// The timeout period for established TCP connections. Unit: seconds. Valid values: 30, 60, 80, 100, 200, 300, 500, 700, and 910.
 	//
 	// Default value: 910.
 	//
@@ -357,7 +380,7 @@ type ModifyNetworkInterfaceAttributeRequestConnectionTrackingConfiguration struc
 	//
 	// Default value: 30.
 	//
-	// >  If the associated ECS instance is used together with an NLB or CLB instance, the default timeout period for UDP flows is 100 seconds.
+	// > If your ECS instance is used together with an NLB or CLB instance, the default value is 100 seconds.
 	//
 	// example:
 	//
@@ -405,19 +428,31 @@ func (s *ModifyNetworkInterfaceAttributeRequestConnectionTrackingConfiguration) 
 }
 
 type ModifyNetworkInterfaceAttributeRequestEnhancedNetwork struct {
-	// >  This parameter is not publicly available.
+	// > This parameter is not available for public use.
+	EnableExpress *bool `json:"EnableExpress,omitempty" xml:"EnableExpress,omitempty"`
+	// > This parameter is not available for public use.
 	//
 	// example:
 	//
 	// false
 	EnableRss *bool `json:"EnableRss,omitempty" xml:"EnableRss,omitempty"`
-	// This parameter is not publicly available.
+	// This parameter is not available for public use.
 	//
 	// example:
 	//
 	// true
-	EnableSriov                     *bool  `json:"EnableSriov,omitempty" xml:"EnableSriov,omitempty"`
-	VirtualFunctionQuantity         *int32 `json:"VirtualFunctionQuantity,omitempty" xml:"VirtualFunctionQuantity,omitempty"`
+	EnableSriov *bool `json:"EnableSriov,omitempty" xml:"EnableSriov,omitempty"`
+	// The number of virtual functions when SR-IOV is enabled. Valid values: 1 to 256.
+	//
+	// example:
+	//
+	// 1
+	VirtualFunctionQuantity *int32 `json:"VirtualFunctionQuantity,omitempty" xml:"VirtualFunctionQuantity,omitempty"`
+	// The total number of queues for virtual functions when SR-IOV is enabled.
+	//
+	// example:
+	//
+	// 4
 	VirtualFunctionTotalQueueNumber *int32 `json:"VirtualFunctionTotalQueueNumber,omitempty" xml:"VirtualFunctionTotalQueueNumber,omitempty"`
 }
 
@@ -427,6 +462,10 @@ func (s ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) String() string {
 
 func (s ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) GoString() string {
 	return s.String()
+}
+
+func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) GetEnableExpress() *bool {
+	return s.EnableExpress
 }
 
 func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) GetEnableRss() *bool {
@@ -443,6 +482,11 @@ func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) GetVirtualFuncti
 
 func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) GetVirtualFunctionTotalQueueNumber() *int32 {
 	return s.VirtualFunctionTotalQueueNumber
+}
+
+func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) SetEnableExpress(v bool) *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork {
+	s.EnableExpress = &v
+	return s
 }
 
 func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) SetEnableRss(v bool) *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork {
@@ -470,67 +514,71 @@ func (s *ModifyNetworkInterfaceAttributeRequestEnhancedNetwork) Validate() error
 }
 
 type ModifyNetworkInterfaceAttributeRequestNetworkInterfaceTrafficConfig struct {
-	// The communication mode of the ENI. Valid values:
+	// The traffic pattern of the network interface controller (NIC). Valid values for the parameter:
 	//
-	// 	- Standard: uses the TCP communication mode.
+	// - Standard: uses the TCP traffic pattern.
 	//
-	// 	- HighPerformance: uses the remote direct memory access (RDMA) communication mode with Elastic RDMA Interface (ERI) enabled.
+	// - HighPerformance: enables the Elastic RDMA Interface (ERI) and uses the RDMA traffic pattern.
 	//
-	// When the ENI is in the InUse state, take note of the following items:
+	// When the Elastic Network Interface (ENI) is attached to an instance, take note of the following item:
 	//
-	// 	- The total number of ERIs attached to the instance cannot exceed the ERI quota for the instance type. To query the ERI quota for an instance type, call the DescribeInstanceTypes operation and check the EriQuantity value in the response.
-	//
-	// >  This parameter is in invitational preview and is not publicly available.
+	// - The total number of RDMA network interface controllers (NICs) for the instance cannot exceed the RDMA network interface controller (NIC) quota allowed by the instance type. You can invoke the DescribeInstanceTypes operation and query the EriQuantity field to obtain the RDMA network interface controller (NIC) quota for the instance type.
 	//
 	// example:
 	//
 	// HighPerformance
 	NetworkInterfaceTrafficMode *string `json:"NetworkInterfaceTrafficMode,omitempty" xml:"NetworkInterfaceTrafficMode,omitempty"`
-	// The number of queues supported by the ENI. When the ENI is in the InUse state, take note of the following items:
+	// The number of queues for the Elastic Network Interface (ENI).
 	//
-	// 	- The value of this parameter cannot exceed the maximum number of queues allowed per ENI for the instance type.
+	// When the Elastic Network Interface (ENI) is attached to an instance, take note of the following items:
 	//
-	// 	- The total number of queues for all ENIs on the instance cannot exceed the queue quota for the instance type. To query the maximum number of queues per ENI and the queue quota for an instance type, call the DescribeInstanceTypes operation and check the MaximumQueueNumberPerEnig and TotalEniQueueQuantity values in the response.
+	// - The number of queues cannot exceed the maximum number of queues per network interface controller (NIC) allowed by the instance type.
 	//
-	// >  This parameter is in invitational preview and is not publicly available.
+	// - The total number of queues for all network interface controllers (NICs) attached to the instance cannot exceed the total queue quota allowed by the instance type. You can invoke the DescribeInstanceTypes operation and query the MaximumQueueNumberPerEni and TotalEniQueueQuantity fields to obtain the maximum number of queues per network interface controller (NIC) and the total queue quota for the instance type.
+	//
+	// > This parameter is in invitational preview and is not available for public use.
 	//
 	// example:
 	//
 	// 8
 	QueueNumber *int32 `json:"QueueNumber,omitempty" xml:"QueueNumber,omitempty"`
-	// The number of queues supported by the ERI. When the ERI is in the InUse state, take note of the following items:
+	// The number of queues for the RDMA network interface controller (NIC).
 	//
-	// 	- The value of this parameter cannot exceed the maximum number of queues allowed per ERI for the instance type. To query the maximum number of queues allowed per ERI for an instance type, call the DescribeInstanceTypes operation and check the QueuePairNumber value in the response.
+	// When the Elastic Network Interface (ENI) is attached to an instance, take note of the following item:
 	//
-	// >  This parameter is in invitational preview and is not publicly available.
+	// - The number of queues cannot exceed the maximum number of queues per RDMA network interface controller (NIC) allowed by the instance type. You can invoke the DescribeInstanceTypes operation and query the QueuePairNumber field to obtain the maximum number of queues per RDMA network interface controller (NIC) for the instance type.
 	//
 	// example:
 	//
 	// 8
 	QueuePairNumber *int32 `json:"QueuePairNumber,omitempty" xml:"QueuePairNumber,omitempty"`
-	// The receive (Rx) queue depth of the ENI.
+	// The inbound queue depth of the Elastic Network Interface (ENI) (network interface controller (NIC)).
+	//
+	// > This parameter is in invitational preview and is not available for public use. If you need to use this parameter, submit a ticket to apply for whitelist access.
 	//
 	// Take note of the following items:
 	//
-	// 	- The Rx queue depth of an ENI must be the same as the transmit (Tx) queue depth of the ENI. Valid values: powers of 2 in the range of 8192 to 16384.
+	// - This parameter applies only to seventh-generation and later ECS instance types.
 	//
-	// 	- A larger Rx queue depth yields higher inbound throughput but consumes more memory.
+	// - This parameter currently applies only to Linux images.
 	//
-	// >  This parameter is in invitational preview and is not publicly available.
+	// - A larger inbound queue depth can increase inbound throughput and reduce the packet loss rate, but it consumes more memory.
 	//
 	// example:
 	//
 	// 8192
 	RxQueueSize *int32 `json:"RxQueueSize,omitempty" xml:"RxQueueSize,omitempty"`
-	// The Tx queue depth of the ENI.
+	// The outbound queue depth of the Elastic Network Interface (ENI) (network interface controller (NIC)).
+	//
+	// > This parameter is in invitational preview and is not available for public use. If you need to use this parameter, submit a ticket to apply for whitelist access.
 	//
 	// Take note of the following items:
 	//
-	// 	- The Tx queue depth of an ENI must be the same as the Rx queue depth of the ENI. Valid values: powers of 2 in the range of 8192 to 16384.
+	// - This parameter applies only to seventh-generation and later ECS instance types.
 	//
-	// 	- A larger Tx queue depth yields higher outbound throughput but consumes more memory.
+	// - This parameter currently applies only to Linux images.
 	//
-	// >  This parameter is in invitational preview and is not publicly available.
+	// - A larger outbound queue depth can increase outbound throughput and reduce the packet loss rate, but it consumes more memory.
 	//
 	// example:
 	//

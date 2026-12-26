@@ -26,7 +26,9 @@ type iAllocatePublicIpAddressRequest interface {
 }
 
 type AllocatePublicIpAddressRequest struct {
-	// The ID of the instance to which you want to assign a public IP address.
+	// The ID of the instance to which you want to assign an IP address.
+	//
+	// > The bandwidth of the instance must be greater than 0.
 	//
 	// This parameter is required.
 	//
@@ -34,9 +36,9 @@ type AllocatePublicIpAddressRequest struct {
 	//
 	// i-bp1gtjxuuvwj17zr****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The static public IP address that you want to assign to the instance. This parameter is empty by default, which indicates that a static public IP address is randomly assigned by the system.
+	// The public IP address of the instance. If this parameter is empty, the system randomly assigns an IP address by default.
 	//
-	// >  Only users in the whitelist can specify this parameter.
+	// > Only whitelisted users can specify this parameter. Regular users cannot specify an IP address.
 	//
 	// example:
 	//
@@ -46,9 +48,9 @@ type AllocatePublicIpAddressRequest struct {
 	OwnerId              *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The virtual LAN (VLAN) ID of the instance.
+	// The VLAN ID of the instance.
 	//
-	// > This parameter will be removed in the future. To ensure future compatibility, we recommend that you use other parameters.
+	// > This parameter is deprecated. To improve compatibility, use other parameters instead.
 	//
 	// example:
 	//

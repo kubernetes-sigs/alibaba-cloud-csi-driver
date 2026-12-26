@@ -32,7 +32,7 @@ type ListSyslogsRequest struct {
 	//
 	// 1659745800
 	FromTime *string `json:"FromTime,omitempty" xml:"FromTime,omitempty"`
-	// The token for the next page. Include this token when you retrieve the next page of results.
+	// The token for the next page. Include this token to retrieve the next page of data.
 	//
 	// example:
 	//
@@ -46,13 +46,13 @@ type ListSyslogsRequest struct {
 	//
 	// e01-cn-nwy37atbj44
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The query condition.
+	// The query conditions.
 	//
 	// example:
 	//
-	// *
+	// panic
 	Query *string `json:"Query,omitempty" xml:"Query,omitempty"`
-	// Specifies whether to query logs in reverse chronological order.
+	// Specifies whether to search in reverse chronological order.
 	//
 	// example:
 	//

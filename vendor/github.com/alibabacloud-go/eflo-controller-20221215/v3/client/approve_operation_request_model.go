@@ -22,11 +22,7 @@ type ApproveOperationRequest struct {
 	//
 	// e01-cn-zvp2tgykr08
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The O\\&M operation type
-	//
-	// Valid value:
-	//
-	// 	- RepairMachine
+	// The O&M operation type. This parameter is required. If it is not provided, the API returns a 400 InvalidParameter (field required) error.
 	//
 	// example:
 	//

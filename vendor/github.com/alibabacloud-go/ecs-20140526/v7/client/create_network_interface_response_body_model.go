@@ -56,7 +56,7 @@ type iCreateNetworkInterfaceResponseBody interface {
 }
 
 type CreateNetworkInterfaceResponseBody struct {
-	// The description of the ENI.
+	// The description of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
@@ -65,31 +65,31 @@ type CreateNetworkInterfaceResponseBody struct {
 	Ipv4PrefixSets *CreateNetworkInterfaceResponseBodyIpv4PrefixSets `json:"Ipv4PrefixSets,omitempty" xml:"Ipv4PrefixSets,omitempty" type:"Struct"`
 	Ipv6PrefixSets *CreateNetworkInterfaceResponseBodyIpv6PrefixSets `json:"Ipv6PrefixSets,omitempty" xml:"Ipv6PrefixSets,omitempty" type:"Struct"`
 	Ipv6Sets       *CreateNetworkInterfaceResponseBodyIpv6Sets       `json:"Ipv6Sets,omitempty" xml:"Ipv6Sets,omitempty" type:"Struct"`
-	// The media access control (MAC) address of the ENI.
+	// The MAC address of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// 00:16:3e:12:**:**
 	MacAddress *string `json:"MacAddress,omitempty" xml:"MacAddress,omitempty"`
-	// The ID of the ENI.
+	// The ID of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// eni-bp14v2sdd3v8htln****
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
-	// The name of the ENI.
+	// The name of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// my-eni-name
 	NetworkInterfaceName *string `json:"NetworkInterfaceName,omitempty" xml:"NetworkInterfaceName,omitempty"`
-	// The ID of the account to which the ENI belongs.
+	// The ID of the account to which the Elastic Network Interface (ENI) belongs.
 	//
 	// example:
 	//
 	// 123456****
 	OwnerId *string `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The private IP address of the ENI.
+	// The private IP address of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
@@ -102,45 +102,45 @@ type CreateNetworkInterfaceResponseBody struct {
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The ID of the resource group to which the ENI belongs.
+	// The ID of the resource group.
 	//
 	// example:
 	//
 	// rg-2ze88m67qx5z****
 	ResourceGroupId  *string                                             `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	SecurityGroupIds *CreateNetworkInterfaceResponseBodySecurityGroupIds `json:"SecurityGroupIds,omitempty" xml:"SecurityGroupIds,omitempty" type:"Struct"`
-	// The ID of the distributor to which the ENI belongs.
+	// The ID of the Virtual Network Operator (VNO) corresponding to the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// 12345678910
 	ServiceID *int64 `json:"ServiceID,omitempty" xml:"ServiceID,omitempty"`
-	// Indicates whether the user of the ENI is an Alibaba Cloud service or a distributor.
+	// Indicates whether the user of the Elastic Network Interface (ENI) is a cloud service or a VNO.
 	//
 	// example:
 	//
 	// true
 	ServiceManaged *bool `json:"ServiceManaged,omitempty" xml:"ServiceManaged,omitempty"`
-	// >  This parameter is in invitational preview and is not publicly available.
+	// > This parameter is in invitational preview and is not yet available.
 	//
 	// example:
 	//
 	// false
 	SourceDestCheck *bool `json:"SourceDestCheck,omitempty" xml:"SourceDestCheck,omitempty"`
-	// The state of the ENI.
+	// The status of the elastic network interface (ENI).
 	//
 	// example:
 	//
 	// Available
 	Status *string                                 `json:"Status,omitempty" xml:"Status,omitempty"`
 	Tags   *CreateNetworkInterfaceResponseBodyTags `json:"Tags,omitempty" xml:"Tags,omitempty" type:"Struct"`
-	// The type of the ENI.
+	// The type of the Elastic Network Interface (ENI).
 	//
 	// example:
 	//
 	// Secondary
 	Type *string `json:"Type,omitempty" xml:"Type,omitempty"`
-	// The ID of the vSwitch to which the ENI is connected.
+	// The ID of the vSwitch in the VPC.
 	//
 	// example:
 	//
@@ -152,7 +152,7 @@ type CreateNetworkInterfaceResponseBody struct {
 	//
 	// vpc-bp1j7w3gc1cexjqd****
 	VpcId *string `json:"VpcId,omitempty" xml:"VpcId,omitempty"`
-	// The zone ID of the ENI.
+	// The zone ID.
 	//
 	// example:
 	//
@@ -554,6 +554,7 @@ func (s *CreateNetworkInterfaceResponseBodyIpv6Sets) Validate() error {
 
 type CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set struct {
 	Ipv6Address *string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty"`
+	Primary     *bool   `json:"Primary,omitempty" xml:"Primary,omitempty"`
 }
 
 func (s CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set) String() string {
@@ -568,8 +569,17 @@ func (s *CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set) GetIpv6Address() *st
 	return s.Ipv6Address
 }
 
+func (s *CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set) GetPrimary() *bool {
+	return s.Primary
+}
+
 func (s *CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set) SetIpv6Address(v string) *CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set {
 	s.Ipv6Address = &v
+	return s
+}
+
+func (s *CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set) SetPrimary(v bool) *CreateNetworkInterfaceResponseBodyIpv6SetsIpv6Set {
+	s.Primary = &v
 	return s
 }
 

@@ -14,7 +14,7 @@ type iDescribeFaultReportRequest interface {
 }
 
 type DescribeFaultReportRequest struct {
-	// The report ID.
+	// The ID of the fault report.
 	//
 	// This parameter is required.
 	//

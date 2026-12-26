@@ -34,13 +34,13 @@ type RedeployDedicatedHostRequest struct {
 	//
 	// dh-bp165p6xk2tlw61e****
 	DedicatedHostId *string `json:"DedicatedHostId,omitempty" xml:"DedicatedHostId,omitempty"`
-	// Specifies whether to stop the instance before it is migrated to the destination dedicated host. Valid values:
+	// Specifies whether to stop ECS instance before migrating it to the destination dedicated host. Valid values:
 	//
-	// 	- reboot: stops the instance before migration.
+	// - Reboot: stops ECS instance before migration.
 	//
-	// 	- LiveMigrationFirst: migrates the instance without stopping it. If you set MigrationType to LiveMigrationFirst, you must specify DedicatedHostId. In this case, you cannot change the instance type of the ECS instance when the instance is migrated. If the migration in LiveMigrationFirst mode fails, the system switches to the Reboot mode.
+	// - LiveMigrationFirst: migrates ECS instance without stopping it. You must specify the DedicatedHostId parameter. This value does not support changing ECS instance type during migration. If live migration fails, the system performs stop-and-migrate by default.
 	//
-	// Default value: reboot.
+	// Default value: Reboot.
 	//
 	// if can be null:
 	// true
@@ -51,7 +51,7 @@ type RedeployDedicatedHostRequest struct {
 	MigrationType *string `json:"MigrationType,omitempty" xml:"MigrationType,omitempty"`
 	OwnerAccount  *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId       *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the dedicated host. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the dedicated host. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//

@@ -25,19 +25,19 @@ type iDescribeDisksResponseBody interface {
 
 type DescribeDisksResponseBody struct {
 	Disks *DescribeDisksResponseBodyDisks `json:"Disks,omitempty" xml:"Disks,omitempty" type:"Struct"`
-	// The returned pagination token which can be used in the next request to retrieve a new page of results.
+	// The pagination token returned by this call.
 	//
 	// example:
 	//
 	// AAAAAdDWBF2****
 	NextToken *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use `NextToken` and `MaxResults` for a paged query.
+	// > This parameter will be deprecated soon. Use the `NextToken` and `MaxResults` parameters for pagination.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use `NextToken` and `MaxResults` for a paged query.
+	// > This parameter will be deprecated soon. Use the `NextToken` and `MaxResults` parameters for pagination.
 	//
 	// example:
 	//
@@ -49,9 +49,9 @@ type DescribeDisksResponseBody struct {
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The total number of entries returned.
+	// The total number of queried entries.
 	//
-	// > When using the `MaxResults` and `NextToken` parameters for a paginated query, the returned `TotalCount` parameter value is invalid.
+	// > When you use the `MaxResults` and `NextToken` parameters for pagination, the returned value of the `TotalCount` parameter is invalid.
 	//
 	// example:
 	//
@@ -165,13 +165,16 @@ func (s *DescribeDisksResponseBodyDisks) Validate() error {
 }
 
 type DescribeDisksResponseBodyDisksDisk struct {
-	AttachedTime                  *string                                           `json:"AttachedTime,omitempty" xml:"AttachedTime,omitempty"`
-	Attachments                   *DescribeDisksResponseBodyDisksDiskAttachments    `json:"Attachments,omitempty" xml:"Attachments,omitempty" type:"Struct"`
-	AutoSnapshotPolicyId          *string                                           `json:"AutoSnapshotPolicyId,omitempty" xml:"AutoSnapshotPolicyId,omitempty"`
-	BdfId                         *string                                           `json:"BdfId,omitempty" xml:"BdfId,omitempty"`
-	BurstingEnabled               *bool                                             `json:"BurstingEnabled,omitempty" xml:"BurstingEnabled,omitempty"`
-	Category                      *string                                           `json:"Category,omitempty" xml:"Category,omitempty"`
-	CreationTime                  *string                                           `json:"CreationTime,omitempty" xml:"CreationTime,omitempty"`
+	AttachedTime         *string                                        `json:"AttachedTime,omitempty" xml:"AttachedTime,omitempty"`
+	Attachments          *DescribeDisksResponseBodyDisksDiskAttachments `json:"Attachments,omitempty" xml:"Attachments,omitempty" type:"Struct"`
+	AutoSnapshotPolicyId *string                                        `json:"AutoSnapshotPolicyId,omitempty" xml:"AutoSnapshotPolicyId,omitempty"`
+	BdfId                *string                                        `json:"BdfId,omitempty" xml:"BdfId,omitempty"`
+	BurstingEnabled      *bool                                          `json:"BurstingEnabled,omitempty" xml:"BurstingEnabled,omitempty"`
+	Category             *string                                        `json:"Category,omitempty" xml:"Category,omitempty"`
+	CreationTime         *string                                        `json:"CreationTime,omitempty" xml:"CreationTime,omitempty"`
+	// if can be null:
+	// true
+	DataSource                    *DescribeDisksResponseBodyDisksDiskDataSource     `json:"DataSource,omitempty" xml:"DataSource,omitempty" type:"Struct"`
 	DeleteAutoSnapshot            *bool                                             `json:"DeleteAutoSnapshot,omitempty" xml:"DeleteAutoSnapshot,omitempty"`
 	DeleteWithInstance            *bool                                             `json:"DeleteWithInstance,omitempty" xml:"DeleteWithInstance,omitempty"`
 	Description                   *string                                           `json:"Description,omitempty" xml:"Description,omitempty"`
@@ -199,10 +202,14 @@ type DescribeDisksResponseBodyDisksDisk struct {
 	Portable                      *bool                                             `json:"Portable,omitempty" xml:"Portable,omitempty"`
 	ProductCode                   *string                                           `json:"ProductCode,omitempty" xml:"ProductCode,omitempty"`
 	ProvisionedIops               *int64                                            `json:"ProvisionedIops,omitempty" xml:"ProvisionedIops,omitempty"`
-	RegionId                      *string                                           `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	ResourceGroupId               *string                                           `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
-	SerialNumber                  *string                                           `json:"SerialNumber,omitempty" xml:"SerialNumber,omitempty"`
-	Size                          *int32                                            `json:"Size,omitempty" xml:"Size,omitempty"`
+	// example:
+	//
+	// ReadWrite
+	ReadWriteMode   *string `json:"ReadWriteMode,omitempty" xml:"ReadWriteMode,omitempty"`
+	RegionId        *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
+	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
+	SerialNumber    *string `json:"SerialNumber,omitempty" xml:"SerialNumber,omitempty"`
+	Size            *int32  `json:"Size,omitempty" xml:"Size,omitempty"`
 	// example:
 	//
 	// d-123*********
@@ -254,6 +261,10 @@ func (s *DescribeDisksResponseBodyDisksDisk) GetCategory() *string {
 
 func (s *DescribeDisksResponseBodyDisksDisk) GetCreationTime() *string {
 	return s.CreationTime
+}
+
+func (s *DescribeDisksResponseBodyDisksDisk) GetDataSource() *DescribeDisksResponseBodyDisksDiskDataSource {
+	return s.DataSource
 }
 
 func (s *DescribeDisksResponseBodyDisksDisk) GetDeleteAutoSnapshot() *bool {
@@ -364,6 +375,10 @@ func (s *DescribeDisksResponseBodyDisksDisk) GetProvisionedIops() *int64 {
 	return s.ProvisionedIops
 }
 
+func (s *DescribeDisksResponseBodyDisksDisk) GetReadWriteMode() *string {
+	return s.ReadWriteMode
+}
+
 func (s *DescribeDisksResponseBodyDisksDisk) GetRegionId() *string {
 	return s.RegionId
 }
@@ -460,6 +475,11 @@ func (s *DescribeDisksResponseBodyDisksDisk) SetCategory(v string) *DescribeDisk
 
 func (s *DescribeDisksResponseBodyDisksDisk) SetCreationTime(v string) *DescribeDisksResponseBodyDisksDisk {
 	s.CreationTime = &v
+	return s
+}
+
+func (s *DescribeDisksResponseBodyDisksDisk) SetDataSource(v *DescribeDisksResponseBodyDisksDiskDataSource) *DescribeDisksResponseBodyDisksDisk {
+	s.DataSource = v
 	return s
 }
 
@@ -598,6 +618,11 @@ func (s *DescribeDisksResponseBodyDisksDisk) SetProvisionedIops(v int64) *Descri
 	return s
 }
 
+func (s *DescribeDisksResponseBodyDisksDisk) SetReadWriteMode(v string) *DescribeDisksResponseBodyDisksDisk {
+	s.ReadWriteMode = &v
+	return s
+}
+
 func (s *DescribeDisksResponseBodyDisksDisk) SetRegionId(v string) *DescribeDisksResponseBodyDisksDisk {
 	s.RegionId = &v
 	return s
@@ -681,6 +706,11 @@ func (s *DescribeDisksResponseBodyDisksDisk) SetZoneId(v string) *DescribeDisksR
 func (s *DescribeDisksResponseBodyDisksDisk) Validate() error {
 	if s.Attachments != nil {
 		if err := s.Attachments.Validate(); err != nil {
+			return err
+		}
+	}
+	if s.DataSource != nil {
+		if err := s.DataSource.Validate(); err != nil {
 			return err
 		}
 	}
@@ -783,6 +813,41 @@ func (s *DescribeDisksResponseBodyDisksDiskAttachmentsAttachment) SetInstanceId(
 }
 
 func (s *DescribeDisksResponseBodyDisksDiskAttachmentsAttachment) Validate() error {
+	return dara.Validate(s)
+}
+
+type DescribeDisksResponseBodyDisksDiskDataSource struct {
+	Id   *string `json:"Id,omitempty" xml:"Id,omitempty"`
+	Type *string `json:"Type,omitempty" xml:"Type,omitempty"`
+}
+
+func (s DescribeDisksResponseBodyDisksDiskDataSource) String() string {
+	return dara.Prettify(s)
+}
+
+func (s DescribeDisksResponseBodyDisksDiskDataSource) GoString() string {
+	return s.String()
+}
+
+func (s *DescribeDisksResponseBodyDisksDiskDataSource) GetId() *string {
+	return s.Id
+}
+
+func (s *DescribeDisksResponseBodyDisksDiskDataSource) GetType() *string {
+	return s.Type
+}
+
+func (s *DescribeDisksResponseBodyDisksDiskDataSource) SetId(v string) *DescribeDisksResponseBodyDisksDiskDataSource {
+	s.Id = &v
+	return s
+}
+
+func (s *DescribeDisksResponseBodyDisksDiskDataSource) SetType(v string) *DescribeDisksResponseBodyDisksDiskDataSource {
+	s.Type = &v
+	return s
+}
+
+func (s *DescribeDisksResponseBodyDisksDiskDataSource) Validate() error {
 	return dara.Validate(s)
 }
 

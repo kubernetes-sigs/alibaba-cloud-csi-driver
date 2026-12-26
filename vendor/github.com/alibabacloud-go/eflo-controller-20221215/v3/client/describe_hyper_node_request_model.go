@@ -14,7 +14,7 @@ type iDescribeHyperNodeRequest interface {
 }
 
 type DescribeHyperNodeRequest struct {
-	// The hypernode ID.
+	// The ID of the supernode.
 	//
 	// This parameter is required.
 	//

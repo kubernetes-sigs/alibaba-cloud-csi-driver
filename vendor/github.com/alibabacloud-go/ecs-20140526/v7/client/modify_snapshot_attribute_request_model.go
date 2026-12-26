@@ -30,21 +30,21 @@ type iModifySnapshotAttributeRequest interface {
 }
 
 type ModifySnapshotAttributeRequest struct {
-	// The snapshot description. It can be empty or up to 256 characters in length. It cannot start with http:// or https://.
+	// The description of the snapshot. The description can be empty and can be up to 256 characters in length. It cannot start with http:// or https://.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// Specifies whether to disable the instant access feature. Valid values:
+	// Specifies whether to trigger a shutdown of the snapshot instant access (active) feature. Valid values:
 	//
-	// 	- true
+	// - true: Triggers a shutdown of the snapshot instant access (active) feature.
 	//
-	// 	- false
+	// - false: Does not trigger a shutdown of the snapshot instant access (active) feature.
 	//
 	// Default value: false.
 	//
-	// >  This parameter is no longer used. By default, new standard snapshots of Enterprise SSDs (ESSDs) are upgraded to instant access snapshots free of charge without the need for additional configurations. For more information, see [Use the instant access feature](https://help.aliyun.com/document_detail/193667.html).
+	// > **[Deprecated]*	- This parameter is deprecated. Standard snapshots of an ESSD disk (enterprise SSD, not standard SSD) are upgraded to [instant access by default](https://help.aliyun.com/document_detail/193667.html). You do not need to perform additional configurations, and no additional fees are incurred.
 	//
 	// example:
 	//
@@ -54,15 +54,15 @@ type ModifySnapshotAttributeRequest struct {
 	OwnerId              *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The retention period of the snapshot. After you specify this parameter, the end time of the new retention period is the specified number of days apart from the **creation time*	- of the snapshot, which follows the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format and is displayed in UTC. Valid values: 1 to 65536.
+	// The retention period of the snapshot in days. When you specify this parameter, the retention period is calculated from the **creation time*	- of the snapshot. The creation time is represented in the ISO 8601 standard in the yyyy-MM-ddTHH:mm:ssZ format and displayed in UTC. Valid values: 1 to 65536.
 	//
-	// >  You can extend the retention period of the snapshot and cannot shorten the retention period.
+	// >The retention period of a snapshot can only be extended. You cannot shorten the existing retention period of a snapshot.
 	//
 	// example:
 	//
 	// 10
 	RetentionDays *int32 `json:"RetentionDays,omitempty" xml:"RetentionDays,omitempty"`
-	// The ID of the snapshot.
+	// The snapshot ID.
 	//
 	// This parameter is required.
 	//
@@ -70,9 +70,7 @@ type ModifySnapshotAttributeRequest struct {
 	//
 	// s-bp199lyny9bb47pa****
 	SnapshotId *string `json:"SnapshotId,omitempty" xml:"SnapshotId,omitempty"`
-	// The name of the snapshot. The name must be 2 to 128 characters in length. It must start with a letter and cannot start with http:// or https://. It can contain letters, digits, colons (:), underscores (_), and hyphens (-).
-	//
-	// The name cannot start with auto because snapshots whose names start with auto are recognized as automatic snapshots.
+	// The display name of the snapshot. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with http:// or https://. It can contain digits, colons (:), underscores (_), and hyphens (-). To prevent name conflicts with automatic snapshots, the name cannot start with auto.
 	//
 	// example:
 	//

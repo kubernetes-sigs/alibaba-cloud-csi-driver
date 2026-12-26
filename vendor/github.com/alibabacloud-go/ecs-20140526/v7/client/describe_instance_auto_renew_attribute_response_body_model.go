@@ -41,7 +41,7 @@ type DescribeInstanceAutoRenewAttributeResponseBody struct {
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The total number of queried instances.
+	// The total number of instances returned.
 	//
 	// example:
 	//

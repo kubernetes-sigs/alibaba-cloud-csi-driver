@@ -46,31 +46,31 @@ type iDescribeHyperNodeResponseBody interface {
 }
 
 type DescribeHyperNodeResponseBody struct {
-	// The cluster ID.
+	// The ID of the cluster.
 	//
 	// example:
 	//
 	// i119982311660892626523
 	ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-	// The cluster name.
+	// The name of the cluster.
 	//
 	// example:
 	//
 	// Standard_Cluster
 	ClusterName *string `json:"ClusterName,omitempty" xml:"ClusterName,omitempty"`
-	// The creation time. The time is in ISO 8601 format. The Z in the example indicates UTC.
+	// The creation time in ISO 8601 format. The Z in the example indicates UTC.
 	//
 	// example:
 	//
 	// 2022-11-30T02:00:00.852Z
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The expiration time. The time is in ISO 8601 format.
+	// The expiration time in ISO 8601 format.
 	//
 	// example:
 	//
 	// 2125-06-24T16:52:44.318000
 	ExpireTime *string `json:"ExpireTime,omitempty" xml:"ExpireTime,omitempty"`
-	// Indicates whether file storage mounting is supported.
+	// Indicates whether file system mounting is supported.
 	//
 	// example:
 	//
@@ -88,7 +88,7 @@ type DescribeHyperNodeResponseBody struct {
 	//
 	// A1
 	HpnZone *string `json:"HpnZone,omitempty" xml:"HpnZone,omitempty"`
-	// The hypernode ID.
+	// The ID of the supernode.
 	//
 	// example:
 	//
@@ -100,13 +100,13 @@ type DescribeHyperNodeResponseBody struct {
 	//
 	// efg1.nvga1
 	MachineType *string `json:"MachineType,omitempty" xml:"MachineType,omitempty"`
-	// The node group ID.
+	// The ID of the node group.
 	//
 	// example:
 	//
 	// ng-ec3c96ff0aa4c60d
 	NodeGroupId *string `json:"NodeGroupId,omitempty" xml:"NodeGroupId,omitempty"`
-	// The node group name.
+	// The name of the node group.
 	//
 	// example:
 	//
@@ -114,7 +114,7 @@ type DescribeHyperNodeResponseBody struct {
 	NodeGroupName *string `json:"NodeGroupName,omitempty" xml:"NodeGroupName,omitempty"`
 	// The list of nodes.
 	Nodes []*DescribeHyperNodeResponseBodyNodes `json:"Nodes,omitempty" xml:"Nodes,omitempty" type:"Repeated"`
-	// The hypernode status.
+	// The status of the supernode.
 	//
 	// example:
 	//
@@ -126,7 +126,7 @@ type DescribeHyperNodeResponseBody struct {
 	//
 	// D6058705-1C45-35C9-9461-02504897D4D0
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The resource group ID.
+	// The ID of the resource group.
 	//
 	// example:
 	//
@@ -134,7 +134,7 @@ type DescribeHyperNodeResponseBody struct {
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	// Deprecated
 	//
-	// The node status.
+	// The status of the node.
 	//
 	// example:
 	//
@@ -323,7 +323,7 @@ func (s *DescribeHyperNodeResponseBody) Validate() error {
 }
 
 type DescribeHyperNodeResponseBodyNodes struct {
-	// The disk information.
+	// The cloud disk information.
 	Disks []*DescribeHyperNodeResponseBodyNodesDisks `json:"Disks,omitempty" xml:"Disks,omitempty" type:"Repeated"`
 	// The hostname.
 	//
@@ -331,13 +331,13 @@ type DescribeHyperNodeResponseBodyNodes struct {
 	//
 	// 457db5ca-241d-11ed-9fd7-acde48001122
 	Hostname *string `json:"Hostname,omitempty" xml:"Hostname,omitempty"`
-	// The image ID.
+	// The ID of the image.
 	//
 	// example:
 	//
 	// i190297201669099844192
 	ImageId *string `json:"ImageId,omitempty" xml:"ImageId,omitempty"`
-	// The image name.
+	// The name of the image.
 	//
 	// example:
 	//
@@ -345,13 +345,13 @@ type DescribeHyperNodeResponseBodyNodes struct {
 	ImageName *string `json:"ImageName,omitempty" xml:"ImageName,omitempty"`
 	// The network information.
 	Networks *DescribeHyperNodeResponseBodyNodesNetworks `json:"Networks,omitempty" xml:"Networks,omitempty" type:"Struct"`
-	// The node ID.
+	// The ID of the node.
 	//
 	// example:
 	//
 	// e01-cn-zvp2tgykr0b
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The node status.
+	// The status of the node.
 	//
 	// example:
 	//
@@ -485,43 +485,76 @@ func (s *DescribeHyperNodeResponseBodyNodes) Validate() error {
 }
 
 type DescribeHyperNodeResponseBodyNodesDisks struct {
-	// The packet category. Valid values:
+	// The data packet classification. Valid values:
 	//
-	// - **DOWNLINK_PACKET**: downlink packet.
+	// - **DOWNLINK_PACKET**: downlink packets
 	//
-	// - **UPLINK_PACKET**: uplink packet.
+	// - **UPLINK_PACKET**: uplink packets
 	//
 	// example:
 	//
 	// DOWNLINK_PACKET
 	Category *string `json:"Category,omitempty" xml:"Category,omitempty"`
-	// The disk ID.
+	// The ID of the cloud disk.
 	//
 	// example:
 	//
 	// d-bp1564bcc2306uui4zpk
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// The performance level (PL) of the cloud disk when an ESSD is created as the system cloud disk. Settings:
+	// Indicates whether the system cloud disk is encrypted. Valid values:
 	//
-	// - PL0: A maximum of 10,000 random read/write IOPS per standard SSD.
+	// - true: The disk is encrypted.
 	//
-	// - PL1: A maximum of 50,000 random read/write IOPS per standard SSD.
+	// - false: The disk is not encrypted.
+	//
+	// Default value: false.
+	//
+	//
+	// 	Notice: When you create a cloud disk from an encrypted snapshot by using a shared encrypted image, you must specify the request parameter Encrypted=true for the cloud disk to ensure that the created cloud disk is encrypted by using the recipient\"s key.
+	//
+	// > System cloud disk encryption during instance creation is not supported in Hong Kong (China) Zone D and Singapore Zone A.
+	//
+	// example:
+	//
+	// false
+	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
+	// The KMS key ID corresponding to the system cloud disk.
+	//
+	// If the Encrypted parameter is set to true and the KMSKeyId parameter is not specified, the default key is used for encryption, and the KMSKeyId value is returned after the instance is created.
+	//
+	// - If the cloud disk is created from an unshared encrypted snapshot, the encryption key used for the snapshot is used by default.
+	//
+	// - If the cloud disk is created from a shared encrypted snapshot, the service key is used by default.
+	//
+	// - If the cloud disk is created in a region where account-level default encryption for Block Storage is enabled, the specified account-level key is used by default.
+	//
+	// - In other cases, the service key is used by default.
+	//
+	// example:
+	//
+	// 67d1dc19-663a-447e-9f0c-7bee2d30c8aa
+	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
+	// The performance level of the ESSD when it is used as the system cloud disk. Valid values:
+	//
+	// - PL0: A single disk can deliver up to 10,000 random read/write IOPS.
+	//
+	// - PL1: A single disk can deliver up to 50,000 random read/write IOPS.
 	//
 	// example:
 	//
 	// PL0
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
-	// The disk size. Unit: GiB.
+	// The size of the cloud disk. Unit: GiB.
 	//
 	// example:
 	//
 	// 5
 	Size *int32 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The disk type. Valid values:
+	// The type of the cloud disk. Valid values:
 	//
-	// - system: system cloud disk.
+	// - system: system cloud disk
 	//
-	// - data: data cloud disk.
+	// - data: data cloud disk
 	//
 	// example:
 	//
@@ -543,6 +576,14 @@ func (s *DescribeHyperNodeResponseBodyNodesDisks) GetCategory() *string {
 
 func (s *DescribeHyperNodeResponseBodyNodesDisks) GetDiskId() *string {
 	return s.DiskId
+}
+
+func (s *DescribeHyperNodeResponseBodyNodesDisks) GetEncrypted() *bool {
+	return s.Encrypted
+}
+
+func (s *DescribeHyperNodeResponseBodyNodesDisks) GetKMSKeyId() *string {
+	return s.KMSKeyId
 }
 
 func (s *DescribeHyperNodeResponseBodyNodesDisks) GetPerformanceLevel() *string {
@@ -567,6 +608,16 @@ func (s *DescribeHyperNodeResponseBodyNodesDisks) SetDiskId(v string) *DescribeH
 	return s
 }
 
+func (s *DescribeHyperNodeResponseBodyNodesDisks) SetEncrypted(v bool) *DescribeHyperNodeResponseBodyNodesDisks {
+	s.Encrypted = &v
+	return s
+}
+
+func (s *DescribeHyperNodeResponseBodyNodesDisks) SetKMSKeyId(v string) *DescribeHyperNodeResponseBodyNodesDisks {
+	s.KMSKeyId = &v
+	return s
+}
+
 func (s *DescribeHyperNodeResponseBodyNodesDisks) SetPerformanceLevel(v string) *DescribeHyperNodeResponseBodyNodesDisks {
 	s.PerformanceLevel = &v
 	return s
@@ -587,7 +638,7 @@ func (s *DescribeHyperNodeResponseBodyNodesDisks) Validate() error {
 }
 
 type DescribeHyperNodeResponseBodyNodesNetworks struct {
-	// The bond interface name of the machine.
+	// The name of the network interface.
 	//
 	// example:
 	//

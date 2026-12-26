@@ -18,11 +18,11 @@ type iModifyInvocationAttributeResponseBody interface {
 type ModifyInvocationAttributeResponseBody struct {
 	// The command ID.
 	//
-	// 	- A new command is added and the `CommandId` value of the new command is returned only when `CommandContent` is changed.
+	//    - A new command is created and the new `CommandId` is returned only when `CommandContent` is changed.
 	//
-	// 	- No new command is added and the `CommandId` value of the command that is running is returned if `CommandContent` is not changed.
+	//    - If `CommandContent` is not changed, no new command is created, and the `CommandId` of the currently executed command is returned.
 	//
-	// 	- If you set `KeepCommand` to `true` when you called the [InvokeCommand](https://help.aliyun.com/document_detail/64841.html) or [RunCommand](https://help.aliyun.com/document_detail/141751.html) operation, a new command is added and retained. Otherwise, commands related to the task are deleted after all executions of the task are complete or the task is manually stopped.
+	//    - If you call [InvokeCommand](https://help.aliyun.com/document_detail/64841.html) or set `KeepCommand` to `true` when you call [RunCommand](https://help.aliyun.com/document_detail/141751.html), the new command is retained. Otherwise, all commands associated with the task are deleted when the task is completed or manually stopped.
 	//
 	// example:
 	//

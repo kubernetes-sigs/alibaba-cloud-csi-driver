@@ -14,7 +14,7 @@ type iCreateDirResponseBody interface {
 }
 
 type CreateDirResponseBody struct {
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

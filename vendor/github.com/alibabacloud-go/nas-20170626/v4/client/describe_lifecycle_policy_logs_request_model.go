@@ -20,7 +20,7 @@ type iDescribeLifecyclePolicyLogsRequest interface {
 }
 
 type DescribeLifecyclePolicyLogsRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// This parameter is required.
 	//
@@ -28,7 +28,7 @@ type DescribeLifecyclePolicyLogsRequest struct {
 	//
 	// bmcpfs-030wldnqm8evtpy****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The ID of the lifecycle management policy.
+	// The ID of the lifecycle policy.
 	//
 	// This parameter is required.
 	//
@@ -36,17 +36,13 @@ type DescribeLifecyclePolicyLogsRequest struct {
 	//
 	// lc-xxx
 	LifecyclePolicyId *string `json:"LifecyclePolicyId,omitempty" xml:"LifecyclePolicyId,omitempty"`
-	// The page number.
-	//
-	// Default value: 1.
+	// The page number. Default value: 1.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of log entries per page.
-	//
-	// Valid values: 1 to 100. Default value: 10.
+	// The number of entries per page. Valid values: 1 to 100. Default value: 10.
 	//
 	// example:
 	//

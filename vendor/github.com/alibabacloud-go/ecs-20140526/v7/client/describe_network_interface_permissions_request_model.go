@@ -30,13 +30,13 @@ type iDescribeNetworkInterfacePermissionsRequest interface {
 }
 
 type DescribeNetworkInterfacePermissionsRequest struct {
-	// The ID of ENI N. You must specify `NetworkInterfaceId` or `NetworkInterfacePermissionId.N` to determine the query range.
+	// The ID of the network interface controller (NIC). You must specify NetworkInterfaceId or NetworkInterfacePermissionId.N to determine the query scope.
 	//
 	// example:
 	//
 	// eni-bp17pdijfczax****
 	NetworkInterfaceId *string `json:"NetworkInterfaceId,omitempty" xml:"NetworkInterfaceId,omitempty"`
-	// The IDs of ENI permissions. You can specify up to 100 ENI permission IDs.
+	// The list of network interface controller (NIC) permission IDs. Number of elements: 1 to 100.
 	//
 	// example:
 	//
@@ -44,27 +44,27 @@ type DescribeNetworkInterfacePermissionsRequest struct {
 	NetworkInterfacePermissionId []*string `json:"NetworkInterfacePermissionId,omitempty" xml:"NetworkInterfacePermissionId,omitempty" type:"Repeated"`
 	OwnerAccount                 *string   `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                      *int64    `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The page number.
+	// The page number of the network interface controller (NIC) permission list.
 	//
-	// Pages start from page 1.
+	// Starting value: 1
 	//
-	// Default value: 1.
+	// Default value: 1
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of entries per page.
+	// The number of entries per page in a paged query.
 	//
-	// Maximum value: 100.
+	// Maximum value: 100
 	//
-	// Default value: 10.
+	// Default value: 10
 	//
 	// example:
 	//
 	// 10
 	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The region ID of the ENI permission. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the network interface controller (NIC) permission. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//

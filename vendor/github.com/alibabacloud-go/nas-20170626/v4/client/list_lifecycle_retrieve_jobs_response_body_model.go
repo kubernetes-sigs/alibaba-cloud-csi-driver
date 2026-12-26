@@ -24,13 +24,13 @@ type iListLifecycleRetrieveJobsResponseBody interface {
 type ListLifecycleRetrieveJobsResponseBody struct {
 	// The collection of data retrieval task information.
 	LifecycleRetrieveJobs []*ListLifecycleRetrieveJobsResponseBodyLifecycleRetrieveJobs `json:"LifecycleRetrieveJobs,omitempty" xml:"LifecycleRetrieveJobs,omitempty" type:"Repeated"`
-	// The page number of the list.
+	// The page number.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of data retrieval tasks on each page.
+	// The number of data retrieval tasks per page.
 	//
 	// example:
 	//
@@ -125,27 +125,27 @@ type ListLifecycleRetrieveJobsResponseBodyLifecycleRetrieveJobs struct {
 	//
 	// 2021-02-30T10:08:08Z
 	CreateTime *string `json:"CreateTime,omitempty" xml:"CreateTime,omitempty"`
-	// The total number of files read by the data retrieval task.
+	// The total number of files read during the execution of the data retrieval task.
 	//
 	// example:
 	//
 	// 100
 	DiscoveredFileCount *int64 `json:"DiscoveredFileCount,omitempty" xml:"DiscoveredFileCount,omitempty"`
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// example:
 	//
 	// 31a8e4****
 	FileSystemId *string `json:"FileSystemId,omitempty" xml:"FileSystemId,omitempty"`
-	// The data retrieval task ID.
+	// The ID of the data retrieval task.
 	//
 	// example:
 	//
 	// lrj-nfstest-ia-160****853-hshvw
 	JobId *string `json:"JobId,omitempty" xml:"JobId,omitempty"`
-	// The execution paths of the data retrieval task.
+	// The execution paths specified for the retrieval task.
 	Paths []*string `json:"Paths,omitempty" xml:"Paths,omitempty" type:"Repeated"`
-	// The number of files that are successfully retrieved by the data retrieval task.
+	// The number of files successfully retrieved during the execution of the data retrieval task.
 	//
 	// example:
 	//
@@ -165,17 +165,17 @@ type ListLifecycleRetrieveJobsResponseBodyLifecycleRetrieveJobs struct {
 	//
 	// completed
 	Status *string `json:"Status,omitempty" xml:"Status,omitempty"`
-	// The storage class. Valid values:
+	// The tiered storage type. Valid values:
 	//
 	// - InfrequentAccess: IA storage class.
 	//
-	// - Archive: Archive storage.
+	// - Archive: Archive storage class.
 	//
 	// example:
 	//
 	// InfrequentAccess
 	StorageType *string `json:"StorageType,omitempty" xml:"StorageType,omitempty"`
-	// The time when the task was last updated.
+	// The time when the task was updated.
 	//
 	// The time follows the ISO 8601 standard in the `yyyy-MM-ddTHH:mm:ssZ` format.
 	//

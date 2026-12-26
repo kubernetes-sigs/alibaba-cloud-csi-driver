@@ -25,7 +25,7 @@ type iDescribeInstancesResponseBody interface {
 
 type DescribeInstancesResponseBody struct {
 	Instances *DescribeInstancesResponseBodyInstances `json:"Instances,omitempty" xml:"Instances,omitempty" type:"Struct"`
-	// A pagination token. It can be used in the next request to retrieve a new page of results. If NextToken is empty, no next page exists.
+	// The pagination token returned by this call.
 	//
 	// example:
 	//
@@ -37,7 +37,7 @@ type DescribeInstancesResponseBody struct {
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of entries per page.
+	// The number of entries per page specified in the request.
 	//
 	// example:
 	//
@@ -49,9 +49,9 @@ type DescribeInstancesResponseBody struct {
 	//
 	// 473469C7-AA6F-4DC5-B3DB-A3DC0DE3C83E
 	RequestId *string `json:"RequestId,omitempty" xml:"RequestId,omitempty"`
-	// The total number of instances queried.
+	// The total number of instances returned.
 	//
-	// >  If you specify the `MaxResults` and `NextToken` request parameters to perform a paged query, the value of the `TotalCount` response parameter is invalid.
+	// > When you use the `MaxResults` and `NextToken` parameters for paging in a paged query, the returned value of the `TotalCount` parameter is meaningless.
 	//
 	// example:
 	//
@@ -223,6 +223,7 @@ type DescribeInstancesResponseBodyInstancesInstance struct {
 	ResourceGroupId            *string                                                                   `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	SaleCycle                  *string                                                                   `json:"SaleCycle,omitempty" xml:"SaleCycle,omitempty"`
 	SecurityGroupIds           *DescribeInstancesResponseBodyInstancesInstanceSecurityGroupIds           `json:"SecurityGroupIds,omitempty" xml:"SecurityGroupIds,omitempty" type:"Struct"`
+	SecurityOptions            *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions            `json:"SecurityOptions,omitempty" xml:"SecurityOptions,omitempty" type:"Struct"`
 	SerialNumber               *string                                                                   `json:"SerialNumber,omitempty" xml:"SerialNumber,omitempty"`
 	SpotDuration               *int32                                                                    `json:"SpotDuration,omitempty" xml:"SpotDuration,omitempty"`
 	SpotInterruptionBehavior   *string                                                                   `json:"SpotInterruptionBehavior,omitempty" xml:"SpotInterruptionBehavior,omitempty"`
@@ -467,6 +468,10 @@ func (s *DescribeInstancesResponseBodyInstancesInstance) GetSaleCycle() *string 
 
 func (s *DescribeInstancesResponseBodyInstancesInstance) GetSecurityGroupIds() *DescribeInstancesResponseBodyInstancesInstanceSecurityGroupIds {
 	return s.SecurityGroupIds
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstance) GetSecurityOptions() *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions {
+	return s.SecurityOptions
 }
 
 func (s *DescribeInstancesResponseBodyInstancesInstance) GetSerialNumber() *string {
@@ -797,6 +802,11 @@ func (s *DescribeInstancesResponseBodyInstancesInstance) SetSecurityGroupIds(v *
 	return s
 }
 
+func (s *DescribeInstancesResponseBodyInstancesInstance) SetSecurityOptions(v *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions) *DescribeInstancesResponseBodyInstancesInstance {
+	s.SecurityOptions = v
+	return s
+}
+
 func (s *DescribeInstancesResponseBodyInstancesInstance) SetSerialNumber(v string) *DescribeInstancesResponseBodyInstancesInstance {
 	s.SerialNumber = &v
 	return s
@@ -943,6 +953,11 @@ func (s *DescribeInstancesResponseBodyInstancesInstance) Validate() error {
 			return err
 		}
 	}
+	if s.SecurityOptions != nil {
+		if err := s.SecurityOptions.Validate(); err != nil {
+			return err
+		}
+	}
 	if s.Tags != nil {
 		if err := s.Tags.Validate(); err != nil {
 			return err
@@ -957,8 +972,12 @@ func (s *DescribeInstancesResponseBodyInstancesInstance) Validate() error {
 }
 
 type DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo struct {
-	EnableHighDensityMode *bool   `json:"EnableHighDensityMode,omitempty" xml:"EnableHighDensityMode,omitempty"`
-	NodeSerialNumber      *string `json:"NodeSerialNumber,omitempty" xml:"NodeSerialNumber,omitempty"`
+	EnableHighDensityMode *bool `json:"EnableHighDensityMode,omitempty" xml:"EnableHighDensityMode,omitempty"`
+	// example:
+	//
+	// mh-f2d3647ca21****
+	ManagedHostId    *string `json:"ManagedHostId,omitempty" xml:"ManagedHostId,omitempty"`
+	NodeSerialNumber *string `json:"NodeSerialNumber,omitempty" xml:"NodeSerialNumber,omitempty"`
 }
 
 func (s DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo) String() string {
@@ -973,12 +992,21 @@ func (s *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo) GetEnable
 	return s.EnableHighDensityMode
 }
 
+func (s *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo) GetManagedHostId() *string {
+	return s.ManagedHostId
+}
+
 func (s *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo) GetNodeSerialNumber() *string {
 	return s.NodeSerialNumber
 }
 
 func (s *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo) SetEnableHighDensityMode(v bool) *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo {
 	s.EnableHighDensityMode = &v
+	return s
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo) SetManagedHostId(v string) *DescribeInstancesResponseBodyInstancesInstanceAdditionalInfo {
+	s.ManagedHostId = &v
 	return s
 }
 
@@ -1383,6 +1411,7 @@ type DescribeInstancesResponseBodyInstancesInstanceMetadataOptions struct {
 	HttpEndpoint            *string `json:"HttpEndpoint,omitempty" xml:"HttpEndpoint,omitempty"`
 	HttpPutResponseHopLimit *int32  `json:"HttpPutResponseHopLimit,omitempty" xml:"HttpPutResponseHopLimit,omitempty"`
 	HttpTokens              *string `json:"HttpTokens,omitempty" xml:"HttpTokens,omitempty"`
+	InstanceMetadataTags    *string `json:"InstanceMetadataTags,omitempty" xml:"InstanceMetadataTags,omitempty"`
 }
 
 func (s DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) String() string {
@@ -1405,6 +1434,10 @@ func (s *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) GetHttpT
 	return s.HttpTokens
 }
 
+func (s *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) GetInstanceMetadataTags() *string {
+	return s.InstanceMetadataTags
+}
+
 func (s *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) SetHttpEndpoint(v string) *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions {
 	s.HttpEndpoint = &v
 	return s
@@ -1417,6 +1450,11 @@ func (s *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) SetHttpP
 
 func (s *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) SetHttpTokens(v string) *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions {
 	s.HttpTokens = &v
+	return s
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions) SetInstanceMetadataTags(v string) *DescribeInstancesResponseBodyInstancesInstanceMetadataOptions {
+	s.InstanceMetadataTags = &v
 	return s
 }
 
@@ -1727,6 +1765,7 @@ func (s *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkI
 
 type DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set struct {
 	Ipv6Address *string `json:"Ipv6Address,omitempty" xml:"Ipv6Address,omitempty"`
+	Primary     *bool   `json:"Primary,omitempty" xml:"Primary,omitempty"`
 }
 
 func (s DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set) String() string {
@@ -1741,8 +1780,17 @@ func (s *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkI
 	return s.Ipv6Address
 }
 
+func (s *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set) GetPrimary() *bool {
+	return s.Primary
+}
+
 func (s *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set) SetIpv6Address(v string) *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set {
 	s.Ipv6Address = &v
+	return s
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set) SetPrimary(v bool) *DescribeInstancesResponseBodyInstancesInstanceNetworkInterfacesNetworkInterfaceIpv6SetsIpv6Set {
+	s.Primary = &v
 	return s
 }
 
@@ -2035,6 +2083,31 @@ func (s *DescribeInstancesResponseBodyInstancesInstanceSecurityGroupIds) SetSecu
 }
 
 func (s *DescribeInstancesResponseBodyInstancesInstanceSecurityGroupIds) Validate() error {
+	return dara.Validate(s)
+}
+
+type DescribeInstancesResponseBodyInstancesInstanceSecurityOptions struct {
+	EnableSecureBoot *bool `json:"EnableSecureBoot,omitempty" xml:"EnableSecureBoot,omitempty"`
+}
+
+func (s DescribeInstancesResponseBodyInstancesInstanceSecurityOptions) String() string {
+	return dara.Prettify(s)
+}
+
+func (s DescribeInstancesResponseBodyInstancesInstanceSecurityOptions) GoString() string {
+	return s.String()
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions) GetEnableSecureBoot() *bool {
+	return s.EnableSecureBoot
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions) SetEnableSecureBoot(v bool) *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions {
+	s.EnableSecureBoot = &v
+	return s
+}
+
+func (s *DescribeInstancesResponseBodyInstancesInstanceSecurityOptions) Validate() error {
 	return dara.Validate(s)
 }
 

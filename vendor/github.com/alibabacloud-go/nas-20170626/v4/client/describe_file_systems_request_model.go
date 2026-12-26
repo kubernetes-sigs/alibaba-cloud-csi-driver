@@ -28,15 +28,15 @@ type iDescribeFileSystemsRequest interface {
 }
 
 type DescribeFileSystemsRequest struct {
-	// The file system ID.
+	// The ID of the file system.
 	//
 	// - General-purpose NAS: 31a8e4****.
 	//
-	// - Extreme NAS: must start with extreme-, such as extreme-0015****.
+	// - Extreme NAS: must start with extreme-, for example, extreme-0015****.
 	//
-	// - CPFS (locally redundant): must start with cpfs-, such as cpfs-125487****.
+	// - Cloud Paralleled File System (CPFS) (locally redundant edition): must start with cpfs-, for example, cpfs-125487****.
 	//
-	// - CPFS SE (zone-redundant): must start with cpfsse-, such as cpfsse-022c71b134****.
+	// - CPFS SE (zone-redundant edition): must start with cpfsse-, for example, cpfsse-022c71b134****.
 	//
 	// example:
 	//
@@ -46,17 +46,17 @@ type DescribeFileSystemsRequest struct {
 	//
 	// Valid values:
 	//
-	// - all (default): queries all types.
+	// - all (default): Queries all types.
 	//
 	// - standard: General-purpose NAS.
 	//
 	// - extreme: Extreme NAS.
 	//
-	// - cpfs: Cloud Parallel File Storage (CPFS) with locally redundant storage.
+	// - cpfs: Cloud Parallel File Storage (locally redundant edition).
 	//
-	// - cpfsse: CPFS SE with zone-redundant storage.
+	// - cpfsse: Cloud Parallel File Storage SE (zone-redundant edition).
 	//
-	// > To query multiple types, separate them with commas (,).
+	// > To query multiple types, separate them with commas.
 	//
 	// example:
 	//
@@ -64,17 +64,23 @@ type DescribeFileSystemsRequest struct {
 	FileSystemType *string `json:"FileSystemType,omitempty" xml:"FileSystemType,omitempty"`
 	// The page number of the file system list.
 	//
+	// Starting value (default): 1.
+	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// The number of file systems on each page in a paging query.
+	// The number of file systems to return on each page for a paged query.
+	//
+	// Valid values for paging: 1 to 100.
+	//
+	// Default value: 10.
 	//
 	// example:
 	//
 	// 1
 	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The resource group ID.
+	// The ID of the resource group.
 	//
 	// You can view the resource group ID in the [Resource Management console](https://resourcemanager.console.aliyun.com/resource-groups?).
 	//
@@ -82,15 +88,35 @@ type DescribeFileSystemsRequest struct {
 	//
 	// rg-acfmwavnfef****
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
-	// The storage type. Currently, only CPFS for Lingjun specifications are supported for a filtered query. Other FileSystemType values are not supported. The following specifications are supported:
+	// The storage type. Currently, only the specifications of CPFS for Lingjun are supported for a filtered query. Other file system types are not supported. Valid values:
+	//
+	// - bm_advance_400
+	//
+	// - bm_advance_400_large
+	//
+	// - bm_advance_new
+	//
+	// - bm_advance_100
+	//
+	// - cpfslight_100
+	//
+	// - bm_p100_stepsize_300
+	//
+	// - bm_p400_stepsize_1
+	//
+	// - bm_p400_stepsize_300
+	//
+	// You can specify multiple specifications at the same time. Separate multiple specifications with commas. Example: bm_advance_400,bm_advance_new.
 	//
 	// example:
 	//
 	// bm_advance_400
 	StorageType *string `json:"StorageType,omitempty" xml:"StorageType,omitempty"`
-	// The tag information.
+	// The tags.
 	Tag []*DescribeFileSystemsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The VPC ID.
+	// The ID of the virtual private cloud (VPC).
+	//
+	// The VPC must be the same as that of the Elastic Computing Service (ECS) server to which you want to mount the file system.
 	//
 	// example:
 	//
@@ -198,11 +224,11 @@ type DescribeFileSystemsRequestTag struct {
 	//
 	// - Valid values of N: 1 to 20.
 	//
-	// - The tag key can be up to 128 characters in length.
+	// - Maximum length: 128 characters.
 	//
-	// - The tag key cannot start with `aliyun` or `acs:`.
+	// - Cannot start with `aliyun` or `acs:`.
 	//
-	// - The tag key cannot contain `http://` or `https://`.
+	// - Cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
@@ -212,13 +238,13 @@ type DescribeFileSystemsRequestTag struct {
 	//
 	// Limits:
 	//
-	// - N can be an integer from 1 to 20.
+	// - Valid values of N: 1 to 20.
 	//
-	// - The tag value can be up to 128 characters in length.
+	// - Maximum length: 128 characters.
 	//
-	// - The tag value cannot start with `aliyun` or `acs:`.
+	// - Cannot start with `aliyun` or `acs:`.
 	//
-	// - The tag value cannot contain `http://` or `https://`.
+	// - Cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

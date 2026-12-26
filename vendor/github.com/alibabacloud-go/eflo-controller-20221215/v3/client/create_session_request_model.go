@@ -24,13 +24,17 @@ type CreateSessionRequest struct {
 	//
 	// e01-cn-kvw44e6****
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The type of the session corresponding to the session package.
+	// The session type of the session package.
 	//
 	// example:
 	//
-	// Sol
+	// N Two types:
+	//
+	// Sol: Serial port-based [default]
+	//
+	// Assistant: Cloud Assistant-based
 	SessionType *string `json:"SessionType,omitempty" xml:"SessionType,omitempty"`
-	// The start time. The value is a 13-digit timestamp.
+	// The start time, which is a 13-digit timestamp.
 	//
 	// example:
 	//

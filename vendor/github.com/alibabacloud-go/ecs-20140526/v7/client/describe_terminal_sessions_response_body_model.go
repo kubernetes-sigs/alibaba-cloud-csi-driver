@@ -18,7 +18,7 @@ type iDescribeTerminalSessionsResponseBody interface {
 }
 
 type DescribeTerminalSessionsResponseBody struct {
-	// A pagination token. It can be used in the next request to retrieve a new page of results.
+	// The query token returned by the current call.
 	//
 	// example:
 	//

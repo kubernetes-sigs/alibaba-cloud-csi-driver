@@ -16,11 +16,11 @@ type iDescribeDiskEncryptionByDefaultStatusResponseBody interface {
 }
 
 type DescribeDiskEncryptionByDefaultStatusResponseBody struct {
-	// Indicates whether account-level default encryption of EBS resources is enabled in the region. Valid values:
+	// Indicates whether account-level default encryption for block storage is enabled. Valid values:
 	//
-	// 	- true
+	// - true: Enabled.
 	//
-	// 	- false
+	// - false: Disabled.
 	//
 	// Default value: false.
 	//

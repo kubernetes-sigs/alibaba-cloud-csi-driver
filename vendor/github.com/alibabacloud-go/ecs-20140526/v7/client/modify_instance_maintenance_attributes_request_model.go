@@ -32,29 +32,29 @@ type iModifyInstanceMaintenanceAttributesRequest interface {
 type ModifyInstanceMaintenanceAttributesRequest struct {
 	// The maintenance action. Valid values:
 	//
-	// 	- Stop: stops the instance.
+	// - Stop: The instance is stopped (that is, the instance goes down).
 	//
-	// 	- AutoRecover: automatically recovers the instance.
+	// - AutoRecover: The instance is automatically recovered.
 	//
-	// 	- AutoRedeploy: redeploys the instance, which may damage the data disks attached to the instance.
+	// - AutoRedeploy: The instance is redeployed upon downtime, with possible data disk loss.
 	//
 	// example:
 	//
 	// AutoRecover
 	ActionOnMaintenance *string `json:"ActionOnMaintenance,omitempty" xml:"ActionOnMaintenance,omitempty"`
-	// The ID of instance N. Valid values of N: 1 to 100.
+	// The instance ID. Valid values of N: 1 to 100.
 	//
 	// example:
 	//
 	// i-bp67acfmxazb4ph****
 	InstanceId []*string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty" type:"Repeated"`
-	// The maintenance windows.
+	// The list of maintenance time windows.
 	MaintenanceWindow []*ModifyInstanceMaintenanceAttributesRequestMaintenanceWindow `json:"MaintenanceWindow,omitempty" xml:"MaintenanceWindow,omitempty" type:"Repeated"`
-	// Specifies whether to send an event notification before maintenance. Valid values:
+	// Specifies whether to send an event notification before instance downtime maintenance. Valid values:
 	//
-	// 	- true
+	// - true: An event notification is sent.
 	//
-	// 	- false
+	// - false: No event notification is sent.
 	//
 	// Default value: false.
 	//
@@ -64,7 +64,7 @@ type ModifyInstanceMaintenanceAttributesRequest struct {
 	NotifyOnMaintenance *bool   `json:"NotifyOnMaintenance,omitempty" xml:"NotifyOnMaintenance,omitempty"`
 	OwnerAccount        *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId             *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the instance. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID of the instance. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -179,13 +179,13 @@ func (s *ModifyInstanceMaintenanceAttributesRequest) Validate() error {
 }
 
 type ModifyInstanceMaintenanceAttributesRequestMaintenanceWindow struct {
-	// The end time of the maintenance window. The time must be on the hour. You must configure both StartTime and EndTime. The value of EndTime must be 1 to 23 hours later than the value of StartTime. Specify the time in the `HH:mm:ss` format. The time must be in UTC+8. Set the value of N to 1.
+	// The end time of the time window. The time must be on the hour. Minutes and seconds cannot be specified. The start time and end time must be specified together, and the interval between them must be 1 to 23 hours. The time is in the UTC+8 time zone and in the `HH:mm:ss` format. Valid values of N: 1. Only one time window can be specified.
 	//
 	// example:
 	//
 	// 18:00:00
 	EndTime *string `json:"EndTime,omitempty" xml:"EndTime,omitempty"`
-	// The start time of the maintenance window. The time must be on the hour. You must configure both StartTime and EndTime. The value of EndTime must be 1 to 23 hours later than the value of StartTime. Specify the time in the `HH:mm:ss` format. The time must be in UTC+8. Set the value of N to 1.
+	// The start time of the time window. The time must be on the hour. Minutes and seconds cannot be specified. The start time and end time must be specified together, and the interval between them must be 1 to 23 hours. The time is in the UTC+8 time zone and in the `HH:mm:ss` format. Valid values of N: 1. Only one time window can be specified.
 	//
 	// example:
 	//

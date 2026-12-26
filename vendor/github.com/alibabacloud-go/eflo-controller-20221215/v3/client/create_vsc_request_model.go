@@ -24,13 +24,13 @@ type iCreateVscRequest interface {
 }
 
 type CreateVscRequest struct {
-	// A client token to ensure the idempotency of the request.
+	// The client token used to ensure idempotence.
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The ID of the node.
+	// The node ID.
 	//
 	// This parameter is required.
 	//
@@ -38,13 +38,13 @@ type CreateVscRequest struct {
 	//
 	// e01-cn-zvp2tgykr08
 	NodeId *string `json:"NodeId,omitempty" xml:"NodeId,omitempty"`
-	// The ID of the resource group.
+	// The resource group ID.
 	//
 	// example:
 	//
 	// rg-aek2xdkc6icwfha
 	ResourceGroupId *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
-	// The tags of the resource.
+	// The resource tags.
 	Tag []*CreateVscRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 	// The custom name of the VSC. The name must be unique on a single compute node.
 	//
@@ -52,7 +52,7 @@ type CreateVscRequest struct {
 	//
 	// test_name
 	VscName *string `json:"VscName,omitempty" xml:"VscName,omitempty"`
-	// The type of the VSC. Valid values: primary and standard. The default value is primary.
+	// The VSC type. Valid values: primary and standard. Default value: primary.
 	//
 	// example:
 	//

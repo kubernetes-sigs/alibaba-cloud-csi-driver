@@ -38,7 +38,7 @@ type CreateAccessRuleRequest struct {
 	//
 	// Valid values:
 	//
-	// - standard (default): General-purpose NAS.
+	// - standard: General-purpose NAS. This is the default value.
 	//
 	// - extreme: Extreme NAS.
 	//
@@ -48,21 +48,21 @@ type CreateAccessRuleRequest struct {
 	FileSystemType *string `json:"FileSystemType,omitempty" xml:"FileSystemType,omitempty"`
 	// The source IPv6 CIDR block.
 	//
-	// The value supports CIDR format and IPv6 format address range.
+	// CIDR blocks and IPv6 address ranges are supported.
 	//
-	// > - The IPv6 feature is supported only by Extreme NAS file systems in regions in the Chinese mainland, and IPv6 must be enabled for the file system.
+	// > - Only Extreme NAS file systems in regions in the Chinese mainland support IPv6, and the IPv6 feature must be enabled for the file system.
 	//
-	// >- Only VPC networks are supported.
+	// > - Only VPCs are supported.
 	//
-	// >- IPv4 and IPv6 are mutually exclusive.
+	// > - IPv4 and IPv6 are mutually exclusive.
 	//
 	// example:
 	//
 	// 2001:250:6000::***
 	Ipv6SourceCidrIp *string `json:"Ipv6SourceCidrIp,omitempty" xml:"Ipv6SourceCidrIp,omitempty"`
-	// The priority of the permission rule.
+	// The priority of the permission group rule.
 	//
-	// If an authorized address matches multiple rules, the rule with the highest priority takes effect.
+	// If an authorized object matches multiple rules, the rule with the highest priority takes effect.
 	//
 	// Valid values: 1 to 100. The value 1 indicates the highest priority.
 	//
@@ -70,11 +70,11 @@ type CreateAccessRuleRequest struct {
 	//
 	// 1
 	Priority *int32 `json:"Priority,omitempty" xml:"Priority,omitempty"`
-	// The read and write permissions of the authorized address on the file system.
+	// The read and write permissions of the authorized object on the file system.
 	//
 	// Valid values:
 	//
-	// - RDWR (default): read and write.
+	// - RDWR: read and write. This is the default value.
 	//
 	// - RDONLY: read-only.
 	//
@@ -82,9 +82,9 @@ type CreateAccessRuleRequest struct {
 	//
 	// RDWR
 	RWAccessType *string `json:"RWAccessType,omitempty" xml:"RWAccessType,omitempty"`
-	// The IP address or CIDR block of the authorized address.
+	// The IP address or CIDR block of the authorized object.
 	//
-	// The value must be a single IP address or a CIDR block.
+	// The format must be a single IP address or a CIDR block.
 	//
 	// > Permission groups of the classic network type support only IP addresses.
 	//
@@ -92,17 +92,17 @@ type CreateAccessRuleRequest struct {
 	//
 	// 192.0.2.0/16
 	SourceCidrIp *string `json:"SourceCidrIp,omitempty" xml:"SourceCidrIp,omitempty"`
-	// The access permissions of the system user of the authorized address on the file system.
+	// The access permissions of system users of the authorization object on the file system.
 	//
 	// Valid values:
 	//
-	// - no_squash (default): allows access to the file system as the root user.
+	// - no_squash: allows access to the file system by using the root user. This is the default value.
 	//
-	// - root_squash: maps the root user to the nobody user when the root user accesses the file system.
+	// - root_squash: maps the root user to the nobody user when the file system is accessed as the root user.
 	//
-	// - all_squash: maps all users to the nobody user regardless of the user identity.
+	// - all_squash: maps all users to the nobody user regardless of the user identity used to access the file system.
 	//
-	// The nobody user is a default user in Linux. The nobody user can access only public content on the server and has low privileges and high security. Authorization is required for the system user to access the file system.
+	// The nobody user is the default user in Linux systems. This user can only access public content on the server and features low permissions and high security.
 	//
 	// example:
 	//

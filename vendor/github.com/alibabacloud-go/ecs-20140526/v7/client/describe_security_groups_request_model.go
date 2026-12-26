@@ -54,11 +54,13 @@ type iDescribeSecurityGroupsRequest interface {
 }
 
 type DescribeSecurityGroupsRequest struct {
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform only a dry run. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks your AccessKey pair, the permissions of the RAM user, and the required parameters. If the request passes the dry run, the DryRunOperation error code is returned. Otherwise, an error message is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, a 2xx HTTP status code is returned and the operation is performed.
+	//
+	// - true: performs only a dry run. The system checks the request for potential issues, including invalid AccessKey pairs, unauthorized Resource Access Management (RAM) users, and missing parameter values. If the request fails the dry run, an error message is returned. If the request passes the dry run, the DryRunOperation error code is returned.
+	//
+	// - false: performs a dry run and sends the Normal request. If the request passes the dry run, a 2XX HTTP status code is returned and the authorization is verified.
 	//
 	// Default value: false.
 	//
@@ -72,15 +74,15 @@ type DescribeSecurityGroupsRequest struct {
 	//
 	// null
 	FuzzyQuery *bool `json:"FuzzyQuery,omitempty" xml:"FuzzyQuery,omitempty"`
-	// Specifies whether to query the capacity of the security group. If you set this parameter to True, the `EcsCount` and `AvailableInstanceAmount` values in the response are valid.
+	// Specifies whether to query the capacity information of the security group. If you set this parameter to True, the `EcsCount` and `AvailableInstanceAmount` values in the response are valid.
 	//
-	// >  This parameter is deprecated.
+	// > This parameter is deprecated.
 	//
 	// example:
 	//
 	// null
 	IsQueryEcsCount *bool `json:"IsQueryEcsCount,omitempty" xml:"IsQueryEcsCount,omitempty"`
-	// The maximum number of entries per page. If you specify this parameter, both `MaxResults` and `NextToken` are used for a paged query.
+	// The maximum number of entries per page for a paged query. Settings this parameter indicates that the `MaxResults` and `NextToken` combination is used for paging.
 	//
 	// Maximum value: 100.
 	//
@@ -92,15 +94,15 @@ type DescribeSecurityGroupsRequest struct {
 	MaxResults *int32 `json:"MaxResults,omitempty" xml:"MaxResults,omitempty"`
 	// The network type of the security group. Valid values:
 	//
-	// 	- vpc
+	// - vpc: VPC.
 	//
-	// 	- classic
+	// - classic: classic network. The classic network is deprecated. For more information, see [Deprecation notice](https://help.aliyun.com/document_detail/2833134.html).
 	//
 	// example:
 	//
 	// vpc
 	NetworkType *string `json:"NetworkType,omitempty" xml:"NetworkType,omitempty"`
-	// The pagination token that is used in the next request to retrieve a new page of results. You do not need to specify this parameter for the first request. You must specify the token that is obtained from the previous query as the value of NextToken.
+	// The pagination token. Set this parameter to the NextToken value returned in the previous call. You do not need to set this parameter for the first request.
 	//
 	// example:
 	//
@@ -108,19 +110,19 @@ type DescribeSecurityGroupsRequest struct {
 	NextToken    *string `json:"NextToken,omitempty" xml:"NextToken,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be offline soon. Use NextToken and MaxResults for paged query and paging operations.
 	//
 	// example:
 	//
 	// 1
 	PageNumber *int32 `json:"PageNumber,omitempty" xml:"PageNumber,omitempty"`
-	// >  This parameter will be removed in the future. We recommend that you use NextToken and MaxResults for a paged query.
+	// > This parameter will be offline soon. Use NextToken and MaxResults for paged query and paging operations.
 	//
 	// example:
 	//
 	// 10
 	PageSize *int32 `json:"PageSize,omitempty" xml:"PageSize,omitempty"`
-	// The region ID. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -128,9 +130,9 @@ type DescribeSecurityGroupsRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which the security group belongs. If this parameter is specified to query resources, up to 1,000 resources that belong to the specified resource group can be displayed in the response. You can call the [ListResourceGroups](https://help.aliyun.com/document_detail/158855.html) operation to query the most recent resource group list.
+	// The ID of the resource group to which the security group belongs. When you use this parameter to filter resources, the resource count cannot exceed 1,000. You can invoke [ListResourceGroups](https://help.aliyun.com/document_detail/158855.html) to query resource groups.
 	//
-	// > Resources in the default resource group are displayed in the response regardless of how this parameter is configured.
+	// > Filtering by the default resource group is not supported.
 	//
 	// example:
 	//
@@ -144,7 +146,7 @@ type DescribeSecurityGroupsRequest struct {
 	//
 	// sg-bp67acfmxazb4p****
 	SecurityGroupId *string `json:"SecurityGroupId,omitempty" xml:"SecurityGroupId,omitempty"`
-	// The security group IDs. Set this parameter to a JSON array that consists of up to 100 security group IDs. Separate the security group IDs with commas (,).
+	// The IDs of security groups. You can specify up to 100 security group IDs. Separate multiple IDs with commas (,) in a JSON array format.
 	//
 	// example:
 	//
@@ -158,21 +160,21 @@ type DescribeSecurityGroupsRequest struct {
 	SecurityGroupName *string `json:"SecurityGroupName,omitempty" xml:"SecurityGroupName,omitempty"`
 	// The type of the security group. Valid values:
 	//
-	// 	- normal: basic security group
+	// - normal: basic security group.
 	//
-	// 	- enterprise: advanced security group
+	// - enterprise: advanced security group.
 	//
-	// > If you do not specify this parameter, both basic and advanced security groups are queried.
+	// > If you do not specify this parameter, security groups of all types are queried.
 	//
 	// example:
 	//
 	// normal
 	SecurityGroupType *string `json:"SecurityGroupType,omitempty" xml:"SecurityGroupType,omitempty"`
-	// Specifies whether to query managed security groups. Valid values:
+	// Specifies whether managed security group is managed. Valid values:
 	//
-	// 	- true
+	// - true: Managed security group is managed.
 	//
-	// 	- false
+	// - false: Managed security group is not managed.
 	//
 	// if can be null:
 	// true
@@ -181,7 +183,7 @@ type DescribeSecurityGroupsRequest struct {
 	//
 	// false
 	ServiceManaged *bool `json:"ServiceManaged,omitempty" xml:"ServiceManaged,omitempty"`
-	// The tags to add to the security groups.
+	// The tags.
 	Tag []*DescribeSecurityGroupsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 	// The ID of the virtual private cloud (VPC) to which the security group belongs.
 	//
@@ -402,15 +404,15 @@ func (s *DescribeSecurityGroupsRequest) Validate() error {
 }
 
 type DescribeSecurityGroupsRequestTag struct {
-	// The key of tag N to add to the security group. Valid values of N: 1 to 20.
+	// The tag key of the security group. Valid values of N: 1 to 20.
 	//
-	// Up to 1,000 resources that match the tags specified can be returned in the response. To query more than 1,000 resources that have specified tags added, call the [ListTagResources](https://help.aliyun.com/document_detail/110425.html) operation.
+	// If you use a single tag to filter resources, the resource count with the specified tag cannot exceed 1,000. If you use multiple tags to filter resources, the resource count that have all specified tags attached cannot exceed 1,000. If the resource count exceeds 1,000, call [ListTagResources](https://help.aliyun.com/document_detail/110425.html) to query resources.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the security group. Valid values of N: 1 to 20.
+	// The tag value of the security group. Valid values of N: 1 to 20.
 	//
 	// example:
 	//

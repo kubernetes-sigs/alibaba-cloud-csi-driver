@@ -9,6 +9,8 @@ type iTagResourcesRequest interface {
 	dara.Model
 	String() string
 	GoString() string
+	SetDryRun(v bool) *TagResourcesRequest
+	GetDryRun() *bool
 	SetResourceId(v []*string) *TagResourcesRequest
 	GetResourceId() []*string
 	SetResourceType(v string) *TagResourcesRequest
@@ -18,15 +20,21 @@ type iTagResourcesRequest interface {
 }
 
 type TagResourcesRequest struct {
-	// The resource IDs. Valid values of N: 1 to 50.
+	// Specifies whether to perform a dry run on the request.
+	DryRun *bool `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
+	// The resource IDs. You can specify 1 to 50 resource IDs.
 	//
 	// This parameter is required.
 	//
 	// example:
 	//
-	// 03e08484f0
+	// ["03e08484f0"]
 	ResourceId []*string `json:"ResourceId,omitempty" xml:"ResourceId,omitempty" type:"Repeated"`
-	// The resource type. Set the value to filesystem.
+	// The resource type. Valid values:
+	//
+	// - filesystem: file system
+	//
+	// - accesspoint: access point
 	//
 	// This parameter is required.
 	//
@@ -34,7 +42,7 @@ type TagResourcesRequest struct {
 	//
 	// filesystem
 	ResourceType *string `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
-	// The details about the tags.
+	// The tag array. Array length: 1 to 20. If the array contains multiple tag objects, the tag keys must be unique.
 	//
 	// This parameter is required.
 	Tag []*TagResourcesRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
@@ -48,6 +56,10 @@ func (s TagResourcesRequest) GoString() string {
 	return s.String()
 }
 
+func (s *TagResourcesRequest) GetDryRun() *bool {
+	return s.DryRun
+}
+
 func (s *TagResourcesRequest) GetResourceId() []*string {
 	return s.ResourceId
 }
@@ -58,6 +70,11 @@ func (s *TagResourcesRequest) GetResourceType() *string {
 
 func (s *TagResourcesRequest) GetTag() []*TagResourcesRequestTag {
 	return s.Tag
+}
+
+func (s *TagResourcesRequest) SetDryRun(v bool) *TagResourcesRequest {
+	s.DryRun = &v
+	return s
 }
 
 func (s *TagResourcesRequest) SetResourceId(v []*string) *TagResourcesRequest {
@@ -89,19 +106,17 @@ func (s *TagResourcesRequest) Validate() error {
 }
 
 type TagResourcesRequestTag struct {
-	// The key of tag N to add to the resource.
+	// The tag key.
 	//
 	// Limits:
 	//
-	// 	- The tag key cannot be left empty.
+	// - It cannot be empty or an empty string.
 	//
-	// 	- Valid values of N: 1 to 20.
+	// - It can be up to 128 characters in length.
 	//
-	// 	- The tag key must be 1 to 128 characters in length.
+	// - It cannot start with `aliyun` or `acs:`.
 	//
-	// 	- The tag key cannot start with `aliyun` or `acs:`.
-	//
-	// 	- The tag key cannot contain `http://` or `https://`.
+	// - It cannot contain `http://` or `https://`.
 	//
 	// This parameter is required.
 	//
@@ -109,17 +124,13 @@ type TagResourcesRequestTag struct {
 	//
 	// nastest
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the resource.
+	// The tag value.
 	//
 	// Limits:
 	//
-	// 	- Valid values of N: 1 to 20.
+	// - It can be up to 128 characters in length.
 	//
-	// 	- The tag value must be 1 to 128 characters in length.
-	//
-	// 	- The tag value cannot start with `aliyun` or `acs:`.
-	//
-	// 	- The tag value cannot contain `http://` or `https://`.
+	// - It cannot contain `http://` or `https://`.
 	//
 	// This parameter is required.
 	//

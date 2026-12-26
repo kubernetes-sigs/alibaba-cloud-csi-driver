@@ -30,15 +30,15 @@ type ExtendClusterShrinkRequest struct {
   // 
   // i15b480fbd2fcdbc2869cd80
   ClusterId *string `json:"ClusterId,omitempty" xml:"ClusterId,omitempty"`
-  // Specifies whether to skip failed nodes. Default value: False.
+  // Specifies whether to skip failed nodes. Default value: false.
   // 
   // example:
   // 
   // false
   IgnoreFailedNodeTasks *bool `json:"IgnoreFailedNodeTasks,omitempty" xml:"IgnoreFailedNodeTasks,omitempty"`
-  // The combined policy for IP allocation. Each policy can use only one policy type, and multiple policies can be combined.
+  // The combined IP allocation policies. Each policy supports only one policy type, and multiple policies can be combined.
   IpAllocationPolicyShrink *string `json:"IpAllocationPolicy,omitempty" xml:"IpAllocationPolicy,omitempty"`
-  // The node group.
+  // The node groups.
   NodeGroupsShrink *string `json:"NodeGroups,omitempty" xml:"NodeGroups,omitempty"`
   // The zone ID of the vSwitch.
   // 

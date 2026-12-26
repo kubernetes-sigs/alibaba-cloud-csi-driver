@@ -34,33 +34,39 @@ type iModifyDiskSpecRequest interface {
 }
 
 type ModifyDiskSpecRequest struct {
-	// >  This parameter is in invitational preview and is not publicly available.
+	// > This parameter is in invitational preview and is not supported.
 	//
 	// example:
 	//
 	// cn-hangzhou-g
 	DestinationZoneId *string `json:"DestinationZoneId,omitempty" xml:"DestinationZoneId,omitempty"`
-	// The new disk category of the cloud disk. Valid values:
+	// The new category of the disk. Valid values:
 	//
-	// 	- cloud_essd: ESSD
+	// - cloud_essd: ESSD.
 	//
-	// 	- cloud_auto: ESSD AutoPL disk
+	// - cloud_auto: ESSD AutoPL disk.
 	//
-	// 	- cloud_ssd: standard SSD
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- cloud_efficiency: utra disk
+	// <props="china">
 	//
-	// This parameter is empty by default, which indicates that the disk category is not changed.
+	// - cloud_essd_entry: ESSD Entry disk.
 	//
-	// >
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- The preceding values are listed in descending order of disk performance. Subscription disks cannot be downgraded.
+	// Default value: null, which indicates that no specification change is performed on the disk.
+	//
+	// > - The preceding valid values are listed in descending order of disk performance. If the specified disk is a subscription disk, you cannot downgrade the disk.
+	//
+	// <props="china">
+	//
+	// - ESSD Entry disks can only be changed to ESSDs and ESSD AutoPL disks. For more information, see [Change the category of a disk](https://help.aliyun.com/document_detail/161980.html).
 	//
 	// example:
 	//
 	// cloud_essd
 	DiskCategory *string `json:"DiskCategory,omitempty" xml:"DiskCategory,omitempty"`
-	// The disk ID.
+	// The ID of the disk.
 	//
 	// This parameter is required.
 	//
@@ -68,11 +74,11 @@ type ModifyDiskSpecRequest struct {
 	//
 	// d-bp131n0q38u3a4zi****
 	DiskId *string `json:"DiskId,omitempty" xml:"DiskId,omitempty"`
-	// Specifies whether to perform only a dry run, without performing the actual request. Valid values:
+	// Specifies whether to perform a dry run on the request. Valid values:
 	//
-	// 	- true: performs only a dry run. The system checks the request for potential issues, including missing parameter values, incorrect request syntax, service limits, and insufficient ECS resources. If the request fails the dry run, an error message is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
+	// 	- true: performs a dry run. The system checks whether required parameters are specified, the request format is valid, and the business limits and ECS inventory are met. If the request fails the dry run, an error message is returned. If the request passes the dry run, the `DryRunOperation` error code is returned.
 	//
-	// 	- false: performs a dry run and performs the actual request. If the request passes the dry run, a 2xx HTTP status code is returned and the operation is performed.
+	// 	- false: performs a dry run and sends the request. If the request passes the dry run, a 2xx HTTP status code is returned and the disk specifications are changed or the ESSD performance level is modified.
 	//
 	// Default value: false.
 	//
@@ -82,17 +88,17 @@ type ModifyDiskSpecRequest struct {
 	DryRun       *bool   `json:"DryRun,omitempty" xml:"DryRun,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The disk performance specifications.
+	// The disk performance control parameters.
 	PerformanceControlOptions *ModifyDiskSpecRequestPerformanceControlOptions `json:"PerformanceControlOptions,omitempty" xml:"PerformanceControlOptions,omitempty" type:"Struct"`
-	// The new performance level of the ESSD. Valid values:
+	// The performance level (PL) of an ESSD. Valid values:
 	//
-	// 	- PL0: An ESSD can deliver up to 10,000 random read/write IOPS.
+	// - PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
 	//
-	// 	- PL1: An ESSD can deliver up to 50,000 random read/write IOPS.
+	// - PL1: A single ESSD can deliver up to 50,000 random read/write IOPS.
 	//
-	// 	- PL2: An ESSD can deliver up to 100,000 random read/write IOPS.
+	// - PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
 	//
-	// 	- PL3: An ESSD delivers up to 1,000,000 random read/write IOPS.
+	// - PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
 	//
 	// Default value: PL1.
 	//
@@ -102,11 +108,11 @@ type ModifyDiskSpecRequest struct {
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
 	// The provisioned read/write IOPS of the ESSD AutoPL disk.
 	//
-	// Valid values: 0 to min{50,000, 1,000 × Capacity - Baseline IOPS}.
+	// Valid values: 0 to min{50,000, 1,000 × Capacity - Baseline performance}.
 	//
-	// Baseline IOPS = min{1,800 + 50 × Capacity, 50,000}.
+	// Baseline performance = min{1,800 + 50 × Capacity, 50,000}.
 	//
-	// >  This parameter is available only if you set `DiskCategory` to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html) and [Modify the performance configurations of an ESSD AutoPL disk](https://help.aliyun.com/document_detail/413275.html).
+	// > This parameter is supported only when `DiskCategory` is set to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html) and [Modify the provisioned information of an ESSD AutoPL disk](https://help.aliyun.com/document_detail/413275.html).
 	//
 	// example:
 	//
@@ -233,31 +239,31 @@ func (s *ModifyDiskSpecRequest) Validate() error {
 }
 
 type ModifyDiskSpecRequestPerformanceControlOptions struct {
-	// The new IOPS rate of the cloud disk. You can modify the IOPS rate of only cloud disks in dedicated block storage clusters.
+	// The target IOPS of the disk. You can modify the IOPS only for disks in dedicated block storage clusters.
 	//
-	// Valid values: 900 to maximum IOPS per disk (with an increment of 100).
+	// Valid values: 900 to the maximum IOPS of a single disk. Step: 100.
 	//
-	// For more information, see [Block storage performance](https://help.aliyun.com/document_detail/25382.html).
+	// For more information, see [Disk performance](https://help.aliyun.com/document_detail/25382.html).
 	//
 	// example:
 	//
 	// 2000
 	IOPS *int32 `json:"IOPS,omitempty" xml:"IOPS,omitempty"`
-	// Specifies whether to reset the IOPS rate and throughput of the cloud disk. This parameter takes effect only when the cloud disk belongs to a dedicated block storage cluster.
+	// Resets the disk performance. This parameter is supported only for disks in dedicated block storage clusters.
 	//
-	// After you specify this parameter, PerformanceControlOptions.IOPS and PerformanceControlOptions.Throughput do not take effect.
+	// After this parameter is specified, the PerformanceControlOptions.IOPS and PerformanceControlOptions.Throughput parameters do not take effect.
 	//
-	// Set the value to All, which indicates that the IOPS rate and throughput of the cloud disk are reset to the initial values.
+	// Currently, you can only set this parameter to All, which resets the disk IOPS and throughput to their initial values.
 	//
 	// example:
 	//
 	// All
 	Recover *string `json:"Recover,omitempty" xml:"Recover,omitempty"`
-	// The new throughput of the cloud disk. You can change the throughput of only cloud disks in dedicated block storage clusters. Unit: MB/s.
+	// The target throughput of the disk. You can modify the throughput only for disks in dedicated block storage clusters. Unit: MB/s.
 	//
-	// Valid values: 60 to maximum throughput per disk.
+	// Valid values: 60 to the maximum throughput of a single disk.
 	//
-	// For more information, see [Block storage performance](https://help.aliyun.com/document_detail/25382.html).
+	// For more information, see [Disk performance](https://help.aliyun.com/document_detail/25382.html).
 	//
 	// example:
 	//

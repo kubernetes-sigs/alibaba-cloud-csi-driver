@@ -16,13 +16,13 @@ type iCreateLifecycleRetrieveJobResponseBody interface {
 }
 
 type CreateLifecycleRetrieveJobResponseBody struct {
-	// The data retrieval task ID.
+	// The ID of the data retrieval task.
 	//
 	// example:
 	//
 	// lrj-nfstest-ia-160****853-hshvw
 	JobId *string `json:"JobId,omitempty" xml:"JobId,omitempty"`
-	// The request ID.
+	// The ID of the request.
 	//
 	// example:
 	//

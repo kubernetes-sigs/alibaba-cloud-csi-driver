@@ -41,6 +41,8 @@ type iCreateDiskRequest interface {
 	GetPerformanceLevel() *string
 	SetProvisionedIops(v int64) *CreateDiskRequest
 	GetProvisionedIops() *int64
+	SetReadWriteMode(v string) *CreateDiskRequest
+	GetReadWriteMode() *string
 	SetRegionId(v string) *CreateDiskRequest
 	GetRegionId() *string
 	SetResourceGroupId(v string) *CreateDiskRequest
@@ -66,95 +68,75 @@ type iCreateDiskRequest interface {
 }
 
 type CreateDiskRequest struct {
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	//
 	// example:
 	//
 	// hide
 	AdvancedFeatures *string `json:"AdvancedFeatures,omitempty" xml:"AdvancedFeatures,omitempty"`
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	Arn []*CreateDiskRequestArn `json:"Arn,omitempty" xml:"Arn,omitempty" type:"Repeated"`
 	// Specifies whether to enable the performance burst feature. Valid values:
 	//
-	// 	- true
+	// - true: yes.
 	//
-	// 	- false
+	// - false: no.
 	//
-	// >  This parameter is available only if you set `DiskCategory` to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html).
+	// > This parameter is supported only when `DiskCategory` is set to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html).
 	//
 	// example:
 	//
 	// false
 	BurstingEnabled *bool `json:"BurstingEnabled,omitempty" xml:"BurstingEnabled,omitempty"`
-	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must make sure that the token is unique among different requests. The **token*	- can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the value, but you must ensure that it is unique among different requests. The token can contain only ASCII characters and cannot exceed 64 characters in length. For more information, see [Ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The description of the disk. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The disk description. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
 	//
-	// This parameter is left empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// The category of the data disk. Valid values for different disk categories:
+	// The category of the data disk. Valid values:
 	//
-	// 	- cloud: basic disk
+	// - cloud: basic disk.
 	//
-	// 	- cloud_efficiency: utra disk
+	// - cloud_efficiency: ultra disk.
 	//
-	// 	- cloud_ssd: standard SSD
+	// - cloud_ssd: standard SSD.
 	//
-	// 	- cloud_essd: ESSD
+	// - cloud_essd: enterprise SSD.
 	//
-	// 	- cloud_auto: ESSD AutoPL disk
+	// - cloud_auto: ESSD AutoPL disk.
 	//
-	// 	- cloud_essd_entry: ESSD Entry disk
+	// - cloud_essd_entry: ESSD Entry disk.
 	//
-	// 	- cloud_regional_disk_auto: Regional ESSD
+	// - cloud_regional_disk_auto: regional Enterprise SSD (ESSD).
 	//
-	// 	- elastic_ephemeral_disk_standard: standard elastic ephemeral disk
+	// - elastic_ephemeral_disk_standard: elastic ephemeral disk - standard edition.
 	//
-	// 	- elastic_ephemeral_disk_premium: premium elastic ephemeral disk
+	// - elastic_ephemeral_disk_premium: elastic ephemeral disk - Premium Edition.
 	//
 	// Default value: cloud.
-	//
-	// Enumerated values:
-	//
-	// 	- cloud: basic disk
-	//
-	// 	- cloud_efficiency: ultra disk
-	//
-	// 	- cloud_ssd: SSD
-	//
-	// 	- cloud_auto: ESSD AutoPL disk
-	//
-	// 	- cloud_regional_disk_auto: Regional ESSD
-	//
-	// 	- cloud_essd: ESSD
-	//
-	// 	- elastic_ephemeral_disk_standard: standard elastic ephemeral disk.
-	//
-	// 	- cloud_essd: ESSD
-	//
-	// 	- elastic_ephemeral_disk_premium: premium elastic ephemeral disk
 	//
 	// example:
 	//
 	// cloud_ssd
 	DiskCategory *string `json:"DiskCategory,omitempty" xml:"DiskCategory,omitempty"`
-	// The name of the data disk. The name must be 2 to 128 characters in length and can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-). The name must start with a letter.
+	// The disk name. The name must be 2 to 128 characters in length and can contain Unicode letters (including English and Chinese characters) and ASCII digits (0-9). It can contain colons (:), underscores (_), periods (.), and hyphens (-). It must start with a Unicode letter.
 	//
-	// This parameter is left empty by default.
+	// Default value: empty.
 	//
 	// example:
 	//
 	// testDiskName
 	DiskName *string `json:"DiskName,omitempty" xml:"DiskName,omitempty"`
-	// This parameter is not publicly available.
+	// This parameter is not available.
 	//
 	// example:
 	//
@@ -162,9 +144,9 @@ type CreateDiskRequest struct {
 	EncryptAlgorithm *string `json:"EncryptAlgorithm,omitempty" xml:"EncryptAlgorithm,omitempty"`
 	// Specifies whether to encrypt the disk. Valid values:
 	//
-	// 	- true
+	// - true: yes.
 	//
-	// 	- false
+	// - false: no.
 	//
 	// Default value: false.
 	//
@@ -172,33 +154,43 @@ type CreateDiskRequest struct {
 	//
 	// false
 	Encrypted *bool `json:"Encrypted,omitempty" xml:"Encrypted,omitempty"`
-	// The ID of the subscription instance to which to attach the subscription disk.
+	// The ID of the subscription instance to which the disk is automatically attached. Specify this parameter to create a subscription disk and attach it to the specified subscription instance.
 	//
-	// 	- If you specify an instance ID, the following parameters are ignored: ResourceGroupId, Tag.N.Key, Tag.N.Value, ClientToken, and KMSKeyId.
+	// - After you specify the instance ID, the `ResourceGroupId`, `Tag.N.Key`, `Tag.N.Value`, `ClientToken`, and `KMSKeyId` parameters are ignored.
 	//
-	// 	- You cannot specify both ZoneId and InstanceId in a request.
+	// - You cannot specify both `ZoneId` and `InstanceId`.
 	//
-	// This parameter is empty by default, which indicates that a pay-as-you-go disk is created in the region and zone specified by RegionId and ZoneId.
+	// Default value: empty. An empty value indicates that a pay-as-you-go disk is created. The region and zone of the disk are determined by the `RegionId` and `ZoneId` parameters.
 	//
 	// example:
 	//
 	// i-bp18pnlg1ds9rky4****
 	InstanceId *string `json:"InstanceId,omitempty" xml:"InstanceId,omitempty"`
-	// The ID of the Key Management Service (KMS) key that is used for the disk.
+	// The ID of the Key Management Service (KMS) key used to encrypt the disk.
+	//
+	// > If `Encrypted` is set to true and `KMSKeyId` is not specified, the default key is used for encryption, and the `KMSKeyId` value is returned after the disk is created.
+	//
+	// > - - If the disk is created from an unshared encrypted snapshot, the encryption key used for the snapshot is used by default.
+	//
+	// > - - If the disk is created from a shared encrypted snapshot, the service key is used by default.
+	//
+	// > - - If the disk is created in a region where account-level default encryption for Block Storage is enabled, the specified account-level key is used by default.
+	//
+	// > - - In other cases, the service key is used by default.
 	//
 	// example:
 	//
 	// 0e478b7a-4262-4802-b8cb-00d3fb40826X
 	KMSKeyId *string `json:"KMSKeyId,omitempty" xml:"KMSKeyId,omitempty"`
-	// Specifies whether to enable the multi-attach feature for the disk. Valid values:
+	// Specifies whether to enable the multi-attach feature. Valid values:
 	//
-	// 	- Disabled
+	// - Disabled: disables the feature.
 	//
-	// 	- Enabled Set the value to `Enabled` only for ESSDs.
+	// - Enabled: enables the feature. Only enterprise SSDs support this feature (standard SSDs do not).
 	//
 	// Default value: Disabled.
 	//
-	// >  Disks for which the multi-attach feature is enabled support only the pay-as-you-go billing method. When `MultiAttach` is set to Enabled, you cannot specify `InstanceId`. You can call the [AttachDisk](https://help.aliyun.com/document_detail/25515.html) operation to attach disks to instances after the disks are created. Disks for which the multi-attach feature is enabled can be attached only as data disks.
+	// > Disks with the multi-attach feature enabled support only the pay-as-you-go billing method. Therefore, when `MultiAttach` is set to `Enabled`, you cannot specify the `InstanceId` parameter. You can call [AttachDisk](https://help.aliyun.com/document_detail/25515.html) to attach the disk after it is created. Note that disks with the multi-attach feature enabled can only be attached as data disks.
 	//
 	// example:
 	//
@@ -206,41 +198,47 @@ type CreateDiskRequest struct {
 	MultiAttach  *string `json:"MultiAttach,omitempty" xml:"MultiAttach,omitempty"`
 	OwnerAccount *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId      *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The performance level of the disk if the disk is an ESSD. Valid values:
+	// The performance level of the enterprise SSD (standard SSDs do not support this parameter). Valid values:
 	//
-	// 	- PL0: A single ESSD can deliver up to 10,000 random read/write IOPS.
+	// - PL0: A single disk can deliver up to 10,000 random read/write IOPS.
 	//
-	// 	- PL1: A single ESSD can deliver up to 50,000 random read/write IOPS.
+	// - PL1: A single disk can deliver up to 50,000 random read/write IOPS.
 	//
-	// 	- PL2: A single ESSD can deliver up to 100,000 random read/write IOPS.
+	// - PL2: A single disk can deliver up to 100,000 random read/write IOPS.
 	//
-	// 	- PL3: A single ESSD can deliver up to 1,000,000 random read/write IOPS.
+	// - PL3: A single disk can deliver up to 1,000,000 random read/write IOPS.
 	//
 	// Default value: PL1.
 	//
-	// For information about ESSD performance levels, see [ESSDs](https://help.aliyun.com/document_detail/122389.html).
+	// For more information about how to select an enterprise SSD performance level, see [enterprise SSDs](https://help.aliyun.com/document_detail/122389.html).
 	//
 	// example:
 	//
 	// PL1
 	PerformanceLevel *string `json:"PerformanceLevel,omitempty" xml:"PerformanceLevel,omitempty"`
-	// Specifies the read/write IOPS that is provisioned for the ESSD AutoPL disk. Valid value:
+	// The provisioned read and write IOPS for a single ESSD AutoPL disk. Valid values:
 	//
-	// 	- Capacity (GiB) <= 3: not configurable
+	// - If the disk size is less than or equal to 3 GiB, you cannot configure provisioned performance.
 	//
-	// 	- Capacity (GiB) >= 4: [0, min{(1,000
+	// - If the disk size is greater than or equal to 4 GiB: 0 to min{(1,000 IOPS/GiB × disk size - baseline IOPS), 50,000}.
 	//
-	// IOPS/GiB × Capacity - Baseline IOPS), 50,000}]
 	//
-	// Baseline performance: max{min{1,800 + 50 × Capacity, 50,000}, 3,000}
+	// The baseline performance is calculated as follows: max{min{1,800 + 50 × disk size, 50,000}, 3,000}.
 	//
-	// >  This parameter is available only if you set `DiskCategory` to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html).
+	//
+	// > This parameter is supported only when `DiskCategory` is set to `cloud_auto`. For more information, see [ESSD AutoPL disks](https://help.aliyun.com/document_detail/368372.html).
 	//
 	// example:
 	//
 	// 40000
 	ProvisionedIops *int64 `json:"ProvisionedIops,omitempty" xml:"ProvisionedIops,omitempty"`
-	// The ID of the region in which to create the disk. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
+	// The access mode of the disk.
+	//
+	// example:
+	//
+	// ReadOnly
+	ReadWriteMode *string `json:"ReadWriteMode,omitempty" xml:"ReadWriteMode,omitempty"`
+	// The region ID. You can call [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -248,7 +246,7 @@ type CreateDiskRequest struct {
 	//
 	// cn-hangzhou
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource group to which to add the disk.
+	// The ID of the resource group to which the disk belongs.
 	//
 	// example:
 	//
@@ -256,61 +254,61 @@ type CreateDiskRequest struct {
 	ResourceGroupId      *string `json:"ResourceGroupId,omitempty" xml:"ResourceGroupId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The size of the data disk. Unit: GiB. This parameter is required. Valid values for different disk categories:
+	// The disk size. Unit: GiB. You must specify this parameter. Valid values:
 	//
-	// 	- Valid values when DiskCategory is set to cloud: 5 to 2000.
+	// -   cloud: 5 to 2,000.
 	//
-	// 	- Valid values when DiskCategory is set to cloud_efficiency: 20 to 32768.
+	// -   cloud_efficiency: 20 to 32,768.
 	//
-	// 	- Valid values when DiskCategory is set to cloud_ssd: 20 to 32768.
+	// -   cloud_ssd: 20 to 32,768.
 	//
-	// 	- Valid values when DiskCategory is set to cloud_essd: vary based on the `PerformanceLevel` value.
+	// -   cloud_essd: The valid values vary based on the `PerformanceLevel` parameter.
 	//
-	//     	- Valid values when PerformanceLevel is set to PL0: 1 to 65536.
+	//     - PL0: 1 to 65,536.
 	//
-	//     	- Valid values when PerformanceLevel is set to PL1: 20 to 65536.
+	//     - PL1: 20 to 65,536.
 	//
-	//     	- Valid values when PerformanceLevel is set to PL2: 461 to 65536.
+	//     - PL2: 461 to 65,536.
 	//
-	//     	- Valid values when PerformanceLevel is set to PL3: 1261 to 65536.
+	//     - PL3: 1,261 to 65,536.
 	//
-	// 	- Valid values when DiskCategory is set to cloud_auto: 1 to 65536.
+	// - cloud_auto: 1 to 65,536.
 	//
-	// 	- Valid values when DiskCategory is set to cloud_essd_entry: 10 to 32768.
+	// - cloud_essd_entry: 10 to 32,768.
 	//
-	// 	- Valid values when DiskCategory is set to cloud_regional_disk_auto: 10 to 65536.
+	// - cloud_regional_disk_auto: 10 to 65,536.
 	//
-	// 	- Valid values when DiskCategory is set to elastic_ephemeral_disk_standard: 64 to 8192.
+	// - elastic_ephemeral_disk_standard: 64 to 8,192.
 	//
-	// 	- Valid values when DiskCategory is set to elastic_ephemeral_disk_premium: 64 to 8192.
+	// - elastic_ephemeral_disk_premium: 64 to 8,192.
 	//
-	// If you specify `SnapshotId`, the following limits apply to `SnapshotId` and `Size`:
+	// If you specify the `SnapshotId` parameter, the `SnapshotId` and `Size` parameters have the following limits:
 	//
-	// 	- If the size of the snapshot specified by `SnapshotId` is larger than the value of `Size`, the size of the created disk is equal to the size of the snapshot.
+	// - If the snapshot size is greater than the `Size` value, the created disk size is equal to the snapshot size.
 	//
-	// 	- If the size of the snapshot specified by `SnapshotId` is smaller than the value of `Size`, the size of the created disk is equal to the value of `Size`.
+	// - If the snapshot size is less than the `Size` value, the created disk size is equal to the `Size` value.
 	//
 	// example:
 	//
 	// 2000
 	Size *int32 `json:"Size,omitempty" xml:"Size,omitempty"`
-	// The ID of the snapshot to use to create the disk. Snapshots that were created on or before July 15, 2013 cannot be used to create disks.
+	// The ID of the snapshot used to create the disk. Snapshots created on or before July 15, 2013 cannot be used to create disks.
 	//
-	// The following limits apply to `SnapshotId` and `Size`:
+	// The `SnapshotId` and `Size` parameters have the following limits:
 	//
-	// 	- If the size of the snapshot specified by `SnapshotId` is larger than the value of `Size`, the size of the created disk is equal to the specified snapshot size.
+	// - If the snapshot size is greater than the `Size` value, the created disk size is equal to the snapshot size.
 	//
-	// 	- If the size of the snapshot specified by `SnapshotId` is smaller than the value of `Size`, the size of the created disk is equal to the value of `Size`.
+	// - If the snapshot size is less than the `Size` value, the created disk size is equal to the `Size` value.
 	//
-	// 	- You cannot create elastic ephemeral disks from snapshots.
+	// - You cannot use snapshots to create elastic ephemeral disks.
 	//
 	// example:
 	//
 	// s-bp67acfmxazb4p****
 	SnapshotId *string `json:"SnapshotId,omitempty" xml:"SnapshotId,omitempty"`
-	// The ID of the dedicated block storage cluster in which to create the disk. To create a disk in a specific dedicated block storage cluster, you must specify this parameter.
+	// The ID of the dedicated block storage cluster. Specify this parameter to create a disk in a specific dedicated block storage cluster.
 	//
-	// >  You can specify the storage set-related parameters (`StorageSetId` and `StorageSetPartitionNumber`) or the dedicated block storage cluster-related parameter (`StorageClusterId`), but not both. If you specify a storage set-related parameter and a dedicated block storage cluster-related parameter in a request, the request fails.
+	// > You can specify only one of the storage set parameters (`StorageSetId` and `StorageSetPartitionNumber`) and the dedicated block storage cluster parameter (`StorageClusterId`). If you specify both, the API call fails.
 	//
 	// example:
 	//
@@ -318,13 +316,13 @@ type CreateDiskRequest struct {
 	StorageClusterId *string `json:"StorageClusterId,omitempty" xml:"StorageClusterId,omitempty"`
 	// The ID of the storage set.
 	//
-	// > You cannot specify storage set-related parameters (`StorageSetId` and `StorageSetPartitionNumber`) and the dedicated block storage cluster-related parameter (`StorageClusterId`) at the same time. Otherwise, the operation cannot be called.
+	// > You can specify only one of the storage set parameters (`StorageSetId` and `StorageSetPartitionNumber`) and the dedicated block storage cluster parameter (`StorageClusterId`). If you specify both, the API call fails.
 	//
 	// example:
 	//
 	// ss-bp67acfmxazb4p****
 	StorageSetId *string `json:"StorageSetId,omitempty" xml:"StorageSetId,omitempty"`
-	// The number of partitions in the storage set. The value must be greater than or equal to 2 but cannot exceed the quota obtained by calling the [DescribeAccountAttributes](https://help.aliyun.com/document_detail/73772.html)operation.
+	// The number of partitions in the storage set. Valid values: greater than or equal to 2. The maximum value cannot exceed the privilege quota limit displayed after you call [DescribeAccountAttributes](https://help.aliyun.com/document_detail/73772.html).
 	//
 	// Default value: 2.
 	//
@@ -332,15 +330,16 @@ type CreateDiskRequest struct {
 	//
 	// 3
 	StorageSetPartitionNumber *int32 `json:"StorageSetPartitionNumber,omitempty" xml:"StorageSetPartitionNumber,omitempty"`
-	// The tags to add to the disk.
+	// The tags of the disk.
 	Tag []*CreateDiskRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
-	// The ID of the zone in which to create the pay-as-you-go disk.
+	// The zone ID of the pay-as-you-go disk.
 	//
-	// 	- If you do not specify InstanceId, you must specify ZoneId.
+	// - If you do not specify `InstanceId`, `ZoneId` is required.
 	//
-	// 	- You cannot specify both ZoneId and InstanceId in the same request.
+	// - You cannot specify both `ZoneId` and `InstanceId`.
 	//
-	// >  You do not need to specify this parameter if you set DiskCategory to `cloud_regional_disk_auto` to create a Regional ESSD.
+	//
+	// > You do not need to specify `ZoneId` for disks of the `cloud_regional_disk_auto` type.
 	//
 	// example:
 	//
@@ -418,6 +417,10 @@ func (s *CreateDiskRequest) GetPerformanceLevel() *string {
 
 func (s *CreateDiskRequest) GetProvisionedIops() *int64 {
 	return s.ProvisionedIops
+}
+
+func (s *CreateDiskRequest) GetReadWriteMode() *string {
+	return s.ReadWriteMode
 }
 
 func (s *CreateDiskRequest) GetRegionId() *string {
@@ -544,6 +547,11 @@ func (s *CreateDiskRequest) SetProvisionedIops(v int64) *CreateDiskRequest {
 	return s
 }
 
+func (s *CreateDiskRequest) SetReadWriteMode(v string) *CreateDiskRequest {
+	s.ReadWriteMode = &v
+	return s
+}
+
 func (s *CreateDiskRequest) SetRegionId(v string) *CreateDiskRequest {
 	s.RegionId = &v
 	return s
@@ -622,19 +630,19 @@ func (s *CreateDiskRequest) Validate() error {
 }
 
 type CreateDiskRequestArn struct {
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// 1000000000
 	AssumeRoleFor *int64 `json:"AssumeRoleFor,omitempty" xml:"AssumeRoleFor,omitempty"`
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
 	// hide
 	RoleType *string `json:"RoleType,omitempty" xml:"RoleType,omitempty"`
-	// >  This parameter is not publicly available.
+	// > This parameter is not available.
 	//
 	// example:
 	//
@@ -682,13 +690,13 @@ func (s *CreateDiskRequestArn) Validate() error {
 }
 
 type CreateDiskRequestTag struct {
-	// The key of tag N to add to the disk. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 128 characters in length and cannot contain `http://` or `https://`. The tag key cannot start with `acs:` or `aliyun`.
+	// The tag key of the disk. Valid values of N: 1 to 20. The tag key cannot be an empty string. It can be up to 128 characters in length and cannot start with `aliyun` or `acs:`. It cannot contain `http://` or `https://`.
 	//
 	// example:
 	//
 	// TestKey
 	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N to add to the disk. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain `http://` or `https://`.
+	// The tag value of the disk. Valid values of N: 1 to 20. The tag value can be an empty string. It can be up to 128 characters in length and cannot contain `http://` or `https://`.
 	//
 	// example:
 	//

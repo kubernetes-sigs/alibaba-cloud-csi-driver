@@ -27,60 +27,15 @@ type iRemoveTagsRequest interface {
 
 type RemoveTagsRequest struct {
 	OwnerId *int64 `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// The region ID of the resource. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
-	//
 	// This parameter is required.
-	//
-	// example:
-	//
-	// cn-shenzhen
 	RegionId *string `json:"RegionId,omitempty" xml:"RegionId,omitempty"`
-	// The ID of the resource. For example, if you set ResourceType to instance, you must set this parameter to the ID of the related instance.
-	//
 	// This parameter is required.
-	//
-	// example:
-	//
-	// s-946ntx4****
 	ResourceId           *string `json:"ResourceId,omitempty" xml:"ResourceId,omitempty"`
 	ResourceOwnerAccount *string `json:"ResourceOwnerAccount,omitempty" xml:"ResourceOwnerAccount,omitempty"`
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
-	// The type of the resource. Valid values:
-	//
-	// 	- instance
-	//
-	// 	- disk
-	//
-	// 	- snapshot
-	//
-	// 	- image
-	//
-	// 	- securitygroup
-	//
-	// 	- volume
-	//
-	// 	- eni
-	//
-	// 	- ddh
-	//
-	// 	- keypair
-	//
-	// 	- launchtemplate
-	//
-	// 	- reservedinstance
-	//
-	// 	- snapshotpolicy
-	//
-	// All values must be in lowercase.
-	//
 	// This parameter is required.
-	//
-	// example:
-	//
-	// snapshot
-	ResourceType *string `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
-	// The tags.
-	Tag []*RemoveTagsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
+	ResourceType *string                 `json:"ResourceType,omitempty" xml:"ResourceType,omitempty"`
+	Tag          []*RemoveTagsRequestTag `json:"Tag,omitempty" xml:"Tag,omitempty" type:"Repeated"`
 }
 
 func (s RemoveTagsRequest) String() string {
@@ -168,17 +123,7 @@ func (s *RemoveTagsRequest) Validate() error {
 }
 
 type RemoveTagsRequestTag struct {
-	// The key of tag N. Valid values of N: 1 to 20. The tag key cannot be an empty string. The tag key can be up to 64 characters in length and cannot contain [http:// or https://](http://https://。). The tag key cannot start with acs: or aliyun.
-	//
-	// example:
-	//
-	// TestKey
-	Key *string `json:"Key,omitempty" xml:"Key,omitempty"`
-	// The value of tag N. Valid values of N: 1 to 20. The tag value can be an empty string. The tag value can be up to 128 characters in length and cannot contain [http:// or https://](http://https://。). The tag value cannot start with acs: or aliyun.
-	//
-	// example:
-	//
-	// TestValue
+	Key   *string `json:"Key,omitempty" xml:"Key,omitempty"`
 	Value *string `json:"Value,omitempty" xml:"Value,omitempty"`
 }
 

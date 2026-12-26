@@ -9,6 +9,8 @@ type iCreateDeploymentSetRequest interface {
 	dara.Model
 	String() string
 	GoString() string
+	SetAffinity(v int64) *CreateDeploymentSetRequest
+	GetAffinity() *int64
 	SetClientToken(v string) *CreateDeploymentSetRequest
 	GetClientToken() *string
 	SetDeploymentSetName(v string) *CreateDeploymentSetRequest
@@ -40,55 +42,63 @@ type iCreateDeploymentSetRequest interface {
 }
 
 type CreateDeploymentSetRequest struct {
-	// The description of the deployment set. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
+	// The affinity level of the deployment set. Instances in the deployment set are distributed based on this affinity level. Valid values: 1 to 10. Default value: 1.
+	//
+	// example:
+	//
+	// 3
+	Affinity *int64 `json:"Affinity,omitempty" xml:"Affinity,omitempty"`
+	// The client token that is used to ensure the idempotence of the request. You can use the client to generate the token, but you must ensure that it is unique among different requests.
+	//
+	// The **ClientToken*	- parameter supports only ASCII characters and cannot exceed 64 characters in length. For more information, see [How to ensure idempotence](https://help.aliyun.com/document_detail/25693.html).
 	//
 	// example:
 	//
 	// 123e4567-e89b-12d3-a456-426655440000
 	ClientToken *string `json:"ClientToken,omitempty" xml:"ClientToken,omitempty"`
-	// The name of the deployment set. The name must be 2 to 128 characters in length. The name must start with a letter and cannot start with `http://` or `https://`. The name can contain digits, letters, colons (:), underscores (_), and hyphens (-).
+	// The name of the deployment set. The name must be 2 to 128 characters in length. It must start with a letter or a Chinese character and cannot start with `http://` or `https://`. It can contain letters, digits, colons (:), underscores (_), and hyphens (-).
 	//
 	// example:
 	//
 	// testDeploymentSetName
 	DeploymentSetName *string `json:"DeploymentSetName,omitempty" xml:"DeploymentSetName,omitempty"`
-	// The emergency solution to use in the situation where instances in the deployment set cannot be evenly distributed to different zones due to resource insufficiency after the instances failover. Valid values:
-	//
-	// 	- CancelMembershipAndStart: removes the instances from the deployment set and starts the instances immediately after they are failed over.
-	//
-	// 	- KeepStopped: leaves the instances in the Stopped state and starts them after resources are replenished.
-	//
-	// Default value: CancelMembershipAndStart.
+	// The description of the deployment set. The description must be 2 to 256 characters in length and cannot start with `http://` or `https://`.
 	//
 	// example:
 	//
 	// testDescription
 	Description *string `json:"Description,omitempty" xml:"Description,omitempty"`
-	// >  This parameter is deprecated.
+	// > **[Deprecated]*	- This parameter is deprecated.
 	//
 	// example:
 	//
-	// Default
+	// null
 	Domain *string `json:"Domain,omitempty" xml:"Domain,omitempty"`
-	// >  This parameter is deprecated.
+	// > **[Deprecated]*	- This parameter is deprecated.
 	//
 	// example:
 	//
-	// host
+	// null
 	Granularity *string `json:"Granularity,omitempty" xml:"Granularity,omitempty"`
-	// The deployment strategy. Valid values:
+	// The number of groups for the high availability strategy of deployment set groups. Valid values: 1 to 7.
 	//
-	// 	- Availability: high availability strategy.
+	// Default value: 3.
 	//
-	// 	- AvailabilityGroup: high availability group strategy.
-	//
-	// Default value: Availability.
+	// > This parameter takes effect only when `Strategy` is set to `AvailabilityGroup`.
 	//
 	// example:
 	//
 	// 1
 	GroupCount *int64 `json:"GroupCount,omitempty" xml:"GroupCount,omitempty"`
-	// The region ID of the deployment set. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent list of regions.
+	// The emergency plan used when an instance in the deployment set is migrated due to a host failure and there is insufficient instance inventory for dispersion. Valid values:
+	//
+	//
+	//
+	// - CancelMembershipAndStart: Removes the instance from the deployment set and starts the instance immediately after the migration.
+	//
+	// - KeepStopped: Retains the deployment set attributes of the instance and keeps the instance in the stopped state.
+	//
+	// Default value: CancelMembershipAndStart.
 	//
 	// example:
 	//
@@ -96,7 +106,7 @@ type CreateDeploymentSetRequest struct {
 	OnUnableToRedeployFailedInstance *string `json:"OnUnableToRedeployFailedInstance,omitempty" xml:"OnUnableToRedeployFailedInstance,omitempty"`
 	OwnerAccount                     *string `json:"OwnerAccount,omitempty" xml:"OwnerAccount,omitempty"`
 	OwnerId                          *int64  `json:"OwnerId,omitempty" xml:"OwnerId,omitempty"`
-	// Creates a deployment set in a specific region.
+	// The region ID of the deployment set. You can call the [DescribeRegions](https://help.aliyun.com/document_detail/25609.html) operation to query the most recent region list.
 	//
 	// This parameter is required.
 	//
@@ -108,11 +118,11 @@ type CreateDeploymentSetRequest struct {
 	ResourceOwnerId      *int64  `json:"ResourceOwnerId,omitempty" xml:"ResourceOwnerId,omitempty"`
 	// The deployment strategy. Valid values:
 	//
-	// 	- Availability: high availability strategy
+	// - Availability: high availability strategy
 	//
-	// 	- AvailabilityGroup: high availability group strategy
+	// - AvailabilityGroup: high availability strategy for deployment set groups
 	//
-	// 	- LowLatency: low latency strategy
+	// - LowLatency: low network latency strategy
 	//
 	// Default value: Availability.
 	//
@@ -120,7 +130,20 @@ type CreateDeploymentSetRequest struct {
 	//
 	// Availability
 	Strategy *string `json:"Strategy,omitempty" xml:"Strategy,omitempty"`
-	Type     *string `json:"Type,omitempty" xml:"Type,omitempty"`
+	// The deployment type. Valid values:
+	//
+	// - host: physical machine
+	//
+	// - sw: vSwitch
+	//
+	// - rack: rack
+	//
+	// Default value: host.
+	//
+	// example:
+	//
+	// host
+	Type *string `json:"Type,omitempty" xml:"Type,omitempty"`
 }
 
 func (s CreateDeploymentSetRequest) String() string {
@@ -129,6 +152,10 @@ func (s CreateDeploymentSetRequest) String() string {
 
 func (s CreateDeploymentSetRequest) GoString() string {
 	return s.String()
+}
+
+func (s *CreateDeploymentSetRequest) GetAffinity() *int64 {
+	return s.Affinity
 }
 
 func (s *CreateDeploymentSetRequest) GetClientToken() *string {
@@ -185,6 +212,11 @@ func (s *CreateDeploymentSetRequest) GetStrategy() *string {
 
 func (s *CreateDeploymentSetRequest) GetType() *string {
 	return s.Type
+}
+
+func (s *CreateDeploymentSetRequest) SetAffinity(v int64) *CreateDeploymentSetRequest {
+	s.Affinity = &v
+	return s
 }
 
 func (s *CreateDeploymentSetRequest) SetClientToken(v string) *CreateDeploymentSetRequest {
