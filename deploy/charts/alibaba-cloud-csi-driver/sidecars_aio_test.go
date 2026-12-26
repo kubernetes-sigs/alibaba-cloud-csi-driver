@@ -8,10 +8,13 @@ import (
 	"os"
 	"os/exec"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
 	appsv1 "k8s.io/api/apps/v1"
+
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/features"
 )
 
 func aioDeployment(t *testing.T, options ...string) appsv1.DeploymentSpec {
@@ -102,13 +105,38 @@ func TestAIOEnabledReplacesStandaloneSidecars(t *testing.T) {
 	for _, arg := range []string{
 		"--attacher-worker-threads=1200", "--attacher-timeout=150s",
 		"--provisioner-strict-topology=true", "--resizer-extra-modify-metadata",
-		"--feature-gates=CSIVolumeGroupSnapshot=true",
 		"--snapshotter-snapshot-name-prefix=alibabacloud-disk",
 		"--snapshotter-groupsnapshot-name-prefix=alibabacloud-disk",
 	} {
 		if !slices.Contains(disk.Args, arg) {
 			t.Errorf("disk: missing arg %s", arg)
 		}
+	}
+}
+
+func TestAIODiskGroupSnapshotMatchesDriver(t *testing.T) {
+	for _, gates := range []string{
+		"",
+		"EnableVolumeGroupSnapshots=true",
+		"EnableVolumeGroupSnapshots=false",
+		"DiskParallelAttach=true, EnableVolumeGroupSnapshots = true",
+		"AllAlpha=true",
+		"EnableVolumeGroupSnapshots=false,AllAlpha=true",
+		"EnableVolumeGroupSnapshots=true,EnableVolumeGroupSnapshots=false",
+	} {
+		t.Run("featureGates="+gates, func(t *testing.T) {
+			driver := features.FunctionalMutableFeatureGate.DeepCopy()
+			if err := driver.Set(gates); err != nil {
+				t.Fatal(err)
+			}
+			deployment := aioDeployment(t, "--set", "deploy.sidecars.aio.enabled=true",
+				"--set-string", "deploy.featureGates="+strings.ReplaceAll(gates, ",", "\\,"))
+			disk := container(t, deployment.Template.Spec, "csi-sidecars-disk")
+			want := "--feature-gates=CSIVolumeGroupSnapshot=" + strconv.FormatBool(driver.Enabled(features.EnableVolumeGroupSnapshots))
+			if !slices.Contains(disk.Args, want) {
+				t.Errorf("expected %s in disk AIO args, got %v", want, disk.Args)
+			}
+		})
 	}
 }
 

@@ -116,10 +116,16 @@ socket serves no Node service. */ -}}
     - --resizer-handle-volume-inuse-error=false
 {{- if eq $driver "disk" }}
     - --provisioner-strict-topology=true
-{{- end }}
-{{- if eq $driver "disk" }}
     - --resizer-extra-modify-metadata
-    - --feature-gates=CSIVolumeGroupSnapshot=true
+{{- /* Disk defaults to off. An explicit driver gate takes precedence over AllAlpha. */}}
+{{- $gates := dict "AllAlpha" "false" }}
+{{- range splitList "," ($root.Values.deploy.featureGates | default "") }}
+  {{- $kv := splitn "=" 2 . }}
+  {{- if eq (len $kv) 2 }}
+    {{- $_ := set $gates (trim $kv._0) (trim $kv._1) }}
+  {{- end }}
+{{- end }}
+    - --feature-gates=CSIVolumeGroupSnapshot={{ $gates.EnableVolumeGroupSnapshots | default $gates.AllAlpha }}
     - --snapshotter-snapshot-name-prefix=alibabacloud-disk
     - --snapshotter-groupsnapshot-name-prefix=alibabacloud-disk
     - --snapshotter-extra-create-metadata=true
