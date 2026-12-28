@@ -21,13 +21,21 @@ const recoveryMaxAttempts = 5
 // NodeUnstage can remove the global mount before ControllerUnpublish stops
 // this proxy. Check mountinfo, never stat a potentially unresponsive FUSE
 // mount. A clean exit alone does not prove the mount went away.
-func (m *extendedMounter) mountGone(target string, chanID uint64) bool {
-	current, err := m.getFuseChannelID(target)
+func (m *extendedMounter) mountGone(op *mounter.MountOperation, chanID uint64) bool {
+	// Linux can reuse the same device minor immediately after unmount.
+	// POLLERR on the retained /dev/fuse FD refers to the original connection.
+	if op.FuseFd > 0 {
+		fds := []unix.PollFd{{Fd: int32(op.FuseFd)}}
+		if _, err := unix.Poll(fds, 0); err == nil && fds[0].Revents&unix.POLLERR != 0 {
+			return true
+		}
+	}
+	current, err := m.getFuseChannelID(op.Target)
 	if errors.Is(err, mounterutils.ErrMountNotFound) {
 		return true
 	}
 	if err != nil {
-		klog.ErrorS(err, "Cannot confirm unmount, continuing recovery", "target", target)
+		klog.ErrorS(err, "Cannot confirm unmount, continuing recovery", "target", op.Target)
 		return false
 	}
 	return current != chanID
@@ -87,7 +95,7 @@ func (m *extendedMounter) superviseProcess(
 			break
 		}
 
-		if m.mountGone(target, session.chanID) {
+		if m.mountGone(op, session.chanID) {
 			logger.Info("Original FUSE mount gone, skipping recovery", "target", target, "chanId", session.chanID)
 			break
 		}
@@ -98,11 +106,11 @@ func (m *extendedMounter) superviseProcess(
 		}
 
 		newProc, attempts, err := m.recoveryRestart(op, target, session)
-		if errors.Is(err, mounterutils.ErrMountNotFound) {
-			logger.Info("Original FUSE mount gone during recovery", "target", target, "chanId", session.chanID)
-			break
-		}
 		if err != nil {
+			if m.driver.terminating.Load() || errors.Is(err, mounterutils.ErrMountNotFound) || m.mountGone(op, session.chanID) {
+				logger.Info("Stopped recovery during teardown", "target", target, "chanId", session.chanID)
+				break
+			}
 			logger.Error(err, "Recovery failed permanently, giving up", "target", target)
 			if op.OnRecoveryFailed != nil {
 				op.OnRecoveryFailed(exitErr, err, attempts)
@@ -164,7 +172,7 @@ func (m *extendedMounter) recoveryRestart(
 			if m.driver.terminating.Load() {
 				return nil, attempt, fmt.Errorf("server terminating during recovery backoff")
 			}
-			if m.mountGone(target, session.chanID) {
+			if m.mountGone(op, session.chanID) {
 				return nil, attempt, mounterutils.ErrMountNotFound
 			}
 		}

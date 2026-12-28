@@ -81,17 +81,30 @@ func TestSuperviseProcess_Unmounted(t *testing.T) {
 	assert.False(t, running)
 }
 
+func TestMountGone_ReusedMinor(t *testing.T) {
+	// Use a pipe to produce the POLLERR reported by a disconnected FUSE FD.
+	r, w, err := os.Pipe()
+	require.NoError(t, err)
+	defer w.Close()
+	m := &extendedMounter{lookupChannel: mountedChannel(42)}
+	op := &mounter.MountOperation{Target: t.TempDir(), FuseFd: int(w.Fd())}
+	assert.False(t, m.mountGone(op, 42))
+	require.NoError(t, r.Close())
+	assert.True(t, m.mountGone(op, 42))
+}
+
 func TestSuperviseProcess_CleanExitMountIdentity(t *testing.T) {
 	for _, tc := range []struct {
 		name                                 string
 		lookup                               func(string) (uint64, error)
-		detachAfterFlush                     bool
+		detachOnAttempt                      int
 		wantExits, wantFlushes, wantFailures int
 	}{
-		{"different connection at same path", mountedChannel(43), false, 0, 0, 0},
-		{"still mounted", mountedChannel(42), false, 1, recoveryMaxAttempts, 1},
-		{"mountinfo unreadable", func(string) (uint64, error) { return 0, os.ErrPermission }, false, 1, recoveryMaxAttempts, 1},
-		{"unmounted during recovery", mountedChannel(42), true, 1, 1, 0},
+		{"different connection at same path", mountedChannel(43), 0, 0, 0, 0},
+		{"still mounted", mountedChannel(42), 0, 1, recoveryMaxAttempts, 1},
+		{"mountinfo unreadable", func(string) (uint64, error) { return 0, os.ErrPermission }, 0, 1, recoveryMaxAttempts, 1},
+		{"unmounted during recovery", mountedChannel(42), 1, 1, 1, 0},
+		{"unmounted on last attempt", mountedChannel(42), recoveryMaxAttempts, 1, recoveryMaxAttempts, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			driver := &Driver{pids: new(sync.Map)}
@@ -104,7 +117,7 @@ func TestSuperviseProcess_CleanExitMountIdentity(t *testing.T) {
 			}
 			m.flushFunc = func(uint64) error {
 				flushes++
-				if tc.detachAfterFlush {
+				if flushes == tc.detachOnAttempt {
 					m.lookupChannel = func(string) (uint64, error) { return 0, mounterutils.ErrMountNotFound }
 				}
 				// A missing flush file alone is not evidence of an unmount.

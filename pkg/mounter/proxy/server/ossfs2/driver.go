@@ -66,6 +66,11 @@ func (h *Driver) Fstypes() []string {
 
 func (h *Driver) Mount(ctx context.Context, req *proxy.MountRequest, fuseFd int) error {
 	_, hasActive := h.activeTargets.Load(req.Target)
+	// A new FD belongs to a new kernel mount, never a credential refresh.
+	// Let the client roll it back and retry once the previous session exits.
+	if hasActive && fuseFd > 0 {
+		return fmt.Errorf("previous FUSE session for %s is still active, retry mount", req.Target)
+	}
 	return h.ExtendedMount(ctx, &mounter.MountOperation{
 		Source:          req.Source,
 		Target:          req.Target,
