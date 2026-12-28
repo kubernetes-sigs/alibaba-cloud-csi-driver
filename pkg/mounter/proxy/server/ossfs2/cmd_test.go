@@ -3,33 +3,27 @@ package ossfs2
 import (
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
-	"strings"
 	"syscall"
 	"testing"
 
 	"golang.org/x/sys/unix"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter"
-	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 func TestBuildOssfs2Args(t *testing.T) {
 	target := "/mnt/ossfs2-bucket"
-	hash := mounterutils.ComputeMountPathHash(target)
-	failoverDir := filepath.Join("/tmp", "ossfs2", hash, "fuse-session")
+	session := &recoverySession{stateDir: t.TempDir()}
 
 	tests := []struct {
 		name     string
 		op       *mounter.MountOperation
 		fuseFd   int
-		recovery bool
+		session  *recoverySession
 		wantArgs []string
-		wantDir  bool
-		wantErr  bool
 	}{
 		{
 			name: "legacy mode without fd-passing",
@@ -38,78 +32,46 @@ func TestBuildOssfs2Args(t *testing.T) {
 				Args:    []string{"-ourl=oss-cn-hangzhou.aliyuncs.com"},
 				Options: []string{"ro"},
 			},
-			fuseFd:   0,
-			recovery: false,
+			fuseFd: 0,
 			wantArgs: []string{
 				"mount", target,
 				"-ourl=oss-cn-hangzhou.aliyuncs.com",
 				"--ro",
 				"-f",
 			},
-			wantDir: false,
-			wantErr: false,
 		},
 		{
 			name: "fd-passing mode without recovery",
 			op: &mounter.MountOperation{
 				Target: target,
 			},
-			fuseFd:   5,
-			recovery: false,
+			fuseFd: 5,
 			wantArgs: []string{
 				"mount", target,
 				"-f",
 				"--fuse_device_fd=3",
 			},
-			wantDir: false,
-			wantErr: false,
 		},
 		{
 			name: "fd-passing mode with recovery",
 			op: &mounter.MountOperation{
 				Target: target,
 			},
-			fuseFd:   5,
-			recovery: true,
+			fuseFd:  5,
+			session: session,
 			wantArgs: []string{
 				"mount", target,
 				"-f",
-				"--runtime_state_dir=" + failoverDir,
+				"--runtime_state_dir=" + session.stateDir,
 				"--fuse_device_fd=3",
 			},
-			wantDir: true,
-			wantErr: false,
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Clean up any pre-existing failover dir
-			_ = os.RemoveAll(filepath.Dir(failoverDir))
-
 			tt.op.FuseFd = tt.fuseFd
-			args, err := buildOssfs2Args(tt.op, tt.recovery)
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("buildOssfs2Args() error = %v, wantErr %v", err, tt.wantErr)
-			}
-
-			if len(args) != len(tt.wantArgs) {
-				t.Fatalf("buildOssfs2Args() got %d args, want %d: got=%v", len(args), len(tt.wantArgs), args)
-			}
-			for i, want := range tt.wantArgs {
-				if !strings.HasPrefix(args[i], want) && args[i] != want {
-					t.Errorf("buildOssfs2Args() arg[%d] = %q, want %q", i, args[i], want)
-				}
-			}
-
-			_, dirErr := os.Stat(failoverDir)
-			dirExists := !os.IsNotExist(dirErr)
-			if dirExists != tt.wantDir {
-				t.Errorf("failover dir exists = %v, want %v", dirExists, tt.wantDir)
-			}
-
-			// Cleanup
-			_ = os.RemoveAll(filepath.Dir(failoverDir))
+			assert.Equal(t, tt.wantArgs, buildOssfs2Args(tt.op, tt.session))
 		})
 	}
 }

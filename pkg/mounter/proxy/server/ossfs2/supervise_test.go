@@ -16,6 +16,7 @@ import (
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy/server"
+	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/util/wait"
@@ -40,6 +41,89 @@ func startTestProcess(t *testing.T, script string) (*startedProcess, *exec.Cmd) 
 	return &startedProcess{cmd: cmd, exited: exited}, cmd
 }
 
+func mountedChannel(id uint64) func(string) (uint64, error) {
+	return func(string) (uint64, error) { return id, nil }
+}
+
+func TestSuperviseProcess_Unmounted(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("requires /proc/self/mountinfo")
+	}
+	driver := &Driver{pids: new(sync.Map)}
+	target := t.TempDir() // directory remains, but no mount in /proc/self/mountinfo
+	proc, cmd := startTestProcess(t, "exit 0")
+	driver.pids.Store(cmd.Process.Pid, cmd)
+	driver.activeTargets.Store(target, struct{}{})
+	m := &extendedMounter{
+		driver:          driver,
+		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Steps: recoveryMaxAttempts},
+		flushFunc: func(uint64) error {
+			t.Error("must not flush a detached mount")
+			return os.ErrNotExist
+		},
+	}
+	op := &mounter.MountOperation{
+		Target:           target,
+		OnProcessExit:    func(error) { t.Error("unmount counted as failover") },
+		OnRecoveryFailed: func(error, error, int) { t.Error("unmount reported as failure") },
+	}
+	done := make(chan error, 1)
+	driver.wg.Add(1)
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "fuse_fd"), []byte("3"), 0600))
+	m.superviseProcess(proc, op, &recoverySession{chanID: 42, stateDir: dir}, done)
+	assert.NoDirExists(t, dir)
+	_, open := <-done
+	assert.False(t, open)
+	_, active := driver.activeTargets.Load(target)
+	assert.False(t, active)
+	_, running := driver.pids.Load(cmd.Process.Pid)
+	assert.False(t, running)
+}
+
+func TestSuperviseProcess_CleanExitMountIdentity(t *testing.T) {
+	for _, tc := range []struct {
+		name                                 string
+		lookup                               func(string) (uint64, error)
+		detachAfterFlush                     bool
+		wantExits, wantFlushes, wantFailures int
+	}{
+		{"different connection at same path", mountedChannel(43), false, 0, 0, 0},
+		{"still mounted", mountedChannel(42), false, 1, recoveryMaxAttempts, 1},
+		{"mountinfo unreadable", func(string) (uint64, error) { return 0, os.ErrPermission }, false, 1, recoveryMaxAttempts, 1},
+		{"unmounted during recovery", mountedChannel(42), true, 1, 1, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			driver := &Driver{pids: new(sync.Map)}
+			proc, _ := startTestProcess(t, "exit 0")
+			var exits, flushes, failures int
+			m := &extendedMounter{
+				driver:          driver,
+				lookupChannel:   tc.lookup,
+				recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Steps: recoveryMaxAttempts},
+			}
+			m.flushFunc = func(uint64) error {
+				flushes++
+				if tc.detachAfterFlush {
+					m.lookupChannel = func(string) (uint64, error) { return 0, mounterutils.ErrMountNotFound }
+				}
+				// A missing flush file alone is not evidence of an unmount.
+				return os.ErrNotExist
+			}
+			op := &mounter.MountOperation{
+				Target:           t.TempDir(),
+				OnProcessExit:    func(error) { exits++ },
+				OnRecoveryFailed: func(error, error, int) { failures++ },
+			}
+			driver.wg.Add(1)
+			m.superviseProcess(proc, op, &recoverySession{chanID: 42}, make(chan error, 1))
+			assert.Equal(t, tc.wantExits, exits)
+			assert.Equal(t, tc.wantFlushes, flushes)
+			assert.Equal(t, tc.wantFailures, failures)
+		})
+	}
+}
+
 func TestSuperviseProcess_NoRecovery(t *testing.T) {
 	driver := &Driver{pids: new(sync.Map)}
 	target := "/tmp/test"
@@ -53,7 +137,7 @@ func TestSuperviseProcess_NoRecovery(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 0, false, trulyExited)
+	go m.superviseProcess(proc, op, nil, trulyExited)
 
 	select {
 	case <-trulyExited:
@@ -86,7 +170,7 @@ func TestSuperviseProcess_SIGTERMNoRecovery(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 0, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 0}, trulyExited)
 
 	_ = cmd.Process.Signal(syscall.SIGTERM)
 
@@ -115,7 +199,7 @@ func TestSuperviseProcess_TerminatingNoRecovery(t *testing.T) {
 	driver.pids.Store(cmd.Process.Pid, cmd)
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 0, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 0}, trulyExited)
 
 	_ = cmd.Process.Signal(os.Kill)
 
@@ -139,7 +223,7 @@ func TestSuperviseProcess_PostMountExit(t *testing.T) {
 	driver.pids.Store(cmd.Process.Pid, cmd)
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 0, false, trulyExited)
+	go m.superviseProcess(proc, op, nil, trulyExited)
 
 	select {
 	case <-trulyExited:
@@ -194,7 +278,8 @@ func TestRecoveryRestart_MaxAttemptsExhausted(t *testing.T) {
 			Factor:   1.0,
 			Steps:    recoveryMaxAttempts,
 		},
-		flushFunc: func(chanId uint64) error { return nil },
+		lookupChannel: mountedChannel(0),
+		flushFunc:     func(chanId uint64) error { return nil },
 		statFunc: func(name string) (os.FileInfo, error) {
 			time.Sleep(30 * time.Second)
 			return nil, fmt.Errorf("should not reach here")
@@ -210,7 +295,7 @@ func TestRecoveryRestart_MaxAttemptsExhausted(t *testing.T) {
 	}
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, attempts, err := m.recoveryRestart(op, target, 0)
+	proc, attempts, err := m.recoveryRestart(op, target, &recoverySession{chanID: 0})
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), fmt.Sprintf("recovery failed after %d attempts", recoveryMaxAttempts))
@@ -239,7 +324,8 @@ func TestRecoveryRestart_SucceedsAfterRetries(t *testing.T) {
 			Factor:   1.0,
 			Steps:    recoveryMaxAttempts,
 		},
-		flushFunc: func(chanId uint64) error { return nil },
+		lookupChannel: mountedChannel(0),
+		flushFunc:     func(chanId uint64) error { return nil },
 		statFunc: func(name string) (os.FileInfo, error) {
 			if attemptCount.Load() <= 2 {
 				time.Sleep(5 * time.Second)
@@ -269,7 +355,7 @@ func TestRecoveryRestart_SucceedsAfterRetries(t *testing.T) {
 		Target: target,
 		FuseFd: 5,
 	}
-	proc, attempts, err := m.recoveryRestart(op, target, 0)
+	proc, attempts, err := m.recoveryRestart(op, target, &recoverySession{chanID: 0})
 	require.NoError(t, err)
 	require.NotNil(t, proc)
 	defer func() { _ = proc.cmd.Process.Kill() }()
@@ -303,7 +389,7 @@ func TestRecoveryRestart_TerminatingStopsRecovery(t *testing.T) {
 	}
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, attempts, err := m.recoveryRestart(op, target, 0)
+	proc, attempts, err := m.recoveryRestart(op, target, &recoverySession{chanID: 0})
 	assert.Nil(t, proc)
 	assert.Equal(t, 0, attempts)
 	require.Error(t, err)
@@ -329,6 +415,7 @@ func TestSuperviseProcess_RecoverySuccess(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: 5},
+		lookupChannel:   mountedChannel(42),
 		flushFunc: func(chanId uint64) error {
 			return nil // flush always succeeds
 		},
@@ -366,7 +453,7 @@ func TestSuperviseProcess_RecoverySuccess(t *testing.T) {
 	driver.pids.Store(cmd.Process.Pid, cmd)
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	// The process exits immediately (exit 1), then recovery kicks in.
 	// Recovery succeeds on first attempt (sleep 300), so the goroutine blocks on new proc.exited.
@@ -417,7 +504,8 @@ func TestSuperviseProcess_FlushFailureAbortsRecovery(t *testing.T) {
 	var flushCount atomic.Int32
 
 	m := &extendedMounter{
-		driver: driver,
+		driver:        driver,
+		lookupChannel: mountedChannel(99),
 		flushFunc: func(chanId uint64) error {
 			flushCount.Add(1)
 			return fmt.Errorf("no such file or directory")
@@ -443,7 +531,7 @@ func TestSuperviseProcess_FlushFailureAbortsRecovery(t *testing.T) {
 	driver.pids.Store(cmd.Process.Pid, cmd)
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 99, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 99}, trulyExited)
 
 	select {
 	case <-trulyExited:
@@ -473,6 +561,7 @@ func TestSuperviseProcess_TerminatingDuringRecovery(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: 5},
+		lookupChannel:   mountedChannel(42),
 		flushFunc: func(chanId uint64) error {
 			return nil
 		},
@@ -508,7 +597,7 @@ func TestSuperviseProcess_TerminatingDuringRecovery(t *testing.T) {
 	driver.pids.Store(cmd.Process.Pid, cmd)
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	// Recovery succeeds, then sees terminating → SIGTERMs new process → process exits → loop breaks
 	select {
@@ -535,6 +624,7 @@ func TestRecoveryRestart_UsesRecoveryFlag(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: 1},
+		lookupChannel:   mountedChannel(0),
 		flushFunc:       func(chanId uint64) error { return nil },
 		statFunc: func(name string) (os.FileInfo, error) {
 			return os.Stat(name)
@@ -550,7 +640,7 @@ func TestRecoveryRestart_UsesRecoveryFlag(t *testing.T) {
 	}
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, _, err := m.recoveryRestart(op, target, 0)
+	proc, _, err := m.recoveryRestart(op, target, &recoverySession{chanID: 0})
 	require.NoError(t, err)
 	require.NotNil(t, proc)
 	defer func() { _ = proc.cmd.Process.Kill() }()
@@ -585,6 +675,7 @@ func TestSuperviseProcess_FdValidDuringRecoveryAndClosedAfter(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: 5},
+		lookupChannel:   mountedChannel(42),
 		flushFunc:       func(chanId uint64) error { return nil },
 		statFunc:        func(name string) (os.FileInfo, error) { return os.Stat(name) },
 		runCmdOverride: func(op *mounter.MountOperation, recovery bool, sw switchWriter) (*exec.Cmd, error) {
@@ -626,7 +717,7 @@ func TestSuperviseProcess_FdValidDuringRecoveryAndClosedAfter(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	// Wait for crashes + recoveries to settle (2 crashes, succeed on 3rd)
 	require.Eventually(t, func() bool {
@@ -681,6 +772,7 @@ func TestSuperviseProcess_MaxAttemptsExhausted_FullCleanup(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: recoveryMaxAttempts},
+		lookupChannel:   mountedChannel(42),
 		flushFunc:       func(chanId uint64) error { return nil },
 		statFunc: func(name string) (os.FileInfo, error) {
 			time.Sleep(30 * time.Second)
@@ -710,7 +802,7 @@ func TestSuperviseProcess_MaxAttemptsExhausted_FullCleanup(t *testing.T) {
 
 	// When: supervise runs with recovery=true and all restarts fail
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	select {
 	case <-trulyExited:
@@ -761,6 +853,7 @@ func TestSuperviseProcess_MultipleCrashRecoveryCycles(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: recoveryMaxAttempts},
+		lookupChannel:   mountedChannel(42),
 		flushFunc:       func(chanId uint64) error { return nil },
 		statFunc:        func(name string) (os.FileInfo, error) { return os.Stat(name) },
 		runCmdOverride: func(op *mounter.MountOperation, recovery bool, sw switchWriter) (*exec.Cmd, error) {
@@ -792,7 +885,7 @@ func TestSuperviseProcess_MultipleCrashRecoveryCycles(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	// Cycle 1: initial crash → recovery restart succeeds → stays alive
 	crashGate <- false // recovery restart: succeed (sleep 300)
@@ -855,7 +948,8 @@ func TestSuperviseProcess_FdClosedDuringRecovery(t *testing.T) {
 	var recoveryFailedCalled atomic.Bool
 
 	m := &extendedMounter{
-		driver: driver,
+		driver:        driver,
+		lookupChannel: mountedChannel(42),
 		flushFunc: func(chanId uint64) error {
 			return fmt.Errorf("flush failed: EBADF")
 		},
@@ -884,7 +978,7 @@ func TestSuperviseProcess_FdClosedDuringRecovery(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	select {
 	case <-trulyExited:
@@ -930,6 +1024,7 @@ func TestTerminate_OverlayBeforeTerminating(t *testing.T) {
 			},
 		},
 		recoveryBackoff: wait.Backoff{Duration: time.Millisecond, Factor: 1, Steps: 5},
+		lookupChannel:   mountedChannel(42),
 		flushFunc:       func(chanId uint64) error { return nil },
 		statFunc:        func(name string) (os.FileInfo, error) { return os.Stat(name) },
 		runCmdOverride: func(op *mounter.MountOperation, recovery bool, sw switchWriter) (*exec.Cmd, error) {
@@ -956,7 +1051,7 @@ func TestTerminate_OverlayBeforeTerminating(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	// When: wait for the crash to trigger recovery, then let recovery proceed
 	// right as we call Terminate — simulating the race window
@@ -1023,7 +1118,8 @@ func TestSuperviseProcess_TerminateDuringBackoffSleep(t *testing.T) {
 			Factor:   1.0,
 			Steps:    recoveryMaxAttempts,
 		},
-		flushFunc: func(chanId uint64) error { return nil },
+		lookupChannel: mountedChannel(42),
+		flushFunc:     func(chanId uint64) error { return nil },
 		statFunc: func(name string) (os.FileInfo, error) {
 			time.Sleep(30 * time.Second)
 			return nil, fmt.Errorf("unreachable")
@@ -1052,7 +1148,7 @@ func TestSuperviseProcess_TerminateDuringBackoffSleep(t *testing.T) {
 	driver.activeTargets.Store(target, struct{}{})
 
 	driver.wg.Add(1)
-	go m.superviseProcess(proc, op, 42, true, trulyExited)
+	go m.superviseProcess(proc, op, &recoverySession{chanID: 42}, trulyExited)
 
 	// When: wait for first failed restart attempt, then set terminating
 	// during the backoff sleep before the second attempt
@@ -1098,6 +1194,7 @@ func TestRecoveryRestart_FlushesBeforeEachAttempt(t *testing.T) {
 			Factor:   1.0,
 			Steps:    recoveryMaxAttempts,
 		},
+		lookupChannel: mountedChannel(42),
 		flushFunc: func(chanId uint64) error {
 			flushCount.Add(1)
 			return nil
@@ -1115,7 +1212,7 @@ func TestRecoveryRestart_FlushesBeforeEachAttempt(t *testing.T) {
 	}
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	_, attempts, err := m.recoveryRestart(op, op.Target, 42)
+	_, attempts, err := m.recoveryRestart(op, op.Target, &recoverySession{chanID: 42})
 
 	require.Error(t, err)
 	assert.Equal(t, recoveryMaxAttempts, attempts)
@@ -1146,7 +1243,8 @@ func TestRecoveryRestart_TerminateDuringBackoffPreventsNextAttempt(t *testing.T)
 			Factor:   1.0,
 			Steps:    recoveryMaxAttempts,
 		},
-		flushFunc: func(chanId uint64) error { return nil },
+		lookupChannel: mountedChannel(42),
+		flushFunc:     func(chanId uint64) error { return nil },
 		statFunc: func(name string) (os.FileInfo, error) {
 			time.Sleep(30 * time.Second)
 			return nil, fmt.Errorf("unreachable")
@@ -1170,7 +1268,7 @@ func TestRecoveryRestart_TerminateDuringBackoffPreventsNextAttempt(t *testing.T)
 	done := make(chan struct{})
 	var result error
 	go func() {
-		_, _, result = m.recoveryRestart(op, op.Target, 42)
+		_, _, result = m.recoveryRestart(op, op.Target, &recoverySession{chanID: 42})
 		close(done)
 	}()
 

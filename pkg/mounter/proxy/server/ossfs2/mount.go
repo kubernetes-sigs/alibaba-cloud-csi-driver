@@ -19,6 +19,21 @@ import (
 	"k8s.io/klog/v2"
 )
 
+// A session belongs to one kernel mount. Restarts need the same snapshot,
+// but even the same target can be mounted again with a fresh FUSE_INIT.
+type recoverySession struct {
+	chanID   uint64
+	stateDir string
+}
+
+func (s *recoverySession) cleanup() {
+	if s != nil && s.stateDir != "" {
+		if err := os.RemoveAll(s.stateDir); err != nil {
+			klog.ErrorS(err, "Failed to remove ossfs2 recovery state", "path", s.stateDir)
+		}
+	}
+}
+
 // mount starts ossfs2 and waits for mount readiness.
 // Handles both fd-passing mode (fuseFd > 0) and legacy mode (fuseFd == 0) in a unified flow.
 func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation) error {
@@ -31,14 +46,17 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 	logger.V(4).Info("mount started", "target", target, "fuseFd", fuseFd, "recovery", recovery, "hasActiveDaemon", op.HasActiveDaemon)
 
 	// Get FUSE channel ID for recovery flush (fd-passing only)
-	var chanId uint64
+	var session *recoverySession
 	if recovery {
-		var err error
-		chanId, err = getFuseChannelID(target)
+		chanId, err := m.getFuseChannelID(target)
 		if err != nil {
 			logger.Error(err, "Failed to get FUSE channel ID, recovery disabled")
-			recovery = false
 		} else {
+			dir, err := os.MkdirTemp("/tmp", "ossfs2-fuse-session-")
+			if err != nil {
+				return fmt.Errorf("create ossfs2 recovery directory: %w", err)
+			}
+			session = &recoverySession{chanID: chanId, stateDir: dir}
 			logger.V(4).Info("Got FUSE channel ID", "chanId", chanId)
 		}
 	}
@@ -47,10 +65,11 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 	var stderrBuf bytes.Buffer
 	sw := server.NewSwitchableWriter(io.MultiWriter(os.Stderr, &stderrBuf))
 
-	proc, err := m.startAndWaitReady(ctx, op, recovery, sw)
+	proc, err := m.startAndWaitReady(ctx, op, session, sw)
 	sw.SwitchTarget(os.Stderr)
 
 	if err != nil {
+		session.cleanup()
 		if errors.Is(err, context.DeadlineExceeded) {
 			err = fmt.Errorf("timed out verifying mount point readiness, please check that the configured oss endpoint/url is correct and the network is reachable: %w", err)
 		}
@@ -61,7 +80,7 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 	}
 
 	pid := proc.cmd.Process.Pid
-	logger.Info("Started ossfs2", "pid", pid, "target", target, "fd", fuseFd, "recovery", recovery)
+	logger.Info("Started ossfs2", "pid", pid, "target", target, "fd", fuseFd, "recovery", session != nil)
 
 	if dumpable := os.Getenv("SET_DUMPABLE"); dumpable == "true" {
 		if derr := unix.Prctl(unix.PR_SET_DUMPABLE, 1, 0, 0, 0); derr != nil {
@@ -78,7 +97,7 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 	}
 
 	m.driver.wg.Add(1)
-	go m.superviseProcess(proc, op, chanId, recovery, trulyExited)
+	go m.superviseProcess(proc, op, session, trulyExited)
 	return nil
 }
 
@@ -89,10 +108,10 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 func (m *extendedMounter) startAndWaitReady(
 	ctx context.Context,
 	op *mounter.MountOperation,
-	recovery bool,
+	session *recoverySession,
 	sw switchWriter,
 ) (*startedProcess, error) {
-	cmd, err := m.runCmd(op, recovery, sw)
+	cmd, err := m.runCmd(op, session, sw)
 	if err != nil {
 		return nil, err
 	}
@@ -135,6 +154,9 @@ func (m *extendedMounter) startAndWaitReady(
 	return &startedProcess{cmd: cmd, exited: exited}, nil
 }
 
-func getFuseChannelID(target string) (uint64, error) {
+func (m *extendedMounter) getFuseChannelID(target string) (uint64, error) {
+	if m.lookupChannel != nil {
+		return m.lookupChannel(target)
+	}
 	return mounterutils.GetFuseConnectionID(target)
 }

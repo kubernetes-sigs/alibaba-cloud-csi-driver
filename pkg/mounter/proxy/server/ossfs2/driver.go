@@ -149,6 +149,8 @@ type extendedMounter struct {
 	recoveryBackoff wait.Backoff
 	// flushFunc overrides flushFuseConnection for testing. Nil uses the real implementation.
 	flushFunc func(chanId uint64) error
+	// lookupChannel overrides the mountinfo lookup in tests.
+	lookupChannel func(target string) (uint64, error)
 }
 
 var _ mounter.Mounter = &extendedMounter{}

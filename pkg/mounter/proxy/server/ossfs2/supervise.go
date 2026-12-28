@@ -18,6 +18,21 @@ import (
 
 const recoveryMaxAttempts = 5
 
+// NodeUnstage can remove the global mount before ControllerUnpublish stops
+// this proxy. Check mountinfo, never stat a potentially unresponsive FUSE
+// mount. A clean exit alone does not prove the mount went away.
+func (m *extendedMounter) mountGone(target string, chanID uint64) bool {
+	current, err := m.getFuseChannelID(target)
+	if errors.Is(err, mounterutils.ErrMountNotFound) {
+		return true
+	}
+	if err != nil {
+		klog.ErrorS(err, "Cannot confirm unmount, continuing recovery", "target", target)
+		return false
+	}
+	return current != chanID
+}
+
 // superviseProcess watches the ossfs2 process lifecycle.
 // When recovery is false, it waits for exit and signals trulyExited (mount becomes stale).
 // When recovery is true, it attempts to restart ossfs2 after crashes with exponential backoff.
@@ -30,13 +45,13 @@ const recoveryMaxAttempts = 5
 func (m *extendedMounter) superviseProcess(
 	proc *startedProcess,
 	op *mounter.MountOperation,
-	chanId uint64,
-	recovery bool,
+	session *recoverySession,
 	trulyExited chan error,
 ) {
 	defer m.driver.wg.Done()
 	defer close(trulyExited)
 	defer m.driver.activeTargets.Delete(op.Target)
+	defer session.cleanup()
 	defer func() {
 		if op.FuseFd > 0 {
 			_ = unix.Close(op.FuseFd)
@@ -50,9 +65,9 @@ func (m *extendedMounter) superviseProcess(
 		exitErr := <-proc.exited
 		currentPid := proc.cmd.Process.Pid
 		m.driver.pids.Delete(currentPid)
-		logger.Error(exitErr, "ossfs2 exited", "mountpoint", target, "pid", currentPid)
 
-		if !recovery {
+		if session == nil {
+			logger.Error(exitErr, "ossfs2 exited", "mountpoint", target, "pid", currentPid)
 			// Send real exitErr so interceptor can update metrics immediately.
 			// Other break paths rely on recovery callbacks for metrics instead.
 			trulyExited <- exitErr
@@ -72,11 +87,21 @@ func (m *extendedMounter) superviseProcess(
 			break
 		}
 
+		if m.mountGone(target, session.chanID) {
+			logger.Info("Original FUSE mount gone, skipping recovery", "target", target, "chanId", session.chanID)
+			break
+		}
+
+		logger.Error(exitErr, "ossfs2 exited", "mountpoint", target, "pid", currentPid)
 		if op.OnProcessExit != nil {
 			op.OnProcessExit(exitErr)
 		}
 
-		newProc, attempts, err := m.recoveryRestart(op, target, chanId)
+		newProc, attempts, err := m.recoveryRestart(op, target, session)
+		if errors.Is(err, mounterutils.ErrMountNotFound) {
+			logger.Info("Original FUSE mount gone during recovery", "target", target, "chanId", session.chanID)
+			break
+		}
 		if err != nil {
 			logger.Error(err, "Recovery failed permanently, giving up", "target", target)
 			if op.OnRecoveryFailed != nil {
@@ -107,7 +132,7 @@ func (m *extendedMounter) superviseProcess(
 func (m *extendedMounter) recoveryRestart(
 	op *mounter.MountOperation,
 	target string,
-	chanId uint64,
+	session *recoverySession,
 ) (*startedProcess, int, error) {
 	logger := klog.FromContext(context.Background())
 
@@ -139,18 +164,21 @@ func (m *extendedMounter) recoveryRestart(
 			if m.driver.terminating.Load() {
 				return nil, attempt, fmt.Errorf("server terminating during recovery backoff")
 			}
+			if m.mountGone(target, session.chanID) {
+				return nil, attempt, mounterutils.ErrMountNotFound
+			}
 		}
 
-		if ferr := flushFn(chanId); ferr != nil {
-			logger.Error(ferr, "Failed to flush FUSE connection", "chanId", chanId, "attempt", attempt)
+		if ferr := flushFn(session.chanID); ferr != nil {
+			logger.Error(ferr, "Failed to flush FUSE connection", "chanId", session.chanID, "attempt", attempt)
 			lastErr = fmt.Errorf("flush fuse connection: %w", ferr)
 			continue
 		}
-		logger.Info("Flushed FUSE connection", "chanId", chanId, "attempt", attempt)
+		logger.Info("Flushed FUSE connection", "chanId", session.chanID, "attempt", attempt)
 
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		logger.Info("Restarting ossfs2 for recovery", "attempt", attempt, "target", target)
-		proc, err := m.startAndWaitReady(ctx, op, true, nil)
+		proc, err := m.startAndWaitReady(ctx, op, session, nil)
 		cancel()
 
 		if err != nil {

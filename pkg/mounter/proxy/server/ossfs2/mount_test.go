@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"syscall"
 	"testing"
@@ -53,7 +54,7 @@ func TestStartAndWaitReady_ProcessExitsDuringInit(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, err := m.startAndWaitReady(ctx, op, false, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "ossfs2 exited during initialization")
@@ -93,7 +94,7 @@ func TestStartAndWaitReady_Timeout(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, err := m.startAndWaitReady(ctx, op, false, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, context.DeadlineExceeded))
@@ -126,7 +127,7 @@ func TestStartAndWaitReady_LegacyModeSuccess(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 0}
-	proc, err := m.startAndWaitReady(ctx, op, false, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
 	require.NoError(t, err)
 	require.NotNil(t, proc)
 	defer func() { _ = proc.cmd.Process.Kill() }()
@@ -159,7 +160,7 @@ func TestStartAndWaitReady_LegacyModeProcessExits(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 0}
-	proc, err := m.startAndWaitReady(ctx, op, false, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "ossfs2 exited")
@@ -200,6 +201,51 @@ func TestStderrCaptureAndErrorEnrichment(t *testing.T) {
 		assert.Equal(t, "exit status 0", exitErr.Error())
 		assert.NotContains(t, exitErr.Error(), "with stderr:")
 	})
+}
+
+func TestMount_FailedInitDoesNotReuseRecoveryState(t *testing.T) {
+	target := t.TempDir()
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	t.Setenv("SESSION_LOG", filepath.Join(bin, "sessions"))
+	require.NoError(t, os.WriteFile(filepath.Join(bin, "ossfs2"), []byte(`#!/bin/sh
+for arg do
+    case "$arg" in
+        --runtime_state_dir=*)
+            dir=${arg#*=}
+            test -d "$dir" && test ! -f "$dir/fuse_fd" || exit 2
+            echo 3 >"$dir/fuse_fd"
+            echo "$dir" >>"$SESSION_LOG"
+            ;;
+    esac
+done
+exit 1
+`), 0700))
+	// Keep readiness pending until the client reports its initialization error.
+	done := make(chan struct{})
+	defer close(done)
+	m := &extendedMounter{
+		driver:        &Driver{pids: new(sync.Map)},
+		lookupChannel: mountedChannel(42),
+		statFunc:      func(string) (os.FileInfo, error) { <-done; return nil, os.ErrNotExist },
+	}
+	fd, err := os.Open(os.DevNull)
+	require.NoError(t, err)
+	defer fd.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	for range 2 {
+		op := &mounter.MountOperation{Target: target, FuseFd: int(fd.Fd()), Recovery: true}
+		require.ErrorContains(t, m.mount(ctx, op), "ossfs2 exited during initialization")
+	}
+	data, err := os.ReadFile(os.Getenv("SESSION_LOG"))
+	require.NoError(t, err)
+	dirs := strings.Fields(string(data))
+	require.Len(t, dirs, 2)
+	assert.NotEqual(t, dirs[0], dirs[1])
+	for _, dir := range dirs {
+		assert.NoDirExists(t, dir)
+	}
 }
 
 func TestMount_ActiveTargetsStored(t *testing.T) {

@@ -23,7 +23,7 @@ func GetFuseConnectionID(mountpoint string) (uint64, error) {
 		return 0, fmt.Errorf("get mounts for %s: %w", mountpoint, err)
 	}
 	if len(infos) == 0 {
-		return 0, fmt.Errorf("no mount info found for %s", mountpoint)
+		return 0, fmt.Errorf("%w for %s", ErrMountNotFound, mountpoint)
 	}
 	return uint64(infos[0].Minor), nil
 }

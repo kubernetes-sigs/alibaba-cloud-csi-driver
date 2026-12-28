@@ -3,6 +3,7 @@
 package utils
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -47,7 +48,7 @@ func TestFlushFuseConnection_NoDir(t *testing.T) {
 
 func TestGetFuseConnectionID_NotMounted(t *testing.T) {
 	_, err := GetFuseConnectionID("/nonexistent/path/that/is/not/mounted")
-	if err == nil {
-		t.Fatal("expected error for non-mounted path")
+	if !errors.Is(err, ErrMountNotFound) {
+		t.Fatalf("expected ErrMountNotFound, got %v", err)
 	}
 }
