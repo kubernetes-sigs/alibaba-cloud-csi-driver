@@ -65,7 +65,7 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 	var stderrBuf bytes.Buffer
 	sw := server.NewSwitchableWriter(io.MultiWriter(os.Stderr, &stderrBuf))
 
-	proc, err := m.startAndWaitReady(ctx, op, session, sw)
+	proc, err := m.startAndWaitReady(ctx, op, session, sw, false)
 	sw.SwitchTarget(os.Stderr)
 
 	if err != nil {
@@ -102,7 +102,7 @@ func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation)
 }
 
 // startAndWaitReady starts ossfs2 and waits for mount readiness.
-// For fd-passing mode (fuseFd > 0): blocks on os.Stat until FUSE_INIT completes.
+// For fd-passing mode (fuseFd > 0): waits for initialization or probes the recovered session.
 // For legacy mode (fuseFd == 0): polls IsLikelyNotMountPoint until mount appears.
 // On failure, the process is terminated and resources cleaned up.
 func (m *extendedMounter) startAndWaitReady(
@@ -110,6 +110,7 @@ func (m *extendedMounter) startAndWaitReady(
 	op *mounter.MountOperation,
 	session *recoverySession,
 	sw switchWriter,
+	restarting bool,
 ) (*startedProcess, error) {
 	cmd, err := m.runCmd(op, session, sw)
 	if err != nil {
@@ -129,7 +130,7 @@ func (m *extendedMounter) startAndWaitReady(
 
 	if op.FuseFd > 0 {
 		klog.InfoS("Waiting for fd-passing mount readiness", "target", op.Target, "fuseFd", op.FuseFd, "pid", cmd.Process.Pid)
-		err = m.waitForFdPassingMountReady(ctx, op.Target, op.FuseFd, exited)
+		err = m.waitForFdPassingMountReady(ctx, op.Target, op.FuseFd, exited, restarting)
 	} else {
 		klog.InfoS("Waiting for legacy mount readiness", "target", op.Target, "pid", cmd.Process.Pid)
 		err = m.waitForLegacyMountReady(ctx, op.Target, exited)

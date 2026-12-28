@@ -186,7 +186,7 @@ func (m *extendedMounter) recoveryRestart(
 
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		logger.Info("Restarting ossfs2 for recovery", "attempt", attempt, "target", target)
-		proc, err := m.startAndWaitReady(ctx, op, session, nil)
+		proc, err := m.startAndWaitReady(ctx, op, session, nil, true)
 		cancel()
 
 		if err != nil {

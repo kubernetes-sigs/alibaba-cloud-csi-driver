@@ -54,7 +54,7 @@ func TestStartAndWaitReady_ProcessExitsDuringInit(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil, false)
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "ossfs2 exited during initialization")
@@ -94,7 +94,7 @@ func TestStartAndWaitReady_Timeout(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 5}
-	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil, false)
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, context.DeadlineExceeded))
@@ -127,7 +127,7 @@ func TestStartAndWaitReady_LegacyModeSuccess(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 0}
-	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil, false)
 	require.NoError(t, err)
 	require.NotNil(t, proc)
 	defer func() { _ = proc.cmd.Process.Kill() }()
@@ -160,7 +160,7 @@ func TestStartAndWaitReady_LegacyModeProcessExits(t *testing.T) {
 	defer cancel()
 
 	op := &mounter.MountOperation{Target: target, FuseFd: 0}
-	proc, err := m.startAndWaitReady(ctx, op, nil, nil)
+	proc, err := m.startAndWaitReady(ctx, op, nil, nil, false)
 	assert.Nil(t, proc)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "ossfs2 exited")
