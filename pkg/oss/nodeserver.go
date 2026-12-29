@@ -443,12 +443,9 @@ func (ns *nodeServer) NodeUnpublishVolume(ctx context.Context, req *csi.NodeUnpu
 		return ns.unPublishDirectVolume(ctx, req)
 	}
 
-	// fuseUnsafe=false: by the time NodeUnpublish runs, kubelet has already killed
-	// the pod's containers, closing all fds to the FUSE mount — connection is dead.
-	// Note: this delegates to CleanupMountPoint with extensiveMountPointCheck=false,
-	// whereas the original code used true. The difference is immaterial for FUSE mounts
-	// (FUSE has an independent st_dev, so stat-only check works correctly).
-	err = mounterutils.SafeCleanupFuseMount(targetPath, ns.rawMounter, false)
+	// The proxy can retain /dev/fuse while the daemon is restarting, even
+	// after the application exits. As in NodeUnstage, avoid stat on this bind.
+	err = mounterutils.SafeCleanupFuseMount(targetPath, ns.rawMounter, true)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to unmount target %q: %v", targetPath, err)
 	}
