@@ -25,6 +25,11 @@ func SafeCleanupFuseMount(target string, mounter mountutils.Interface, fuseUnsaf
 	return mountutils.CleanupMountPoint(target, mounter, false)
 }
 
+// CleanupPublishedFuseMount relies on Linux mountinfo and umount2.
+func CleanupPublishedFuseMount(target string, mounter mountutils.Interface) error {
+	return errFuseRecoveryUnsupported
+}
+
 // SafeIsNotMountPoint delegates the ordinary (non-fuseUnsafe) path to the portable
 // IsNotMountPoint. The fuseUnsafe path relies on Linux-only mountinfo scanning and
 // is unsupported here.
