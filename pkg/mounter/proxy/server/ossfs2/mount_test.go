@@ -231,7 +231,7 @@ exit 1
 	}
 	fd, err := os.Open(os.DevNull)
 	require.NoError(t, err)
-	defer fd.Close()
+	defer func() { assert.NoError(t, fd.Close()) }()
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	for range 2 {

@@ -443,8 +443,10 @@ func (ns *nodeServer) NodeUnpublishVolume(ctx context.Context, req *csi.NodeUnpu
 		return ns.unPublishDirectVolume(ctx, req)
 	}
 
-	// The proxy can retain /dev/fuse while the daemon is restarting, even
-	// after the application exits. As in NodeUnstage, avoid stat on this bind.
+	// The proxy can keep /dev/fuse open after the application exits. During
+	// recovery, even stat on this bind mount can block waiting for the daemon.
+	// Use mountinfo and umount2 as in NodeUnstage. If reading mountinfo fails,
+	// SafeCleanupFuseMount falls back to CleanupMountPoint, which can still block.
 	err = mounterutils.SafeCleanupFuseMount(targetPath, ns.rawMounter, true)
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to unmount target %q: %v", targetPath, err)

@@ -85,7 +85,7 @@ func TestMountGone_ReusedMinor(t *testing.T) {
 	// Use a pipe to produce the POLLERR reported by a disconnected FUSE FD.
 	r, w, err := os.Pipe()
 	require.NoError(t, err)
-	defer w.Close()
+	defer func() { assert.NoError(t, w.Close()) }()
 	m := &extendedMounter{lookupChannel: mountedChannel(42)}
 	op := &mounter.MountOperation{Target: t.TempDir(), FuseFd: int(w.Fd())}
 	assert.False(t, m.mountGone(op, 42))

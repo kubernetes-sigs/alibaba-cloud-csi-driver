@@ -21,7 +21,7 @@ func TestRestartReadinessNeedsMoreThanStat(t *testing.T) {
 	target := filepath.Join(t.TempDir(), "sock")
 	l, err := net.Listen("unix", target)
 	require.NoError(t, err)
-	defer l.Close()
+	defer func() { assert.NoError(t, l.Close()) }()
 	m := &extendedMounter{Interface: &mockMounter{
 		isLikelyNotMountPointFunc: func(string) (bool, error) { return false, nil },
 	}}
