@@ -20,8 +20,8 @@ func busyBindMount(t *testing.T, target string) *os.File {
 	source := t.TempDir()
 	require.NoError(t, os.MkdirAll(target, 0755))
 	err := unix.Mount(source, target, "", unix.MS_BIND, "")
-	if err == unix.EPERM {
-		t.Skip("bind mount requires CAP_SYS_ADMIN")
+	if err == unix.EPERM || err == unix.EACCES {
+		t.Skipf("bind mount not permitted: %v", err)
 	}
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = unix.Unmount(target, unix.MNT_DETACH) })
