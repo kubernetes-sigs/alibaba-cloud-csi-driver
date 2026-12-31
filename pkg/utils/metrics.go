@@ -195,28 +195,37 @@ func WriteMetricsInfo(metricsPathPrefix string,
 	podUIDPath := metricsPathPrefix + MountOwnerUID(req.VolumeContext) + "/"
 
 	mountPointPath = podUIDPath + mountPointDir + "/"
+	WritePodMetricsInfo(mountPointPath, req, metricsTop, clientName, storageBackendName, fsName)
+	return strings.TrimPrefix(mountPointPath, hostPrefix)
+}
+
+// WritePodMetricsInfo writes mount metadata and the pod_info shared by sibling mounts.
+func WritePodMetricsInfo(mountPointPath string, req *csi.NodePublishVolumeRequest,
+	metricsTop, clientName, storageBackendName, fsName string) {
+	podUIDPath := filepath.Dir(strings.TrimSuffix(mountPointPath, "/"))
 	if !IsFileExisting(mountPointPath) {
 		_ = os.MkdirAll(mountPointPath, os.FileMode(0755))
 	}
-	if !IsFileExisting(podUIDPath + PodInfoFile) {
+	podInfo := filepath.Join(podUIDPath, PodInfoFile)
+	if !IsFileExisting(podInfo) {
 		info := req.VolumeContext["csi.storage.k8s.io/pod.namespace"] + " " +
 			req.VolumeContext["csi.storage.k8s.io/pod.name"] + " " +
 			req.VolumeContext["csi.storage.k8s.io/pod.uid"] + " " +
 			metricsTop
-		if err := WriteAndSyncFile(podUIDPath+PodInfoFile, []byte(info), os.FileMode(0644)); err != nil {
-			klog.ErrorS(err, "Failed to write pod info file", "file", podUIDPath+PodInfoFile, "volumeId", req.VolumeId)
+		if err := WriteAndSyncFile(podInfo, []byte(info), os.FileMode(0644)); err != nil {
+			klog.ErrorS(err, "Failed to write pod info file", "file", podInfo, "volumeId", req.VolumeId)
 		}
 	}
 
-	if !IsFileExisting(mountPointPath + MountPointInfoFile) {
+	mountInfo := filepath.Join(mountPointPath, MountPointInfoFile)
+	if !IsFileExisting(mountInfo) {
 		info := clientName + " " +
 			storageBackendName + " " +
 			fsName + " " +
 			req.GetVolumeId() + " " +
 			req.TargetPath
-		if err := WriteAndSyncFile(mountPointPath+MountPointInfoFile, []byte(info), os.FileMode(0644)); err != nil {
-			klog.ErrorS(err, "Failed to write mount point info file", "file", mountPointPath+MountPointInfoFile, "volumeId", req.VolumeId)
+		if err := WriteAndSyncFile(mountInfo, []byte(info), os.FileMode(0644)); err != nil {
+			klog.ErrorS(err, "Failed to write mount point info file", "file", mountInfo, "volumeId", req.VolumeId)
 		}
 	}
-	return strings.TrimPrefix(mountPointPath, hostPrefix)
 }

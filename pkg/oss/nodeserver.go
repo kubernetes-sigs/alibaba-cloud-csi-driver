@@ -20,9 +20,11 @@ package oss
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"path/filepath"
+	"strings"
 
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/metadata"
@@ -75,8 +77,9 @@ func detectKernelRecoverySupport() bool {
 }
 
 const (
-	// metricsPathPrefix
-	metricsPathPrefix = "/host/var/run/ossfs/"
+	metricsHostPrefix      = "/host"
+	metricsPathPrefix      = metricsHostPrefix + agentMetricsPathPrefix
+	agentMetricsPathPrefix = "/var/run/ossfs/"
 
 	// LogKernelSupportsRecovery is the log message emitted at startup when the
 	// node kernel satisfies FUSE recovery prerequisites. E2E tests match on this
@@ -346,9 +349,17 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	// When work as csi-agent, directly mount on the target path.
 	if runtimeType == RuntimeTypeRunD || runtimeType == RuntimeTypeMicroVM {
 		var metricsPath string
-		if notMntTarget {
-			// new mounts
-			metricsPath = utils.WriteMetricsInfo(metricsPathPrefix, req, opts.MetricsTop, opts.FuseType, "oss", opts.MountBucket())
+		if notMntTarget || opts.Overlay {
+			// Overlay can restart its lower mount on republish. Only the first
+			// publish needs to create metadata in the agent's filesystem.
+			metricsPath = publishedMetricsPath(req)
+			if notMntTarget && metricsPath != "" {
+				dir := metricsPath
+				if runtimeType == RuntimeTypeRunD {
+					dir = metricsHostPrefix + dir
+				}
+				utils.WritePodMetricsInfo(dir, req, opts.MetricsTop, opts.FuseType, "oss", opts.MountBucket())
+			}
 		}
 		// fd-passing and recovery are not enabled for RunD/MicroVM:
 		// 1. Both depend on ProxyMounter (only available for RunC/RunD with proxy)
@@ -434,6 +445,22 @@ func (ns *nodeServer) NodePublishVolume(ctx context.Context, req *csi.NodePublis
 	klog.Infof("NodePublishVolume: bind mounted %s to %s", attachPath, targetPath)
 
 	return &csi.NodePublishVolumeResponse{}, nil
+}
+
+// publishedMetricsPath returns the directory as seen by the OSS client.
+func publishedMetricsPath(req *csi.NodePublishVolumeRequest) string {
+	if utils.IsSubstrateVolumeContext(req.VolumeContext) {
+		return ""
+	}
+	var dir string
+	if parent, ok := strings.CutSuffix(strings.TrimRight(req.TargetPath, "/"), "/mount"); ok {
+		// Legacy ossfs derives the PV name from kubelet's <pv>/mount.
+		dir = filepath.Base(parent)
+	} else {
+		// Sandbox targets can share a parent, even for the same volume.
+		dir = fmt.Sprintf("%x", sha256.Sum256([]byte(req.VolumeId+"\x00"+req.TargetPath)))
+	}
+	return agentMetricsPathPrefix + utils.MountOwnerUID(req.VolumeContext) + "/" + dir + "/"
 }
 
 func validateNodeUnpublishVolumeRequest(m mountutils.Interface, req *csi.NodeUnpublishVolumeRequest) error {

@@ -54,13 +54,15 @@ func getArgs(op *MountOperation) []string {
 	if op == nil {
 		return nil
 	}
+	launch := mounterutils.OSSLaunch{Client: op.FsType, MetricsPath: &op.MetricsPath}
+	options := launch.ApplyOptionDefaults(op.Options)
 	switch op.FsType {
 	case mounterutils.OssFsType:
-		return mount.MakeMountArgs(op.Source, op.Target, "", op.Options)
+		return mount.MakeMountArgs(op.Source, op.Target, "", options)
 	case mounterutils.OssFs2Type:
 		args := []string{"mount", op.Target}
 		args = append(args, op.Args...)
-		for _, o := range op.Options {
+		for _, o := range options {
 			args = append(args, fmt.Sprintf("--%s", o))
 		}
 		return args

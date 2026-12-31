@@ -23,7 +23,9 @@ import (
 // Handles both fd-passing mode (fuseFd > 0) and legacy mode (fuseFd == 0) in a unified flow.
 func (m *extendedMounter) mount(ctx context.Context, op *mounter.MountOperation) error {
 	logger := klog.FromContext(ctx)
-	op.Options = m.driver.ApplyOptionDefaults(op.Options)
+	// Recovery reuses these options without re-reading the proxy environment.
+	launch := mounterutils.OSSLaunch{Client: m.driver.Name(), Proxy: true, MetricsPath: &op.MetricsPath}
+	op.Options = launch.ApplyOptionDefaults(op.Options)
 	target := op.Target
 	fuseFd := op.FuseFd
 	recovery := op.Recovery && fuseFd > 0

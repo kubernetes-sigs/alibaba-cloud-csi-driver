@@ -89,6 +89,19 @@ func TestWriteSharedMetricsInfo(t *testing.T) {
 	assert.Equal(t, expectedContent, string(content2))
 }
 
+func TestLegacyMetricsWithoutPodUID(t *testing.T) {
+	for _, backend := range []string{"nas", "cpfs", "customfuse"} {
+		t.Run(backend, func(t *testing.T) {
+			root := t.TempDir() + "/"
+			req := &csi.NodePublishVolumeRequest{VolumeId: "handle", TargetPath: "/custom/pv/target"}
+			dir := WriteMetricsInfo(root, req, "10", "client", backend, "fs")
+			require.Equal(t, filepath.Join(root, "pv"), filepath.Clean(dir))
+			require.FileExists(t, filepath.Join(root, PodInfoFile))
+			require.FileExists(t, filepath.Join(dir, MountPointInfoFile))
+		})
+	}
+}
+
 func TestWriteMetricsInfo(t *testing.T) {
 	// Create temporary directory
 	tmpDir, err := os.MkdirTemp("", "metrics-test-*")

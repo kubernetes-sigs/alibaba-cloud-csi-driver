@@ -5,8 +5,44 @@ import (
 	"errors"
 	"testing"
 
+	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"github.com/stretchr/testify/assert"
 )
+
+func TestOssCmdMetricsArgs(t *testing.T) {
+	const dir = "/var/run/ossfs/pod/volume"
+	op := &MountOperation{
+		Target:      "/direct-mount",
+		FsType:      mounterutils.OssFsType,
+		Options:     []string{"use_metrics", "metrics_dir=/invalid"},
+		MetricsPath: dir,
+	}
+	args := getArgs(op)
+	assert.Contains(t, args, "use_metrics,metrics_dir="+dir)
+	op.FsType = mounterutils.OssFs2Type
+	op.Options = []string{"use_metrics=true"}
+	assert.Contains(t, getArgs(op), "--metrics_dir="+dir)
+	op.MetricsPath = ""
+	assert.NotContains(t, getArgs(op), "--metrics_dir="+dir)
+}
+
+func TestOssCmdMetricsDirOverride(t *testing.T) {
+	// A direct mount must not pick up the proxy's CA from the environment.
+	t.Setenv("AGENT_IDENTITY_CERT_FILE", "/etc/hosts")
+	op := &MountOperation{
+		FsType:      mounterutils.OssFs2Type,
+		Target:      "/target",
+		Options:     []string{"ro", "metrics_dir=/user", "use_metrics=false", "metrics_dir", "ro"},
+		MetricsPath: "/var/run/ossfs/volume",
+	}
+	base := []string{"mount", "/target", "--ro", "--use_metrics=false", "--ro"}
+	want := append(base, "--metrics_dir="+op.MetricsPath)
+	assert.Equal(t, want, getArgs(op))
+	assert.Equal(t, want, getArgs(op))
+	op.MetricsPath = ""
+	assert.Equal(t, base, getArgs(op))
+	assert.Equal(t, []string{"ro", "metrics_dir=/user", "use_metrics=false", "metrics_dir", "ro"}, op.Options)
+}
 
 var successHandler = func(context.Context, *MountOperation) error {
 	return nil

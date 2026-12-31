@@ -43,17 +43,17 @@ ENV OSSFS_ARCH=aarch_64 RPM_ARCH=aarch64
 FROM rpm-${TARGETARCH} AS rpm
 
 FROM rpm AS ossfs-rpm
-ARG OSSFS_VERSION=v1.91.12.ack.2
+ARG OSSFS_VERSION=v1.91.12.ack.4
 ARG OSSFS_RPM_URL
 ADD --link ${OSSFS_RPM_URL:-https://ack-csiplugin.oss-cn-hangzhou.aliyuncs.com/ossfs/ossfs_${OSSFS_VERSION}_centos8.0_${OSSFS_ARCH}.rpm} /ossfs.rpm
 
 FROM rpm AS ossfs2-rpm
-ARG OSSFS2_VERSION=v2.0.11.ack.1
+ARG OSSFS2_VERSION=v2.0.11.ack.3
 ARG OSSFS2_RPM_URL
 ADD --link ${OSSFS2_RPM_URL:-https://ack-csiplugin.oss-cn-hangzhou.aliyuncs.com/ossfs2/ossfs2_${OSSFS2_VERSION}_centos8.0_${OSSFS_ARCH}.rpm} /ossfs2.rpm
 
 FROM rpm AS ossfs2-failover-rpm
-ARG OSSFS2_FAILOVER_VERSION=v2.0.8.ack.1.failover
+ARG OSSFS2_FAILOVER_VERSION=v2.0.8.ack.3.failover
 ARG OSSFS2_RPM_URL
 ADD --link ${OSSFS2_RPM_URL:-https://ack-csiplugin.oss-cn-hangzhou.aliyuncs.com/ossfs2/ossfs2_${OSSFS2_FAILOVER_VERSION}_centos8.0_${OSSFS_ARCH}.rpm} /ossfs2.rpm
 

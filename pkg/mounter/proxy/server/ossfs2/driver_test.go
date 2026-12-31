@@ -16,6 +16,7 @@ import (
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy/server"
+	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 )
 
 func TestApplyOptionDefaults(t *testing.T) {
@@ -115,6 +116,57 @@ func newTestMounter(t *testing.T, notMnt bool, cmd func(...string) *exec.Cmd) *e
 		m.driver.wg.Wait()
 	})
 	return m
+}
+
+func TestExtendedMountMetricsAndCA(t *testing.T) {
+	ca := filepath.Join(t.TempDir(), "ca.crt")
+	require.NoError(t, os.WriteFile(ca, nil, 0600))
+	t.Setenv("AGENT_IDENTITY_CERT_FILE", ca)
+	for _, tc := range []struct {
+		name, path    string
+		options, want []string
+	}{
+		{
+			name: "proxy CA and CSI path", path: "/metrics",
+			options: []string{"use_metrics=true", "metrics_dir=/user"},
+			want:    []string{"--use_metrics=true", "--agent_identity_ca_file=" + ca, "--metrics_dir=/metrics"},
+		},
+		{
+			name: "user CA and disabled collection", path: "/metrics",
+			options: []string{"metrics_dir=/a", "agent_identity_ca_file=/custom", "use_metrics=false", "metrics_dir=/b"},
+			want:    []string{"--agent_identity_ca_file=/custom", "--use_metrics=false", "--metrics_dir=/metrics"},
+		},
+		{
+			name:    "empty path uses legacy discovery",
+			options: []string{"ro", "metrics_dir=/user"},
+			want:    []string{"--ro", "--agent_identity_ca_file=" + ca},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			m := newTestMounter(t, false, func(...string) *exec.Cmd {
+				return exec.Command("sleep", "30")
+			})
+			op := &mounter.MountOperation{
+				FsType: "ossfs2", Target: filepath.Join(t.TempDir(), "lower"),
+				MetricsPath: tc.path, Options: tc.options,
+			}
+			require.NoError(t, m.ExtendedMount(context.Background(), op))
+			// The supervisor reuses the resolved options even if the CA environment changes.
+			t.Setenv("AGENT_IDENTITY_CERT_FILE", "")
+			args, err := buildOssfs2Args(op, false)
+			require.NoError(t, err)
+			want := append([]string{"mount", op.Target}, tc.want...)
+			require.Equal(t, append(want, "-f"), args)
+			dir := filepath.Join("/tmp/ossfs2", mounterutils.ComputeMountPathHash(op.Target), "fuse-session")
+			t.Cleanup(func() {
+				_ = os.Remove(dir)
+				_ = os.Remove(filepath.Dir(dir))
+			})
+			restart, err := buildOssfs2Args(op, true)
+			require.NoError(t, err)
+			require.Equal(t, append(args, "--runtime_state_dir="+dir), restart)
+		})
+	}
 }
 
 func TestExtendedMount(t *testing.T) {
