@@ -716,7 +716,6 @@ func getFuseMetricDirs() map[string]string {
 
 func (p *usFsStatCollector) Update(ctx context.Context, pvcs sets.Set[string], ch chan<- prometheus.Metric) error {
 	metricDirs := getFuseMetricDirs()
-	fsClientInfo := new(fuseInfo)
 	for _, dir := range metricDirs {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -734,6 +733,8 @@ func (p *usFsStatCollector) Update(ctx context.Context, pvcs sets.Set[string], c
 			if err := ctx.Err(); err != nil {
 				return err
 			}
+			// Pod labels belong to this directory only. Shared mounts have none.
+			fsClientInfo := new(fuseInfo)
 			if utils.IsFileExisting(filepath.Join(dir, subdir, utils.PodInfoFile)) {
 				// exclusive metrics case, subdir is podUid
 				p.updateExclusiveMetrics(dir, subdir, fsClientInfo, ch)
