@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
@@ -37,6 +38,8 @@ type MountMonitor struct {
 	stopCh      chan struct{}
 	stopOnce    sync.Once
 	raw         mount.Interface
+
+	pollerStarted atomic.Bool
 	// Mount retry count (persistent across mount attempts)
 	retryCount    int
 	failoverCount int
@@ -381,6 +384,10 @@ func (manager *MountMonitorManager) StartMonitoring(target string) {
 	if monitor == nil {
 		// No monitor found; nothing to start
 		klog.ErrorS(nil, "StartMonitoring failed, monitor not found", "target", target)
+		return
+	}
+	// A successful remount reuses the monitor and its running ticker.
+	if !monitor.pollerStarted.CompareAndSwap(false, true) {
 		return
 	}
 	manager.wg.Add(1)

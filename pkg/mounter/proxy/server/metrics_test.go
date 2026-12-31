@@ -5,10 +5,13 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"k8s.io/mount-utils"
 )
 
 func TestUpdateMountPointMetrics(t *testing.T) {
@@ -95,4 +98,33 @@ func TestGetMountMonitor_CreatesMetricsPath(t *testing.T) {
 	monitor3, found3 := mm.GetMountMonitor("test-target-3", existingPath, nil, true)
 	require.NotNil(t, monitor3, "Monitor should be created")
 	assert.False(t, found3, "Monitor should be newly created")
+}
+
+type countingMountProbe struct {
+	mount.Interface
+	calls int
+}
+
+func (p *countingMountProbe) IsLikelyNotMountPoint(string) (bool, error) {
+	p.calls++
+	return false, nil
+}
+
+func TestStartMonitoringOncePerMonitor(t *testing.T) {
+	dir := t.TempDir()
+	synctest.Test(t, func(t *testing.T) {
+		manager := NewMountMonitorManager()
+		defer manager.StopAllMonitoring()
+		probe := &countingMountProbe{}
+		monitor, _ := manager.GetMountMonitor("target", dir, probe, true)
+		// A successful lower mount can be retried if the overlay mount fails.
+		for _, pid := range []int{1, 2} {
+			monitor.HandleMountSuccess(pid)
+			manager.StartMonitoring("target")
+		}
+		synctest.Wait()
+		time.Sleep(5 * time.Second)
+		synctest.Wait()
+		require.Equal(t, 1, probe.calls)
+	})
 }
