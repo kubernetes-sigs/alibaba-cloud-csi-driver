@@ -847,3 +847,19 @@ func TestNodePublishVolume_LivenessProbeDispatch(t *testing.T) {
 		})
 	}
 }
+
+func TestNodeUnpublishVolumeUsesMountInfo(t *testing.T) {
+	target := t.TempDir()
+	// Only the fake mounter sees a mount. Cleanup must consult mountinfo
+	// and avoid the ordinary umount command, which can block during failover.
+	mounter := mountutils.NewFakeMounter([]mountutils.MountPoint{{Path: target}})
+	ns := setupTestNodeServer(t, mounter, false)
+	req := &csi.NodeUnpublishVolumeRequest{VolumeId: "test-volume", TargetPath: target}
+
+	for range 2 {
+		_, err := ns.NodeUnpublishVolume(t.Context(), req)
+		require.NoError(t, err)
+		require.NoDirExists(t, target)
+	}
+	require.Empty(t, mounter.GetLog())
+}

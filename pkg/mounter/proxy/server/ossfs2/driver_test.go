@@ -15,8 +15,18 @@ import (
 	"k8s.io/mount-utils"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy/server"
 )
+
+func TestMountRejectsNewFDWhilePreviousSessionExits(t *testing.T) {
+	d := NewDriver()
+	req := &proxy.MountRequest{Target: t.TempDir(), Fstype: "ossfs2"}
+	d.activeTargets.Store(req.Target, struct{}{})
+	// The handler closes the incoming FD on error and the client undoes
+	// the new kernel mount. A nil result would leave it without a daemon.
+	require.ErrorContains(t, d.Mount(context.Background(), req, 42), "still active")
+}
 
 func TestApplyOptionDefaults(t *testing.T) {
 	t.Run("no CA file configured, options unchanged", func(t *testing.T) {

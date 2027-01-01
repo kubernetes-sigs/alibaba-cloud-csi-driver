@@ -4,12 +4,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 
 	"golang.org/x/sys/unix"
 
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter"
-	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"k8s.io/klog/v2"
 )
 
@@ -31,21 +29,17 @@ type startedProcess struct {
 // runCmd builds and starts an ossfs2 command.
 // When fuseFd > 0 it uses fd-passing mode: the FUSE fd is passed via cmd.ExtraFiles
 // which appears as fd=3 in the child process (after stdin/stdout/stderr).
-// When recovery is true, it creates the failover state directory and sets runtime_state_dir.
+// Recovery restarts reuse the state directory created at mount time.
 //
 // sw controls stderr routing:
 //   - Initial mount: pass a switchWriter wrapping MultiWriter(os.Stderr, &stderrBuf) to capture stderr
 //   - Recovery restart: pass nil to route stderr to os.Stderr only (avoids unbounded memory growth)
-func (m *extendedMounter) runCmd(op *mounter.MountOperation, recovery bool, sw switchWriter) (*exec.Cmd, error) {
+func (m *extendedMounter) runCmd(op *mounter.MountOperation, session *recoverySession, sw switchWriter) (*exec.Cmd, error) {
 	if m.runCmdOverride != nil {
-		return m.runCmdOverride(op, recovery, sw)
+		return m.runCmdOverride(op, session != nil, sw)
 	}
 
-	args, err := buildOssfs2Args(op, recovery)
-	if err != nil {
-		return nil, err
-	}
-
+	args := buildOssfs2Args(op, session)
 	cmd := exec.Command("ossfs2", args...)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
@@ -79,7 +73,7 @@ func (m *extendedMounter) runCmd(op *mounter.MountOperation, recovery bool, sw s
 
 // buildOssfs2Args constructs the command-line arguments for ossfs2 based on mount options,
 // fd-passing mode, and recovery settings.
-func buildOssfs2Args(op *mounter.MountOperation, recovery bool) ([]string, error) {
+func buildOssfs2Args(op *mounter.MountOperation, session *recoverySession) []string {
 	args := []string{"mount", op.Target}
 	args = append(args, op.Args...)
 	for _, o := range op.Options {
@@ -87,18 +81,13 @@ func buildOssfs2Args(op *mounter.MountOperation, recovery bool) ([]string, error
 	}
 	args = append(args, "-f")
 
-	if recovery {
-		hash := mounterutils.ComputeMountPathHash(op.Target)
-		failoverDir := filepath.Join("/tmp/ossfs2", hash, "fuse-session")
-		if err := os.MkdirAll(failoverDir, 0o755); err != nil {
-			return nil, fmt.Errorf("create failover dir %s: %w", failoverDir, err)
-		}
-		args = append(args, fmt.Sprintf("--runtime_state_dir=%s", failoverDir))
+	if session != nil {
+		args = append(args, "--runtime_state_dir="+session.stateDir)
 	}
 
 	if op.FuseFd > 0 {
 		args = append(args, "--fuse_device_fd=3")
 	}
 
-	return args, nil
+	return args
 }

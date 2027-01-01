@@ -142,7 +142,7 @@ func TestUnmountDirect_NotMounted(t *testing.T) {
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	err := unmountDirect(target)
+	err := unmountDirect(target, true)
 	if err != nil {
 		// EPERM in unprivileged container — skip
 		t.Skipf("requires CAP_SYS_ADMIN: %v", err)
@@ -151,7 +151,7 @@ func TestUnmountDirect_NotMounted(t *testing.T) {
 
 func TestUnmountDirect_NotExist(t *testing.T) {
 	// ENOENT should be treated as success
-	err := unmountDirect("/nonexistent/path/unmount/test")
+	err := unmountDirect("/nonexistent/path/unmount/test", true)
 	if err != nil {
 		t.Fatalf("unmountDirect on non-existing path: %v", err)
 	}

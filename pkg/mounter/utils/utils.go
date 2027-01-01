@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"hash/fnv"
 	"os"
@@ -46,6 +47,9 @@ const (
 const MountProxySocketKey = "mountPorxySocket"
 
 const LegacyFusePodNamespace = "kube-system" // deprecated
+
+// ErrMountNotFound means mountinfo was read successfully but did not contain the target.
+var ErrMountNotFound = errors.New("no mount info found")
 
 // ResolveMountProxySocket returns the mount-proxy socket path.
 // overrideSock is the nodeServer.mountProxySock field, set by:

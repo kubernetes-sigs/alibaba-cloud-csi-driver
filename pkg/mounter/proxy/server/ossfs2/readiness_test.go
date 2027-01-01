@@ -3,6 +3,7 @@ package ossfs2
 import (
 	"context"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,6 +14,23 @@ import (
 	"k8s.io/apimachinery/pkg/util/wait"
 	mount "k8s.io/mount-utils"
 )
+
+func TestRestartReadinessNeedsMoreThanStat(t *testing.T) {
+	// A Unix socket gives stat success but rejects open, like a cached
+	// inode whose replacement daemon cannot serve a request.
+	target := filepath.Join(t.TempDir(), "sock")
+	l, err := net.Listen("unix", target)
+	require.NoError(t, err)
+	defer func() { assert.NoError(t, l.Close()) }()
+	m := &extendedMounter{Interface: &mockMounter{
+		isLikelyNotMountPointFunc: func(string) (bool, error) { return false, nil },
+	}}
+	exited := make(chan error)
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	require.NoError(t, m.waitForFdPassingMountReady(ctx, target, 5, exited, false))
+	require.ErrorContains(t, m.waitForFdPassingMountReady(ctx, target, 5, exited, true), "not accessible")
+}
 
 type mockMounter struct {
 	mount.Interface
@@ -222,7 +240,7 @@ func TestWaitForFdPassingMountReady(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), timeout)
 			defer cancel()
 
-			err := extended.waitForFdPassingMountReady(ctx, target, 5, ossfsExited)
+			err := extended.waitForFdPassingMountReady(ctx, target, 5, ossfsExited, false)
 
 			if tt.wantErr {
 				require.Error(t, err)
@@ -257,7 +275,7 @@ func TestMountReadinessTimeoutBehavior(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
 		defer cancel()
 
-		err := extended.waitForFdPassingMountReady(ctx, target, 5, make(chan error, 1))
+		err := extended.waitForFdPassingMountReady(ctx, target, 5, make(chan error, 1), false)
 
 		require.Error(t, err)
 		assert.True(t, errors.Is(err, context.DeadlineExceeded))
@@ -311,7 +329,7 @@ func TestMountReadinessTimeoutBehavior(t *testing.T) {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 
-		err := extended.waitForFdPassingMountReady(ctx, target, 5, ossfsExited)
+		err := extended.waitForFdPassingMountReady(ctx, target, 5, ossfsExited, false)
 
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), "ossfs2 exited during initialization")

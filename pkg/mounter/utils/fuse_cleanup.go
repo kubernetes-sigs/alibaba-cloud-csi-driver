@@ -27,33 +27,37 @@ func SafeCleanupFuseMount(target string, mounter mountutils.Interface, fuseUnsaf
 	if !fuseUnsafe {
 		return mountutils.CleanupMountPoint(target, mounter, false)
 	}
+	return cleanupFuseMount(target, mounter, true)
+}
+
+// CleanupPublishedFuseMount leaves a busy pod mount in place so kubelet can
+// retry NodeUnpublishVolume after the last user releases it.
+func CleanupPublishedFuseMount(target string, mounter mountutils.Interface) error {
+	return cleanupFuseMount(target, mounter, false)
+}
+
+func cleanupFuseMount(target string, mounter mountutils.Interface, detachOnBusy bool) error {
 	infos, err := mountinfo.GetMounts(mountinfo.SingleEntryFilter(target))
 	if err != nil {
 		klog.Warningf("SafeCleanupFuseMount: failed to read mountinfo for %s: %v, falling back", target, err)
 		return mountutils.CleanupMountPoint(target, mounter, false)
 	}
-	if len(infos) == 0 {
-		if err := os.Remove(target); err != nil && !os.IsNotExist(err) {
-			return fmt.Errorf("remove %s: %w", target, err)
+	if len(infos) > 0 {
+		if err := unmountDirect(target, detachOnBusy); err != nil {
+			return err
 		}
-		return nil
 	}
-
-	if err := unmountDirect(target); err != nil {
-		return err
-	}
-
 	return removePath(target)
 }
 
 // unmountDirect performs umount via direct syscall, avoiding the umount binary.
-func unmountDirect(target string) error {
+func unmountDirect(target string, detachOnBusy bool) error {
 	err := unix.Unmount(target, 0)
 	if err == nil {
 		return nil
 	}
 
-	if err == unix.EBUSY {
+	if err == unix.EBUSY && detachOnBusy {
 		// MNT_DETACH (lazy unmount) removes the mount from the namespace immediately
 		// without aborting FUSE connections or waiting for open file references.
 		// Safe for both bind mounts (preserves other pods' access to the FUSE mount)

@@ -24,23 +24,35 @@ func (m *extendedMounter) waitForFdPassingMountReady(
 	target string,
 	fuseFd int,
 	ossfsExited <-chan error,
+	restarting bool,
 ) error {
 	logger := klog.FromContext(ctx)
 
 	statFn := m.statFunc
-	if statFn == nil {
+	if statFn == nil && !restarting {
 		statFn = os.Stat
 	}
 
 	statDone := make(chan error, 1)
 	go func() {
-		// os.Stat on a FUSE mount blocks in-kernel (TASK_UNINTERRUPTIBLE) until
+		// A probe on a FUSE mount blocks in-kernel (TASK_UNINTERRUPTIBLE) until
 		// FUSE_INIT completes. If the context times out or the process exits before
 		// that, this goroutine leaks until the FUSE fd is closed — which happens in
 		// superviseProcess's defer (at most ~15s after recovery gives up). The leak
 		// is bounded and self-healing; there is no Go-level mechanism to cancel an
 		// in-kernel stat syscall.
-		_, err := statFn(target)
+		if statFn != nil {
+			_, err := statFn(target)
+			statDone <- err
+			return
+		}
+		// On restart the kernel may satisfy stat from cached attributes even
+		// when the replacement process has already failed. ossfs2 implements
+		// OPENDIR, so opening the root requires a reply without listing objects.
+		dir, err := os.Open(target)
+		if err == nil {
+			err = dir.Close()
+		}
 		statDone <- err
 	}()
 
