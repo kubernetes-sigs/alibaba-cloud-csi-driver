@@ -806,9 +806,6 @@ func requestAndCreateSnapshotGroup(ecsClient *ecs.Client, params *createGroupSna
 }
 
 func checkExistingDisk(existingDisk *ecs.Disk, diskVol *diskVolumeArgs) (createAttempt, error) {
-	if int64(existingDisk.Size) != diskVol.RequestGB {
-		return createAttempt{}, fmt.Errorf("%dGiB != requested %dGiB", existingDisk.Size, diskVol.RequestGB)
-	}
 	if existingDisk.Encrypted != diskVol.Encrypted {
 		return createAttempt{}, fmt.Errorf("encrypted: %t != requested %t", existingDisk.Encrypted, diskVol.Encrypted)
 	}
@@ -846,9 +843,17 @@ func checkExistingDisk(existingDisk *ecs.Disk, diskVol *diskVolumeArgs) (createA
 	if attempt.Category == "" {
 		return createAttempt{}, fmt.Errorf("category: %s not in requested %v", existingDisk.Category, diskVol.Type)
 	}
+	attempt.SizeGB = int64(existingDisk.Size)
+	limit := GetSizeRange(attempt.Category, attempt.PerformanceLevel)
+	// A retry across an upgrade may find a disk rounded up to 20 GiB by the old controller.
+	legacySize := diskVol.AutoSize && diskVol.RequestGB < MinimumDiskSizeInGB && attempt.SizeGB == MinimumDiskSizeInGB
+	if want := diskVol.sizeForMinimum(limit.Min); attempt.SizeGB != want && !legacySize {
+		return createAttempt{}, fmt.Errorf("%dGiB != requested %dGiB", attempt.SizeGB, want)
+	}
 	cateDesc := AllCategories[Category(existingDisk.Category)]
 
-	if diskVol.ZoneID != existingDisk.ZoneId {
+	// finalizeCreateDiskRequest omits the zone for regional disks, even in a mixed StorageClass.
+	if !cateDesc.Regional && diskVol.ZoneID != existingDisk.ZoneId {
 		return createAttempt{}, fmt.Errorf("zoneId: %s != requested %s", existingDisk.ZoneId, diskVol.ZoneID)
 	}
 	if cateDesc.ProvisionedIops && existingDisk.ProvisionedIops != diskVol.ProvisionedIops {
@@ -924,8 +929,9 @@ func (c *DiskCreateDelete) createDisk(ctx context.Context, diskName, snapshotID 
 			}
 		}
 		limit := GetSizeRange(attempt.Category, attempt.PerformanceLevel)
-		if limit.Min > 0 && diskVol.RequestGB < limit.Min {
-			messages = append(messages, fmt.Sprintf("%s: requested size %dGiB is less than minimum %dGiB", attempt, diskVol.RequestGB, limit.Min))
+		attempt.SizeGB = diskVol.sizeForMinimum(limit.Min)
+		if limit.Min > 0 && attempt.SizeGB < limit.Min {
+			messages = append(messages, fmt.Sprintf("%s: requested size %dGiB is less than minimum %dGiB", attempt, attempt.SizeGB, limit.Min))
 			continue
 		}
 		cateDesc := AllCategories[attempt.Category]
@@ -974,7 +980,6 @@ func (c *DiskCreateDelete) createDisk(ctx context.Context, diskName, snapshotID 
 func buildCreateDiskRequest(diskVol *diskVolumeArgs) *ecs.CreateDiskRequest {
 	req := ecs.CreateCreateDiskRequest()
 
-	req.Size = requests.NewInteger64(diskVol.RequestGB)
 	req.RegionId = diskVol.RegionID
 	req.ZoneId = diskVol.ZoneID
 	req.Encrypted = requests.NewBoolean(diskVol.Encrypted)
@@ -1004,6 +1009,7 @@ func finalizeCreateDiskRequest(template *ecs.CreateDiskRequest, attempt createAt
 	req := *template
 	req.DiskCategory = string(attempt.Category)
 	req.PerformanceLevel = string(attempt.PerformanceLevel)
+	req.Size = requests.NewInteger64(attempt.SizeGB)
 
 	cateDesc := AllCategories[attempt.Category]
 	if !cateDesc.Bursting {
@@ -1062,6 +1068,7 @@ func (c *DiskCreateDelete) createDiskAttempt(ctx context.Context, req *ecs.Creat
 type createAttempt struct {
 	Category         Category
 	PerformanceLevel PerformanceLevel
+	SizeGB           int64
 	// Instance is the ECS instance ID chosen. Only populated if Category.SingleInstance is true
 	Instance string
 }
@@ -1071,6 +1078,17 @@ func (a createAttempt) String() string {
 		return string(a.Category)
 	}
 	return fmt.Sprintf("%s.%s", a.Category, a.PerformanceLevel)
+}
+
+func (v *diskVolumeArgs) sizeForMinimum(minGB int64) int64 {
+	if !v.AutoSize {
+		return v.RequestGB
+	}
+	// Keep the legacy 20 GiB ceiling: never auto-grow a small PVC to PL2/PL3 sizes.
+	if minGB == 0 || minGB > MinimumDiskSizeInGB {
+		minGB = MinimumDiskSizeInGB
+	}
+	return max(v.RequestGB, minGB)
 }
 
 func generateCreateAttempts(diskVol *diskVolumeArgs) (a []createAttempt) {

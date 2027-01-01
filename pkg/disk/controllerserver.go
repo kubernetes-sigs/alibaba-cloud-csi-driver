@@ -86,6 +86,7 @@ type diskVolumeArgs struct {
 	ProvisionedIops  int64
 	BurstingEnabled  bool
 	RequestGB        int64
+	AutoSize         bool
 	DataCache        datacache.Opts
 
 	// ExtraTopology is extra PV nodeAffinity resolved in getDiskVolumeOptions.
@@ -248,7 +249,7 @@ func (cs *controllerServer) CreateVolume(ctx context.Context, req *csi.CreateVol
 
 	klog.Infof("CreateVolume: Successfully created Disk %s: id[%s], zone[%s], disktype[%s], snapshotID[%s]", req.GetName(), diskID, diskVol.ZoneID, attempt, snapshotID)
 
-	tmpVol := volumeCreate(attempt, diskID, utils.Gi2Bytes(int64(diskVol.RequestGB)), volumeContext, diskVol.ZoneID, diskVol.ExtraTopology, volumeContentSource(snapshotID))
+	tmpVol := volumeCreate(attempt, diskID, volumeContext, diskVol.ZoneID, diskVol.ExtraTopology, volumeContentSource(snapshotID))
 
 	return &csi.CreateVolumeResponse{Volume: tmpVol}, nil
 }

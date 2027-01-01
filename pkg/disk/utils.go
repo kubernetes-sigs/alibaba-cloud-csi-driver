@@ -648,16 +648,11 @@ func getDiskVolumeOptions(
 	if req.GetCapacityRange() == nil {
 		return nil, fmt.Errorf("capacity range is required")
 	}
-	volSizeBytes := int64(req.GetCapacityRange().GetRequiredBytes())
-	requestGB := (volSizeBytes + 1024*1024*1024 - 1) / (1024 * 1024 * 1024)
-	if requestGB < MinimumDiskSizeInGB {
-		switch strings.ToLower(volOptions["volumeSizeAutoAvailable"]) {
-		case "yes", "true", "1":
-			klog.Infof("CreateVolume: volume size was less than allowed limit. Setting request Size to %vGB. volumeSizeAutoAvailable is set.", MinimumDiskSizeInGB)
-			requestGB = MinimumDiskSizeInGB
-		}
+	diskVolArgs.RequestGB = (req.CapacityRange.RequiredBytes + GBSIZE - 1) / GBSIZE
+	switch strings.ToLower(volOptions["volumeSizeAutoAvailable"]) {
+	case "yes", "true", "1":
+		diskVolArgs.AutoSize = true
 	}
-	diskVolArgs.RequestGB = requestGB
 
 	err = datacache.GetOpts(volOptions, &diskVolArgs.DataCache)
 	if err != nil {
@@ -918,7 +913,7 @@ func patchForNode(node *v1.Node, maxVolumesNum int, diskTypes []string) []byte {
 	return BuildNodePatch(node, maxVolumesNum, diskTypes, NodeDiskCountAnnotation)
 }
 
-func volumeCreate(attempt createAttempt, diskID string, volSizeBytes int64, volumeContext map[string]string, zoneID string, extraTopology map[string]string, contextSource *csi.VolumeContentSource) *csi.Volume {
+func volumeCreate(attempt createAttempt, diskID string, volumeContext map[string]string, zoneID string, extraTopology map[string]string, contextSource *csi.VolumeContentSource) *csi.Volume {
 	segments := map[string]string{}
 	cateDesc := AllCategories[attempt.Category]
 	volumeContext[labelAppendPrefix+TopologyRegionKey] = GlobalConfigVar.Region
@@ -953,7 +948,7 @@ func volumeCreate(attempt createAttempt, diskID string, volSizeBytes int64, volu
 
 	klog.Infof("volumeCreate: volumeContext: %+v", volumeContext)
 	tmpVol := &csi.Volume{
-		CapacityBytes:      volSizeBytes,
+		CapacityBytes:      utils.Gi2Bytes(attempt.SizeGB),
 		VolumeId:           diskID,
 		VolumeContext:      volumeContext,
 		AccessibleTopology: accessibleTopology,
@@ -1048,10 +1043,11 @@ func staticVolumeCreate(req *csi.CreateVolumeRequest) (*csi.Volume, error) {
 	tagDiskUserTags(diskID, tags)
 
 	attempt := createAttempt{
-		Category(disk.Category), PerformanceLevel(disk.PerformanceLevel),
-		"", // no instanceID for virtual-kubelet.
+		Category:         Category(disk.Category),
+		PerformanceLevel: PerformanceLevel(disk.PerformanceLevel),
+		SizeGB:           int64(disk.Size),
 	}
-	return volumeCreate(attempt, diskID, volSizeBytes, volumeContext, disk.ZoneId, nil, volumeContentSource(snapshotID)), nil
+	return volumeCreate(attempt, diskID, volumeContext, disk.ZoneId, nil, volumeContentSource(snapshotID)), nil
 }
 
 // updateVolumeContext remove unnecessary volume context
