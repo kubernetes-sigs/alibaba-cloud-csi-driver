@@ -50,8 +50,7 @@ func getKubeClients() (kubernetes.Interface, cnfsv1beta1.CNFSGetter) {
 		klog.ErrorS(err, "failed to get rest config")
 		return nil, nil
 	}
-	crdCfg := options.GetRestConfigForCRD(*cfg)
-	return kubernetes.NewForConfigOrDie(cfg), cnfsv1beta1.NewCNFSGetter(dynamic.NewForConfigOrDie(crdCfg))
+	return kubernetes.NewForConfigOrDie(cfg), cnfsv1beta1.NewCNFSGetter(dynamic.NewForConfigOrDie(cfg))
 }
 
 func GetControllerConfig(meta *metadata.Metadata, csiCfg utils.Config) (*ControllerConfig, error) {
