@@ -4,10 +4,12 @@ package oss
 
 import (
 	"context"
+	"net"
 	"os"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/container-storage-interface/spec/lib/go/csi"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/cloud/metadata"
@@ -15,6 +17,7 @@ import (
 	ossfpm "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/fuse_pod_manager/oss"
 	_ "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/fuse_pod_manager/oss/ossfs"
 	_ "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/fuse_pod_manager/oss/ossfs2"
+	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy"
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/utils"
 	"github.com/stretchr/testify/assert"
@@ -438,14 +441,15 @@ func TestNodePublishVolume_OverlayRepublish_DoesNotEarlyReturn(t *testing.T) {
 		TargetPath: targetPath,
 		Readonly:   true,
 		VolumeContext: map[string]string{
-			"bucket":   "test-bucket",
-			"url":      "https://oss-cn-beijing.aliyuncs.com",
-			"path":     "/test",
-			"fuseType": "ossfs",
-			"overlay":  "true",
+			"bucket":        "test-bucket",
+			"url":           "https://oss-cn-beijing.aliyuncs.com",
+			"path":          "/test",
+			"fuseType":      "ossfs",
+			"overlay":       "true",
+			utils.PodUIDKey: filepath.Base(baseDir),
 		},
 		PublishContext: map[string]string{
-			mountProxySocket: filepath.Join(baseDir, "nonexistent-mounter.sock"),
+			mountProxySocket: filepath.Join(baseDir, "m.sock"),
 		},
 		VolumeCapability: &csi.VolumeCapability{
 			AccessType: &csi.VolumeCapability_Mount{
@@ -458,9 +462,37 @@ func TestNodePublishVolume_OverlayRepublish_DoesNotEarlyReturn(t *testing.T) {
 		},
 	}
 
-	_, err := ns.NodePublishVolume(context.Background(), req)
-	require.Error(t, err, "overlay republish must reach the mounter, not return early as already mounted")
-	assert.NotContains(t, err.Error(), "InvalidArgument", "should fail on the proxy dial, not on validation")
+	listener, err := net.Listen("unix", req.PublishContext[mountProxySocket])
+	require.NoError(t, err)
+	defer func() { _ = listener.Close() }()
+	got := make(chan proxy.MountRequest, 1)
+	go func() {
+		defer close(got)
+		conn, err := listener.Accept()
+		if err != nil {
+			return
+		}
+		defer func() { _ = conn.Close() }()
+		var mount proxy.MountRequest
+		if proxy.ReadMsg(conn, &proxy.Request{Body: &mount}) == nil {
+			got <- mount
+			_, _ = conn.Write([]byte("{}\n"))
+		}
+	}()
+
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	_, err = ns.NodePublishVolume(ctx, req)
+	require.NoError(t, err)
+	select {
+	case mount := <-got:
+		require.True(t, mount.Overlay)
+		require.Equal(t, publishedMetricsPath(req), mount.MetricsPath)
+		require.NotEmpty(t, mount.MetricsPath)
+		require.NoDirExists(t, metricsHostPrefix+mount.MetricsPath)
+	case <-ctx.Done():
+		t.Fatal("overlay republish never reached mount-proxy")
+	}
 }
 
 // TestNodePublishVolume_TokenRotation tests token rotation scenarios specifically
@@ -846,4 +878,27 @@ func TestNodePublishVolume_LivenessProbeDispatch(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestPublishedMetricsPath(t *testing.T) {
+	req := &csi.NodePublishVolumeRequest{
+		VolumeId: "handle", VolumeContext: map[string]string{utils.PodUIDKey: "uid"},
+	}
+	for _, target := range []string{"/custom/pv/mount", "/custom/pv/mount/"} {
+		req.TargetPath = target
+		require.Equal(t, "/var/run/ossfs/uid/pv/", publishedMetricsPath(req))
+	}
+
+	req.TargetPath = "/custom/root/oss/target"
+	first := publishedMetricsPath(req)
+	require.Equal(t, "/var/run/ossfs/uid/c098ff0be57394f9c224f2767e16ae808e31debd4bf23019d3d288ef12066285/", first)
+	require.Equal(t, first, publishedMetricsPath(req))
+	req.TargetPath = "/custom/root/oss/other"
+	require.NotEqual(t, first, publishedMetricsPath(req))
+	req.TargetPath = "/custom/root/oss/target"
+	req.VolumeId = "other"
+	require.NotEqual(t, first, publishedMetricsPath(req))
+
+	req.VolumeContext[utils.SubstrateModeKey] = "true"
+	require.Empty(t, publishedMetricsPath(req))
 }

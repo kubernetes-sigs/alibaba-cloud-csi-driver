@@ -98,6 +98,21 @@ func newTestMounter(t *testing.T, notMnt bool, cmd func(...string) *exec.Cmd) *e
 	return m
 }
 
+func TestExtendedMountMetricsAndCA(t *testing.T) {
+	ca := filepath.Join(t.TempDir(), "ca.crt")
+	require.NoError(t, os.WriteFile(ca, nil, 0600))
+	t.Setenv("AGENT_IDENTITY_CERT_FILE", ca)
+	m := newTestMounter(t, false, func(args ...string) *exec.Cmd {
+		assert.Contains(t, args, "ro,metrics_dir=/metrics,agent_identity_ca_file="+ca)
+		return exec.Command("sleep", "30")
+	})
+	op := &mounter.MountOperation{
+		FsType: "ossfs", Target: t.TempDir(), MetricsPath: "/metrics",
+		Options: []string{"ro", "metrics_dir=/user"},
+	}
+	require.NoError(t, m.ExtendedMount(context.Background(), op))
+}
+
 func TestExtendedMount(t *testing.T) {
 	t.Run("process stderr reaches the returned error", func(t *testing.T) {
 		m := newTestMounter(t, true, func(...string) *exec.Cmd {

@@ -197,13 +197,13 @@ images:
     tag: "v2.18.1-aliyun"
   ossfs:
     repo: acs/csi-ossfs
-    tag: "v1.91.12.ack.2-5cf3371"
+    tag: "v1.91.12.ack.4-8d6c7c8-00666f5"
   envoy:
     repo: acs/envoy
     tag: "v1.39-latest"
   ossfs2:
     repo: acs/csi-ossfs2
-    tag: "v2.0.11.ack.1-d7f1c36-e932253"
+    tag: "v2.0.11.ack.3-10d1833-00666f5"
 
 # List of image pull secrets to use for pulling images.
 imagePullSecrets: [ ]

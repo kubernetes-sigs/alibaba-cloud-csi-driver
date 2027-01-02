@@ -19,7 +19,6 @@ import (
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy"
 	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/proxy/server"
 	mounterutils "github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils"
-	"github.com/kubernetes-sigs/alibaba-cloud-csi-driver/pkg/mounter/utils/agentidentity"
 	"k8s.io/apimachinery/pkg/util/wait"
 	"k8s.io/klog/v2"
 	"k8s.io/mount-utils"
@@ -86,33 +85,9 @@ func (h *Driver) Mount(ctx context.Context, req *proxy.MountRequest, fuseFd int)
 
 func (h *Driver) Init() {}
 
-// ApplyOptionDefaults applies driver-specific option defaults to mount options.
-// Rules are divided into:
-//   - Append: add option only if not already present (user options take precedence)
-//   - Override: force option value regardless of existing (system requirements take precedence)
+// ApplyOptionDefaults supplies proxy defaults for callers without a mount request.
 func (h *Driver) ApplyOptionDefaults(options []string) []string {
-	// --- Append rules: existing user options take precedence ---
-	var appends []string
-
-	// agent_identity_ca_file: only appended if configured and the file is readable.
-	// An unreadable path is left out so ossfs falls back to its own default of an
-	// empty value, which skips verification for the AgentIdentity endpoint alone.
-	if caPath := agentidentity.GetCAFilePath(); caPath != "" {
-		if unix.Access(caPath, unix.R_OK) == nil {
-			appends = append(appends, fmt.Sprintf("agent_identity_ca_file=%s", caPath))
-		} else {
-			klog.Warningf("agent identity CA file %q is not readable, ossfs will skip TLS verification for the AgentIdentity endpoint", caPath)
-		}
-	}
-
-	if len(appends) > 0 {
-		options = mounterutils.MergeMountOptions(options, appends)
-	}
-
-	// --- Override rules: system-detected values take precedence ---
-	// (add future override rules here)
-
-	return options
+	return mounterutils.OSSLaunch{Client: h.Name(), Proxy: true}.ApplyOptionDefaults(options)
 }
 
 func (h *Driver) Terminate() {
@@ -154,7 +129,8 @@ var newMountCmd = func(args ...string) *exec.Cmd {
 func (m *extendedMounter) ExtendedMount(ctx context.Context, op *mounter.MountOperation) error {
 	startTime := time.Now()
 	logger := klog.FromContext(ctx)
-	options := m.driver.ApplyOptionDefaults(op.Options)
+	launch := mounterutils.OSSLaunch{Client: m.driver.Name(), Proxy: true, MetricsPath: &op.MetricsPath}
+	options := launch.ApplyOptionDefaults(op.Options)
 	target := op.Target
 
 	args := mount.MakeMountArgs(op.Source, op.Target, "", options)

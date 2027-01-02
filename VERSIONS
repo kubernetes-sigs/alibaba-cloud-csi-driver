@@ -1,29 +1,31 @@
 # OSSFS and OSSFS2 Version Configuration
-# This file is the single source of truth for ossfs and ossfs2 versions.
-# The RPM version will be automatically extracted from the image tag by removing the commit hash suffix.
-# When updating versions, please update all references:
-# - pkg/mounter/fuse_pod_manager/oss/utils.go (defaultOssfsUpdatedImageTag, defaultOssfs2ImageTag)
-# - build/csi-agent/Dockerfile (OSSFS_VERSION, OSSFS2_VERSION ARG defaults)
-# - build/mount-proxy/Dockerfile (OSSFS_VERSION, OSSFS2_VERSION, OSSFS2_FAILOVER_VERSION ARG defaults)
-# - build/multi/Dockerfile.multi (LABEL defaultOssfsImageTag, defaultOssfs2ImageTag)
-# - build/multi/Dockerfile.multi.asi (LABEL defaultOssfsImageTag, defaultOssfs2ImageTag)
-# - deploy/charts/alibaba-cloud-csi-driver/values.yaml (images.ossfs.tag, images.ossfs2.tag)
+# This file is the single source of truth for the OSSFS and OSSFS2 image tags.
+# Format: v<version>-<client_commit>[-<csi_commit>]
+# hack/get-versions.sh strips both commit suffixes (or just the client commit
+# for older tags) to derive the RPM version, including any .failover suffix.
+#
+# After changing the tags, run bash hack/update-versions.sh and commit the
+# generated changes alongside this file. The script updates these references:
+# - pkg/mounter/fuse_pod_manager/oss/utils.go (defaultOssfsUpdatedImageTag,
+#   defaultOssfs2ImageTag, defaultOssfs2FailoverImageTag)
+# - build/mount-proxy/Dockerfile (OSSFS_VERSION, OSSFS2_VERSION,
+#   OSSFS2_FAILOVER_VERSION ARG defaults for RPM downloads)
+# - build/multi/Dockerfile.multi (OSSFS_IMAGE_TAG and OSSFS2_IMAGE_TAG ARG
+#   defaults used by the defaultOssfsImageTag and defaultOssfs2ImageTag labels)
+# - build/multi/Dockerfile.multi.asi (same ARG defaults and labels)
+# - deploy/charts/alibaba-cloud-csi-driver/values.yaml (images.ossfs.tag,
+#   images.ossfs2.tag)
+#
+# The MicroVM guest supplies its own OSS binaries. These tags do not update them.
 
-# OSSFS image tag (used in Helm values and Go code)
-# Format: v<version>-<commit_hash>
-# TODO: Switch OSSFS image tags to two commit hashes and update RPM version extraction.
-# The RPM version (v<version>) will be extracted automatically
-OSSFS_IMAGE_TAG=v1.91.12.ack.2-5cf3371
+# OSSFS image tag for the UpdatedOssfsVersion feature gate
+OSSFS_IMAGE_TAG=v1.91.12.ack.4-8d6c7c8-00666f5
 
-# OSSFS2 image tag (used in Helm values and Go code)
-# Format: v<version>-<commit_hash>[-<commit_hash>]
-# The RPM version (v<version>) will be extracted automatically
-OSSFS2_IMAGE_TAG=v2.0.11.ack.1-d7f1c36-e932253
+# OSSFS2 image tag for standard mounts
+OSSFS2_IMAGE_TAG=v2.0.11.ack.3-10d1833-00666f5
 
-# OSSFS2 failover image tag (used in Go code only, with fd-passing/recovery feature gates)
-# Format: v<version>-<commit_hash>
-# The RPM version (v<version>) will be extracted automatically
-OSSFS2_FAILOVER_IMAGE_TAG=v2.0.8.ack.1.failover-1fd839a
+# OSSFS2 failover image tag when FD passing or recovery is enabled
+OSSFS2_FAILOVER_IMAGE_TAG=v2.0.8.ack.3.failover-d9fbf21-00666f5
 
 # ALINAS and EFC Version Configuration
 # This file is the single source of truth for alinas-utils and efc RPM package versions.

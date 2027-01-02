@@ -67,12 +67,16 @@ func TestBuildOssfs2Args(t *testing.T) {
 		{
 			name: "fd-passing mode with recovery",
 			op: &mounter.MountOperation{
-				Target: target,
+				Target:  target,
+				FsType:  mounterutils.OssFs2Type,
+				Options: []string{"use_metrics=true", "metrics_dir=/var/run/ossfs/volume-hash"},
 			},
 			fuseFd:   5,
 			recovery: true,
 			wantArgs: []string{
 				"mount", target,
+				"--use_metrics=true",
+				"--metrics_dir=/var/run/ossfs/volume-hash",
 				"-f",
 				"--runtime_state_dir=" + failoverDir,
 				"--fuse_device_fd=3",
